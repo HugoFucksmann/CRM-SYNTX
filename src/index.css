@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* -------------------------------------------------------------
+   TIPOGRAFÍA CENTRALIZADA
+   Única fuente de verdad de familia y tamaños de letra. Toda la app usa
+   las utilidades de Tailwind (text-3xs … text-2xl, font-sans); para
+   agrandar o achicar el texto de TODO el CRM basta con editar estos valores.
+   No uses tamaños sueltos tipo text-[11px].
+   Escala (px a 16px base): 3xs 11 · 2xs 12 · xs 13 · sm 15 · base 17 · lg 19 · xl 22 · 2xl 26
+   ------------------------------------------------------------- */
+@theme {
+  /* Color de fondo al pasar el mouse en modo oscuro (filas, botones, ítems).
+     Usar siempre `dark:hover:bg-surface-hover`; no hex sueltos. */
+  --color-surface-hover: #212126;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  --text-3xs: 0.6875rem;
+  --text-3xs--line-height: 1rem;
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.0625rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.1875rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 2.125rem;
+}
+
+@layer utilities {
+  .no-scrollbar,
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar,
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Sleek SYNTX scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(148, 148, 160, 0.22);
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 148, 160, 0.45);
+  }
+}
+
+:root {
+  --syntx-bg: #0b0b0d;
+  --syntx-card: #111114;
+  --syntx-card-hover: #141417;
+  --syntx-border: #1f1f24;
+  --syntx-orange: #ff5500;
+  --syntx-orange-glow: rgba(255, 85, 0, 0.15);
+}
+
+body {
+  margin: 0;
+  background-color: #0b0b0d;
+  color: #ececef;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+  letter-spacing: -0.006em;
+}
+
+html.dark body {
+  background-color: #0b0b0d;
+  color: #ececef;
+}
+
+/* -------------------------------------------------------------
+   LIGHT THEME MODE (.light)
+   ------------------------------------------------------------- */
+html.light,
+html.light body,
+body.light {
+  background-color: #fafafa !important;
+  color: #0f172a !important;
+}
+
+/* Base element overrides in light mode */
+html.light aside {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light header {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Form controls in light mode.
+   Van en @layer base para que las utilidades de Tailwind (hover:, focus:,
+   bg-*, border-*) puedan sobrescribirlas; antes, al estar fuera de capas,
+   anulaban el borde/fondo de hover y focus en todos los inputs. */
+@layer base {
+  html.light input:not([type="checkbox"]):not([type="radio"]),
+  html.light select,
+  html.light textarea {
+    background-color: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+
+  html.light input::placeholder,
+  html.light textarea::placeholder {
+    color: #94a3b8;
+  }
+}
+
+/* Custom scrollbar in light mode */
+html.light .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 85, 0, 0.35);
+}
+
+html.light .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 85, 0, 0.7);
+}
+
+
+/* -------------------------------------------------------------
+   POLISH: foco accesible, selección y transiciones suaves
+   ------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid rgba(255, 85, 0, 0.55);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

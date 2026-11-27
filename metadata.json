@@ -1,0 +1,8 @@
+{
+  "name": "Remix mix Remix CRMff",
+  "description": "CRM interno completo para gestión de contactos, pipelines de ventas y desarrollo, inbox multicanal, agenda, tareas, plantillas dinámicas, presupuestos en PDF y vinculación con Google Drive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

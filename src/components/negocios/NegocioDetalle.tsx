@@ -1,0 +1,493 @@
+import React, { useState } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Calendar,
+  Layers,
+  FileText,
+  CheckCircle2,
+  History,
+} from 'lucide-react';
+import { useProyectoDetalle, useProyectos } from '../../hooks/useProyectos';
+import { useNegocios } from '../../hooks/useNegocios';
+import { useDocumentos } from '../../hooks/useDocumentos';
+import { useContactos } from '../../hooks/useContactos';
+import { useTareas } from '../../hooks/useTareas';
+import { useNotas } from '../../hooks/useNotas';
+import { useReuniones } from '../../hooks/useReuniones';
+import { useHistorial } from '../../hooks/useHistorial';
+import { usePerfiles } from '../../hooks/usePerfiles';
+import { useCRM } from '../../context/CRMContext';
+import { useAuth } from '../../context/AuthContext';
+import { EtapaNegocio, Documento, Negocio, StageGateConfirmPayload } from '../../types/crm';
+import { ETAPAS_VENTAS_ORDEN, ETAPAS_DESARROLLO_ORDEN, getStageSLAStatus, getStageReferenceDate } from '../../constants/pipelines';
+import { formatCurrency, formatCurrencyTotals, isTaskOpen, sanitizeUUID } from '../../lib/utils';
+import { isDocumentoAprobado, calculateTaskCompletionRate } from '../../lib/documentMetrics';
+import { NegocioHeaderCard, NegocioEditFormState } from './NegocioHeaderCard';
+import { NegocioGeneralTab } from './NegocioGeneralTab';
+import {
+  NegocioDocumentosTab,
+  NegocioTareasTab,
+  NegocioReunionesTab,
+  NegocioHistorialTab,
+} from './NegocioSecondaryTabs';
+import { NegocioDetalleModals } from './NegocioDetalleModals';
+import {
+  INITIAL_NEGOCIO_EDIT_STATE,
+  buildNegocioEditState,
+  buildNegocioUpdatePayload,
+} from './negocioEditHelpers';
+
+export function NegocioDetalle() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { openQuickCreate } = useCRM();
+  const { user, canWrite, canDeleteRecord } = useAuth();
+
+  const { data: negocio, isLoading, error } = useProyectoDetalle(id);
+  const ventasHook = useNegocios();
+  const desarrolloHook = useProyectos();
+
+  const linkedEntityIds = React.useMemo(() => {
+    const ids = new Set<string>();
+    if (id) ids.add(id);
+    if (negocio?.id) ids.add(negocio.id);
+    if (negocio?.negocio_id) ids.add(negocio.negocio_id);
+    if (negocio?.pipeline === 'ventas' && negocio.id) {
+      desarrolloHook.allProyectos
+        .filter(p => p.negocio_id === negocio.id)
+        .forEach(p => ids.add(p.id));
+    }
+    return Array.from(ids);
+  }, [id, negocio, desarrolloHook.allProyectos]);
+
+  const isVentas = negocio?.pipeline === 'ventas';
+  const updateNegocio = isVentas ? ventasHook.updateNegocio : desarrolloHook.updateProyecto;
+  const deleteNegocio = isVentas ? ventasHook.deleteNegocio : desarrolloHook.deleteProyecto;
+  const toggleArchivado = isVentas ? ventasHook.toggleArchivado : desarrolloHook.toggleArchivado;
+  const changeEtapa = isVentas ? ventasHook.changeEtapa : desarrolloHook.changeEtapa;
+  const convertirPresupuestoEnGanado = desarrolloHook.convertirPresupuestoEnGanado;
+  const iniciarDesarrollo = desarrolloHook.iniciarDesarrollo;
+  const isUpdating = ventasHook.isUpdating || desarrolloHook.isUpdating;
+  const isChangingEtapa = ventasHook.isChangingEtapa || desarrolloHook.isChangingEtapa;
+  const isConvertingPresupuesto = desarrolloHook.isConvertingPresupuesto;
+  const isIniciandoDesarrollo = desarrolloHook.isIniciandoDesarrollo;
+  const isTogglingArchivado = ventasHook.isTogglingArchivado || desarrolloHook.isTogglingArchivado;
+
+  const { contactos } = useContactos();
+  const { documentos, saveDocumento, deleteDocumento, isSaving: isSavingDoc } = useDocumentos({ entityIds: linkedEntityIds });
+  const { tareas, toggleComplete } = useTareas({ entityIds: linkedEntityIds });
+  const { notas, saveNota: saveActividad } = useNotas({ entityIds: linkedEntityIds });
+  const { reuniones } = useReuniones({ entityIds: linkedEntityIds });
+  const { data: historial = [] } = useHistorial(linkedEntityIds);
+  const { perfiles, isLoading: isLoadingPerfiles, isError: isErrorPerfiles } = usePerfiles();
+
+  const [activeTab, setActiveTab] = useState<'general' | 'documentos' | 'tareas' | 'reuniones' | 'historial'>('general');
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [editState, setEditState] = useState<NegocioEditFormState>(INITIAL_NEGOCIO_EDIT_STATE);
+  const setEditField = <K extends keyof NegocioEditFormState>(key: K, value: NegocioEditFormState[K]) => {
+    setEditState(prev => ({ ...prev, [key]: value }));
+  };
+
+  const [showStartDevModal, setShowStartDevModal] = useState(false);
+  const [showSwitchPipelineModal, setShowSwitchPipelineModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDocModalOpen, setIsDocModalOpen] = useState(false);
+  const [editingDoc, setEditingDoc] = useState<Documento | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<Documento | null>(null);
+  const [docToDelete, setDocToDelete] = useState<Documento | null>(null);
+  const [isDeletingDoc, setIsDeletingDoc] = useState(false);
+
+  const [stageGateModalOpen, setStageGateModalOpen] = useState(false);
+  const [targetStageToMove, setTargetStageToMove] = useState<EtapaNegocio | null>(null);
+
+  const [quickActivityTipo, setQuickActivityTipo] = useState<'nota' | 'llamada' | 'seguimiento'>('nota');
+  const [quickActivityDireccion, setQuickActivityDireccion] = useState<'entrante' | 'saliente'>('saliente');
+  const [quickActivityText, setQuickActivityText] = useState('');
+  const [isSavingActivity, setIsSavingActivity] = useState(false);
+
+  const startEditing = () => {
+    if (!negocio) return;
+    setEditState(buildNegocioEditState(negocio, perfiles, isVentas));
+    setIsEditing(true);
+  };
+
+  const handleRequestStageChange = (st: EtapaNegocio) => {
+    if (!negocio || negocio.etapa === st) return;
+    setTargetStageToMove(st);
+    setStageGateModalOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!negocio || !editState.nombre) return;
+    const stageChanged = editState.etapa !== negocio.etapa;
+    try {
+      await updateNegocio(buildNegocioUpdatePayload(negocio, editState, perfiles, isVentas, user));
+      setIsEditing(false);
+      if (stageChanged) {
+        handleRequestStageChange(editState.etapa);
+      }
+    } catch {
+      // Toast handled by update mutation
+    }
+  };
+
+  const handleConfirmStartDev = async () => {
+    if (!negocio) return;
+    try {
+      const createdProyecto = await iniciarDesarrollo({
+        negocioId: negocio.id,
+        notas: 'Transición formal a Desarrollo iniciada desde el detalle del proyecto.',
+      });
+      setShowStartDevModal(false);
+      setActiveTab('general');
+      if (createdProyecto?.id && createdProyecto.id !== negocio.id) {
+        navigate(`/negocios/${createdProyecto.id}`);
+      }
+    } catch {
+      // Toast handled by iniciarDesarrollo mutation
+    }
+  };
+
+  const handleConfirmSwitchPipeline = async () => {
+    if (!negocio) return;
+    if (negocio.pipeline === 'ventas') {
+      try {
+        const createdProyecto = await iniciarDesarrollo({
+          negocioId: negocio.id,
+          notas: 'Cambio de pipeline a Desarrollo desde detalle del proyecto.',
+        });
+        setShowSwitchPipelineModal(false);
+        if (createdProyecto?.id && createdProyecto.id !== negocio.id) {
+          navigate(`/negocios/${createdProyecto.id}`);
+        }
+      } catch {
+        // Toast handled by iniciarDesarrollo mutation
+      }
+      return;
+    }
+
+    setShowSwitchPipelineModal(false);
+    if (negocio.negocio_id) {
+      navigate(`/negocios/${negocio.negocio_id}`);
+    }
+  };
+
+  const handleConfirmStageGate = async (payload: StageGateConfirmPayload) => {
+    const targetId = payload.negocioId || payload.proyectoId || negocio?.id;
+    if (!targetId) return;
+
+    const updateData: Partial<Negocio> & { id: string } = { id: targetId };
+    let hasUpdates = false;
+    if (payload.contactoId && payload.contactoId !== negocio?.contacto_id) {
+      updateData.contacto_id = payload.contactoId;
+      hasUpdates = true;
+    }
+    if (payload.nombreProyectoNuevo && payload.nombreProyectoNuevo !== negocio?.nombre_proyecto) {
+      updateData.nombre_proyecto = payload.nombreProyectoNuevo;
+      hasUpdates = true;
+    }
+    if (payload.valorEstimado !== undefined) {
+      updateData.valor_estimado = payload.valorEstimado;
+      hasUpdates = true;
+    }
+    if (payload.moneda) {
+      updateData.moneda = payload.moneda;
+      hasUpdates = true;
+    }
+    if (hasUpdates) {
+      await updateNegocio(updateData);
+    }
+
+    await changeEtapa({
+      negocioId: targetId,
+      nuevaEtapa: payload.nuevaEtapa,
+      etapaAnterior: payload.etapaAnterior,
+      motivo: payload.motivoTransicion || payload.motivoPerdida,
+      contactoId: payload.contactoId,
+      valorEstimado: payload.valorEstimado,
+      moneda: payload.moneda,
+      fechaInicio: payload.fechaInicio,
+      motivoPerdida: payload.motivoPerdida,
+      documentoId: payload.documentoId,
+      presupuestoId: payload.presupuestoId,
+      nombreProyectoNuevo: payload.nombreProyectoNuevo,
+      crearDocumentoPresupuesto: payload.crearDocumentoPresupuesto,
+      customEmailOptions: payload.customEmailOptions,
+    });
+  };
+
+  const handleConvertBudgetToWon = async (doc: Documento) => {
+    if (!negocio) return;
+    await convertirPresupuestoEnGanado({
+      negocioId: negocio.id,
+      documentoId: doc.id,
+      montoTotal: doc.total ?? negocio.valor_estimado ?? undefined,
+      moneda: doc.moneda || negocio.moneda || 'USD',
+      fechaInicio: negocio.fecha_inicio || new Date().toISOString().split('T')[0],
+    });
+  };
+
+  const handleDelete = async () => {
+    if (!negocio) return;
+    try {
+      await deleteNegocio(negocio.id);
+      setShowDeleteModal(false);
+      navigate(negocio.pipeline === 'desarrollo' ? '/pipeline-desarrollo' : '/pipeline-ventas');
+    } catch {
+      // Toast handled by delete mutation
+    }
+  };
+
+  const handleAddQuickActivity = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!negocio || !quickActivityText.trim()) return;
+    setIsSavingActivity(true);
+    try {
+      await saveActividad({
+        negocio_id: negocio.pipeline === 'desarrollo' ? (negocio.negocio_id || null) : negocio.id,
+        proyecto_id: negocio.pipeline === 'desarrollo' ? negocio.id : null,
+        contacto_id: negocio.contacto_id || null,
+        tipo: quickActivityTipo,
+        direccion: quickActivityTipo === 'llamada' ? quickActivityDireccion : null,
+        titulo:
+          quickActivityTipo === 'nota'
+            ? 'Nota en proyecto'
+            : quickActivityTipo === 'llamada'
+            ? `Llamada ${quickActivityDireccion === 'entrante' ? 'entrante' : 'saliente'} con cliente`
+            : 'Seguimiento de entrega',
+        descripcion: quickActivityText.trim(),
+        responsable: user?.email || null,
+        responsable_id: sanitizeUUID(user?.id),
+      });
+      setQuickActivityText('');
+    } finally {
+      setIsSavingActivity(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="w-8 h-8 rounded-full border-2 border-[#ff5500] border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  if (error || !negocio) {
+    return (
+      <div className="p-8 text-center bg-white dark:bg-[#111114] rounded-xl border border-slate-200 dark:border-[#1f1f24] shadow-sm">
+        <p className="text-sm text-rose-500 dark:text-rose-400 mb-4 ">No se pudo encontrar el proyecto solicitado.</p>
+        <Link
+          to="/pipeline-ventas"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] rounded-lg hover:border-[#ff5500] transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Volver al Pipeline</span>
+        </Link>
+      </div>
+    );
+  }
+
+  const currentStages = negocio.pipeline === 'desarrollo' ? ETAPAS_DESARROLLO_ORDEN : ETAPAS_VENTAS_ORDEN;
+  const isVentasGanado = negocio.pipeline === 'ventas' && negocio.etapa === 'ganado';
+  const canDeleteProject = canDeleteRecord(negocio.created_by);
+
+  const approvedBudgetDocs = documentos.filter(
+    d => ['presupuesto', 'propuesta'].includes(d.tipo) && isDocumentoAprobado(d.estado)
+  );
+  const approvedBudgetText =
+    approvedBudgetDocs.length > 0
+      ? formatCurrencyTotals(
+          approvedBudgetDocs.map(d => ({ amount: d.total, currency: d.moneda })),
+          negocio.moneda || 'USD'
+        )
+      : formatCurrency(0, negocio.moneda || 'USD');
+
+  const tareasCompletadas = tareas.filter(t => t.estado === 'completada').length;
+  const tareasPendientesCount = tareas.filter(isTaskOpen).length;
+  const progresoTareas = calculateTaskCompletionRate(tareas);
+
+  const slaStatus = getStageSLAStatus(negocio.etapa, getStageReferenceDate(negocio));
+  const daysExceeded = Math.max(0, slaStatus.daysInStage - (slaStatus.slaLimit || 0));
+
+  const openNewDoc = () => {
+    setEditingDoc(null);
+    setIsDocModalOpen(true);
+  };
+
+  return (
+    <div className="space-y-3 sm:space-y-4">
+      <NegocioHeaderCard
+        negocio={negocio}
+        isVentas={isVentas}
+        isVentasGanado={isVentasGanado}
+        approvedBudgetText={approvedBudgetText}
+        slaStatus={slaStatus}
+        daysExceeded={daysExceeded}
+        currentStages={currentStages}
+        canWrite={canWrite}
+        canDeleteProject={canDeleteProject}
+        isUpdating={isUpdating}
+        isTogglingArchivado={isTogglingArchivado}
+        isEditing={isEditing}
+        editState={editState}
+        setEditField={setEditField}
+        contactos={contactos}
+        perfiles={perfiles}
+        isLoadingPerfiles={isLoadingPerfiles}
+        isErrorPerfiles={isErrorPerfiles}
+        currentUserId={user?.id}
+        currentUserEmail={user?.email}
+        onStartEditing={startEditing}
+        onSaveEdit={handleSave}
+        onCancelEdit={() => setIsEditing(false)}
+        onOpenStartDev={() => setShowStartDevModal(true)}
+        onOpenNewDoc={openNewDoc}
+        onOpenSwitchPipeline={() => setShowSwitchPipelineModal(true)}
+        onToggleArchivado={archivado => toggleArchivado({ id: negocio.id, archivado, archivarTareas: true })}
+        onOpenDelete={() => setShowDeleteModal(true)}
+        onRequestStageChange={handleRequestStageChange}
+      />
+
+      <div className="flex items-center gap-1 border-b border-slate-200 dark:border-[#1f1f24] pb-px overflow-x-auto">
+        {(
+          [
+            { key: 'general', label: 'Visión General', icon: Layers },
+            { key: 'documentos', label: `Presupuestos (${documentos.length})`, icon: FileText },
+            { key: 'tareas', label: `Tareas (${tareas.length})`, icon: CheckCircle2 },
+            { key: 'reuniones', label: `Reuniones (${reuniones.length})`, icon: Calendar },
+            { key: 'historial', label: `Historial (${historial.length})`, icon: History },
+          ] as const
+        ).map(tab => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`px-3 sm:px-4 py-2 text-xs font-semibold border-b-2 flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap cursor-pointer ${
+                active
+                  ? 'border-[#ff5500] text-[#ff5500] dark:text-white bg-slate-100 dark:bg-[#111114]/60'
+                  : 'border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {activeTab === 'general' && (
+        <NegocioGeneralTab
+          negocio={negocio}
+          isVentasGanado={isVentasGanado}
+          canWrite={canWrite}
+          notas={notas}
+          progresoTareas={progresoTareas}
+          tareasCompletadas={tareasCompletadas}
+          tareasPendientesCount={tareasPendientesCount}
+          quickActivityTipo={quickActivityTipo}
+          setQuickActivityTipo={setQuickActivityTipo}
+          quickActivityDireccion={quickActivityDireccion}
+          setQuickActivityDireccion={setQuickActivityDireccion}
+          quickActivityText={quickActivityText}
+          setQuickActivityText={setQuickActivityText}
+          isSavingActivity={isSavingActivity}
+          onAddQuickActivity={handleAddQuickActivity}
+          onOpenStartDev={() => setShowStartDevModal(true)}
+          onOpenQuickCreateNota={() => openQuickCreate('nota')}
+          onStartEditing={startEditing}
+        />
+      )}
+
+      {activeTab === 'documentos' && (
+        <NegocioDocumentosTab
+          negocio={negocio}
+          documentos={documentos}
+          canWrite={canWrite}
+          isConvertingPresupuesto={isConvertingPresupuesto}
+          canDeleteRecord={canDeleteRecord}
+          onNewDoc={openNewDoc}
+          onEditDoc={doc => {
+            setEditingDoc(doc);
+            setIsDocModalOpen(true);
+          }}
+          onPreviewDoc={doc => setPreviewDoc(doc)}
+          onDeleteDoc={doc => setDocToDelete(doc)}
+          onConvertBudgetToWon={handleConvertBudgetToWon}
+        />
+      )}
+
+      {activeTab === 'tareas' && (
+        <NegocioTareasTab
+          tareas={tareas}
+          canWrite={canWrite}
+          onNewTarea={() => openQuickCreate('tarea')}
+          onToggleComplete={toggleComplete}
+        />
+      )}
+
+      {activeTab === 'reuniones' && (
+        <NegocioReunionesTab
+          reuniones={reuniones}
+          canWrite={canWrite}
+          onNewReunion={() => openQuickCreate('reunion')}
+        />
+      )}
+
+      {activeTab === 'historial' && <NegocioHistorialTab historial={historial} />}
+
+      <NegocioDetalleModals
+        negocio={negocio}
+        contactos={contactos}
+        canWrite={canWrite}
+        showStartDevModal={showStartDevModal}
+        setShowStartDevModal={setShowStartDevModal}
+        onConfirmStartDev={handleConfirmStartDev}
+        isIniciandoDesarrollo={isIniciandoDesarrollo}
+        showSwitchPipelineModal={showSwitchPipelineModal}
+        setShowSwitchPipelineModal={setShowSwitchPipelineModal}
+        onConfirmSwitchPipeline={handleConfirmSwitchPipeline}
+        showDeleteModal={showDeleteModal}
+        setShowDeleteModal={setShowDeleteModal}
+        onConfirmDeleteProject={handleDelete}
+        stageGateModalOpen={stageGateModalOpen}
+        targetStageToMove={targetStageToMove}
+        onCloseStageGate={() => {
+          setStageGateModalOpen(false);
+          setTargetStageToMove(null);
+        }}
+        onConfirmStageGate={handleConfirmStageGate}
+        isChangingEtapa={isChangingEtapa}
+        isDocModalOpen={isDocModalOpen}
+        editingDoc={editingDoc}
+        onCloseDocModal={() => {
+          setIsDocModalOpen(false);
+          setEditingDoc(null);
+        }}
+        saveDocumento={saveDocumento}
+        isSavingDoc={isSavingDoc}
+        previewDoc={previewDoc}
+        onClosePreviewDoc={() => setPreviewDoc(null)}
+        docToDelete={docToDelete}
+        onCloseDeleteDoc={() => setDocToDelete(null)}
+        onConfirmDeleteDoc={async () => {
+          if (!docToDelete) return;
+          setIsDeletingDoc(true);
+          try {
+            await deleteDocumento(docToDelete.id);
+            setDocToDelete(null);
+          } catch {
+            // Toast handled by deleteDocumento mutation
+          } finally {
+            setIsDeletingDoc(false);
+          }
+        }}
+        isDeletingDoc={isDeletingDoc}
+      />
+    </div>
+  );
+}
