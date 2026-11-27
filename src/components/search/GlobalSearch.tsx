@@ -509,11 +509,11 @@ export function GlobalSearch() {
           }}
           onKeyDown={handleKeyDown}
           placeholder="Buscar sección, contacto, proyecto, tarea, presupuesto..."
-          className="w-full pl-9 pr-14 py-1.5 rounded-lg bg-slate-100 dark:bg-[#111114] border border-slate-200 dark:border-[#222227] hover:border-slate-300 dark:hover:border-[#2b2f3e] focus:border-[#ff5500] text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 text-xs outline-none transition-all shadow-xs"
+          className="w-full pl-9 pr-14 py-1.5 rounded-lg bg-raised dark:bg-surface border border-line hover:border-line-strong focus:border-[#ff5500] text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 text-xs outline-none transition-all shadow-xs"
         />
 
         <div className="absolute right-2 flex items-center gap-1 pointer-events-none">
-          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#161820] border border-slate-300 dark:border-[#26262c] text-2xs text-slate-600 dark:text-zinc-400 font-bold">
+          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-surface-hover dark:bg-inset border border-line-strong text-2xs text-slate-600 dark:text-zinc-400 font-bold">
             ⌘K
           </kbd>
         </div>
@@ -521,7 +521,7 @@ export function GlobalSearch() {
         {query && (
           <button
             onClick={() => setQuery('')}
-            className="absolute right-8 text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white p-0.5 cursor-pointer"
+            className="absolute right-8 text-slate-400 dark:text-muted hover:text-slate-900 dark:hover:text-white p-0.5 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -530,24 +530,24 @@ export function GlobalSearch() {
 
       {/* Floating Spotlight Results Menu */}
       {isOpen && (
-        <div className="absolute left-0 right-0 mt-2 bg-white dark:bg-[#090a0e] border border-slate-200 dark:border-[#222227] rounded-xl shadow-2xl z-50 overflow-hidden max-h-[500px] flex flex-col animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute left-0 right-0 mt-2 bg-surface dark:bg-page border border-line rounded-xl shadow-2xl z-50 overflow-hidden max-h-[500px] flex flex-col animate-in fade-in zoom-in-95 duration-100">
           {/* Top category / info label */}
-          <div className="p-2.5 bg-slate-50 dark:bg-[#111114] border-b border-slate-200 dark:border-[#1f1f24] flex items-center justify-between text-2xs text-slate-600 dark:text-zinc-400">
+          <div className="p-2.5 bg-inset dark:bg-surface border-b border-line flex items-center justify-between text-2xs text-slate-600 dark:text-zinc-400">
             <span>
               {query
                 ? `Resultados para "${query}" (${searchResults.length})`
                 : 'Navegación Rápida & Búsqueda Global'}
             </span>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500 hidden sm:inline">Usa ↑ ↓ para navegar, Enter para abrir</span>
+            <span className="text-2xs text-slate-400 dark:text-muted hidden sm:inline">Usa ↑ ↓ para navegar, Enter para abrir</span>
           </div>
 
           {/* Results List */}
-          <div className="overflow-y-auto p-1.5 space-y-1 divide-y divide-slate-100 dark:divide-[#13151c] custom-scrollbar">
+          <div className="overflow-y-auto p-1.5 space-y-1 divide-y divide-line/60 dark:divide-line custom-scrollbar">
             {searchResults.length === 0 ? (
-              <div className="p-8 text-center space-y-2">
-                <Search className="w-6 h-6 text-slate-400 dark:text-zinc-600 mx-auto" />
+              <div className="p-4 text-center space-y-2">
+                <Search className="w-6 h-6 text-slate-400 dark:text-faint mx-auto" />
                 <p className="text-xs text-slate-600 dark:text-zinc-400 ">No se encontraron resultados para "{query}"</p>
-                <p className="text-2xs text-slate-400 dark:text-zinc-500">
+                <p className="text-2xs text-slate-400 dark:text-muted">
                   Prueba con nombres de clientes, proyectos, estados de tareas, números de documento o nombres de módulos.
                 </p>
               </div>
@@ -562,13 +562,13 @@ export function GlobalSearch() {
                     className={`flex items-center justify-between p-2.5 rounded-lg text-xs cursor-pointer transition-all ${
                       isSelected
                         ? 'bg-[#ff5500]/15 border border-[#ff5500]/40 text-slate-900 dark:text-white'
-                        : 'hover:bg-slate-50 dark:hover:bg-surface-hover text-slate-700 dark:text-zinc-300'
+                        : 'hover:bg-inset dark:hover:bg-surface-hover text-slate-700 dark:text-zinc-300'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={`p-2 rounded-lg shrink-0 ${
-                          isSelected ? 'bg-[#ff5500]/20 text-[#ff5500]' : 'bg-slate-100 dark:bg-[#18181c] text-slate-600 dark:text-zinc-400'
+                          isSelected ? 'bg-[#ff5500]/20 text-[#ff5500]' : 'bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400'
                         }`}
                       >
                         {item.icon}
@@ -578,7 +578,7 @@ export function GlobalSearch() {
                         <div className="flex items-center gap-2">
                           <span className="font-bold truncate text-slate-900 dark:text-white">{item.title}</span>
                           {item.badge && (
-                            <span className="px-1.5 py-0.5 rounded text-2xs bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] text-[#ff5500] font-bold shrink-0">
+                            <span className="px-1.5 py-0.5 rounded text-2xs bg-raised dark:bg-inset border border-line dark:border-line-strong text-[#ff5500] font-bold shrink-0">
                               {item.badge}
                             </span>
                           )}
@@ -590,12 +590,12 @@ export function GlobalSearch() {
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                      <span className="text-2xs text-slate-400 dark:text-zinc-500 hidden sm:inline">
+                      <span className="text-2xs text-slate-400 dark:text-muted hidden sm:inline">
                         {item.categoryLabel}
                       </span>
                       <ArrowRight
                         className={`w-3.5 h-3.5 transition-transform ${
-                          isSelected ? 'text-[#ff5500] translate-x-0.5' : 'text-slate-400 dark:text-zinc-600'
+                          isSelected ? 'text-[#ff5500] translate-x-0.5' : 'text-slate-400 dark:text-faint'
                         }`}
                       />
                     </div>
@@ -606,13 +606,13 @@ export function GlobalSearch() {
           </div>
 
           {/* Footer Shortcuts hint */}
-          <div className="p-2 bg-slate-50 dark:bg-[#0b0c10] border-t border-slate-200 dark:border-[#161820] flex items-center justify-between text-2xs text-slate-500 dark:text-zinc-500 px-3">
+          <div className="p-2 bg-inset dark:bg-page border-t border-line flex items-center justify-between text-2xs text-slate-500 dark:text-muted px-3">
             <div className="flex items-center gap-3">
               <span>
-                <kbd className="px-1 py-0.5 rounded bg-slate-200 dark:bg-[#18181c] border border-slate-300 dark:border-[#26262c] text-slate-700 dark:text-zinc-400">Esc</kbd> cerrar
+                <kbd className="px-1 py-0.5 rounded bg-surface-hover dark:bg-inset border border-line-strong text-slate-700 dark:text-zinc-400">Esc</kbd> cerrar
               </span>
               <span>
-                <kbd className="px-1 py-0.5 rounded bg-slate-200 dark:bg-[#18181c] border border-slate-300 dark:border-[#26262c] text-slate-700 dark:text-zinc-400">↵</kbd> abrir
+                <kbd className="px-1 py-0.5 rounded bg-surface-hover dark:bg-inset border border-line-strong text-slate-700 dark:text-zinc-400">↵</kbd> abrir
               </span>
             </div>
             <span className="text-[#ff5500] font-bold">SYNTX Spotlight</span>

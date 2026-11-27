@@ -2,12 +2,21 @@
   "name": "syntx-crm",
   "private": true,
   "version": "1.0.0",
+  "description": "CRM para gestión comercial y entrega de proyectos de software: pipelines de ventas y desarrollo, inbox de email, agenda, tareas, cotizaciones en PDF y analíticas.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HugoFucksmann/CRM-SYNTX.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "tsc --noEmit && eslint . --max-warnings=0",
     "format:check": "prettier --check .",
     "test": "vitest run"
@@ -35,8 +44,6 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^5.0.4",
-    "autoprefixer": "^10.4.21",
-    "esbuild": "^0.25.0",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react-hooks": "^7.1.1",

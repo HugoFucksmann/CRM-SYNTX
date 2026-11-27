@@ -348,7 +348,7 @@ export function InboxView() {
   };
 
   return (
-    <div className="h-full flex-1 flex flex-col md:flex-row bg-white dark:bg-[#111114] overflow-hidden relative min-h-0">
+    <div className="h-full flex-1 flex flex-col md:flex-row bg-surface overflow-hidden relative min-h-0">
       <div
         className={`${mobileThreadOpen ? 'hidden md:flex' : 'flex'} w-full md:w-auto shrink-0 min-h-0 h-full`}
       >
@@ -386,7 +386,7 @@ export function InboxView() {
       </div>
 
       <div
-        className={`${mobileThreadOpen ? 'flex' : 'hidden md:flex'} flex-1 flex-col bg-slate-50/50 dark:bg-[#111114] min-w-0 min-h-0 h-full relative`}
+        className={`${mobileThreadOpen ? 'flex' : 'hidden md:flex'} flex-1 flex-col bg-inset/50 dark:bg-surface min-w-0 min-h-0 h-full relative`}
       >
         <InboxThreadHeader
           activeContact={activeContact}

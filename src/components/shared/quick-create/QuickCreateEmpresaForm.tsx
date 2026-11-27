@@ -49,7 +49,7 @@ export function QuickCreateEmpresaForm({ onClose }: QuickCreateEmpresaFormProps)
             placeholder="Ej. Acme Studios SL"
             value={nombre}
             onChange={e => setNombre(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+            className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line dark:border-line-strong rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
           />
         </div>
       </div>
@@ -64,7 +64,7 @@ export function QuickCreateEmpresaForm({ onClose }: QuickCreateEmpresaFormProps)
               placeholder="Fintech, SaaS..."
               value={industria}
               onChange={e => setIndustria(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+              className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line dark:border-line-strong rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
             />
           </div>
         </div>
@@ -78,7 +78,7 @@ export function QuickCreateEmpresaForm({ onClose }: QuickCreateEmpresaFormProps)
               placeholder="+34 912 345 678"
               value={telefono}
               onChange={e => setTelefono(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+              className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line dark:border-line-strong rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
             />
           </div>
         </div>
@@ -93,23 +93,23 @@ export function QuickCreateEmpresaForm({ onClose }: QuickCreateEmpresaFormProps)
             placeholder="empresa.com"
             value={dominio}
             onChange={e => setDominio(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+            className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line dark:border-line-strong rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
           />
         </div>
       </div>
 
-      <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-[#1f1f24]">
+      <div className="pt-2 flex items-center justify-end gap-2 border-t border-line">
         <button
           type="button"
           onClick={handleClose}
-          className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-hover rounded-lg transition-colors cursor-pointer"
+          className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover rounded-lg transition-colors cursor-pointer"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={isCreating}
-          className="px-4 py-1.5 text-xs font-semibold text-white bg-[#ff5500] hover:bg-[#e64d00] rounded-lg transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
+          className="px-4 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
         >
           {isCreating ? 'Creando...' : 'Crear Empresa'}
         </button>

@@ -108,12 +108,12 @@ function EmpresaDetalleModalContent({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-xs animate-fade-in">
-      <div className="bg-white dark:bg-[#0e1015] border border-slate-200 dark:border-[#222430] rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs animate-fade-in">
+      <div className="bg-surface border border-line dark:border-line-strong rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header Corporativo */}
-        <div className="px-6 py-5 border-b border-slate-200 dark:border-[#1f1f24] bg-slate-50/80 dark:bg-[#18181c]/80 flex items-start justify-between gap-4">
+        <div className="px-4 py-4 border-b border-line bg-inset/80 flex items-start justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#1f1f24] border border-slate-200 dark:border-[#2a2d3d] flex items-center justify-center text-[#ff5500] font-black text-xl shrink-0 shadow-xs">
+            <div className="w-14 h-14 rounded-2xl bg-raised border border-line dark:border-line-strong flex items-center justify-center text-[#ff5500] font-black text-xl shrink-0 shadow-xs">
               {empresa.nombre.substring(0, 2)}
             </div>
             <div>
@@ -122,12 +122,12 @@ function EmpresaDetalleModalContent({
                   {empresa.nombre}
                 </h2>
                 {empresa.industria && (
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-[#ff5500]/10 text-[#ff5500] border border-[#ff5500]/20">
+ <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md text-[#ff5500] border border-[#ff5500]/20">
                     {empresa.industria}
                   </span>
                 )}
                 {empresa.sector && (
-                  <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-[#1f1f24] text-slate-600 dark:text-zinc-300">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-surface-hover/70 dark:bg-raised text-slate-600 dark:text-zinc-300">
                     {empresa.sector}
                   </span>
                 )}
@@ -135,7 +135,7 @@ function EmpresaDetalleModalContent({
 
               <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-zinc-400 mt-1.5 flex-wrap">
                 {empresa.cif_nif && (
-                  <span className=" text-slate-600 dark:text-zinc-300 flex items-center gap-1">
+                  <span className="text-slate-600 dark:text-zinc-300 flex items-center gap-1">
                     <Hash className="w-3 h-3 text-slate-400" />
                     {empresa.cif_nif}
                   </span>
@@ -163,7 +163,7 @@ function EmpresaDetalleModalContent({
               onClick={() => canWrite && onEdit(empresa)}
               disabled={!canWrite}
               title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar empresa'}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-[#1a1d29] hover:bg-slate-200 dark:hover:bg-surface-hover text-slate-700 dark:text-zinc-200 rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-raised hover:bg-surface-hover text-slate-700 dark:text-zinc-200 rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Edit2 className="w-3.5 h-3.5" />
               <span>Editar</span>
@@ -178,7 +178,7 @@ function EmpresaDetalleModalContent({
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-surface-hover transition-colors cursor-pointer ml-1"
+              className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer ml-1"
             >
               <X className="w-5 h-5" />
             </button>
@@ -186,8 +186,8 @@ function EmpresaDetalleModalContent({
         </div>
 
         {/* Quick KPI Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-6 py-3 bg-slate-50/50 dark:bg-[#12141c]/50 border-b border-slate-200 dark:border-[#1f1f24] text-xs">
-          <div className="p-2.5 rounded-xl bg-white dark:bg-[#18181c] border border-slate-200/80 dark:border-[#222533]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-4 py-3 bg-inset/50 dark:bg-surface/50 border-b border-line text-xs">
+          <div className="py-1">
             <span className="text-slate-400 block text-2xs">Personas Clave</span>
             <div className="flex items-center gap-1.5 mt-0.5">
               <Users className="w-4 h-4 text-blue-500" />
@@ -197,7 +197,7 @@ function EmpresaDetalleModalContent({
             </div>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-white dark:bg-[#18181c] border border-slate-200/80 dark:border-[#222533]">
+          <div className="py-1">
             <span className="text-slate-400 block text-2xs">Pipeline Activo</span>
             <div className="flex items-center gap-1.5 mt-0.5">
               <Target className="w-4 h-4 text-[#ff5500]" />
@@ -207,7 +207,7 @@ function EmpresaDetalleModalContent({
             </div>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-white dark:bg-[#18181c] border border-slate-200/80 dark:border-[#222533]">
+          <div className="py-1">
             <span className="text-slate-400 block text-2xs">Cierres Ganados</span>
             <div className="flex items-center gap-1.5 mt-0.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -217,7 +217,7 @@ function EmpresaDetalleModalContent({
             </div>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-white dark:bg-[#18181c] border border-slate-200/80 dark:border-[#222533]">
+          <div className="py-1">
             <span className="text-slate-400 block text-2xs">Proyectos Técnicos</span>
             <div className="flex items-center gap-1.5 mt-0.5">
               <Code2 className="w-4 h-4 text-purple-500" />
@@ -229,7 +229,7 @@ function EmpresaDetalleModalContent({
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-2 px-6 pt-3 border-b border-slate-200 dark:border-[#1f1f24] overflow-x-auto">
+        <div className="flex items-center gap-2 px-4 pt-3 border-b border-line overflow-x-auto">
           <button
             onClick={() => setActiveTab('resumen')}
             className={`pb-2.5 px-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
@@ -292,12 +292,12 @@ function EmpresaDetalleModalContent({
         </div>
 
         {/* Tab Contents */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* TAB 1: RESUMEN Y PERFIL */}
           {activeTab === 'resumen' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Contact Data Card */}
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#20222d] space-y-3.5">
+              <div className="space-y-3.5 not-first:border-t not-first:border-line/60 not-first:pt-4">
                 <h3 className="text-xs font-bold text-slate-400 flex items-center gap-2">
                   <Phone className="w-3.5 h-3.5 text-[#ff5500]" />
                   Canales de Comunicación
@@ -305,7 +305,7 @@ function EmpresaDetalleModalContent({
 
                 <div className="space-y-2.5 text-xs">
                   {(empresa.sitio_web || empresa.dominio) ? (
-                    <div className="flex items-center justify-between py-1 border-b border-slate-200/60 dark:border-[#20222d]">
+                    <div className="flex items-center justify-between py-1 border-b border-line/60 dark:border-line">
                       <span className="text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
                         <Globe className="w-3.5 h-3.5 text-slate-400" /> Sitio Web / Dominio
                       </span>
@@ -320,14 +320,14 @@ function EmpresaDetalleModalContent({
                       </SafeExternalLink>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between py-1 text-slate-400 border-b border-slate-200/60 dark:border-[#20222d]">
+                    <div className="flex items-center justify-between py-1 text-slate-400 border-b border-line/60 dark:border-line">
                       <span>Sitio Web / Dominio</span>
                       <span>No configurado</span>
                     </div>
                   )}
 
                   {empresa.email_general && (
-                    <div className="flex items-center justify-between py-1 border-b border-slate-200/60 dark:border-[#20222d]">
+                    <div className="flex items-center justify-between py-1 border-b border-line/60 dark:border-line">
                       <span className="text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
                         <Mail className="w-3.5 h-3.5 text-slate-400" /> Email General
                       </span>
@@ -343,7 +343,7 @@ function EmpresaDetalleModalContent({
                   )}
 
                   {empresa.telefono ? (
-                    <div className="flex items-center justify-between py-1 border-b border-slate-200/60 dark:border-[#20222d]">
+                    <div className="flex items-center justify-between py-1 border-b border-line/60 dark:border-line">
                       <span className="text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
                         <Phone className="w-3.5 h-3.5 text-slate-400" /> Teléfono
                       </span>
@@ -357,18 +357,18 @@ function EmpresaDetalleModalContent({
                       </SafeExternalLink>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between py-1 text-slate-400 border-b border-slate-200/60 dark:border-[#20222d]">
+                    <div className="flex items-center justify-between py-1 text-slate-400 border-b border-line/60 dark:border-line">
                       <span>Teléfono</span>
                       <span>No configurado</span>
                     </div>
                   )}
 
                   {empresa.cif_nif && (
-                    <div className="flex items-center justify-between py-1 border-b border-slate-200/60 dark:border-[#20222d]">
+                    <div className="flex items-center justify-between py-1 border-b border-line/60 dark:border-line">
                       <span className="text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
                         <Hash className="w-3.5 h-3.5 text-slate-400" /> CIF / NIF
                       </span>
-                      <span className=" font-medium text-slate-800 dark:text-zinc-200">
+                      <span className="font-medium text-slate-800 dark:text-zinc-200">
                         {empresa.cif_nif}
                       </span>
                     </div>
@@ -388,25 +388,25 @@ function EmpresaDetalleModalContent({
               </div>
 
               {/* Notes & Strategic Profile */}
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#20222d] space-y-3">
+              <div className="space-y-3 not-first:border-t not-first:border-line/60 not-first:pt-4">
                 <h3 className="text-xs font-bold text-slate-400 flex items-center gap-2">
                   <FileText className="w-3.5 h-3.5 text-[#ff5500]" />
                   Perfil Estratégico & Notas
                 </h3>
 
                 {empresa.notas ? (
-                  <p className="text-xs text-slate-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed bg-white dark:bg-[#0e1015] p-3 rounded-lg border border-slate-200/80 dark:border-[#1f1f24]">
+                  <p className="text-xs text-slate-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed bg-surface p-3 rounded-lg border border-line/80 dark:border-line">
                     {empresa.notas}
                   </p>
                 ) : (
-                  <div className="p-4 text-center text-xs text-slate-400 bg-white/50 dark:bg-[#0e1015]/50 rounded-lg border border-dashed border-slate-300 dark:border-[#222430]">
+                  <div className="p-4 text-center text-xs text-slate-400 bg-white/50 dark:bg-surface/50 rounded-lg border border-dashed border-line-strong">
                     Sin notas registradas para esta cuenta.
                   </div>
                 )}
               </div>
 
               {/* Recent Key Contacts Preview */}
-              <div className="md:col-span-2 p-4 rounded-xl bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#20222d] space-y-3">
+              <div className="md:col-span-2 p-4 rounded-xl bg-inset border border-line space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold text-slate-400 flex items-center gap-2">
                     <Users className="w-3.5 h-3.5 text-blue-500" />
@@ -429,7 +429,7 @@ function EmpresaDetalleModalContent({
                     {relatedContacts.slice(0, 3).map(c => (
                       <div
                         key={c.id}
-                        className="p-2.5 rounded-lg bg-white dark:bg-[#0e1015] border border-slate-200/80 dark:border-[#1f1f24] flex items-center gap-2.5"
+                        className="p-2.5 rounded-lg bg-surface border border-line/80 dark:border-line flex items-center gap-2.5"
                       >
                         <div className="w-8 h-8 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold text-xs shrink-0">
                           {c.nombre.charAt(0)}
@@ -460,7 +460,7 @@ function EmpresaDetalleModalContent({
                     onClick={() => canWrite && onOpenQuickCreateContact(empresa.id)}
                     disabled={!canWrite}
                     title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Añadir contacto'}
-                    className="flex items-center gap-1 px-3 py-1.5 bg-[#ff5500] hover:bg-[#e64d00] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-lg shadow-xs cursor-pointer"
+                    className="flex items-center gap-1 px-3 py-1.5 bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-lg shadow-xs cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Añadir Contacto</span>
@@ -469,7 +469,7 @@ function EmpresaDetalleModalContent({
               </div>
 
               {relatedContacts.length === 0 ? (
-                <div className="p-8 text-center bg-slate-50 dark:bg-[#18181c] rounded-xl border border-dashed border-slate-300 dark:border-[#222430]">
+                <div className="p-4 text-center bg-inset rounded-xl border border-dashed border-line-strong">
                   <Users className="w-8 h-8 text-slate-400 mx-auto mb-2" />
                   <p className="text-xs font-semibold text-slate-600 dark:text-zinc-300">
                     Sin contactos asociados
@@ -483,7 +483,7 @@ function EmpresaDetalleModalContent({
                   {relatedContacts.map(c => (
                     <div
                       key={c.id}
-                      className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#20222d] flex items-start justify-between gap-3"
+                      className="p-3 rounded-xl bg-inset border border-line flex items-start justify-between gap-3"
                     >
                       <div className="flex items-start gap-3">
                         <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-500 border border-blue-500/20 flex items-center justify-center font-bold text-sm shrink-0">
@@ -515,7 +515,7 @@ function EmpresaDetalleModalContent({
 
                       <Link
                         to={`/contactos/${c.id}`}
-                        className="p-1.5 text-slate-400 hover:text-[#ff5500] hover:bg-slate-200 dark:hover:bg-surface-hover rounded-lg transition-colors"
+                        className="p-1.5 text-slate-400 hover:text-[#ff5500] hover:bg-surface-hover rounded-lg transition-colors"
                         title="Ver Perfil Completo"
                       >
                         <ChevronRight className="w-4 h-4" />
@@ -539,7 +539,7 @@ function EmpresaDetalleModalContent({
                     onClick={() => canWrite && onOpenQuickCreateDeal(empresa.id)}
                     disabled={!canWrite}
                     title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Nueva oportunidad'}
-                    className="flex items-center gap-1 px-3 py-1.5 bg-[#ff5500] hover:bg-[#e64d00] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-lg shadow-xs cursor-pointer"
+                    className="flex items-center gap-1 px-3 py-1.5 bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-lg shadow-xs cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Nueva Oportunidad</span>
@@ -548,7 +548,7 @@ function EmpresaDetalleModalContent({
               </div>
 
               {relatedDeals.length === 0 ? (
-                <div className="p-8 text-center bg-slate-50 dark:bg-[#18181c] rounded-xl border border-dashed border-slate-300 dark:border-[#222430]">
+                <div className="p-4 text-center bg-inset rounded-xl border border-dashed border-line-strong">
                   <Target className="w-8 h-8 text-slate-400 mx-auto mb-2" />
                   <p className="text-xs font-semibold text-slate-600 dark:text-zinc-300">
                     No hay tratos comerciales abiertos
@@ -562,14 +562,14 @@ function EmpresaDetalleModalContent({
                   {relatedDeals.map(deal => (
                     <div
                       key={deal.id}
-                      className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#20222d] flex items-center justify-between gap-4"
+                      className="p-3 rounded-xl bg-inset border border-line flex items-center justify-between gap-4"
                     >
                       <div>
                         <div className="flex items-center gap-2">
                           <h4 className="text-xs font-bold text-slate-900 dark:text-white">
                             {deal.nombre_proyecto || 'Sin título'}
                           </h4>
-                          <span className="text-2xs font-semibold px-2 py-0.5 rounded bg-slate-200 dark:bg-[#202330] text-slate-700 dark:text-zinc-300 capitalize">
+                          <span className="text-2xs font-semibold px-2 py-0.5 rounded bg-surface-hover dark:bg-raised text-slate-700 dark:text-zinc-300 capitalize">
                             {(deal.etapa || '').replace(/_/g, ' ')}
                           </span>
                         </div>
@@ -584,7 +584,7 @@ function EmpresaDetalleModalContent({
                         </span>
                         <Link
                           to={`/negocios/${deal.id}`}
-                          className="p-1.5 text-slate-400 hover:text-[#ff5500] hover:bg-slate-200 dark:hover:bg-surface-hover rounded-lg transition-colors"
+                          className="p-1.5 text-slate-400 hover:text-[#ff5500] hover:bg-surface-hover rounded-lg transition-colors"
                           title="Ver Negocio"
                         >
                           <ChevronRight className="w-4 h-4" />
@@ -605,7 +605,7 @@ function EmpresaDetalleModalContent({
               </p>
 
               {relatedProjects.length === 0 ? (
-                <div className="p-8 text-center bg-slate-50 dark:bg-[#18181c] rounded-xl border border-dashed border-slate-300 dark:border-[#222430]">
+                <div className="p-4 text-center bg-inset rounded-xl border border-dashed border-line-strong">
                   <Code2 className="w-8 h-8 text-slate-400 mx-auto mb-2" />
                   <p className="text-xs font-semibold text-slate-600 dark:text-zinc-300">
                     Sin proyectos técnicos registrados
@@ -619,14 +619,14 @@ function EmpresaDetalleModalContent({
                   {relatedProjects.map(proj => (
                     <div
                       key={proj.id}
-                      className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#20222d] flex items-center justify-between gap-4"
+                      className="p-3 rounded-xl bg-inset border border-line flex items-center justify-between gap-4"
                     >
                       <div>
                         <div className="flex items-center gap-2">
                           <h4 className="text-xs font-bold text-slate-900 dark:text-white">
                             {proj.nombre_proyecto || proj.nombre || 'Proyecto'}
                           </h4>
-                          <span className="text-2xs font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 capitalize">
+ <span className="text-2xs font-semibold px-2 py-0.5 rounded text-emerald-500 border border-emerald-500/20 capitalize">
                             {(proj.etapa || '').replace(/_/g, ' ')}
                           </span>
                         </div>
@@ -644,7 +644,7 @@ function EmpresaDetalleModalContent({
                         </span>
                         <Link
                           to={`/proyectos/${proj.id}`}
-                          className="p-1.5 text-slate-400 hover:text-[#ff5500] hover:bg-slate-200 dark:hover:bg-surface-hover rounded-lg transition-colors"
+                          className="p-1.5 text-slate-400 hover:text-[#ff5500] hover:bg-surface-hover rounded-lg transition-colors"
                           title="Ver Proyecto"
                         >
                           <ChevronRight className="w-4 h-4" />
@@ -665,7 +665,7 @@ function EmpresaDetalleModalContent({
               </p>
 
               {relatedDocs.length === 0 ? (
-                <div className="p-8 text-center bg-slate-50 dark:bg-[#18181c] rounded-xl border border-dashed border-slate-300 dark:border-[#222430]">
+                <div className="p-4 text-center bg-inset rounded-xl border border-dashed border-line-strong">
                   <FileSpreadsheet className="w-8 h-8 text-slate-400 mx-auto mb-2" />
                   <p className="text-xs font-semibold text-slate-600 dark:text-zinc-300">
                     Sin documentos asociados
@@ -679,7 +679,7 @@ function EmpresaDetalleModalContent({
                   {relatedDocs.map(doc => (
                     <div
                       key={doc.id}
-                      className="p-3 rounded-xl bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#20222d] flex items-center justify-between gap-3"
+                      className="p-3 rounded-xl bg-inset border border-line flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-2.5">
                         <FileText className="w-4 h-4 text-[#ff5500]" />

@@ -54,14 +54,14 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
   onNewReunion,
 }) => (
   <div className="lg:col-span-7 space-y-3 sm:space-y-3.5">
-    <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-xl p-3 sm:p-3.5 shadow-xs space-y-3">
-      <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#1f1f24] gap-2 flex-wrap">
-        <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#0b0b0d] p-0.5 rounded-lg border border-slate-200 dark:border-[#1f1f24] text-xs">
+    <div className="bg-surface border border-line rounded-xl p-3 sm:p-3 shadow-xs space-y-3">
+      <div className="flex items-center justify-between pb-2 border-b border-line/60 dark:border-line gap-2 flex-wrap">
+        <div className="flex items-center gap-1 bg-raised dark:bg-page p-0.5 rounded-lg border border-line text-xs">
           <button
             onClick={() => setActiveHubTab('timeline')}
             className={`px-2.5 py-1 rounded-md font-semibold text-xs transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeHubTab === 'timeline'
-                ? 'bg-[#ff5500] text-white shadow-xs'
+                ? 'bg-accent text-white shadow-xs'
                 : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -74,7 +74,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
             onClick={() => setActiveHubTab('tareas')}
             className={`px-2.5 py-1 rounded-md font-semibold text-xs transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeHubTab === 'tareas'
-                ? 'bg-[#ff5500] text-white shadow-xs'
+                ? 'bg-accent text-white shadow-xs'
                 : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -87,7 +87,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
             onClick={() => setActiveHubTab('reuniones')}
             className={`px-2.5 py-1 rounded-md font-semibold text-xs transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeHubTab === 'reuniones'
-                ? 'bg-[#ff5500] text-white shadow-xs'
+                ? 'bg-accent text-white shadow-xs'
                 : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -158,7 +158,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
       {activeHubTab === 'timeline' && (
         <div>
           {filteredTimeline.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400 dark:text-zinc-500 ">
+            <div className="py-8 text-center text-xs text-slate-400 dark:text-muted ">
               No hay interacciones registradas en este filtro.
             </div>
           ) : (
@@ -169,7 +169,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
                   return (
                     <div
                       key={item.id}
-                      className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-blue-500/20 dark:border-blue-500/10 hover:border-blue-500/40 transition-colors space-y-1 text-xs"
+                      className="p-2.5 rounded-lg bg-inset dark:bg-page border border-blue-500/20 dark:border-blue-500/10 hover:border-blue-500/40 transition-colors space-y-1 text-xs"
                     >
                       <div className="flex items-center justify-between gap-1.5">
                         <div className="flex items-center gap-1.5 min-w-0">
@@ -180,7 +180,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
                             </span>
                           )}
                         </div>
-                        <span className="text-2xs text-slate-400 dark:text-zinc-500 shrink-0">
+                        <span className="text-2xs text-slate-400 dark:text-muted shrink-0">
                           {formatDateTime(m.created_at)}
                         </span>
                       </div>
@@ -196,7 +196,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
                   return (
                     <div
                       key={item.id}
-                      className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-amber-500/20 dark:border-amber-500/10 hover:border-amber-500/40 transition-colors space-y-1 text-xs"
+                      className="p-2.5 rounded-lg bg-inset dark:bg-page border border-amber-500/20 dark:border-amber-500/10 hover:border-amber-500/40 transition-colors space-y-1 text-xs"
                     >
                       <div className="flex items-center justify-between gap-1.5">
                         <div className="flex items-center gap-1.5 min-w-0">
@@ -207,7 +207,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
                             {a.titulo || 'Nota técnica'}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1.5 shrink-0 text-2xs text-slate-400 dark:text-zinc-500 ">
+                        <div className="flex items-center gap-1.5 shrink-0 text-2xs text-slate-400 dark:text-muted ">
                           {a.responsable && (
                             <span className="text-slate-500 dark:text-zinc-400">{a.responsable} •</span>
                           )}
@@ -227,7 +227,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-purple-500/20 dark:border-purple-500/10 hover:border-purple-500/40 transition-colors space-y-1 text-xs"
+                    className="p-2.5 rounded-lg bg-inset dark:bg-page border border-purple-500/20 dark:border-purple-500/10 hover:border-purple-500/40 transition-colors space-y-1 text-xs"
                   >
                     <div className="flex items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -246,7 +246,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
                       {r.notas ? (
                         <p className="text-slate-600 dark:text-zinc-400 truncate">{r.notas}</p>
                       ) : (
-                        <span className="text-slate-400 dark:text-zinc-500 text-2xs">Sin notas</span>
+                        <span className="text-slate-400 dark:text-muted text-2xs">Sin notas</span>
                       )}
                       {r.link && (
                         <SafeExternalLink
@@ -269,7 +269,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
       {activeHubTab === 'tareas' && (
         <div>
           {filteredTareas.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400 dark:text-zinc-500 ">
+            <div className="py-8 text-center text-xs text-slate-400 dark:text-muted ">
               No hay tareas en este estado.
             </div>
           ) : (
@@ -277,7 +277,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
               {filteredTareas.map(t => (
                 <div
                   key={t.id}
-                  className="p-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] hover:border-slate-300 dark:hover:border-zinc-700 transition-colors"
+                  className="p-2 rounded-lg bg-inset dark:bg-page border border-line hover:border-line-strong transition-colors"
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -297,14 +297,14 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
                           className={`w-3.5 h-3.5 ${
                             t.estado === 'completada'
                               ? 'text-emerald-500 fill-emerald-500/20'
-                              : 'text-slate-400 dark:text-zinc-500'
+                              : 'text-slate-400 dark:text-muted'
                           }`}
                         />
                       </button>
                       <span
                         className={`font-semibold text-xs truncate ${
                           t.estado === 'completada'
-                            ? 'line-through text-slate-400 dark:text-zinc-500'
+                            ? 'line-through text-slate-400 dark:text-muted'
                             : 'text-slate-900 dark:text-white'
                         }`}
                       >
@@ -320,7 +320,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
                           ? 'bg-rose-500/10 text-rose-600 border border-rose-500/20'
                           : t.prioridad === 'media'
                           ? 'bg-amber-500/10 text-amber-600 border border-amber-500/20'
-                          : 'bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400'
+                          : 'bg-surface-hover dark:bg-inset text-slate-600 dark:text-zinc-400'
                       }`}
                     >
                       {t.prioridad || 'normal'}
@@ -328,7 +328,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
                   </div>
 
                   {t.fecha_vencimiento && (
-                    <div className="text-2xs text-slate-500 dark:text-zinc-500 flex items-center gap-1 mt-1 pl-5.5">
+                    <div className="text-2xs text-slate-500 dark:text-muted flex items-center gap-1 mt-1 pl-5.5">
                       <Clock className="w-2.5 h-2.5 text-slate-400" />
                       <span>Vence: {formatDate(t.fecha_vencimiento)}</span>
                     </div>
@@ -343,7 +343,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
       {activeHubTab === 'reuniones' && (
         <div>
           {reuniones.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400 dark:text-zinc-500 ">
+            <div className="py-8 text-center text-xs text-slate-400 dark:text-muted ">
               No hay reuniones registradas con este contacto.
             </div>
           ) : (
@@ -351,7 +351,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
               {reuniones.map(r => (
                 <div
                   key={r.id}
-                  className="p-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] hover:border-slate-300 dark:hover:border-zinc-700 transition-colors"
+                  className="p-2 rounded-lg bg-inset dark:bg-page border border-line hover:border-line-strong transition-colors"
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="font-bold text-xs text-slate-900 dark:text-white truncate">{r.titulo}</span>

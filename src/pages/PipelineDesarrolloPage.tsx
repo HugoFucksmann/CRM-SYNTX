@@ -27,13 +27,13 @@ export function PipelineDesarrolloPage() {
           {isAdmin && (
             <button
               onClick={() => setIsMaintenanceOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-hover border border-slate-200 dark:border-[#26262c] rounded-lg transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover border border-line dark:border-line-strong rounded-lg transition-colors cursor-pointer"
               title="Ver proyectos de desarrollo archivados y gestionar purga"
             >
               <Archive className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
               <span>Archivados</span>
               {archivedDesarrolloCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-2xs font-bold bg-slate-200 dark:bg-[#202432] text-slate-700 dark:text-zinc-300">
+                <span className="px-1.5 py-0.5 rounded-full text-2xs font-bold bg-surface-hover dark:bg-raised text-slate-700 dark:text-zinc-300">
                   {archivedDesarrolloCount}
                 </span>
               )}
@@ -41,13 +41,13 @@ export function PipelineDesarrolloPage() {
           )}
 
           {/* Switch Kanban / Table */}
-          <div className="flex items-center bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] rounded-lg p-0.5 text-xs">
+          <div className="flex items-center bg-raised dark:bg-inset border border-line dark:border-line-strong rounded-lg p-0.5 text-xs">
             <button
               onClick={() => setViewMode('kanban')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                 viewMode === 'kanban'
-                  ? 'bg-white dark:bg-[#26262c] text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-surface-hover'
+                  ? 'bg-surface dark:bg-surface-hover text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover/60 dark:hover:bg-surface-hover'
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -57,8 +57,8 @@ export function PipelineDesarrolloPage() {
               onClick={() => setViewMode('table')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                 viewMode === 'table'
-                  ? 'bg-white dark:bg-[#26262c] text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-surface-hover'
+                  ? 'bg-surface dark:bg-surface-hover text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover/60 dark:hover:bg-surface-hover'
               }`}
             >
               <List className="w-3.5 h-3.5" />
@@ -70,7 +70,7 @@ export function PipelineDesarrolloPage() {
             onClick={() => openQuickCreate('proyecto')}
             disabled={!canWrite}
             title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#ff5500] hover:bg-[#e64d00] rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#ff5500]"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent"
           >
             <Plus className="w-4 h-4" />
             <span>Nuevo proyecto</span>

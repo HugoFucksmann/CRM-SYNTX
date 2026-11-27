@@ -1,8 +1,37 @@
+# Dependencias
 node_modules/
+
+# Build y artefactos
 build/
 dist/
+dist-ssr/
 coverage/
-.DS_Store
-*.log
+.vite/
+*.tsbuildinfo
+vite.config.ts.timestamp-*
+
+# Variables de entorno (solo se versiona el ejemplo)
 .env*
 !.env.example
+
+# Estado local de Supabase CLI (ref del proyecto, versiones, pooler)
+supabase/.temp/
+supabase/.branches/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Herramientas locales (se versiona .claude/launch.json)
+.claude/settings.local.json
+
+# Editores
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini

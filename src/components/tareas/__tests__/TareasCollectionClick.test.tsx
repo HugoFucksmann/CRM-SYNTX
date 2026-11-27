@@ -62,7 +62,6 @@ describe('TareasCollection: toda la tarea es clickeable', () => {
     const props = setup();
     fireEvent.click(screen.getByTitle('Editar'));
     fireEvent.click(screen.getByTitle('Eliminar'));
-    fireEvent.click(screen.getAllByRole('checkbox')[0]);
     expect(props.onToggleComplete).not.toHaveBeenCalled();
     expect(props.onEdit).toHaveBeenCalledTimes(1);
     expect(props.onDelete).toHaveBeenCalledTimes(1);
@@ -72,6 +71,20 @@ describe('TareasCollection: toda la tarea es clickeable', () => {
     const props = setup();
     fireEvent.click(screen.getByTitle('Marcar como completada'));
     expect(props.onToggleComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it('Ctrl/Cmd + click selecciona la tarea para acciones masivas sin completarla', () => {
+    const props = setup();
+    fireEvent.click(screen.getByText('Enviar propuesta'), { ctrlKey: true });
+    fireEvent.click(screen.getByText('Enviar propuesta'), { metaKey: true });
+    expect(props.onToggleSelect).toHaveBeenCalledTimes(2);
+    expect(props.onToggleSelect).toHaveBeenCalledWith('t-1');
+    expect(props.onToggleComplete).not.toHaveBeenCalled();
+  });
+
+  it('ya no muestra checkbox de selección', () => {
+    setup();
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
   });
 
   it('en modo solo lectura la fila no alterna el estado', () => {

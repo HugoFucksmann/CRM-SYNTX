@@ -147,7 +147,7 @@ export function PipelineKanban({
       {/* Sub-header / Board controls */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
         <div className="flex items-center gap-2 text-slate-600 dark:text-zinc-400">
-          <span className=" text-2xs text-slate-600 dark:text-zinc-400">
+          <span className="text-2xs text-slate-600 dark:text-zinc-400">
             Total en tablero: <strong className="text-slate-900 dark:text-white font-bold">{negocios.length}</strong> proyectos
           </span>
           <span className="text-zinc-400">•</span>
@@ -166,7 +166,7 @@ export function PipelineKanban({
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all cursor-pointer select-none font-medium text-xs ${
               isDoubleColumn
                 ? 'bg-[#ff5500]/15 border-[#ff5500]/40 text-[#ff5500] shadow-xs'
-                : 'bg-white dark:bg-[#111114] border-slate-200 dark:border-[#1f1f24] text-slate-700 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-surface-hover'
+                : 'bg-surface border-line text-slate-700 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-inset dark:hover:bg-surface-hover'
             }`}
             title="Optimiza el espacio vertical dividiendo cada columna en 2 sub-columnas de tarjetas"
           >
@@ -180,11 +180,11 @@ export function PipelineKanban({
             {/* Switch pill */}
             <div
               className={`w-7 h-4 rounded-full transition-colors relative flex items-center p-0.5 ml-1 ${
-                isDoubleColumn ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-[#1e2230]'
+                isDoubleColumn ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-raised'
               }`}
             >
               <div
-                className={`w-3 h-3 rounded-full bg-white transition-transform shadow-xs ${
+                className={`w-3 h-3 rounded-full bg-surface transition-transform shadow-xs ${
                   isDoubleColumn ? 'translate-x-3' : 'translate-x-0'
                 }`}
               />
@@ -210,14 +210,14 @@ export function PipelineKanban({
             return (
               <div
                 key={stageId}
-                className={`bg-slate-100/70 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] rounded-xl flex flex-col max-h-[calc(100vh-170px)] shadow-xs shrink-0 transition-all duration-200 ${
+                className={`bg-raised/70 dark:bg-page border border-line dark:border-line rounded-xl flex flex-col max-h-[calc(100vh-170px)] shadow-xs shrink-0 transition-all duration-200 ${
                   isDoubleColumn
                     ? 'w-[420px] min-w-[390px] max-w-[490px]'
                     : 'flex-1 min-w-[236px] max-w-[320px]'
                 }`}
               >
                 {/* Column Header */}
-                <div className="px-3 py-2.5 border-b border-slate-200 dark:border-[#1f1f24] flex items-center justify-between bg-white/60 dark:bg-transparent rounded-t-xl">
+                <div className="px-3 py-2.5 border-b border-line flex items-center justify-between bg-white/60 dark:bg-transparent rounded-t-xl">
                   <div className="flex items-center gap-2 truncate">
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: config.color }} />
                     <span className="font-bold text-xs text-slate-900 dark:text-white tracking-tight truncate">
@@ -225,7 +225,7 @@ export function PipelineKanban({
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="px-1.5 py-0.5 rounded text-2xs font-bold bg-white dark:bg-[#18181c] text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-transparent">
+                    <span className="px-1.5 py-0.5 rounded text-2xs font-bold bg-surface dark:bg-inset text-slate-700 dark:text-zinc-300 border border-line dark:border-transparent">
                       {stageNegocios.length}
                     </span>
                   </div>
@@ -270,7 +270,7 @@ export function PipelineKanban({
 
                       {stageNegocios.length === 0 && !snapshot.isDraggingOver && (
                         <div
-                          className={`py-8 text-center text-2xs  text-slate-400 dark:text-zinc-600 border border-dashed border-slate-300 dark:border-[#1f1f24] rounded-lg ${
+                          className={`py-8 text-center text-2xs  text-slate-400 dark:text-faint border border-dashed border-line-strong dark:border-line rounded-lg ${
                             isDoubleColumn ? 'col-span-2' : ''
                           }`}
                         >
@@ -282,12 +282,12 @@ export function PipelineKanban({
                 </Droppable>
 
                 {/* Column Footer / Quick Add */}
-                <div className="p-1.5 border-t border-slate-200 dark:border-[#1f1f24] bg-white/40 dark:bg-transparent rounded-b-xl">
+                <div className="p-1.5 border-t border-line bg-white/40 dark:bg-transparent rounded-b-xl">
                   <button
                     onClick={() => openQuickCreate('negocio')}
                     disabled={!canWrite}
                     title={canWrite ? 'Crear proyecto' : 'Solo lectura: tu rol no permite modificar datos'}
-                    className="w-full py-1.5 flex items-center justify-center gap-1 text-xs text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-surface-hover rounded-lg transition-colors font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                    className="w-full py-1.5 flex items-center justify-center gap-1 text-xs text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover/50 dark:hover:bg-surface-hover rounded-lg transition-colors font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                   >
                     <Plus className="w-3 h-3 text-[#ff5500]" />
                     <span>Proyecto</span>

@@ -64,9 +64,9 @@ export function InboxConversationList({
   onSelectContact,
 }: InboxConversationListProps) {
   return (
-    <div className="w-full md:w-80 lg:w-88 border-r border-slate-200 dark:border-[#1f1f24] flex flex-col bg-white dark:bg-[#0b0b0d] shrink-0 h-full min-h-0">
+    <div className="w-full md:w-80 lg:w-88 border-r border-line flex flex-col bg-surface dark:bg-page shrink-0 h-full min-h-0">
       {/* Header & Search */}
-      <div className="p-3 border-b border-slate-200 dark:border-[#1f1f24] space-y-2">
+      <div className="p-3 border-b border-line space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <span className="text-2xs font-bold text-[#ff5500]">Inbox</span>
@@ -78,7 +78,7 @@ export function InboxConversationList({
               type="button"
               onClick={onOpenContactPicker}
               id="inbox-redactar-btn"
-              className="text-2xs font-semibold text-white flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#ff5500] hover:bg-[#e64d00] transition-colors shadow-xs cursor-pointer"
+              className="text-2xs font-semibold text-white flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent hover:bg-accent-hover transition-colors shadow-xs cursor-pointer"
               title="Seleccionar contacto y redactar nuevo mensaje o email"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -89,19 +89,19 @@ export function InboxConversationList({
 
         {/* Search bar */}
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-slate-400 dark:text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={e => onSearchTermChange(e.target.value)}
             placeholder="Buscar chats, clientes o proyectos..."
-            className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-slate-50 dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-hidden focus:border-[#ff5500] transition-colors"
+            className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-inset dark:bg-surface border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500] transition-colors"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => onSearchTermChange('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-white"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 dark:text-muted hover:text-slate-700 dark:hover:text-white"
             >
               <X className="w-3 h-3" />
             </button>
@@ -116,8 +116,8 @@ export function InboxConversationList({
               onClick={() => onChannelFilterChange(ch)}
               className={`flex-1 py-1 rounded font-bold capitalize text-center transition-colors cursor-pointer ${
                 channelFilter === ch
-                  ? 'bg-[#ff5500] text-white shadow-xs'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-hover'
+                  ? 'bg-accent text-white shadow-xs'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover'
               }`}
             >
               {ch}
@@ -127,7 +127,7 @@ export function InboxConversationList({
       </div>
 
       {/* List of Conversations & Quick Contact Matches */}
-      <div className="flex-1 overflow-y-auto divide-y divide-slate-200 dark:divide-[#1f1f24] custom-scrollbar">
+      <div className="flex-1 overflow-y-auto divide-y divide-line custom-scrollbar">
         {isMensajesError && (
           <div className="p-2.5">
             <QueryErrorBanner
@@ -138,12 +138,12 @@ export function InboxConversationList({
           </div>
         )}
         {filteredConversations.length === 0 && otherMatchingContacts.length === 0 ? (
-          <div className="p-6 text-center space-y-3">
-            <div className="text-slate-400 dark:text-zinc-500 text-xs ">Sin conversaciones</div>
+          <div className="p-4 text-center space-y-3">
+            <div className="text-slate-400 dark:text-muted text-xs ">Sin conversaciones</div>
             <button
               type="button"
               onClick={onOpenContactPicker}
-              className="px-3 py-1.5 rounded-lg bg-orange-50 dark:bg-[#18181c] hover:bg-orange-100 dark:hover:bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-orange-50 dark:bg-inset hover:bg-orange-100 dark:hover:bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>Elegir un cliente</span>
@@ -163,8 +163,8 @@ export function InboxConversationList({
                   onClick={() => onSelectConversation(c.contactoId, c.proyectoId)}
                   className={`p-3 cursor-pointer transition-all relative ${
                     isSelected
-                      ? 'bg-orange-50/90 dark:bg-[#141622] border-l-[3px] border-[#ff5500] shadow-xs'
-                      : 'hover:bg-slate-50 dark:hover:bg-surface-hover'
+                      ? 'bg-orange-50/90 dark:bg-inset border-l-[3px] border-[#ff5500] shadow-xs'
+                      : 'hover:bg-inset dark:hover:bg-surface-hover'
                   }`}
                 >
                   <div className="flex items-start gap-2.5">
@@ -185,7 +185,7 @@ export function InboxConversationList({
                         >
                           {title}
                         </span>
-                        <span className="text-2xs text-slate-400 dark:text-zinc-500 shrink-0">
+                        <span className="text-2xs text-slate-400 dark:text-muted shrink-0">
                           {formatTimeAgo(c.ultimoMensaje.created_at)}
                         </span>
                       </div>
@@ -209,14 +209,14 @@ export function InboxConversationList({
                         c.ultimoMensaje.direccion === 'outbound' &&
                         c.ultimoMensaje.metadata?.envio_real === false ? (
                           <span
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30"
+ className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-bold text-rose-600 dark:text-rose-400 border border-rose-500/30"
                             title={c.ultimoMensaje.metadata?.error_entrega || 'Fallo de entrega de email'}
                           >
                             <AlertTriangle className="w-2.5 h-2.5" />
                             <span>No enviado</span>
                           </span>
                         ) : isPending ? (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-bold bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30">
+ <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-bold text-[#ff5500] border border-[#ff5500]/30">
                             <Clock className="w-2.5 h-2.5" />
                             <span>Pendiente</span>
                           </span>
@@ -229,8 +229,8 @@ export function InboxConversationList({
             })}
 
             {otherMatchingContacts.length > 0 && (
-              <div className="bg-slate-50 dark:bg-[#0b0c10] p-2 border-t border-slate-200 dark:border-[#1f1f24]">
-                <div className="text-2xs text-slate-500 dark:text-zinc-500 px-1 pb-1 flex items-center gap-1">
+              <div className="bg-inset dark:bg-page p-2 border-t border-line">
+                <div className="text-2xs text-slate-500 dark:text-muted px-1 pb-1 flex items-center gap-1">
                   <Users className="w-3 h-3 text-[#ff5500]" />
                   <span>Contactos sin chat ({otherMatchingContacts.length})</span>
                 </div>
@@ -239,11 +239,11 @@ export function InboxConversationList({
                     <div
                       key={contact.id}
                       onClick={() => onSelectContact(contact)}
-                      className="p-2 rounded-lg bg-white dark:bg-[#0b0b0d] hover:bg-slate-100 dark:hover:bg-surface-hover border border-slate-200 dark:border-[#1f1f24] hover:border-[#ff5500]/40 transition-colors cursor-pointer flex items-center justify-between gap-2"
+                      className="p-2 rounded-lg bg-surface dark:bg-page hover:bg-raised dark:hover:bg-surface-hover border border-line hover:border-[#ff5500]/40 transition-colors cursor-pointer flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{contact.nombre}</div>
-                        <div className="text-2xs text-slate-500 dark:text-zinc-500 truncate">
+                        <div className="text-2xs text-slate-500 dark:text-muted truncate">
                           {contact.email || contact.empresa || 'Sin email'}
                         </div>
                       </div>
@@ -260,7 +260,7 @@ export function InboxConversationList({
       </div>
 
       {loadedMessagesCount > 0 && (
-        <div className="border-t border-slate-200 dark:border-[#1f1f24] bg-slate-50/60 dark:bg-[#090a0e]">
+        <div className="border-t border-line bg-inset/60 dark:bg-page">
           <LoadMoreBar
             compact
             loadedCount={loadedMessagesCount}

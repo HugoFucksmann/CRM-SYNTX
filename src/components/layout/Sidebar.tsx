@@ -88,7 +88,7 @@ export function Sidebar() {
       onClick={toggleTheme}
       aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
       title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
-      className="p-1.5 rounded-md text-slate-500 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-surface-hover cursor-pointer flex items-center justify-center shrink-0"
+      className="p-1.5 rounded-md text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover cursor-pointer flex items-center justify-center shrink-0"
     >
       {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
     </button>
@@ -96,7 +96,7 @@ export function Sidebar() {
 
   return (
     <aside
-      className={`fixed top-0 left-0 bottom-0 z-40 flex flex-col bg-white dark:bg-[#0b0b0d] border-r border-slate-200 dark:border-[#1f1f24] transition-all duration-200 ${
+      className={`fixed top-0 left-0 bottom-0 z-40 flex flex-col bg-surface dark:bg-page border-r border-line dark:border-line transition-all duration-200 ${
         sidebarCollapsed ? 'w-16' : 'w-56'
       }`}
     >
@@ -116,7 +116,7 @@ export function Sidebar() {
 
         <button
           onClick={toggleSidebar}
-          className="p-1 rounded-md text-slate-400 dark:text-zinc-600 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-surface-hover shrink-0 cursor-pointer"
+          className="p-1 rounded-md text-slate-400 dark:text-faint hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover shrink-0 cursor-pointer"
           title={sidebarCollapsed ? 'Expandir menú' : 'Colapsar menú'}
           aria-label={sidebarCollapsed ? 'Expandir menú' : 'Colapsar menú'}
         >
@@ -142,12 +142,12 @@ export function Sidebar() {
         {sections.map((section, i) => (
           <div key={section.label ?? 'root'} className={i === 0 ? 'mt-1' : 'mt-4'}>
             {section.label && !sidebarCollapsed && (
-              <div className="px-2.5 pb-1 text-2xs font-medium text-slate-400 dark:text-zinc-600">
+              <div className="px-2.5 pb-1 text-2xs font-medium text-slate-400 dark:text-faint">
                 {section.label}
               </div>
             )}
             {section.label && sidebarCollapsed && i > 0 && (
-              <div className="mx-2 mb-2 h-px bg-slate-200 dark:bg-[#1f1f24]" />
+              <div className="mx-2 mb-2 h-px bg-surface-hover dark:bg-raised" />
             )}
             <div className="space-y-0.5">
               {section.items.map(item => {
@@ -160,8 +160,8 @@ export function Sidebar() {
                     className={({ isActive }) =>
                       `flex items-center gap-2.5 h-8 px-2.5 rounded-lg text-xs relative ${
                         isActive
-                          ? 'bg-slate-100 dark:bg-[#18181c] text-slate-900 dark:text-white font-medium'
-                          : 'text-slate-500 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-slate-50 dark:hover:bg-surface-hover'
+                          ? 'bg-raised dark:bg-inset text-slate-900 dark:text-white font-medium'
+                          : 'text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-inset dark:hover:bg-surface-hover'
                       } ${sidebarCollapsed ? 'justify-center px-0' : ''}`
                     }
                     title={sidebarCollapsed ? item.label : undefined}
@@ -189,7 +189,7 @@ export function Sidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="px-3 py-2.5 border-t border-slate-200 dark:border-[#1f1f24]">
+      <div className="px-3 py-2.5 border-t border-line">
         {sidebarCollapsed ? (
           <div className="flex flex-col items-center gap-2">
             <RealtimeIndicator placement="sidebar" collapsed={true} />

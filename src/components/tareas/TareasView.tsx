@@ -199,26 +199,26 @@ export function TareasView() {
   const totalDisplayCount = totalCount ?? tareas.length;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Top Header & Overview */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base font-semibold text-slate-900 dark:text-white">
               Gestor de Tareas
-            </h1><span className="px-2 py-0.5 rounded-full text-2xs font-semibold bg-[#ff5500]/10 text-[#ff5500] border border-[#ff5500]/20">
+ </h1><span className="px-2 py-0.5 rounded-full text-2xs font-semibold text-[#ff5500] border border-[#ff5500]/20">
               {totalDisplayCount} {totalDisplayCount === 1 ? 'tarea' : 'tareas'}
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] shadow-2xs">
+          <div className="flex items-center p-1 rounded-xl bg-raised dark:bg-surface border border-line shadow-2xs">
             <button
               onClick={() => handleViewModeChange('lista')}
               className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                 viewMode === 'lista'
-                  ? 'bg-white dark:bg-[#1f1f24] text-[#ff5500] dark:text-[#ff5500] shadow-xs'
+                  ? 'bg-surface dark:bg-raised text-[#ff5500] shadow-xs'
                   : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200'
               }`}
               title="Vista de Lista"
@@ -230,7 +230,7 @@ export function TareasView() {
               onClick={() => handleViewModeChange('grid')}
               className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                 viewMode === 'grid'
-                  ? 'bg-white dark:bg-[#1f1f24] text-[#ff5500] dark:text-[#ff5500] shadow-xs'
+                  ? 'bg-surface dark:bg-raised text-[#ff5500] shadow-xs'
                   : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200'
               }`}
               title="Vista en Cuadrícula (Grid)"
@@ -247,7 +247,7 @@ export function TareasView() {
             }}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#ff5500] hover:bg-[#e64d00] disabled:opacity-40 disabled:cursor-not-allowed rounded-xl shadow-xs transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-xl shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Nueva Tarea</span>
@@ -270,15 +270,15 @@ export function TareasView() {
       />
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3.5 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] shadow-2xs">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3 rounded-xl bg-surface border border-line shadow-2xs">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 dark:text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
             placeholder="Buscar por título, mensaje adjunto, contacto o proyecto..."
-            className="w-full pl-10 pr-3.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full pl-10 pr-3.5 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
           />
         </div>
 
@@ -286,7 +286,7 @@ export function TareasView() {
           <select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value as EstadoTarea | 'todas')}
-            className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-[#ff5500]"
+            className="px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-[#ff5500]"
           >
             <option value="todas">Todos los estados</option>
             <option value="pendiente">Pendientes</option>
@@ -298,7 +298,7 @@ export function TareasView() {
           <select
             value={priorityFilter}
             onChange={e => setPriorityFilter(e.target.value as PrioridadTarea | 'todas')}
-            className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-[#ff5500]"
+            className="px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-[#ff5500]"
           >
             <option value="todas">Todas las prioridades</option>
             <option value="urgente">Urgente 🔥</option>
@@ -310,7 +310,7 @@ export function TareasView() {
           <select
             value={sortBy}
             onChange={e => setSortBy(e.target.value as 'recientes' | 'vencimiento' | 'prioridad')}
-            className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-[#ff5500]"
+            className="px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-[#ff5500]"
           >
             <option value="recientes">Más recientes</option>
             <option value="vencimiento">Por fecha de vencimiento</option>
@@ -320,15 +320,15 @@ export function TareasView() {
       </div>
 
       {filteredTareas.length === 0 ? (
-        <div className="py-16 px-4 rounded-2xl bg-white dark:bg-[#111114] border border-dashed border-slate-200 dark:border-[#1f1f24] text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#1b1e2a] flex items-center justify-center mx-auto text-slate-400 dark:text-zinc-500">
+        <div className="py-16 px-4 rounded-2xl bg-surface border border-dashed border-line text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-raised dark:bg-inset border border-line flex items-center justify-center mx-auto text-slate-400 dark:text-muted">
             <CheckSquare className="w-6 h-6" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200">
               No se encontraron tareas
             </h3>
-            <p className="text-xs text-slate-400 dark:text-zinc-500 mt-1 max-w-sm mx-auto">
+            <p className="text-xs text-slate-400 dark:text-muted mt-1 max-w-sm mx-auto">
               {searchTerm || statusFilter !== 'todas' || priorityFilter !== 'todas'
                 ? 'Prueba ajustando los filtros de búsqueda o el estado seleccionado.'
                 : 'No tienes tareas registradas actualmente. ¡Crea la primera para comenzar!'}
@@ -341,7 +341,7 @@ export function TareasView() {
             }}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#ff5500] hover:bg-[#e64d00] disabled:opacity-40 disabled:cursor-not-allowed rounded-xl transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-xl transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Crear nueva tarea</span>

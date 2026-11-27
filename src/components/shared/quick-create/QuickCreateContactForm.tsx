@@ -80,7 +80,7 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
           value={nombre}
           onChange={e => setNombre(e.target.value)}
           placeholder="Ej. Sofía Morales"
-          className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-hidden focus:border-[#ff5500]"
+          className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
         />
       </div>
 
@@ -95,7 +95,7 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
             value={email}
             onChange={e => setEmail(e.target.value)}
             placeholder="sofia@empresa.com"
-            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
           />
         </div>
         <div>
@@ -109,7 +109,7 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
               value={telefono}
               onChange={e => setTelefono(e.target.value)}
               placeholder="+34 600 000 000"
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
             />
           </div>
         </div>
@@ -128,7 +128,7 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
                 setEmpresaId(e.target.value);
                 if (e.target.value) setEmpresaCustom('');
               }}
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
             >
               <option value="">-- Sin empresa / Otra --</option>
               {allEmpresas.map(emp => (
@@ -144,7 +144,7 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
               value={empresaCustom}
               onChange={e => setEmpresaCustom(e.target.value)}
               placeholder="O escribe nombre de empresa..."
-              className="w-full mt-1 px-3 py-1 text-2xs rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full mt-1 px-3 py-1 text-2xs rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
             />
           )}
         </div>
@@ -160,7 +160,7 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
               value={cargo}
               onChange={e => setCargo(e.target.value)}
               placeholder="Ej. CTO, Director..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
             />
           </div>
         </div>
@@ -176,7 +176,7 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
             value={fuente}
             onChange={e => setFuente(e.target.value)}
             placeholder="Inbound Web / Referido"
-            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
           />
         </div>
         <div>
@@ -187,7 +187,7 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
             value={effectiveResponsableKey}
             onChange={e => setResponsableKey(e.target.value)}
             disabled={isLoadingPerfiles}
-            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] disabled:opacity-60"
+            className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] disabled:opacity-60"
           >
             {isLoadingPerfiles ? (
               <option value="">Cargando responsables...</option>
@@ -215,7 +215,7 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
         </div>
       </div>
 
-      <div className="pt-2 border-t border-slate-200 dark:border-[#1f1f24] flex items-center justify-between">
+      <div className="pt-2 border-t border-line flex items-center justify-between">
         <div>
           <span className="text-xs font-medium text-slate-900 dark:text-white block">
             Emails de avance de etapa
@@ -228,11 +228,11 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
           type="button"
           onClick={() => setRecibirEmailsEtapas(!recibirEmailsEtapas)}
           className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-            recibirEmailsEtapas ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-zinc-700'
+            recibirEmailsEtapas ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-raised'
           }`}
         >
           <span
-            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
               recibirEmailsEtapas ? 'translate-x-4' : 'translate-x-0'
             }`}
           />
@@ -243,14 +243,14 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
         <button
           type="button"
           onClick={onClose}
-          className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#14161e] border border-slate-200 dark:border-[#1f1f24] rounded-lg hover:bg-slate-200 dark:hover:bg-surface-hover transition-colors cursor-pointer"
+          className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-lg hover:bg-surface-hover transition-colors cursor-pointer"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={isCreating}
-          className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#ff5500] hover:bg-[#e64d00] rounded-lg shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
+          className="px-3.5 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
         >
           {isCreating ? 'Guardando...' : 'Crear Contacto'}
         </button>

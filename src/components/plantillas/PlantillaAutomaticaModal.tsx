@@ -175,9 +175,9 @@ function PlantillaAutomaticaModalContent({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-surface border border-line rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-[#1f1f24] flex items-center justify-between bg-slate-50/70 dark:bg-[#11131a]/60">
+        <div className="px-4 py-4 border-b border-line flex items-center justify-between bg-inset/70 dark:bg-surface/60">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-orange-500/10 text-[#ff5500] border border-orange-500/20">
               <Zap className="w-5 h-5" />
@@ -196,14 +196,14 @@ function PlantillaAutomaticaModalContent({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-surface-hover transition-colors cursor-pointer"
+            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-lg hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Informational Callout */}
-        <div className="px-6 py-3 bg-amber-500/5 dark:bg-[#171922] border-b border-amber-500/10 dark:border-[#1f1f24] flex items-start gap-2.5 text-xs text-slate-600 dark:text-zinc-300">
+        <div className="px-4 py-3 bg-amber-500/5 dark:bg-inset border-b border-amber-500/10 dark:border-line flex items-start gap-2.5 text-xs text-slate-600 dark:text-zinc-300">
           <Info className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
           <div>
             <span className="font-semibold text-slate-900 dark:text-white">Disparador de etapa: </span>
@@ -212,7 +212,7 @@ function PlantillaAutomaticaModalContent({
         </div>
 
         {/* Tab switch */}
-        <div className="px-6 pt-3 flex items-center justify-between border-b border-slate-200 dark:border-[#1f1f24] overflow-x-auto">
+        <div className="px-4 pt-3 flex items-center justify-between border-b border-line overflow-x-auto">
           <div className="flex gap-2">
             <button
               type="button"
@@ -258,7 +258,7 @@ function PlantillaAutomaticaModalContent({
         </div>
 
         {/* Content Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 space-y-4">
           {formError && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-500/30 text-xs font-medium text-rose-700 dark:text-rose-300">
               {formError}
@@ -268,7 +268,7 @@ function PlantillaAutomaticaModalContent({
           {activeTab === 'email' && (
             <div className="space-y-4 animate-in fade-in duration-150">
               {/* Active Toggle */}
-              <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24]">
+              <div className="flex items-center justify-between py-1">
                 <div>
                   <span className="text-xs font-bold text-slate-800 dark:text-white block">
                     Envío Automático de Correo
@@ -281,11 +281,11 @@ function PlantillaAutomaticaModalContent({
                   type="button"
                   onClick={() => setActiva(!activa)}
                   className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                    activa ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-zinc-700'
+                    activa ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-raised'
                   }`}
                 >
                   <span
-                    className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                    className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
                       activa ? 'translate-x-4' : 'translate-x-0'
                     }`}
                   />
@@ -299,13 +299,13 @@ function PlantillaAutomaticaModalContent({
                     Asunto del Correo Electrónico *
                   </label>
                   <div className="flex items-center gap-1">
-                    <span className="text-2xs text-slate-400 dark:text-zinc-500 mr-1">Insertar:</span>
+                    <span className="text-2xs text-slate-400 dark:text-muted mr-1">Insertar:</span>
                     {AVAILABLE_TAGS.slice(0, 2).map(item => (
                       <button
                         key={item.tag}
                         type="button"
                         onClick={() => handleInsertTag(item.tag, 'asunto')}
-                        className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] text-2xs text-[#ff5500] hover:bg-[#ff5500]/10 transition-colors cursor-pointer"
+                        className="px-1.5 py-0.5 rounded-md bg-raised dark:bg-inset border border-line dark:border-line-strong text-2xs text-[#ff5500] hover:bg-[#ff5500]/10 transition-colors cursor-pointer"
                         title={`Insertar ${item.label}`}
                       >
                         {item.tag}
@@ -318,7 +318,7 @@ function PlantillaAutomaticaModalContent({
                   required
                   value={asunto}
                   onChange={e => setAsunto(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] font-medium"
+                  className="w-full px-3.5 py-2 rounded-xl bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] font-medium"
                   placeholder="Ej. Actualización de proyecto: {{proyecto}} • Inicio de Desarrollo"
                 />
               </div>
@@ -330,13 +330,13 @@ function PlantillaAutomaticaModalContent({
                     Cuerpo del Mensaje (Email) *
                   </label>
                   <div className="flex items-center gap-1 flex-wrap">
-                    <span className="text-2xs text-slate-400 dark:text-zinc-500 mr-1">Variables:</span>
+                    <span className="text-2xs text-slate-400 dark:text-muted mr-1">Variables:</span>
                     {AVAILABLE_TAGS.map(item => (
                       <button
                         key={item.tag}
                         type="button"
                         onClick={() => handleInsertTag(item.tag, 'contenido')}
-                        className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] text-2xs text-[#ff5500] hover:bg-[#ff5500]/10 transition-colors cursor-pointer"
+                        className="px-1.5 py-0.5 rounded-md bg-raised dark:bg-inset border border-line dark:border-line-strong text-2xs text-[#ff5500] hover:bg-[#ff5500]/10 transition-colors cursor-pointer"
                         title={`Insertar ${item.label} (Ej: ${item.example})`}
                       >
                         {item.tag}
@@ -349,7 +349,7 @@ function PlantillaAutomaticaModalContent({
                   required
                   value={contenido}
                   onChange={e => setContenido(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] leading-relaxed font-sans"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] leading-relaxed font-sans"
                   placeholder="Escribe el cuerpo del correo que se enviará automáticamente al cliente..."
                 />
               </div>
@@ -360,7 +360,7 @@ function PlantillaAutomaticaModalContent({
           {activeTab === 'tarea' && (
             <div className="space-y-4 animate-in fade-in duration-150">
               {/* Tarea Activa Toggle */}
-              <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24]">
+              <div className="flex items-center justify-between py-1">
                 <div>
                   <span className="text-xs font-bold text-slate-800 dark:text-white block">
                     Generación Automática de Tarea Interna
@@ -373,11 +373,11 @@ function PlantillaAutomaticaModalContent({
                   type="button"
                   onClick={() => setTareaActiva(!tareaActiva)}
                   className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                    tareaActiva ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-zinc-700'
+                    tareaActiva ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-raised'
                   }`}
                 >
                   <span
-                    className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                    className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
                       tareaActiva ? 'translate-x-4' : 'translate-x-0'
                     }`}
                   />
@@ -391,13 +391,13 @@ function PlantillaAutomaticaModalContent({
                     Título de la Tarea *
                   </label>
                   <div className="flex items-center gap-1">
-                    <span className="text-2xs text-slate-400 dark:text-zinc-500 mr-1">Insertar:</span>
+                    <span className="text-2xs text-slate-400 dark:text-muted mr-1">Insertar:</span>
                     {AVAILABLE_TAGS.slice(0, 2).map(item => (
                       <button
                         key={item.tag}
                         type="button"
                         onClick={() => handleInsertTag(item.tag, 'tareaTitulo')}
-                        className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] text-2xs text-[#ff5500] hover:bg-[#ff5500]/10 transition-colors cursor-pointer"
+                        className="px-1.5 py-0.5 rounded-md bg-raised dark:bg-inset border border-line dark:border-line-strong text-2xs text-[#ff5500] hover:bg-[#ff5500]/10 transition-colors cursor-pointer"
                       >
                         {item.tag}
                       </button>
@@ -408,7 +408,7 @@ function PlantillaAutomaticaModalContent({
                   type="text"
                   value={tareaTitulo}
                   onChange={e => setTareaTitulo(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] font-medium"
+                  className="w-full px-3.5 py-2 rounded-xl bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] font-medium"
                   placeholder='Ej. Preparar temario y link de reunión para "{{proyecto}}"'
                 />
               </div>
@@ -420,13 +420,13 @@ function PlantillaAutomaticaModalContent({
                     Descripción / Instrucciones de la Tarea
                   </label>
                   <div className="flex items-center gap-1">
-                    <span className="text-2xs text-slate-400 dark:text-zinc-500 mr-1">Insertar:</span>
+                    <span className="text-2xs text-slate-400 dark:text-muted mr-1">Insertar:</span>
                     {AVAILABLE_TAGS.slice(0, 2).map(item => (
                       <button
                         key={item.tag}
                         type="button"
                         onClick={() => handleInsertTag(item.tag, 'tareaDesc')}
-                        className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] text-2xs text-[#ff5500] hover:bg-[#ff5500]/10 transition-colors cursor-pointer"
+                        className="px-1.5 py-0.5 rounded-md bg-raised dark:bg-inset border border-line dark:border-line-strong text-2xs text-[#ff5500] hover:bg-[#ff5500]/10 transition-colors cursor-pointer"
                       >
                         {item.tag}
                       </button>
@@ -437,7 +437,7 @@ function PlantillaAutomaticaModalContent({
                   rows={4}
                   value={tareaDescripcion}
                   onChange={e => setTareaDescripcion(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] leading-relaxed font-sans"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] leading-relaxed font-sans"
                   placeholder="Instrucciones para el miembro del equipo que deba resolver esta tarea..."
                 />
               </div>
@@ -451,7 +451,7 @@ function PlantillaAutomaticaModalContent({
                   <select
                     value={tareaPrioridad}
                     onChange={e => setTareaPrioridad(e.target.value as PrioridadTarea)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs font-medium focus:border-[#ff5500] outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs font-medium focus:border-[#ff5500] outline-none"
                   >
                     <option value="baja">Baja</option>
                     <option value="media">Media</option>
@@ -471,7 +471,7 @@ function PlantillaAutomaticaModalContent({
                       max="60"
                       value={tareaDiasVencimiento}
                       onChange={e => setTareaDiasVencimiento(parseInt(e.target.value) || 1)}
-                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs font-medium focus:border-[#ff5500] outline-none"
+                      className="w-full pl-8 pr-3 py-2 rounded-xl bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs font-medium focus:border-[#ff5500] outline-none"
                     />
                     <Clock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   </div>
@@ -480,7 +480,7 @@ function PlantillaAutomaticaModalContent({
 
               {/* Checklist editable de Kickoff (D-03.3) */}
               {(plantilla.etapa === 'inicio_proyecto' || plantilla.tareas_kickoff !== undefined) && (
-                <div className="pt-3 border-t border-slate-200 dark:border-[#1f1f24] space-y-2.5">
+                <div className="pt-3 border-t border-line space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="text-xs font-bold text-slate-800 dark:text-white block">
@@ -506,7 +506,7 @@ function PlantillaAutomaticaModalContent({
                   </div>
 
                   {tareasKickoff.length === 0 ? (
-                    <p className="text-2xs text-slate-400 dark:text-zinc-500 italic p-3 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24]">
+                    <p className="text-2xs text-slate-400 dark:text-muted italic p-3 rounded-xl bg-inset dark:bg-page border border-line">
                       Sin tareas de kickoff configuradas. Agrega al menos una si deseas crear checklist automático al iniciar proyecto.
                     </p>
                   ) : (
@@ -514,7 +514,7 @@ function PlantillaAutomaticaModalContent({
                       {tareasKickoff.map((item, idx) => (
                         <div
                           key={idx}
-                          className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
+                          className="p-2.5 rounded-xl bg-inset dark:bg-page border border-line grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
                         >
                           <input
                             type="text"
@@ -526,7 +526,7 @@ function PlantillaAutomaticaModalContent({
                               );
                             }}
                             placeholder="Título de la tarea de kickoff (usa {{proyecto}})"
-                            className="sm:col-span-7 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#11131a] border border-slate-200 dark:border-[#26262c] text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+                            className="sm:col-span-7 px-2.5 py-1.5 rounded-lg bg-surface border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
                           />
                           <select
                             value={item.prioridad || 'alta'}
@@ -536,7 +536,7 @@ function PlantillaAutomaticaModalContent({
                                 prev.map((t, i) => (i === idx ? { ...t, prioridad: prio } : t))
                               );
                             }}
-                            className="sm:col-span-2 px-2 py-1.5 rounded-lg bg-white dark:bg-[#11131a] border border-slate-200 dark:border-[#26262c] text-xs text-slate-900 dark:text-white outline-none"
+                            className="sm:col-span-2 px-2 py-1.5 rounded-lg bg-surface border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white outline-none"
                           >
                             <option value="baja">Baja</option>
                             <option value="media">Media</option>
@@ -555,7 +555,7 @@ function PlantillaAutomaticaModalContent({
                               );
                             }}
                             title="Plazo en días"
-                            className="sm:col-span-2 px-2 py-1.5 rounded-lg bg-white dark:bg-[#11131a] border border-slate-200 dark:border-[#26262c] text-xs text-slate-900 dark:text-white outline-none"
+                            className="sm:col-span-2 px-2 py-1.5 rounded-lg bg-surface border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white outline-none"
                           />
                           <button
                             type="button"
@@ -579,7 +579,7 @@ function PlantillaAutomaticaModalContent({
           {/* TAB 3: LIVE PREVIEW */}
           {activeTab === 'preview' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24]">
+              <div className="flex items-center justify-between py-1">
                 <div className="text-xs">
                   <span className="font-semibold text-slate-700 dark:text-zinc-300 block">
                     Simular variables con contacto:
@@ -591,7 +591,7 @@ function PlantillaAutomaticaModalContent({
                 <select
                   value={effectiveSelectedContactId}
                   onChange={e => setSelectedContactId(e.target.value)}
-                  className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] text-xs text-slate-900 dark:text-white font-medium focus:border-[#ff5500] outline-none"
+                  className="px-3 py-1.5 rounded-lg bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white font-medium focus:border-[#ff5500] outline-none"
                 >
                   {contactos.map(c => (
                     <option key={c.id} value={c.id}>
@@ -602,14 +602,14 @@ function PlantillaAutomaticaModalContent({
               </div>
 
               {/* Task Preview */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-[#26262c] bg-slate-50/50 dark:bg-[#0e1017] space-y-2">
+              <div className="space-y-2 not-first:border-t not-first:border-line/60 not-first:pt-4">
                 <div className="flex items-center justify-between">
                   <span className="text-2xs font-bold text-slate-500 flex items-center gap-1.5">
                     <CheckSquare className="w-3.5 h-3.5 text-[#ff5500]" />
                     Tarea que se creará:
                   </span>
                   <span className={`px-2 py-0.5 rounded text-2xs font-bold  ${
-                    tareaActiva ? 'bg-emerald-500/20 text-emerald-600' : 'bg-slate-200 text-slate-500'
+                    tareaActiva ? 'bg-emerald-500/20 text-emerald-600' : 'bg-surface-hover text-slate-500'
                   }`}>
                     {tareaActiva ? `Vence en ${tareaDiasVencimiento} días` : 'Tarea Desactivada'}
                   </span>
@@ -625,8 +625,8 @@ function PlantillaAutomaticaModalContent({
               </div>
 
               {/* Simulated Email Card */}
-              <div className="border border-slate-200 dark:border-[#26262c] rounded-xl overflow-hidden shadow-xs bg-white text-slate-900">
-                <div className="bg-slate-100 border-b border-slate-200 px-4 py-3 text-xs space-y-1">
+              <div className="border border-line dark:border-line-strong rounded-xl overflow-hidden shadow-xs bg-surface text-slate-900">
+                <div className="bg-raised border-b border-line px-4 py-3 text-xs space-y-1">
                   <div>
                     <span className="font-semibold text-slate-500">Para: </span>
                     <span className="font-medium text-slate-800">
@@ -643,7 +643,7 @@ function PlantillaAutomaticaModalContent({
                   </div>
                 </div>
 
-                <div className="p-5 space-y-4">
+                <div className="p-4 space-y-4">
                   <div className="border-b-2 border-[#ff5500] pb-2">
                     <h3 className="text-sm font-bold text-[#ff5500] m-0">SYNTX Software</h3>
                     <p className="text-2xs text-slate-500 m-0">Notificación de avance de proyecto</p>
@@ -658,22 +658,22 @@ function PlantillaAutomaticaModalContent({
           )}
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-[#1f1f24]">
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+          <div className="flex items-center justify-between pt-3 border-t border-line">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               Disparador: {plantilla.disparador}
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg bg-raised dark:bg-inset border border-line dark:border-line-strong text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-4 py-1.5 rounded-lg bg-[#ff5500] hover:bg-[#e64d00] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#ff5500]/10 transition-all cursor-pointer disabled:opacity-50"
+                className="px-4 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#ff5500]/10 transition-all cursor-pointer disabled:opacity-50"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>{isSaving ? 'Guardando...' : 'Guardar Automatización'}</span>

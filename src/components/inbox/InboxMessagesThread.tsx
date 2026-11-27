@@ -51,11 +51,11 @@ export function InboxMessagesThread({
   return (
     <div
       ref={scrollRef}
-      className="flex-1 min-h-0 p-4 sm:p-5 overflow-y-auto space-y-4 custom-scrollbar"
+      className="flex-1 min-h-0 p-4 sm:p-4 overflow-y-auto space-y-4 custom-scrollbar"
     >
       {!activeContact && activeMessages.length === 0 ? (
-        <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] flex items-center justify-center text-[#ff5500] shadow-sm">
+        <div className="h-full flex flex-col items-center justify-center text-center p-4 space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-surface dark:bg-inset border border-line dark:border-line-strong flex items-center justify-center text-[#ff5500] shadow-sm">
             <Mail className="w-7 h-7" />
           </div>
           <div className="max-w-sm space-y-1.5">
@@ -74,7 +74,7 @@ export function InboxMessagesThread({
             <button
               type="button"
               onClick={onOpenContactPicker}
-              className="px-3.5 py-2 rounded-xl bg-[#ff5500] hover:bg-[#e64d00] text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
             >
               <Mail className="w-4 h-4" />
               <span>Redactar Email</span>
@@ -82,10 +82,10 @@ export function InboxMessagesThread({
           </div>
         </div>
       ) : activeMessages.length === 0 ? (
-        <div className="h-full flex flex-col items-center justify-center text-slate-400 dark:text-zinc-500 text-xs space-y-2">
-          <Mail className="w-8 h-8 text-slate-400 dark:text-zinc-600 mb-1" />
+        <div className="h-full flex flex-col items-center justify-center text-slate-400 dark:text-muted text-xs space-y-2">
+          <Mail className="w-8 h-8 text-slate-400 dark:text-faint mb-1" />
           <div>Sin mensajes previos con {activeContact?.nombre}</div>
-          <div className="text-2xs text-slate-500 dark:text-zinc-600">
+          <div className="text-2xs text-slate-500 dark:text-faint">
             Escribe en el cuadro de abajo para enviar el primer mensaje o inserta una plantilla con{' '}
             <code className="text-[#ff5500]">/</code>.
           </div>
@@ -100,11 +100,11 @@ export function InboxMessagesThread({
             <React.Fragment key={m.id}>
               {showDay && (
                 <div className="flex items-center gap-3 py-1" role="separator">
-                  <div className="flex-1 h-px bg-slate-200 dark:bg-[#1f1f24]" />
-                  <span className="text-2xs font-semibold capitalize text-slate-400 dark:text-zinc-500">
+                  <div className="flex-1 h-px bg-surface-hover dark:bg-raised" />
+                  <span className="text-2xs font-semibold capitalize text-slate-400 dark:text-muted">
                     {dayLabel(m.created_at)}
                   </span>
-                  <div className="flex-1 h-px bg-slate-200 dark:bg-[#1f1f24]" />
+                  <div className="flex-1 h-px bg-surface-hover dark:bg-raised" />
                 </div>
               )}
               <InboxMessageBubble

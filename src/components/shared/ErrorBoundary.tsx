@@ -38,8 +38,8 @@ export class ErrorBoundary extends React.Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 dark:bg-[#0b0b0d] text-slate-900 dark:text-white flex items-center justify-center p-4">
-          <div className="max-w-lg w-full bg-white dark:bg-[#111114] border border-red-200 dark:border-red-500/30 rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="min-h-screen bg-inset dark:bg-page text-slate-900 dark:text-white flex items-center justify-center p-4">
+          <div className="max-w-lg w-full bg-surface border border-red-200 dark:border-red-500/30 rounded-2xl p-4 shadow-2xl space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 flex items-center justify-center text-red-600 dark:text-red-500 shrink-0">
                 <AlertCircle className="w-5 h-5" />
@@ -64,7 +64,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
                 )}
               </div>
             ) : (
-              <div className="p-3 bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#242735] rounded-xl text-xs text-slate-600 dark:text-zinc-400">
+              <div className="text-xs text-slate-600 dark:text-zinc-400 py-1">
                 Ocurrió un inconveniente inesperado al mostrar esta pantalla. Recarga la aplicación para continuar.
               </div>
             )}
@@ -73,7 +73,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="flex-1 flex items-center justify-center gap-2 py-2 px-4 bg-[#ff5500] hover:bg-[#e64d00] text-white rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-sm"
+                className="flex-1 flex items-center justify-center gap-2 py-2 px-4 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-sm"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Recargar aplicación</span>
@@ -81,7 +81,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleGoHome}
-                className="flex items-center justify-center gap-2 py-2 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-[#18181c] dark:hover:bg-surface-hover text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-[#242735] rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                className="flex items-center justify-center gap-2 py-2 px-4 bg-raised hover:bg-surface-hover dark:bg-inset text-slate-700 dark:text-zinc-300 border border-line dark:border-line-strong rounded-lg text-xs font-semibold transition-all cursor-pointer"
               >
                 <Home className="w-3.5 h-3.5" />
                 <span>Ir al Inicio</span>

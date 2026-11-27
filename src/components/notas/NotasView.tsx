@@ -217,7 +217,7 @@ export function NotasView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -231,7 +231,7 @@ export function NotasView() {
           onClick={handleOpenCreate}
           disabled={!canWrite}
           title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#ff5500] hover:bg-[#e64d00] text-white font-semibold text-xs tracking-tight transition-all shadow-sm active:scale-[0.98] cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 disabled:hover:bg-[#ff5500]"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white font-semibold text-xs tracking-tight transition-all shadow-sm active:scale-[0.98] cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 disabled:hover:bg-accent"
         >
           <Plus className="w-4 h-4" />
           <span>Nueva Nota o Minuta</span>
@@ -251,10 +251,10 @@ export function NotasView() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div
           onClick={() => setTipoFilter('todos')}
-          className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
+          className={`p-3 rounded-xl border cursor-pointer transition-all ${
             tipoFilter === 'todos'
-              ? 'bg-slate-100 dark:bg-[#141417] border-slate-400 dark:border-zinc-500 shadow-xs'
-              : 'bg-white dark:bg-[#111114] border-slate-200 dark:border-[#1f1f24] hover:border-slate-300 dark:hover:border-[#26262c]'
+              ? 'bg-raised dark:bg-surface border-slate-400 dark:border-zinc-500 shadow-xs'
+              : 'bg-surface border-line hover:border-line-strong'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -270,10 +270,10 @@ export function NotasView() {
 
         <div
           onClick={() => setTipoFilter('nota')}
-          className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
+          className={`p-3 rounded-xl border cursor-pointer transition-all ${
             tipoFilter === 'nota'
               ? 'bg-[#ff5500]/10 border-[#ff5500] shadow-xs'
-              : 'bg-white dark:bg-[#111114] border-slate-200 dark:border-[#1f1f24] hover:border-slate-300 dark:hover:border-[#26262c]'
+              : 'bg-surface border-line hover:border-line-strong'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -289,10 +289,10 @@ export function NotasView() {
 
         <div
           onClick={() => setTipoFilter('llamada')}
-          className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
+          className={`p-3 rounded-xl border cursor-pointer transition-all ${
             tipoFilter === 'llamada'
               ? 'bg-purple-500/10 border-purple-500 shadow-xs'
-              : 'bg-white dark:bg-[#111114] border-slate-200 dark:border-[#1f1f24] hover:border-slate-300 dark:hover:border-[#26262c]'
+              : 'bg-surface border-line hover:border-line-strong'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -308,10 +308,10 @@ export function NotasView() {
 
         <div
           onClick={() => setTipoFilter('seguimiento')}
-          className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
+          className={`p-3 rounded-xl border cursor-pointer transition-all ${
             tipoFilter === 'seguimiento'
               ? 'bg-emerald-500/10 border-emerald-500 shadow-xs'
-              : 'bg-white dark:bg-[#111114] border-slate-200 dark:border-[#1f1f24] hover:border-slate-300 dark:hover:border-[#26262c]'
+              : 'bg-surface border-line hover:border-line-strong'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -327,7 +327,7 @@ export function NotasView() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-white dark:bg-[#111114] p-3 rounded-xl border border-slate-200 dark:border-[#1f1f24]">
+      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-surface p-3 rounded-xl border border-line">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -335,7 +335,7 @@ export function NotasView() {
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
             placeholder="Buscar en notas, clientes o proyectos..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
           />
         </div>
 
@@ -345,7 +345,7 @@ export function NotasView() {
             onClick={() => setTipoFilter('todos')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
               tipoFilter === 'todos'
-                ? 'bg-slate-200 dark:bg-[#1b1b20] text-slate-900 dark:text-white font-bold'
+                ? 'bg-surface-hover dark:bg-inset text-slate-900 dark:text-white font-bold'
                 : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -386,7 +386,7 @@ export function NotasView() {
 
       {/* Notes Grid */}
       {filteredNotas.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-2xl">
+        <div className="text-center py-16 bg-surface border border-line rounded-2xl">
           <FileText className="w-12 h-12 text-slate-300 dark:text-zinc-700 mx-auto mb-3" />
           <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200">
             No se encontraron notas o minutas
@@ -400,7 +400,7 @@ export function NotasView() {
             onClick={handleOpenCreate}
             disabled={!canWrite}
             title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
-            className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#ff5500] hover:bg-[#e64d00] text-white text-xs font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#ff5500]"
+            className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Crear primera nota</span>
@@ -416,7 +416,7 @@ export function NotasView() {
             return (
               <div
                 key={nota.id}
-                className={`bg-white dark:bg-[#111114] border ${nota.is_pinned ? 'border-amber-400 dark:border-amber-500/50 shadow-md' : 'border-slate-200 dark:border-[#1f1f24]'} hover:border-slate-300 dark:hover:border-[#26262c] rounded-xl p-4 flex flex-col justify-between transition-all shadow-xs group relative`}
+                className={`bg-surface dark:bg-surface border ${nota.is_pinned ? 'border-amber-400 dark:border-amber-500/50 shadow-md' : 'border-line'} hover:border-line-strong dark:hover:border-line-strong rounded-xl p-4 flex flex-col justify-between transition-all shadow-xs group relative`}
               >
                 <div>
                   {/* Top line with badge and date */}
@@ -429,7 +429,7 @@ export function NotasView() {
                         <span>{style.badge}</span>
                       </span>
                       {nota.tipo === 'llamada' && nota.direccion && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-2xs font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/30">
+ <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-2xs font-semibold text-purple-600 dark:text-purple-300 border border-purple-500/30">
                           {nota.direccion === 'entrante' || nota.direccion === 'inbound' ? 'Entrante' : 'Saliente'}
                         </span>
                       )}
@@ -439,7 +439,7 @@ export function NotasView() {
                       {nota.is_pinned && (
                         <Pin className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                       )}
-                      <div className="flex items-center gap-1 text-2xs text-slate-400 dark:text-zinc-500 ">
+                      <div className="flex items-center gap-1 text-2xs text-slate-400 dark:text-muted ">
                         <Clock className="w-3 h-3" />
                         <span>{formatTimeAgo(nota.fecha || nota.created_at)}</span>
                       </div>
@@ -457,14 +457,14 @@ export function NotasView() {
                       {nota.descripcion}
                     </p>
                   ) : (
-                    <p className="text-xs italic text-slate-400 dark:text-zinc-600 mb-3">
+                    <p className="text-xs italic text-slate-400 dark:text-faint mb-3">
                       Sin descripción adicional.
                     </p>
                   )}
                 </div>
 
                 {/* Footer: Relations & Actions */}
-                <div className="pt-3 border-t border-slate-100 dark:border-[#161822] mt-2 flex flex-col gap-2">
+                <div className="pt-3 border-t border-line/60 dark:border-line mt-2 flex flex-col gap-2">
                   {nota.responsable && (
                     <div className="text-2xs text-slate-500 dark:text-zinc-400 flex items-center gap-1">
                       <User className="w-3 h-3" />
@@ -476,7 +476,7 @@ export function NotasView() {
                     {contact && (
                       <Link
                         to={`/contactos/${contact.id}`}
-                        className="flex items-center gap-1 text-slate-600 dark:text-zinc-400 hover:text-[#ff5500] dark:hover:text-[#ff5500] truncate"
+                        className="flex items-center gap-1 text-slate-600 dark:text-zinc-400 hover:text-[#ff5500] truncate"
                         title={contact.nombre}
                       >
                         <User className="w-3 h-3 shrink-0 text-[#ff5500]" />
@@ -496,7 +496,7 @@ export function NotasView() {
                     )}
 
                     {!contact && !deal && (
-                      <span className="text-2xs text-slate-400 dark:text-zinc-600 ">
+                      <span className="text-2xs text-slate-400 dark:text-faint ">
                         General
                       </span>
                     )}
@@ -521,7 +521,7 @@ export function NotasView() {
                     <button
                       onClick={() => handleOpenEdit(nota)}
                       disabled={!canWrite}
-                      className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       title={canWrite ? 'Editar nota' : 'Solo lectura: tu rol no permite modificar datos'}
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -550,9 +550,9 @@ export function NotasView() {
       {/* Edit / Create Note Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="w-full max-w-lg bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-xl shadow-2xl overflow-hidden p-5">
+          <div className="w-full max-w-lg bg-surface border border-line rounded-xl shadow-2xl overflow-hidden p-4">
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1f1f24] pb-3">
+              <div className="flex items-center justify-between border-b border-line pb-3">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {editingNota ? 'Editar Nota / Minuta' : 'Nueva Nota / Minuta'}
                 </h3>
@@ -577,7 +577,7 @@ export function NotasView() {
                     className={`py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1 cursor-pointer ${
                       formTipo === 'nota'
                         ? 'bg-[#ff5500]/10 border-[#ff5500] text-[#ff5500]'
-                        : 'border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400'
+                        : 'border-line text-slate-600 dark:text-zinc-400'
                     }`}
                   >
                     <FileText className="w-3 h-3" />
@@ -589,7 +589,7 @@ export function NotasView() {
                     className={`py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1 cursor-pointer ${
                       formTipo === 'llamada'
                         ? 'bg-purple-500/10 border-purple-500 text-purple-500'
-                        : 'border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400'
+                        : 'border-line text-slate-600 dark:text-zinc-400'
                     }`}
                   >
                     <Phone className="w-3 h-3" />
@@ -601,7 +601,7 @@ export function NotasView() {
                     className={`py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1 cursor-pointer ${
                       formTipo === 'seguimiento'
                         ? 'bg-emerald-500/10 border-emerald-500 text-emerald-500'
-                        : 'border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400'
+                        : 'border-line text-slate-600 dark:text-zinc-400'
                     }`}
                   >
                     <CheckCircle2 className="w-3 h-3" />
@@ -622,7 +622,7 @@ export function NotasView() {
                       className={`py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer ${
                         formDireccion === 'saliente'
                           ? 'bg-purple-500/15 border-purple-500 text-purple-600 dark:text-purple-300'
-                          : 'border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400'
+                          : 'border-line text-slate-600 dark:text-zinc-400'
                       }`}
                     >
                       <PhoneOutgoing className="w-3 h-3" />
@@ -634,7 +634,7 @@ export function NotasView() {
                       className={`py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer ${
                         formDireccion === 'entrante'
                           ? 'bg-purple-500/15 border-purple-500 text-purple-600 dark:text-purple-300'
-                          : 'border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400'
+                          : 'border-line text-slate-600 dark:text-zinc-400'
                       }`}
                     >
                       <PhoneIncoming className="w-3 h-3" />
@@ -655,7 +655,7 @@ export function NotasView() {
                   value={formTitulo}
                   onChange={e => setFormTitulo(e.target.value)}
                   placeholder="Ej. Resumen de reunión o minuta de acuerdos"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+                  className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
                 />
               </div>
 
@@ -668,7 +668,7 @@ export function NotasView() {
                   <select
                     value={formContactoId}
                     onChange={e => setFormContactoId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+                    className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
                   >
                     <option value="">-- General (Sin contacto) --</option>
                     {allContactos.map(c => (
@@ -686,7 +686,7 @@ export function NotasView() {
                   <select
                     value={formNegocioId}
                     onChange={e => setFormNegocioId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+                    className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
                   >
                     <option value="">-- Sin proyecto --</option>
                     {allProyectosYNegocios.map(p => (
@@ -708,7 +708,7 @@ export function NotasView() {
                   value={formDescripcion}
                   onChange={e => setFormDescripcion(e.target.value)}
                   placeholder="Detalles, apuntes o conclusiones clave..."
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+                  className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
                 />
               </div>
 
@@ -717,14 +717,14 @@ export function NotasView() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 bg-slate-100 dark:bg-[#14161e] rounded-lg cursor-pointer"
+                  className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 bg-raised dark:bg-inset rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#ff5500] hover:bg-[#e64d00] rounded-lg cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg cursor-pointer disabled:opacity-50"
                 >
                   {isSaving ? 'Guardando...' : 'Guardar Nota'}
                 </button>

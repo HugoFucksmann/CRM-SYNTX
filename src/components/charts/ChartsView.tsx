@@ -70,8 +70,8 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#262835] p-2.5 rounded-lg shadow-xl text-xs space-y-1 z-50">
-        <p className="font-bold text-slate-900 dark:text-white text-2xs border-b border-slate-100 dark:border-[#1f1f24] pb-1">
+      <div className="bg-surface dark:bg-page border border-line dark:border-line-strong p-2.5 rounded-lg shadow-xl text-xs space-y-1 z-50">
+        <p className="font-bold text-slate-900 dark:text-white text-2xs border-b border-line/60 dark:border-line pb-1">
           {label || payload[0]?.name}
         </p>
         {payload.map((entry, index) => (
@@ -380,13 +380,13 @@ export function ChartsView() {
     <div className="space-y-4">
       {/* Top Tab Switcher: Métricas vs SLA + Maintenance / Archive */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 p-1 bg-slate-100 dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-xl w-fit">
+        <div className="flex items-center gap-2 p-1 bg-raised dark:bg-surface border border-line rounded-xl w-fit">
           <button
             type="button"
             onClick={() => setActiveTab('metricas')}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'metricas'
-                ? 'bg-white dark:bg-[#18181c] text-[#ff5500] shadow-xs'
+                ? 'bg-surface dark:bg-inset text-[#ff5500] shadow-xs'
                 : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -398,7 +398,7 @@ export function ChartsView() {
             onClick={() => setActiveTab('sla')}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'sla'
-                ? 'bg-[#ff5500] text-white shadow-xs'
+                ? 'bg-accent text-white shadow-xs'
                 : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -433,7 +433,7 @@ export function ChartsView() {
           )}
 
           {/* 1. Header with Compact Control Ribbon & Filters */}
-          <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-2xl p-4 shadow-sm space-y-3">
+          <div className="bg-surface border border-line rounded-2xl p-4 shadow-sm space-y-3">
         <div className="flex flex-wrap items-center justify-end gap-3">
           
 
@@ -445,7 +445,7 @@ export function ChartsView() {
                 id="analytics-contact-filter"
                 value={selectedContactoId}
                 onChange={e => setSelectedContactoId(e.target.value)}
-                className="text-xs bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] rounded-lg px-2.5 py-1.5 text-slate-700 dark:text-zinc-300 font-medium focus:outline-none focus:border-[#ff5500]"
+                className="text-xs bg-inset dark:bg-page border border-line rounded-lg px-2.5 py-1.5 text-slate-700 dark:text-zinc-300 font-medium focus:outline-none focus:border-[#ff5500]"
               >
                 <option value="todos">Todos los Clientes ({activeContactos.length})</option>
                 {activeContactos.map(c => (
@@ -457,13 +457,13 @@ export function ChartsView() {
             </div>
 
             {/* Pipeline Filter */}
-            <div className="flex items-center p-0.5 bg-slate-100 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] rounded-lg text-xs font-semibold">
+            <div className="flex items-center p-0.5 bg-raised dark:bg-page border border-line rounded-lg text-xs font-semibold">
               <button
                 id="pipeline-filter-todos"
                 onClick={() => setPipelineFilter('todos')}
                 className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
                   pipelineFilter === 'todos'
-                    ? 'bg-white dark:bg-[#18181c] text-slate-900 dark:text-white shadow-xs'
+                    ? 'bg-surface dark:bg-inset text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -474,7 +474,7 @@ export function ChartsView() {
                 onClick={() => setPipelineFilter('ventas')}
                 className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
                   pipelineFilter === 'ventas'
-                    ? 'bg-[#ff5500] text-white shadow-xs'
+                    ? 'bg-accent text-white shadow-xs'
                     : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -485,7 +485,7 @@ export function ChartsView() {
                 onClick={() => setPipelineFilter('desarrollo')}
                 className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
                   pipelineFilter === 'desarrollo'
-                    ? 'bg-[#ff5500] text-white shadow-xs'
+                    ? 'bg-accent text-white shadow-xs'
                     : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -494,13 +494,13 @@ export function ChartsView() {
             </div>
 
             {/* Time Period Filter */}
-            <div className="flex items-center p-0.5 bg-slate-100 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] rounded-lg text-xs font-semibold">
+            <div className="flex items-center p-0.5 bg-raised dark:bg-page border border-line rounded-lg text-xs font-semibold">
               <button
                 id="period-filter-7d"
                 onClick={() => setPeriodo('7d')}
                 className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
                   periodo === '7d'
-                    ? 'bg-white dark:bg-[#18181c] text-slate-900 dark:text-white shadow-xs font-bold'
+                    ? 'bg-surface dark:bg-inset text-slate-900 dark:text-white shadow-xs font-bold'
                     : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -511,7 +511,7 @@ export function ChartsView() {
                 onClick={() => setPeriodo('30d')}
                 className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
                   periodo === '30d'
-                    ? 'bg-white dark:bg-[#18181c] text-slate-900 dark:text-white shadow-xs font-bold'
+                    ? 'bg-surface dark:bg-inset text-slate-900 dark:text-white shadow-xs font-bold'
                     : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -522,7 +522,7 @@ export function ChartsView() {
                 onClick={() => setPeriodo('90d')}
                 className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
                   periodo === '90d'
-                    ? 'bg-white dark:bg-[#18181c] text-slate-900 dark:text-white shadow-xs font-bold'
+                    ? 'bg-surface dark:bg-inset text-slate-900 dark:text-white shadow-xs font-bold'
                     : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -533,7 +533,7 @@ export function ChartsView() {
                 onClick={() => setPeriodo('todo')}
                 className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
                   periodo === 'todo'
-                    ? 'bg-white dark:bg-[#18181c] text-slate-900 dark:text-white shadow-xs font-bold'
+                    ? 'bg-surface dark:bg-inset text-slate-900 dark:text-white shadow-xs font-bold'
                     : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -547,9 +547,9 @@ export function ChartsView() {
       {/* 2. Compact High-Signal Metric Cards (6 KPI Grid) */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
         {/* Total Cotizado */}
-        <div className="p-3 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-1 shadow-xs">
+        <div className="p-3 rounded-xl bg-surface border border-line space-y-1 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               Cotizado
             </span>
             <DollarSign className="w-3.5 h-3.5 text-blue-500" />
@@ -563,9 +563,9 @@ export function ChartsView() {
         </div>
 
         {/* Total Aprobado */}
-        <div className="p-3 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-1 shadow-xs">
+        <div className="p-3 rounded-xl bg-surface border border-line space-y-1 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               Aprobado
             </span>
             <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
@@ -579,9 +579,9 @@ export function ChartsView() {
         </div>
 
         {/* Win Rate */}
-        <div className="p-3 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-1 shadow-xs">
+        <div className="p-3 rounded-xl bg-surface border border-line space-y-1 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               Win rate
             </span>
             <Award className="w-3.5 h-3.5 text-[#ff5500]" />
@@ -595,9 +595,9 @@ export function ChartsView() {
         </div>
 
         {/* Proyectos Activos */}
-        <div className="p-3 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-1 shadow-xs">
+        <div className="p-3 rounded-xl bg-surface border border-line space-y-1 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               Proyectos
             </span>
             <Briefcase className="w-3.5 h-3.5 text-purple-500" />
@@ -611,9 +611,9 @@ export function ChartsView() {
         </div>
 
         {/* Tareas y Compromisos */}
-        <div className="p-3 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-1 shadow-xs">
+        <div className="p-3 rounded-xl bg-surface border border-line space-y-1 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               Tareas
             </span>
             <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />
@@ -627,9 +627,9 @@ export function ChartsView() {
         </div>
 
         {/* Comunicaciones Totales */}
-        <div className="p-3 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-1 shadow-xs">
+        <div className="p-3 rounded-xl bg-surface border border-line space-y-1 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               Mensajes
             </span>
             <MessageCircle className="w-3.5 h-3.5 text-cyan-500" />
@@ -646,7 +646,7 @@ export function ChartsView() {
       {/* 3. Modular Bento Grid: Compact, High-Density 2 & 3 Column Charts */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {/* Widget 1: Embudo de Conversión de Ventas */}
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-2.5 shadow-xs flex flex-col justify-between">
+        <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <BarChart3 className="w-3.5 h-3.5 text-[#ff5500]" />
@@ -654,7 +654,7 @@ export function ChartsView() {
                 Embudo Comercial
               </h3>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               {ventasFunnelFiltered.length} oportunidades
             </span>
           </div>
@@ -665,7 +665,7 @@ export function ChartsView() {
                 <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" horizontal={false} />
                 <XAxis type="number" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
                 <YAxis dataKey="name" type="category" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} width={75} tickLine={false} />
-                <Tooltip content={<CustomTooltip />} />
+                <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
                 <Bar dataKey="count" radius={[0, 4, 4, 0]}>
                   {funnelData.map((entry, index) => (
                     <Cell key={`funnel-${index}`} fill={entry.color} />
@@ -675,14 +675,14 @@ export function ChartsView() {
             </ResponsiveContainer>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-[#1f1f24] text-2xs text-slate-500 dark:text-zinc-400">
+          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-2xs text-slate-500 dark:text-zinc-400">
             <span>Conversión Cierre:</span>
             <span className="font-bold text-emerald-600 dark:text-emerald-400">{winRate}%</span>
           </div>
         </div>
 
         {/* Widget 2: Estado y Distribución de Cotizaciones */}
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-2.5 shadow-xs flex flex-col justify-between">
+        <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <DollarSign className="w-3.5 h-3.5 text-blue-500" />
@@ -690,14 +690,14 @@ export function ChartsView() {
                 Estado Cotizaciones
               </h3>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               {filteredDocumentos.length} emitidas
             </span>
           </div>
 
           <div className="h-44 w-full flex items-center justify-center">
             {quotationStatusData.length === 0 ? (
-              <div className="text-xs text-slate-400 dark:text-zinc-500 py-6 ">Sin cotizaciones en período</div>
+              <div className="text-xs text-slate-400 dark:text-muted py-4 ">Sin cotizaciones en período</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -714,7 +714,7 @@ export function ChartsView() {
                       <Cell key={`quota-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip content={<CustomTooltip />} />
+                  <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
                   <Legend
                     verticalAlign="bottom"
                     height={26}
@@ -727,14 +727,14 @@ export function ChartsView() {
             )}
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-[#1f1f24] text-2xs text-slate-500 dark:text-zinc-400">
+          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-2xs text-slate-500 dark:text-zinc-400">
             <span>En Negociación:</span>
             <span className="font-bold text-blue-600 dark:text-blue-400">{totalEnNegociacionText}</span>
           </div>
         </div>
 
         {/* Widget 3: Fuentes de Captación (Lead Source) */}
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-2.5 shadow-xs flex flex-col justify-between">
+        <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 text-emerald-500" />
@@ -742,14 +742,14 @@ export function ChartsView() {
                 Fuentes de Clientes
               </h3>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               {activeContactos.length} contactos
             </span>
           </div>
 
           <div className="h-44 w-full flex items-center justify-center">
             {leadSourceData.length === 0 ? (
-              <div className="text-xs text-slate-400 dark:text-zinc-500 py-6 ">Sin datos de fuente</div>
+              <div className="text-xs text-slate-400 dark:text-muted py-4 ">Sin datos de fuente</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -766,7 +766,7 @@ export function ChartsView() {
                       <Cell key={`src-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip content={<CustomTooltip />} />
+                  <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
                   <Legend
                     verticalAlign="bottom"
                     height={26}
@@ -779,14 +779,14 @@ export function ChartsView() {
             )}
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-[#1f1f24] text-2xs text-slate-500 dark:text-zinc-400">
+          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-2xs text-slate-500 dark:text-zinc-400">
             <span>Principal canal:</span>
             <span className="font-bold text-[#ff5500] truncate max-w-[140px]">{leadSourceData[0]?.name || 'N/A'}</span>
           </div>
         </div>
 
         {/* Widget 4: Pipeline de Desarrollo & Proyectos */}
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-2.5 shadow-xs flex flex-col justify-between">
+        <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-cyan-500" />
@@ -794,7 +794,7 @@ export function ChartsView() {
                 Fases de Desarrollo
               </h3>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               {filteredNegocios.filter(n => n.pipeline === 'desarrollo').length} proyectos
             </span>
           </div>
@@ -813,7 +813,7 @@ export function ChartsView() {
                   textAnchor="end"
                 />
                 <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
-                <Tooltip content={<CustomTooltip />} />
+                <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
                 <Bar dataKey="count" radius={[3, 3, 0, 0]}>
                   {devData.map((entry, index) => (
                     <Cell key={`dev-${index}`} fill={entry.color} />
@@ -823,7 +823,7 @@ export function ChartsView() {
             </ResponsiveContainer>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-[#1f1f24] text-2xs text-slate-500 dark:text-zinc-400">
+          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-2xs text-slate-500 dark:text-zinc-400">
             <span>En ejecución activa:</span>
             <span className="font-bold text-cyan-600 dark:text-cyan-400">
               {filteredNegocios.filter(n => n.pipeline === 'desarrollo' && n.etapa !== 'finalizado').length}
@@ -832,7 +832,7 @@ export function ChartsView() {
         </div>
 
         {/* Widget 5: Canales de Comunicación (Inbound vs Outbound) */}
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-2.5 shadow-xs flex flex-col justify-between">
+        <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <MessageCircle className="w-3.5 h-3.5 text-emerald-500" />
@@ -840,7 +840,7 @@ export function ChartsView() {
                 Canales & Dirección
               </h3>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               {filteredMensajes.length} mensajes
             </span>
           </div>
@@ -851,7 +851,7 @@ export function ChartsView() {
                 <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
                 <XAxis dataKey="channel" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} tickLine={false} />
                 <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
-                <Tooltip content={<CustomTooltip />} />
+                <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
                 <Legend
                   verticalAlign="top"
                   height={22}
@@ -865,7 +865,7 @@ export function ChartsView() {
             </ResponsiveContainer>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-[#1f1f24] text-2xs text-slate-500 dark:text-zinc-400">
+          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-2xs text-slate-500 dark:text-zinc-400">
             <span>Volumen Total Registrado:</span>
             <span className="font-bold text-[#ff5500]">
               {channelData[0]?.total || 0} Emails / {channelData[1]?.total || 0} Llamadas
@@ -874,7 +874,7 @@ export function ChartsView() {
         </div>
 
         {/* Widget 6: Tareas por Prioridad & Salud Operativa */}
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-2.5 shadow-xs flex flex-col justify-between">
+        <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />
@@ -882,7 +882,7 @@ export function ChartsView() {
                 Resolución de Tareas
               </h3>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               {activeTasks.length} tareas
             </span>
           </div>
@@ -893,7 +893,7 @@ export function ChartsView() {
                 <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
                 <XAxis dataKey="name" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} tickLine={false} />
                 <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
-                <Tooltip content={<CustomTooltip />} />
+                <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
                 <Legend
                   verticalAlign="top"
                   height={22}
@@ -907,7 +907,7 @@ export function ChartsView() {
             </ResponsiveContainer>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-[#1f1f24] text-2xs ">
+          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-2xs ">
             <span className="text-slate-500 dark:text-zinc-400">Tareas Vencidas:</span>
             <span className={`font-bold ${tareasVencidas > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
               {tareasVencidas} {tareasVencidas > 0 ? 'requieren atención' : 'al día'}

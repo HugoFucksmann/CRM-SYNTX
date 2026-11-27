@@ -255,11 +255,11 @@ function StageGateModalContent({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-200">
       <div
-        className="bg-white dark:bg-[#0e1017] border border-slate-200 dark:border-[#1f1f24] rounded-xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-surface border border-line rounded-xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-[#1f1f24] flex items-center justify-between bg-slate-50 dark:bg-[#121520]">
+        <div className="px-4 py-4 border-b border-line flex items-center justify-between bg-inset">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-[#ff5500]/15 border border-[#ff5500]/30 flex items-center justify-center text-[#ff5500]">
               <ShieldCheck className="w-5 h-5" />
@@ -270,7 +270,7 @@ function StageGateModalContent({
                   Validación Stage-Gate
                 </h3>
                 {isTransitionToDev ? (
-                  <span className="text-2xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/30">
+ <span className="text-2xs px-2 py-0.5 rounded-full text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/30">
                     🚀 Creación de Proyecto de Desarrollo
                   </span>
                 ) : (
@@ -289,23 +289,23 @@ function StageGateModalContent({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover/70 dark:hover:bg-white/5 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Transition Summary Bar */}
-        <div className="px-5 py-2.5 bg-slate-100 dark:bg-[#0a0b0e] border-b border-slate-200 dark:border-[#1f1f24] flex items-center justify-between text-xs ">
+        <div className="px-4 py-2.5 bg-raised dark:bg-page border-b border-line flex items-center justify-between text-xs ">
           <div className="flex items-center gap-2">
-            <span className="text-slate-500 dark:text-zinc-500">Etapa actual:</span>
-            <span className="px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-semibold">
+            <span className="text-slate-500 dark:text-muted">Etapa actual:</span>
+            <span className="px-2 py-0.5 rounded bg-surface-hover dark:bg-inset text-slate-700 dark:text-zinc-300 font-semibold">
               {sourceConfig.label}
             </span>
           </div>
           <ArrowRight className="w-4 h-4 text-[#ff5500]" />
           <div className="flex items-center gap-2">
-            <span className="text-slate-500 dark:text-zinc-500">Nueva etapa:</span>
+            <span className="text-slate-500 dark:text-muted">Nueva etapa:</span>
             <span
               className="px-2 py-0.5 rounded font-bold border"
               style={{
@@ -320,10 +320,10 @@ function StageGateModalContent({
         </div>
 
         {/* Scrollable Form Content */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1">
+        <form onSubmit={handleSubmit} className="p-4 space-y-4 overflow-y-auto custom-scrollbar flex-1">
           {/* Transition to Dev Info Banner */}
           {isTransitionToDev && (
-            <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs space-y-1.5">
+            <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs space-y-1.5">
               <div className="flex items-center gap-2 font-bold text-emerald-700 dark:text-emerald-400">
                 <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Condición de Inicio: Todo Proyecto requiere Presupuesto Aprobado</span>
@@ -350,7 +350,7 @@ function StageGateModalContent({
           )}
 
           {/* Project Name (Especially when transitioning to development) */}
-          <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#141620] border border-slate-200 dark:border-[#1f1f24] space-y-2">
+          <div className="space-y-2 not-first:border-t not-first:border-line/60 not-first:pt-4">
             <label className="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5">
               <Briefcase className="w-3.5 h-3.5 text-[#ff5500]" />
               <span>{isTransitionToDev ? 'Nombre Oficial del Proyecto de Desarrollo' : 'Nombre de la Oportunidad / Proyecto'}</span>
@@ -361,7 +361,7 @@ function StageGateModalContent({
               value={nombreProyectoNuevo}
               onChange={e => setNombreProyectoNuevo(e.target.value)}
               placeholder="Ej. Rediseño App Móvil & Webhook API"
-              className="w-full bg-white dark:bg-[#0a0c10] border border-slate-300 dark:border-[#26262c] text-xs text-slate-900 dark:text-white rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#ff5500] font-sans font-medium"
+              className="w-full bg-surface dark:bg-page border border-line-strong text-xs text-slate-900 dark:text-white rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#ff5500] font-sans font-medium"
             />
             {isTransitionToDev && (
               <p className="text-2xs text-slate-500 dark:text-zinc-400">
@@ -371,7 +371,7 @@ function StageGateModalContent({
           </div>
 
           {/* 1. Stage-Gate: Contact validation */}
-          <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#141620] border border-slate-200 dark:border-[#1f1f24] space-y-2.5">
+          <div className="space-y-2.5 not-first:border-t not-first:border-line/60 not-first:pt-4">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-[#ff5500]" />
@@ -392,8 +392,8 @@ function StageGateModalContent({
             <select
               value={selectedContactoId}
               onChange={e => setSelectedContactoId(e.target.value)}
-              className={`w-full bg-white dark:bg-[#0a0c10] border text-xs text-slate-900 dark:text-white rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#ff5500] font-sans ${
-                hasMissingContact ? 'border-rose-500/60 ring-1 ring-rose-500/30' : 'border-slate-300 dark:border-[#26262c]'
+              className={`w-full bg-surface dark:bg-page border text-xs text-slate-900 dark:text-white rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#ff5500] font-sans ${
+                hasMissingContact ? 'border-rose-500/60 ring-1 ring-rose-500/30' : 'border-line-strong'
               }`}
             >
               <option value="">-- Seleccionar Contacto --</option>
@@ -412,7 +412,7 @@ function StageGateModalContent({
 
           {/* 2. Stage-Gate: Budget / Financial validation & Presupuestos Link */}
           {requiresPresupuesto && (
-            <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#141620] border border-slate-200 dark:border-[#1f1f24] space-y-3">
+            <div className="space-y-3 not-first:border-t not-first:border-line/60 not-first:pt-4">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5">
                   <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -432,7 +432,7 @@ function StageGateModalContent({
 
               {/* Document selector if contact has pre-existing budgets */}
               {availablePresupuestos.length > 0 && (
-                <div className="p-2.5 rounded bg-white dark:bg-[#0a0c10] border border-slate-200 dark:border-[#1f1f24] space-y-1.5">
+                <div className="p-2.5 rounded bg-surface dark:bg-page border border-line space-y-1.5">
                   <div className="flex items-center gap-1.5 text-2xs text-slate-600 dark:text-zinc-400 ">
                     <FileText className="w-3 h-3 text-[#ff5500]" />
                     <span>Vincular Documento de Cotización existente:</span>
@@ -440,7 +440,7 @@ function StageGateModalContent({
                   <select
                     value={selectedDocId}
                     onChange={e => handleSelectBudgetDoc(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#12141c] border border-slate-300 dark:border-[#26262c] text-xs text-slate-900 dark:text-white rounded px-2.5 py-1.5 focus:outline-hidden focus:border-[#ff5500]"
+                    className="w-full bg-inset dark:bg-surface border border-line-strong text-xs text-slate-900 dark:text-white rounded px-2.5 py-1.5 focus:outline-hidden focus:border-[#ff5500]"
                   >
                     <option value="">-- Ingresar monto manual / Crear nuevo presupuesto --</option>
                     {availablePresupuestos.map(d => (
@@ -461,8 +461,8 @@ function StageGateModalContent({
                     placeholder="Monto acordado (ej. 4500)"
                     value={valorEstimado}
                     onChange={e => setValorEstimado(e.target.value)}
-                    className={`w-full bg-white dark:bg-[#0a0c10] border text-xs text-slate-900 dark:text-white rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#ff5500]  ${
-                      hasMissingPresupuesto ? 'border-rose-500/60 ring-1 ring-rose-500/30' : 'border-slate-300 dark:border-[#26262c]'
+                    className={`w-full bg-surface dark:bg-page border text-xs text-slate-900 dark:text-white rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#ff5500]  ${
+                      hasMissingPresupuesto ? 'border-rose-500/60 ring-1 ring-rose-500/30' : 'border-line-strong'
                     }`}
                   />
                 </div>
@@ -471,7 +471,7 @@ function StageGateModalContent({
                   <select
                     value={moneda}
                     onChange={e => setMoneda(e.target.value as 'USD' | 'EUR' | 'ARS')}
-                    className="w-full bg-white dark:bg-[#0a0c10] border border-slate-300 dark:border-[#26262c] text-xs text-slate-900 dark:text-white rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#ff5500] "
+                    className="w-full bg-surface dark:bg-page border border-line-strong text-xs text-slate-900 dark:text-white rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#ff5500] "
                   >
                     <option value="USD">USD ($)</option>
                     <option value="EUR">EUR (€)</option>
@@ -491,7 +491,7 @@ function StageGateModalContent({
                     type="checkbox"
                     checked={crearDocumentoPresupuesto}
                     onChange={e => setCrearDocumentoPresupuesto(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-[#2a2e3d] text-[#ff5500] focus:ring-[#ff5500]"
+                    className="rounded border-line-strong text-[#ff5500] focus:ring-[#ff5500]"
                   />
                   <span>Generar documento borrador de presupuesto automáticamente</span>
                 </label>
@@ -501,7 +501,7 @@ function StageGateModalContent({
 
           {/* 3. Stage-Gate: Start date (Ganado / Inicio Proyecto) */}
           {requiresStartDate && (
-            <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#141620] border border-slate-200 dark:border-[#1f1f24] space-y-2.5">
+            <div className="space-y-2.5 not-first:border-t not-first:border-line/60 not-first:pt-4">
               <label className="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Fecha Estimada de Inicio de Desarrollo (Sprint 1)</span>
@@ -511,8 +511,8 @@ function StageGateModalContent({
                 type="date"
                 value={fechaInicio}
                 onChange={e => setFechaInicio(e.target.value)}
-                className={`w-full bg-white dark:bg-[#0a0c10] border text-xs text-slate-900 dark:text-white rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#ff5500]  ${
-                  hasMissingStartDate ? 'border-rose-500/60 ring-1 ring-rose-500/30' : 'border-slate-300 dark:border-[#26262c]'
+                className={`w-full bg-surface dark:bg-page border text-xs text-slate-900 dark:text-white rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#ff5500]  ${
+                  hasMissingStartDate ? 'border-rose-500/60 ring-1 ring-rose-500/30' : 'border-line-strong'
                 }`}
               />
             </div>
@@ -520,7 +520,7 @@ function StageGateModalContent({
 
           {/* 4. Stage-Gate: Motivo de pérdida (Perdido) */}
           {requiresReason && (
-            <div className="p-3.5 rounded-lg bg-rose-50/50 dark:bg-[#141620] border border-rose-200 dark:border-rose-900/40 space-y-2.5">
+            <div className="p-3 rounded-lg bg-rose-50/50 dark:bg-inset border border-rose-200 dark:border-rose-900/40 space-y-2.5">
               <label className="text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
                 <XCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                 <span>Motivo de Cierre / Pérdida</span>
@@ -530,7 +530,7 @@ function StageGateModalContent({
               <select
                 value={motivoPreset}
                 onChange={e => setMotivoPreset(e.target.value)}
-                className="w-full bg-white dark:bg-[#0a0c10] border border-slate-300 dark:border-[#26262c] text-xs text-slate-900 dark:text-white rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full bg-surface dark:bg-page border border-line-strong text-xs text-slate-900 dark:text-white rounded-lg px-3 py-2 focus:outline-hidden focus:border-[#ff5500]"
               >
                 <option value="">-- Seleccionar motivo estándar --</option>
                 {MOTIVOS_PERDIDA_PRESET.map(m => (
@@ -545,8 +545,8 @@ function StageGateModalContent({
                 placeholder="Detalle adicional o notas de la pérdida..."
                 value={motivoPerdida}
                 onChange={e => setMotivoPerdida(e.target.value)}
-                className={`w-full bg-white dark:bg-[#0a0c10] border text-xs text-slate-900 dark:text-white rounded-lg p-2.5 focus:outline-hidden focus:border-[#ff5500] ${
-                  hasMissingReason ? 'border-rose-500/60 ring-1 ring-rose-500/30' : 'border-slate-300 dark:border-[#26262c]'
+                className={`w-full bg-surface dark:bg-page border text-xs text-slate-900 dark:text-white rounded-lg p-2.5 focus:outline-hidden focus:border-[#ff5500] ${
+                  hasMissingReason ? 'border-rose-500/60 ring-1 ring-rose-500/30' : 'border-line-strong'
                 }`}
               />
             </div>
@@ -554,7 +554,7 @@ function StageGateModalContent({
 
           {/* 5. Automated Email Previsualization & Confirmation */}
           {hasEmailTemplate ? (
-            <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#141620] border border-slate-200 dark:border-[#1f1f24] space-y-3">
+            <div className="space-y-3 not-first:border-t not-first:border-line/60 not-first:pt-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Mail className="w-4 h-4 text-[#ff5500]" />
@@ -574,18 +574,18 @@ function StageGateModalContent({
                     />
                     <div
                       className={`w-8 h-4 rounded-full transition-colors relative flex items-center p-0.5 ${
-                        sendEmail ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-zinc-700'
+                        sendEmail ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-raised'
                       }`}
                     >
                       <div
-                        className={`w-3 h-3 rounded-full bg-white transition-transform ${
+                        className={`w-3 h-3 rounded-full bg-surface transition-transform ${
                           sendEmail ? 'translate-x-4' : 'translate-x-0'
                         }`}
                       />
                     </div>
                   </label>
                 ) : (
-                  <span className="text-2xs text-slate-500 dark:text-zinc-500">
+                  <span className="text-2xs text-slate-500 dark:text-muted">
                     (Contacto sin email registrado)
                   </span>
                 )}
@@ -593,8 +593,8 @@ function StageGateModalContent({
 
               {sendEmail && activeContact?.email && (
                 <div className="space-y-2 pt-1">
-                  <div className="p-2.5 rounded-lg bg-white dark:bg-[#0a0c10] border border-slate-200 dark:border-[#1f1f24] space-y-2">
-                    <div className="flex items-center justify-between text-2xs text-slate-500 dark:text-zinc-400 pb-1 border-b border-slate-200 dark:border-[#1f1f24]">
+                  <div className="p-2.5 rounded-lg bg-surface dark:bg-page border border-line space-y-2">
+                    <div className="flex items-center justify-between text-2xs text-slate-500 dark:text-zinc-400 pb-1 border-b border-line">
                       <span>Destinatario: <strong className="text-slate-900 dark:text-white">{activeContact.nombre}</strong> &lt;{activeContact.email}&gt;</span>
                       <button
                         type="button"
@@ -609,28 +609,28 @@ function StageGateModalContent({
                     {isEditingEmail ? (
                       <div className="space-y-2">
                         <div>
-                          <label className="text-2xs text-slate-500 dark:text-zinc-500">Asunto</label>
+                          <label className="text-2xs text-slate-500 dark:text-muted">Asunto</label>
                           <input
                             type="text"
                             value={emailSubject}
                             onChange={e => setEmailSubject(e.target.value)}
-                            className="w-full bg-slate-50 dark:bg-[#12141c] border border-slate-300 dark:border-[#26262c] text-xs text-slate-900 dark:text-white rounded px-2 py-1.5 mt-0.5 focus:outline-hidden focus:border-[#ff5500]"
+                            className="w-full bg-inset dark:bg-surface border border-line-strong text-xs text-slate-900 dark:text-white rounded px-2 py-1.5 mt-0.5 focus:outline-hidden focus:border-[#ff5500]"
                           />
                         </div>
                         <div>
-                          <label className="text-2xs text-slate-500 dark:text-zinc-500">Cuerpo del Mensaje</label>
+                          <label className="text-2xs text-slate-500 dark:text-muted">Cuerpo del Mensaje</label>
                           <textarea
                             rows={4}
                             value={emailBody}
                             onChange={e => setEmailBody(e.target.value)}
-                            className="w-full bg-slate-50 dark:bg-[#12141c] border border-slate-300 dark:border-[#26262c] text-xs text-slate-900 dark:text-white rounded p-2 mt-0.5 focus:outline-hidden focus:border-[#ff5500] font-sans"
+                            className="w-full bg-inset dark:bg-surface border border-line-strong text-xs text-slate-900 dark:text-white rounded p-2 mt-0.5 focus:outline-hidden focus:border-[#ff5500] font-sans"
                           />
                         </div>
                       </div>
                     ) : (
                       <div className="text-xs space-y-1.5">
                         <p className="font-bold text-slate-900 dark:text-white">{emailSubject}</p>
-                        <p className="text-slate-600 dark:text-zinc-400 whitespace-pre-line text-2xs bg-slate-50 dark:bg-[#12141c] p-2 rounded border border-slate-200 dark:border-[#1f1f24]">
+                        <p className="text-slate-600 dark:text-zinc-400 whitespace-pre-line text-2xs bg-inset dark:bg-surface p-2 rounded border border-line">
                           {emailBody}
                         </p>
                       </div>
@@ -640,22 +640,22 @@ function StageGateModalContent({
               )}
             </div>
           ) : (
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#11131b] border border-slate-200 dark:border-[#1a1d28] flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">
+            <div className="p-3 rounded-lg bg-inset dark:bg-surface border border-line flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">
               <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500" />
+                <Mail className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
                 <span className="text-2xs">Notificación por email no configurada para esta etapa (transición interna silenciosa).</span>
               </div>
-              <span className="text-2xs text-slate-400 dark:text-zinc-500">Silencioso</span>
+              <span className="text-2xs text-slate-400 dark:text-muted">Silencioso</span>
             </div>
           )}
         </form>
 
         {/* Footer Buttons */}
-        <div className="px-5 py-3.5 border-t border-slate-200 dark:border-[#1f1f24] bg-slate-50 dark:bg-[#121520] flex items-center justify-between">
+        <div className="px-4 py-3.5 border-t border-line bg-inset flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-slate-300 dark:border-[#26262c] text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg border border-line-strong text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover/60 dark:hover:bg-white/5 transition-colors cursor-pointer"
           >
             Cancelar
           </button>
@@ -664,7 +664,7 @@ function StageGateModalContent({
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting || localSubmitting}
-            className="px-5 py-2 rounded-lg bg-[#ff5500] hover:bg-[#e04b00] text-white text-xs font-bold transition-all shadow-md shadow-[#ff5500]/20 flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-all shadow-md shadow-[#ff5500]/20 flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {isSubmitting || localSubmitting ? (
               <span>Validando y Guardando...</span>

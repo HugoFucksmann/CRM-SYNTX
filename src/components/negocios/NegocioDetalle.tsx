@@ -277,11 +277,11 @@ export function NegocioDetalle() {
 
   if (error || !negocio) {
     return (
-      <div className="p-8 text-center bg-white dark:bg-[#111114] rounded-xl border border-slate-200 dark:border-[#1f1f24] shadow-sm">
+      <div className="p-4 text-center bg-surface rounded-xl border border-line shadow-sm">
         <p className="text-sm text-rose-500 dark:text-rose-400 mb-4 ">No se pudo encontrar el proyecto solicitado.</p>
         <Link
           to="/pipeline-ventas"
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] rounded-lg hover:border-[#ff5500] transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-raised dark:bg-inset border border-line dark:border-line-strong rounded-lg hover:border-[#ff5500] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Volver al Pipeline</span>
@@ -351,7 +351,7 @@ export function NegocioDetalle() {
         onRequestStageChange={handleRequestStageChange}
       />
 
-      <div className="flex items-center gap-1 border-b border-slate-200 dark:border-[#1f1f24] pb-px overflow-x-auto">
+      <div className="flex items-center gap-1 border-b border-line pb-px overflow-x-auto">
         {(
           [
             { key: 'general', label: 'Visión General', icon: Layers },
@@ -369,7 +369,7 @@ export function NegocioDetalle() {
               onClick={() => setActiveTab(tab.key)}
               className={`px-3 sm:px-4 py-2 text-xs font-semibold border-b-2 flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap cursor-pointer ${
                 active
-                  ? 'border-[#ff5500] text-[#ff5500] dark:text-white bg-slate-100 dark:bg-[#111114]/60'
+                  ? 'border-[#ff5500] text-[#ff5500] dark:text-white bg-raised dark:bg-surface/60'
                   : 'border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
               }`}
             >

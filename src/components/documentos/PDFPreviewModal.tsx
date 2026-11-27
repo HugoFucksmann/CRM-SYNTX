@@ -89,10 +89,10 @@ function PDFPreviewModalContent({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 dark:bg-black/85 backdrop-blur-xs">
       <div
         id="pdf-preview-modal-dialog"
-        className="w-full max-w-3xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#222227] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+        className="w-full max-w-3xl bg-surface border border-line rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
       >
         {/* Top bar */}
-        <div className="p-4 border-b border-slate-200 dark:border-[#222227] flex items-center justify-between bg-slate-50 dark:bg-[#0b0b0d]">
+        <div className="p-4 border-b border-line flex items-center justify-between bg-inset dark:bg-page">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-[#ff5500]/15 flex items-center justify-center border border-[#ff5500]/30 text-[#ff5500]">
               <FileText className="w-4 h-4" />
@@ -100,7 +100,7 @@ function PDFPreviewModalContent({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">{documento.titulo}</h2>
-                <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#1c1f2b] text-2xs text-[#ff5500] font-bold border border-slate-200 dark:border-[#2a2e3f]">
+                <span className="px-2 py-0.5 rounded bg-raised text-2xs text-[#ff5500] font-bold border border-line dark:border-line-strong">
                   {documento.numero_documento}
                 </span>
               </div>
@@ -131,7 +131,7 @@ function PDFPreviewModalContent({
             )}
             <button
               onClick={handlePrint}
-              className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 dark:bg-[#18181c] dark:hover:bg-surface-hover text-slate-700 hover:text-slate-900 dark:text-zinc-200 dark:hover:text-white border border-slate-200 dark:border-[#26262c] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-surface hover:bg-raised dark:bg-inset dark:hover:bg-surface-hover text-slate-700 hover:text-slate-900 dark:text-zinc-200 dark:hover:text-white border border-line dark:border-line-strong text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Imprimir</span>
@@ -139,14 +139,14 @@ function PDFPreviewModalContent({
             <button
               onClick={() => void handleDownload()}
               disabled={isDownloading}
-              className="px-3.5 py-1.5 rounded-lg bg-[#ff5500] hover:bg-[#e64d00] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{isDownloading ? 'Generando...' : 'Descargar PDF'}</span>
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-white rounded-lg hover:bg-slate-200 dark:hover:bg-zinc-800 transition-colors ml-1 cursor-pointer"
+              className="p-1.5 text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-white rounded-lg hover:bg-surface-hover dark:hover:bg-inset transition-colors ml-1 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -161,8 +161,8 @@ function PDFPreviewModalContent({
         )}
 
         {/* PDF Document Preview Canvas / Sheet */}
-        <div className="flex-1 overflow-y-auto p-6 bg-slate-100 dark:bg-[#0b0b0d] flex justify-center">
-          <div className="w-full max-w-2xl bg-white text-zinc-900 rounded-lg shadow-2xl p-8 border border-zinc-200 font-sans space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 bg-raised dark:bg-page flex justify-center">
+          <div className="w-full max-w-2xl bg-surface text-zinc-900 rounded-lg shadow-2xl p-4 border border-zinc-200 font-sans space-y-4">
             {/* Header */}
             <div className="flex justify-between items-start border-b border-zinc-200 pb-5">
               <div>
@@ -253,7 +253,7 @@ function PDFPreviewModalContent({
                   </thead>
                   <tbody className="divide-y divide-zinc-200 text-zinc-800">
                     {documento.items.map((it: DocumentoItem, idx: number) => (
-                      <tr key={it.id || idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-zinc-50/70'}>
+                      <tr key={it.id || idx} className={idx % 2 === 0 ? 'bg-surface' : 'bg-zinc-50/70'}>
                         <td className="py-2.5 px-3 text-zinc-400">{idx + 1}</td>
                         <td className="py-2.5 px-3 font-medium">{it.descripcion}</td>
                         <td className="py-2.5 px-3 text-right ">{it.cantidad}</td>
@@ -369,7 +369,7 @@ function PDFPreviewModalContent({
             )}
 
             {/* Signature row */}
-            <div className="pt-8 grid grid-cols-2 gap-8 text-center text-xs text-zinc-400">
+            <div className="pt-8 grid grid-cols-2 gap-6 text-center text-xs text-zinc-400">
               <div className="border-t border-zinc-300 pt-2">
                 <span className="font-bold text-zinc-700 block">SYNTX Software Solutions</span>
                 <span className="text-2xs">Emisión y Validación Técnica</span>

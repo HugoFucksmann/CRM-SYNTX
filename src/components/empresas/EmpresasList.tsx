@@ -297,7 +297,7 @@ export function EmpresasList() {
   const isFiltered = searchTerm || selectedSector !== 'todos' || selectedStatus !== 'todos';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header & Primary Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -311,7 +311,7 @@ export function EmpresasList() {
           <button
             onClick={handleExportCSV}
             title="Exportar listado a CSV"
-            className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-[#18181c] hover:bg-slate-200 dark:hover:bg-surface-hover text-slate-700 dark:text-zinc-300 font-semibold text-xs rounded-xl border border-slate-200 dark:border-[#222533] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 bg-raised dark:bg-inset hover:bg-surface-hover text-slate-700 dark:text-zinc-300 font-semibold text-xs rounded-xl border border-line dark:border-line-strong transition-colors cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span className="hidden sm:inline">Exportar CSV</span>
@@ -321,7 +321,7 @@ export function EmpresasList() {
             onClick={handleCreate}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Crear nueva empresa'}
-            className="flex items-center gap-2 px-4 py-2 bg-[#ff5500] hover:bg-[#e64d00] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs tracking-tight rounded-xl shadow-xs transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs tracking-tight rounded-xl shadow-xs transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Nueva Empresa</span>
@@ -331,7 +331,7 @@ export function EmpresasList() {
 
       {/* Corporate KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 rounded-xl bg-white dark:bg-[#0e1015] border border-slate-200 dark:border-[#1f1f24] shadow-xs">
+        <div className="p-4 rounded-xl bg-surface border border-line shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">Total Empresas</span>
             <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-500">
@@ -342,7 +342,7 @@ export function EmpresasList() {
           <span className="text-2xs text-slate-400">Cuentas registradas</span>
         </div>
 
-        <div className="p-4 rounded-xl bg-white dark:bg-[#0e1015] border border-slate-200 dark:border-[#1f1f24] shadow-xs">
+        <div className="p-4 rounded-xl bg-surface border border-line shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">Pipeline Comercial</span>
             <div className="p-1.5 rounded-lg bg-[#ff5500]/10 text-[#ff5500]">
@@ -353,7 +353,7 @@ export function EmpresasList() {
           <span className="text-2xs text-slate-400">En oportunidades abiertas</span>
         </div>
 
-        <div className="p-4 rounded-xl bg-white dark:bg-[#0e1015] border border-slate-200 dark:border-[#1f1f24] shadow-xs">
+        <div className="p-4 rounded-xl bg-surface border border-line shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">Facturación Ganada</span>
             <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500">
@@ -364,7 +364,7 @@ export function EmpresasList() {
           <span className="text-2xs text-slate-400">En tratos cerrados</span>
         </div>
 
-        <div className="p-4 rounded-xl bg-white dark:bg-[#0e1015] border border-slate-200 dark:border-[#1f1f24] shadow-xs">
+        <div className="p-4 rounded-xl bg-surface border border-line shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">Proyectos Técnicos</span>
             <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-500">
@@ -377,7 +377,7 @@ export function EmpresasList() {
       </div>
 
       {/* Filter and View Control Bar */}
-      <div className="bg-white dark:bg-[#0e1015] p-3.5 rounded-2xl border border-slate-200 dark:border-[#1f1f24] shadow-xs space-y-3">
+      <div className="bg-surface p-3 rounded-2xl border border-line shadow-xs space-y-3">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           {/* Search Input */}
           <div className="relative flex-1">
@@ -387,7 +387,7 @@ export function EmpresasList() {
               placeholder="Buscar por nombre, industria, dominio o teléfono..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+              className="w-full pl-9 pr-4 py-2 text-xs bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
             />
           </div>
 
@@ -397,7 +397,7 @@ export function EmpresasList() {
             <select
               value={selectedSector}
               onChange={e => setSelectedSector(e.target.value)}
-              className="px-3 py-2 text-xs bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] rounded-xl text-slate-700 dark:text-zinc-300 focus:outline-none focus:border-[#ff5500]"
+              className="px-3 py-2 text-xs bg-inset border border-line dark:border-line-strong rounded-xl text-slate-700 dark:text-zinc-300 focus:outline-none focus:border-[#ff5500]"
             >
               <option value="todos">Todas las Industrias</option>
               {uniqueSectors.map(sec => (
@@ -411,7 +411,7 @@ export function EmpresasList() {
             <select
               value={selectedStatus}
               onChange={e => setSelectedStatus(e.target.value)}
-              className="px-3 py-2 text-xs bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] rounded-xl text-slate-700 dark:text-zinc-300 focus:outline-none focus:border-[#ff5500]"
+              className="px-3 py-2 text-xs bg-inset border border-line dark:border-line-strong rounded-xl text-slate-700 dark:text-zinc-300 focus:outline-none focus:border-[#ff5500]"
             >
               <option value="todos">Estado Comercial</option>
               <option value="con_pipeline">Con Pipeline Abierto</option>
@@ -421,7 +421,7 @@ export function EmpresasList() {
             </select>
 
             {/* Sort Order */}
-            <div className="flex items-center gap-1 bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] rounded-xl px-2 py-1">
+            <div className="flex items-center gap-1 bg-inset border border-line dark:border-line-strong rounded-xl px-2 py-1">
               <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
               <select
                 value={sortOrder}
@@ -437,12 +437,12 @@ export function EmpresasList() {
             </div>
 
             {/* View Mode Toggle */}
-            <div className="flex items-center bg-slate-100 dark:bg-[#18181c] p-0.5 rounded-xl border border-slate-200 dark:border-[#2e2e35]">
+            <div className="flex items-center bg-raised dark:bg-inset p-0.5 rounded-xl border border-line dark:border-line-strong">
               <button
                 onClick={() => setViewMode('grid')}
                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                   viewMode === 'grid'
-                    ? 'bg-white dark:bg-[#202330] text-[#ff5500] shadow-xs'
+                    ? 'bg-surface dark:bg-raised text-[#ff5500] shadow-xs'
                     : 'text-slate-400 hover:text-slate-700 dark:hover:text-white'
                 }`}
                 title="Vista de Cuadrícula"
@@ -453,7 +453,7 @@ export function EmpresasList() {
                 onClick={() => setViewMode('table')}
                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                   viewMode === 'table'
-                    ? 'bg-white dark:bg-[#202330] text-[#ff5500] shadow-xs'
+                    ? 'bg-surface dark:bg-raised text-[#ff5500] shadow-xs'
                     : 'text-slate-400 hover:text-slate-700 dark:hover:text-white'
                 }`}
                 title="Vista de Tabla Detallada"
@@ -466,7 +466,7 @@ export function EmpresasList() {
 
         {/* Active Filters Tag Bar */}
         {isFiltered && (
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-[#1a1c25] text-xs">
+          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-xs">
             <span className="text-slate-500 dark:text-zinc-400">
               Mostrando <strong>{filteredEmpresas.length}</strong> de {allEmpresas.length} empresas
             </span>
@@ -497,12 +497,12 @@ export function EmpresasList() {
           {[1, 2, 3, 4, 5, 6].map(i => (
             <div
               key={i}
-              className="h-48 rounded-2xl bg-slate-100 dark:bg-[#18181c] animate-pulse border border-slate-200 dark:border-[#1f1f24]"
+              className="h-48 rounded-2xl bg-raised dark:bg-inset animate-pulse border border-line"
             />
           ))}
         </div>
       ) : filteredEmpresas.length === 0 ? (
-        <div className="p-12 text-center bg-white dark:bg-[#0e1015] rounded-2xl border border-dashed border-slate-300 dark:border-[#262833]">
+        <div className="p-4 text-center bg-surface rounded-2xl border border-dashed border-line-strong">
           <Building2 className="w-10 h-10 text-slate-400 mx-auto mb-3" />
           <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200">No se encontraron empresas</h3>
           <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
@@ -514,7 +514,7 @@ export function EmpresasList() {
             onClick={handleCreate}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Crear primera empresa'}
-            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-[#ff5500] hover:bg-[#e64d00] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-xl shadow-xs cursor-pointer"
+            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-xl shadow-xs cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             Crear Primera Empresa
@@ -528,13 +528,13 @@ export function EmpresasList() {
               <div
                 key={empresa.id}
                 onClick={() => handleOpenDetail(empresa)}
-                className="group relative flex flex-col justify-between p-5 rounded-2xl bg-white dark:bg-[#0e1015] border border-slate-200 dark:border-[#1f1f24] hover:border-[#ff5500]/50 dark:hover:border-[#ff5500]/50 shadow-xs hover:shadow-md transition-all cursor-pointer"
+                className="group relative flex flex-col justify-between p-4 rounded-2xl bg-surface border border-line hover:border-[#ff5500]/50 shadow-xs hover:shadow-md transition-all cursor-pointer"
               >
                 <div>
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#1b1b20] border border-slate-200 dark:border-[#262838] flex items-center justify-center text-[#ff5500] font-semibold text-sm shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                      <div className="w-11 h-11 rounded-xl bg-raised dark:bg-inset border border-line dark:border-line-strong flex items-center justify-center text-[#ff5500] font-semibold text-sm shrink-0 shadow-xs group-hover:scale-105 transition-transform">
                         {empresa.nombre.substring(0, 2)}
                       </div>
                       <div>
@@ -543,7 +543,7 @@ export function EmpresasList() {
                         </h3>
                         <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                           {empresa.industria && (
-                            <span className="text-2xs font-medium text-slate-600 dark:text-zinc-300 bg-slate-100 dark:bg-[#1b1b20] px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-[#252838]">
+                            <span className="text-2xs font-medium text-slate-600 dark:text-zinc-300 bg-raised dark:bg-inset px-2 py-0.5 rounded-md border border-line/60 dark:border-line-strong">
                               {empresa.industria}
                             </span>
                           )}
@@ -558,7 +558,7 @@ export function EmpresasList() {
                     >
                       <button
                         onClick={() => handleOpenDetail(empresa)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-[#ff5500] hover:bg-slate-100 dark:hover:bg-surface-hover transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-[#ff5500] hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer"
                         title="Ver Ficha 360°"
                       >
                         <Eye className="w-3.5 h-3.5" />
@@ -566,7 +566,7 @@ export function EmpresasList() {
                       <button
                         onClick={() => handleEdit(empresa)}
                         disabled={!canWrite}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar Empresa'}
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -612,7 +612,7 @@ export function EmpresasList() {
                 </div>
 
                 {/* Bottom Badges / Metrics */}
-                <div className="mt-5 pt-3 border-t border-slate-100 dark:border-[#1f1f24] flex items-center justify-between text-2xs">
+                <div className="mt-5 pt-3 border-t border-line/60 dark:border-line flex items-center justify-between text-2xs">
                   <div className="flex items-center gap-3">
                     <span
                       className="flex items-center gap-1 text-slate-500 dark:text-zinc-400 hover:text-blue-500 transition-colors"
@@ -655,10 +655,10 @@ export function EmpresasList() {
         </div>
       ) : (
         /* TABLE VIEW */
-        <div className="bg-white dark:bg-[#0e1015] rounded-2xl border border-slate-200 dark:border-[#1f1f24] shadow-xs overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-line shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/80 dark:bg-[#18181c]/80 text-slate-500 dark:text-zinc-400 font-semibold border-b border-slate-200 dark:border-[#1f1f24]">
+              <thead className="bg-inset/80 text-slate-500 dark:text-zinc-400 font-semibold border-b border-line">
                 <tr>
                   <th className="py-3 px-4">Empresa / Cuenta</th>
                   <th className="py-3 px-4">Industria</th>
@@ -669,17 +669,17 @@ export function EmpresasList() {
                   <th className="py-3 px-4 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#171922]">
+              <tbody className="divide-y divide-line/60 dark:divide-line">
                 {filteredEmpresas.map(empresa => (
                   <tr
                     key={empresa.id}
                     onClick={() => handleOpenDetail(empresa)}
-                    className="hover:bg-slate-50/60 dark:hover:bg-[#18181c]/60 transition-colors cursor-pointer group"
+                    className="hover:bg-inset/60 transition-colors cursor-pointer group"
                   >
                     {/* Empresa & Dominio */}
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1b1b20] border border-slate-200 dark:border-[#262838] flex items-center justify-center text-[#ff5500] font-semibold text-xs shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-raised dark:bg-inset border border-line dark:border-line-strong flex items-center justify-center text-[#ff5500] font-semibold text-xs shrink-0">
                           {empresa.nombre.substring(0, 2)}
                         </div>
                         <div>
@@ -752,7 +752,7 @@ export function EmpresasList() {
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => handleOpenDetail(empresa)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-[#ff5500] hover:bg-slate-100 dark:hover:bg-surface-hover transition-colors"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-[#ff5500] hover:bg-raised dark:hover:bg-surface-hover transition-colors"
                           title="Ver Ficha 360°"
                         >
                           <Eye className="w-3.5 h-3.5" />
@@ -760,7 +760,7 @@ export function EmpresasList() {
                         <button
                           onClick={() => handleEdit(empresa)}
                           disabled={!canWrite}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                           title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar'}
                         >
                           <Edit2 className="w-3.5 h-3.5" />

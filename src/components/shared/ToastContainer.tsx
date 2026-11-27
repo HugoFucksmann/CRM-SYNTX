@@ -30,7 +30,7 @@ export function ToastContainer() {
         return 'border-amber-200 dark:border-amber-500/30 bg-amber-50/95 dark:bg-amber-950/80 text-amber-900 dark:text-amber-100 shadow-amber-950/10 dark:shadow-amber-950/50';
       case 'info':
       default:
-        return 'border-slate-200 dark:border-blue-500/30 bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-slate-100 shadow-slate-950/10 dark:shadow-slate-950/50';
+        return 'border-line dark:border-blue-500/30 bg-white/95 dark:bg-surface/90 text-slate-900 dark:text-slate-100 shadow-slate-950/10 dark:shadow-slate-950/50';
     }
   };
 

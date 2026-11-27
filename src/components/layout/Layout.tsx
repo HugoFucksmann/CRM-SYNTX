@@ -25,7 +25,7 @@ export function Layout() {
   const isInbox = location.pathname.startsWith('/inbox');
 
   return (
-    <div className="h-screen overflow-hidden bg-slate-50 dark:bg-[#0b0b0d] text-slate-900 dark:text-zinc-100 flex font-sans antialiased selection:bg-[#ff5500] selection:text-white transition-colors">
+    <div className="h-screen overflow-hidden bg-inset dark:bg-page text-slate-900 dark:text-zinc-100 flex font-sans antialiased selection:bg-[#ff5500] selection:text-white transition-colors">
       <Sidebar />
       <div
         className={`flex-1 flex flex-col min-w-0 h-full overflow-hidden transition-all duration-200 ${
@@ -35,7 +35,7 @@ export function Layout() {
         <TopHeader />
         <main
           className={`flex-1 min-w-0 min-h-0 flex flex-col ${
-            isInbox ? 'p-0 overflow-hidden' : 'p-4 sm:p-6 lg:p-8 overflow-y-auto'
+            isInbox ? 'p-0 overflow-hidden' : 'p-3 sm:p-4 lg:p-5 overflow-y-auto'
           }`}
         >
           <div className={`w-full min-w-0 flex-1 flex flex-col ${isInbox ? 'h-full min-h-0' : ''}`}>

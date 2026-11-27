@@ -10,7 +10,6 @@ import {
   Edit2,
   AlertTriangle,
   Clock,
-  FileText,
   Sparkles,
 } from 'lucide-react';
 import { Contacto, Negocio, Proyecto, Tarea } from '../../types/crm';
@@ -64,10 +63,15 @@ export function TareasCollection({
   onOpenBulkDelete,
 }: TareasCollectionProps) {
   // Un click en cualquier parte de la tarea alterna completada/pendiente, salvo que
-  // el click sea sobre un control propio (botón, link, checkbox, etc.).
+  // el click sea sobre un control propio (botón, link, etc.).
+  // Ctrl/Cmd + click selecciona la tarea para las acciones masivas (sin checkbox visible).
   const handleTaskClick = (e: React.MouseEvent<HTMLElement>, t: Tarea) => {
-    if (!canWrite) return;
     if ((e.target as HTMLElement).closest('a, button, input, select, textarea, label')) return;
+    if (e.ctrlKey || e.metaKey) {
+      onToggleSelect(t.id);
+      return;
+    }
+    if (!canWrite) return;
     // No alternar si el usuario estaba seleccionando texto.
     if (window.getSelection()?.toString()) return;
     onToggleComplete(t.id, t.estado !== 'completada');
@@ -85,28 +89,22 @@ export function TareasCollection({
       <div
         key={t.id}
         onClick={e => handleTaskClick(e, t)}
-        className={`p-4 sm:p-4.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors ${
+        className={`px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-colors ${
           canWrite ? 'cursor-pointer' : ''
         } ${
           isCompleted
-            ? 'bg-slate-50/60 dark:bg-[#0b0b0d]/50 opacity-70 hover:opacity-100'
-            : 'hover:bg-slate-50 dark:hover:bg-surface-hover'
+            ? 'bg-inset/60 dark:bg-page/50 opacity-70 hover:opacity-100'
+            : 'hover:bg-inset dark:hover:bg-surface-hover'
         } ${isSelected ? 'bg-orange-50/50 dark:bg-[#ff5500]/10 border-l-2 border-l-[#ff5500]' : ''}`}
       >
         <div className="flex items-start gap-3.5 min-w-0 flex-1 w-full">
-          <input
-            type="checkbox"
-            checked={isSelected}
-            onChange={() => onToggleSelect(t.id)}
-            className="mt-1 w-4 h-4 rounded text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
-          />
           <button
             onClick={() => onToggleComplete(t.id, !isCompleted)}
             disabled={!canWrite}
             className={`mt-0.5 transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
               isCompleted
                 ? 'text-emerald-500 hover:text-emerald-600 dark:text-emerald-400'
-                : 'text-slate-300 dark:text-zinc-600 hover:text-[#ff5500] dark:hover:text-[#ff5500]'
+                : 'text-slate-300 dark:text-faint hover:text-[#ff5500]'
             }`}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : isCompleted ? 'Marcar como pendiente' : 'Marcar como completada'}
           >
@@ -118,7 +116,7 @@ export function TareasCollection({
               <span
                 className={`font-semibold text-xs sm:text-sm tracking-tight ${
                   isCompleted
-                    ? 'line-through text-slate-400 dark:text-zinc-500'
+                    ? 'line-through text-slate-400 dark:text-muted'
                     : 'text-slate-900 dark:text-white'
                 }`}
               >
@@ -163,7 +161,7 @@ export function TareasCollection({
               {contact && (
                 <Link
                   to={`/contactos/${contact.id}`}
-                  className="flex items-center gap-1 text-slate-600 dark:text-zinc-400 hover:text-[#ff5500] dark:hover:text-[#ff5500] truncate"
+                  className="flex items-center gap-1 text-slate-600 dark:text-zinc-400 hover:text-[#ff5500] truncate"
                 >
                   <User className="w-3 h-3 text-[#ff5500] shrink-0" />
                   <span className="truncate max-w-[120px]">{contact.nombre}</span>
@@ -201,7 +199,7 @@ export function TareasCollection({
             <button
               onClick={() => onEdit(t)}
               disabled={!canWrite}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar'}
             >
               <Edit2 className="w-4 h-4" />
@@ -230,7 +228,7 @@ export function TareasCollection({
             {title} ({tasks.length})
           </h3>
         </div>
-        <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-2xl divide-y divide-slate-100 dark:divide-[#1f1f24] overflow-hidden shadow-2xs">
+        <div className="bg-surface border border-line rounded-2xl divide-y divide-line/60 dark:divide-line overflow-hidden shadow-2xs">
           {tasks.map(t => renderTaskRow(t))}
         </div>
       </div>
@@ -240,7 +238,7 @@ export function TareasCollection({
   if (viewMode === 'lista') {
     const groupedTasks = groupTasksByDate(tareas);
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         {selectedTaskIds.size > 0 && (
           <div className="flex items-center justify-between p-3 bg-orange-50 dark:bg-[#ff5500]/10 border border-[#ff5500]/30 rounded-xl">
             <span className="text-xs font-semibold text-[#ff5500]">
@@ -251,7 +249,7 @@ export function TareasCollection({
                 disabled={!canWrite || isUpdatingMultiple}
                 title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
                 onClick={onBulkPostpone}
-                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-zinc-300 text-2xs font-bold rounded-lg shadow-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="px-3 py-1.5 bg-raised dark:bg-inset text-slate-700 dark:text-zinc-300 text-2xs font-bold rounded-lg shadow-sm hover:bg-surface-hover dark:hover:bg-raised transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 Posponer a mañana
               </button>
@@ -267,7 +265,7 @@ export function TareasCollection({
                 disabled={!canWrite || isUpdatingMultiple}
                 title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
                 onClick={onBulkComplete}
-                className="px-3 py-1.5 bg-[#ff5500] text-white text-2xs font-bold rounded-lg shadow hover:bg-[#e64d00] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="px-3 py-1.5 bg-accent text-white text-2xs font-bold rounded-lg shadow hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 Completar
               </button>
@@ -300,8 +298,8 @@ export function TareasCollection({
               canWrite ? 'cursor-pointer' : ''
             } ${
               isCompleted
-                ? 'bg-slate-50/70 dark:bg-[#0b0b0d]/60 border-slate-200/60 dark:border-[#151720] opacity-75'
-                : 'bg-white dark:bg-[#111114] border-slate-200 dark:border-[#1f1f24] hover:border-[#ff5500]/40 dark:hover:border-[#ff5500]/40'
+                ? 'bg-inset/70 dark:bg-page/60 border-line/60 dark:border-line opacity-75'
+                : 'bg-surface border-line hover:border-[#ff5500]/40'
             }`}
           >
             <div>
@@ -322,7 +320,7 @@ export function TareasCollection({
                   <button
                     onClick={() => onEdit(t)}
                     disabled={!canWrite}
-                    className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-surface-hover rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar tarea'}
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -345,7 +343,7 @@ export function TareasCollection({
                   className={`mt-0.5 transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
                     isCompleted
                       ? 'text-emerald-500 hover:text-emerald-600 dark:text-emerald-400'
-                      : 'text-slate-300 dark:text-zinc-600 hover:text-[#ff5500] dark:hover:text-[#ff5500]'
+                      : 'text-slate-300 dark:text-faint hover:text-[#ff5500]'
                   }`}
                   title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : isCompleted ? 'Marcar como pendiente' : 'Marcar como completada'}
                 >
@@ -354,7 +352,7 @@ export function TareasCollection({
                 <h3
                   className={`text-sm font-semibold leading-snug break-words ${
                     isCompleted
-                      ? 'line-through text-slate-400 dark:text-zinc-500'
+                      ? 'line-through text-slate-400 dark:text-muted'
                       : 'text-slate-900 dark:text-white'
                   }`}
                 >
@@ -362,26 +360,14 @@ export function TareasCollection({
                 </h3>
               </div>
 
-              <div className="mb-4">
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200/80 dark:border-[#1f1f24] text-xs text-slate-700 dark:text-zinc-300 leading-relaxed font-sans">
-                  <div className="flex items-center gap-1 text-2xs font-semibold text-slate-400 dark:text-zinc-500 mb-1">
-                    <FileText className="w-3 h-3 text-[#ff5500]" />
-                    <span>Mensaje / Notas</span>
-                  </div>
-                  {t.descripcion ? (
-                    <p className="whitespace-pre-line break-words text-slate-800 dark:text-zinc-200">
-                      {t.descripcion}
-                    </p>
-                  ) : (
-                    <p className="italic text-slate-400 dark:text-zinc-600 text-2xs">
-                      Sin notas o descripción adjunta
-                    </p>
-                  )}
-                </div>
-              </div>
+              {t.descripcion && (
+                <p className="mb-3 pl-7 text-xs text-slate-600 dark:text-zinc-400 leading-relaxed whitespace-pre-line break-words line-clamp-4">
+                  {t.descripcion}
+                </p>
+              )}
             </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-[#1f1f24] space-y-2.5">
+            <div className="pt-3 border-t border-line/60 dark:border-line space-y-2.5">
               <div className="flex flex-col gap-1.5 text-2xs text-slate-500 dark:text-zinc-400">
                 {(t.responsable || t.responsable_nombre) && (
                   <div className="flex items-center gap-1.5 text-slate-500 dark:text-zinc-400 text-2xs">
@@ -412,7 +398,7 @@ export function TareasCollection({
                     <User className="w-3.5 h-3.5 text-[#ff5500] shrink-0" />
                     <span className="truncate">{contact.nombre}</span>
                     {contact.empresa && (
-                      <span className="text-slate-400 dark:text-zinc-600 truncate">· {contact.empresa}</span>
+                      <span className="text-slate-400 dark:text-faint truncate">· {contact.empresa}</span>
                     )}
                   </Link>
                 )}
@@ -427,20 +413,6 @@ export function TareasCollection({
                   </Link>
                 )}
               </div>
-
-              <button
-                onClick={() => onToggleComplete(t.id, !isCompleted)}
-                disabled={!canWrite}
-                title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-                className={`w-full py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
-                  isCompleted
-                    ? 'bg-slate-100 dark:bg-[#18181c] text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-[#1f1f24] hover:bg-slate-200 dark:hover:bg-surface-hover'
-                    : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
-                }`}
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{isCompleted ? 'Reabrir Tarea' : 'Completar Tarea'}</span>
-              </button>
             </div>
           </div>
         );

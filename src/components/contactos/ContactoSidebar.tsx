@@ -73,8 +73,8 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
   onDownloadPDF,
 }) => (
   <div className="lg:col-span-5 space-y-3 sm:space-y-3.5">
-    <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-xl p-3 sm:p-3.5 space-y-2.5 shadow-xs">
-      <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-[#1f1f24]">
+    <div className="bg-surface border border-line rounded-xl p-3 sm:p-3 space-y-2.5 shadow-xs">
+      <div className="flex items-center justify-between pb-1 border-b border-line/60 dark:border-line">
         <div className="flex items-center gap-2 min-w-0">
           <div
             className={`w-7 h-7 rounded-md bg-gradient-to-tr ${getAvatarColor(
@@ -95,7 +95,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
           <button
             onClick={onStartEditing}
             disabled={!canWrite}
-            className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-md hover:bg-slate-100 dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-md hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar datos del contacto'}
           >
             <Edit2 className="w-3.5 h-3.5" />
@@ -112,7 +112,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
             </button>
             <button
               onClick={onCancelEdit}
-              className="p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-surface-hover rounded-md transition-colors cursor-pointer"
+              className="p-1 text-slate-400 hover:bg-raised dark:hover:bg-surface-hover rounded-md transition-colors cursor-pointer"
               title="Cancelar"
             >
               <X className="w-3.5 h-3.5" />
@@ -129,7 +129,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
               type="text"
               value={editState.nombre}
               onChange={e => setEditField('nombre', e.target.value)}
-              className="w-full px-2.5 py-1 rounded bg-slate-50 dark:bg-[#0b0b0d] border border-slate-300 dark:border-[#26262c] text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
+              className="w-full px-2.5 py-1 rounded bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
             />
           </div>
           <div>
@@ -138,7 +138,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
               type="email"
               value={editState.email}
               onChange={e => setEditField('email', e.target.value)}
-              className="w-full px-2.5 py-1 rounded bg-slate-50 dark:bg-[#0b0b0d] border border-slate-300 dark:border-[#26262c] text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
+              className="w-full px-2.5 py-1 rounded bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
             />
           </div>
           <div>
@@ -147,7 +147,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
               type="text"
               value={editState.empresa}
               onChange={e => setEditField('empresa', e.target.value)}
-              className="w-full px-2.5 py-1 rounded bg-slate-50 dark:bg-[#0b0b0d] border border-slate-300 dark:border-[#26262c] text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
+              className="w-full px-2.5 py-1 rounded bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
             />
           </div>
           <div>
@@ -156,10 +156,10 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
               type="text"
               value={editState.fuente}
               onChange={e => setEditField('fuente', e.target.value)}
-              className="w-full px-2.5 py-1 rounded bg-slate-50 dark:bg-[#0b0b0d] border border-slate-300 dark:border-[#26262c] text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
+              className="w-full px-2.5 py-1 rounded bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
             />
           </div>
-          <div className="pt-2 border-t border-slate-100 dark:border-[#1f1f24] flex items-center justify-between">
+          <div className="pt-2 border-t border-line/60 dark:border-line flex items-center justify-between">
             <div className="flex flex-col">
               <span className="text-2xs font-medium text-slate-900 dark:text-white">Emails de avance</span>
               <span className="text-2xs text-slate-500 dark:text-zinc-400">Notificar al cambiar etapa</span>
@@ -168,11 +168,11 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
               type="button"
               onClick={() => setEditField('recibirEmailsEtapas', !editState.recibirEmailsEtapas)}
               className={`relative inline-flex h-4 w-7 shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200 ease-in-out ${
-                editState.recibirEmailsEtapas ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-zinc-700'
+                editState.recibirEmailsEtapas ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-raised'
               }`}
             >
               <span
-                className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out ${
+                className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-surface shadow-xs transition duration-200 ease-in-out ${
                   editState.recibirEmailsEtapas ? 'translate-x-3' : 'translate-x-0'
                 }`}
               />
@@ -209,7 +209,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
               <Share2 className="w-3 h-3 text-slate-400" />
               Fuente
             </span>
-            <span className="px-1.5 py-0.5 rounded bg-orange-500/10 text-[#ff5500] text-2xs font-medium border border-orange-500/20">
+ <span className="px-1.5 py-0.5 rounded text-[#ff5500] text-2xs font-medium border border-orange-500/20">
               {contacto.fuente || 'Manual'}
             </span>
           </div>
@@ -224,12 +224,12 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
             </span>
           </div>
 
-          <div className="pt-1.5 border-t border-slate-100 dark:border-[#1f1f24] flex items-center justify-between">
+          <div className="pt-1.5 border-t border-line/60 dark:border-line flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               {contacto.recibir_emails_etapas !== false ? (
                 <Bell className="w-3 h-3 text-[#ff5500]" />
               ) : (
-                <BellOff className="w-3 h-3 text-slate-400 dark:text-zinc-500" />
+                <BellOff className="w-3 h-3 text-slate-400 dark:text-muted" />
               )}
               <span className="text-2xs font-medium text-slate-700 dark:text-zinc-300">Emails de etapa</span>
             </div>
@@ -238,7 +238,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
               onClick={onToggleEmailNotifications}
               disabled={!canWrite}
               className={`relative inline-flex h-4 w-7 shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200 ease-in-out disabled:opacity-40 disabled:cursor-not-allowed ${
-                contacto.recibir_emails_etapas !== false ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-zinc-700'
+                contacto.recibir_emails_etapas !== false ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-raised'
               }`}
               title={
                 !canWrite
@@ -249,7 +249,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
               }
             >
               <span
-                className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out ${
+                className={`pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-surface shadow-xs transition duration-200 ease-in-out ${
                   contacto.recibir_emails_etapas !== false ? 'translate-x-3' : 'translate-x-0'
                 }`}
               />
@@ -259,8 +259,8 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
       )}
     </div>
 
-    <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-xl p-3 sm:p-3.5 space-y-2 shadow-xs">
-      <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-[#1f1f24]">
+    <div className="bg-surface border border-line rounded-xl p-3 sm:p-3 space-y-2 shadow-xs">
+      <div className="flex items-center justify-between pb-1 border-b border-line/60 dark:border-line">
         <div className="flex items-center gap-1.5">
           <Target className="w-3.5 h-3.5 text-[#ff5500]" />
           <h3 className="text-2xs font-bold text-slate-900 dark:text-white tracking-tight">
@@ -279,15 +279,15 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
       </div>
 
       {proyectosContacto.length === 0 ? (
-        <div className="py-2.5 text-center text-xs text-slate-400 dark:text-zinc-500 ">
+        <div className="py-2.5 text-center text-xs text-slate-400 dark:text-muted ">
           Sin proyectos asociados
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 dark:divide-[#1f1f24]/70">
+        <div className="divide-y divide-line/60 dark:divide-line/70">
           {proyectosContacto.map(n => (
             <div
               key={n.id}
-              className="py-1.5 px-1 hover:bg-slate-50/80 dark:hover:bg-surface-hover rounded transition-colors group"
+              className="py-1.5 px-1 hover:bg-inset/80 dark:hover:bg-surface-hover rounded transition-colors group"
             >
               <div className="flex items-center justify-between gap-1.5">
                 <Link
@@ -315,8 +315,8 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
       )}
     </div>
 
-    <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-xl p-3 sm:p-3.5 space-y-2 shadow-xs">
-      <div className="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-[#1f1f24]">
+    <div className="bg-surface border border-line rounded-xl p-3 sm:p-3 space-y-2 shadow-xs">
+      <div className="flex items-center justify-between pb-1 border-b border-line/60 dark:border-line">
         <div className="flex items-center gap-1.5">
           <FileText className="w-3.5 h-3.5 text-[#ff5500]" />
           <h3 className="text-2xs font-bold text-slate-900 dark:text-white tracking-tight">
@@ -335,27 +335,27 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
       </div>
 
       {documentos.length === 0 ? (
-        <div className="py-2.5 text-center text-xs text-slate-400 dark:text-zinc-500 ">
+        <div className="py-2.5 text-center text-xs text-slate-400 dark:text-muted ">
           Sin cotizaciones generadas
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 dark:divide-[#1f1f24]/70">
+        <div className="divide-y divide-line/60 dark:divide-line/70">
           {documentos.map(doc => (
             <div
               key={doc.id}
-              className="py-1.5 px-1 hover:bg-slate-50/80 dark:hover:bg-surface-hover rounded transition-colors group"
+              className="py-1.5 px-1 hover:bg-inset/80 dark:hover:bg-surface-hover rounded transition-colors group"
             >
               <div className="flex items-center justify-between gap-1.5">
                 <span className="font-bold text-xs text-slate-900 dark:text-white truncate flex-1" title={doc.titulo}>
                   {doc.titulo}
                 </span>
-                <span className="text-2xs font-bold px-1.5 py-0.5 rounded bg-orange-500/10 text-[#ff5500] border border-orange-500/20">
+ <span className="text-2xs font-bold px-1.5 py-0.5 rounded text-[#ff5500] border border-orange-500/20">
                   {getDocumentoEstadoLabel(doc.estado)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between mt-1 pt-0.5">
-                <span className=" text-xs font-bold text-slate-800 dark:text-zinc-200">
+                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
                   {formatCurrency(doc.total, doc.moneda || 'USD')}
                 </span>
                 <div className="flex items-center gap-1">

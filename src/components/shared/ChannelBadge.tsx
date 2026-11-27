@@ -15,7 +15,7 @@ export function ChannelBadge({ canal, direccion, showIcon = true, className = ''
     switch (canal) {
       case 'email':
         return {
-          bg: 'bg-blue-500/10 dark:bg-blue-500/20',
+          bg: '',
           text: 'text-blue-600 dark:text-blue-400',
           border: 'border-blue-500/30',
           label: 'Email',
@@ -24,7 +24,7 @@ export function ChannelBadge({ canal, direccion, showIcon = true, className = ''
       case 'llamada':
       default:
         return {
-          bg: 'bg-purple-500/10 dark:bg-purple-500/20',
+          bg: '',
           text: 'text-purple-600 dark:text-purple-400',
           border: 'border-purple-500/30',
           label: 'Llamada',

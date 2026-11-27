@@ -33,13 +33,13 @@ export function TopHeader() {
   const { title, subtitle } = getPageTitle();
 
   return (
-    <header className="h-14 border-b border-slate-200 dark:border-[#1f1f24] bg-white/90 dark:bg-[#0b0b0d]/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-4">
+    <header className="h-14 border-b border-line bg-white/90 dark:bg-page/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-4 flex items-center justify-between gap-3 sm:gap-4">
       {/* Title */}
       <div className="min-w-0 shrink-0">
         <h1 className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight leading-none truncate max-w-[160px] sm:max-w-[240px]">
           {title}
         </h1>
-        <p className="text-2xs text-slate-500 dark:text-zinc-500 hidden xl:block leading-tight mt-1 truncate max-w-[280px]">
+        <p className="text-2xs text-slate-500 dark:text-muted hidden xl:block leading-tight mt-1 truncate max-w-[280px]">
           {subtitle}
         </p>
       </div>
@@ -53,8 +53,8 @@ export function TopHeader() {
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         <NotificationCenter />
 
-        <div className="hidden md:flex items-center gap-2 pl-2 ml-1 border-l border-slate-200 dark:border-[#1f1f24]">
-          <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-[#18181c] flex items-center justify-center text-slate-500 dark:text-zinc-400">
+        <div className="hidden md:flex items-center gap-2 pl-2 ml-1 border-l border-line">
+          <div className="w-6 h-6 rounded-full bg-raised dark:bg-inset flex items-center justify-center text-slate-500 dark:text-zinc-400">
             <User className="w-3.5 h-3.5" />
           </div>
           <span className="text-xs text-slate-600 dark:text-zinc-400 truncate max-w-[140px]">{user?.email}</span>
@@ -64,7 +64,7 @@ export function TopHeader() {
           onClick={() => signOut()}
           title="Cerrar sesión"
           aria-label="Cerrar sesión"
-          className="flex items-center justify-center w-8 h-8 text-slate-400 dark:text-zinc-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-hover rounded-lg cursor-pointer"
+          className="flex items-center justify-center w-8 h-8 text-slate-400 dark:text-muted hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover rounded-lg cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
         </button>

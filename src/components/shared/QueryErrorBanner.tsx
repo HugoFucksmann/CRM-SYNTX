@@ -24,7 +24,7 @@ export function QueryErrorBanner({
   return (
     <div
       role="alert"
-      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-800/40 text-rose-800 dark:text-rose-200 ${className}`}
+      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-800/40 text-rose-800 dark:text-rose-200 ${className}`}
     >
       <div className="flex items-start gap-2.5 min-w-0">
         <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />

@@ -155,7 +155,7 @@ export function QuickCreateDealForm({
       </div>
 
       {/* Switch Pipeline */}
-      <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-[#18181c] rounded-xl border border-slate-200 dark:border-[#222430]">
+      <div className="grid grid-cols-2 gap-2 p-1 bg-raised dark:bg-inset rounded-xl border border-line dark:border-line-strong">
         <button
           type="button"
           onClick={() => {
@@ -164,7 +164,7 @@ export function QuickCreateDealForm({
           }}
           className={`py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
             pipeline === 'ventas'
-              ? 'bg-white dark:bg-[#1c1e2a] text-[#ff5500] shadow-xs'
+              ? 'bg-surface dark:bg-raised text-[#ff5500] shadow-xs'
               : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-white'
           }`}
         >
@@ -178,7 +178,7 @@ export function QuickCreateDealForm({
           }}
           className={`py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
             pipeline === 'desarrollo'
-              ? 'bg-white dark:bg-[#1c1e2a] text-[#ff5500] shadow-xs'
+              ? 'bg-surface dark:bg-raised text-[#ff5500] shadow-xs'
               : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-white'
           }`}
         >
@@ -197,7 +197,7 @@ export function QuickCreateDealForm({
           value={nombreProyecto}
           onChange={e => setNombreProyecto(e.target.value)}
           placeholder="Ej. Rediseño App Móvil / Plataforma E-commerce"
-          className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
+          className="w-full px-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
         />
       </div>
 
@@ -212,7 +212,7 @@ export function QuickCreateDealForm({
             <select
               value={empresaId}
               onChange={e => handleEmpresaChange(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
             >
               <option value="">-- Sin empresa --</option>
               {allEmpresas.map(emp => (
@@ -233,7 +233,7 @@ export function QuickCreateDealForm({
             <select
               value={contactoId}
               onChange={e => handleContactoChange(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
             >
               <option value="">-- Sin contacto --</option>
               {filteredContactos.map(c => (
@@ -255,7 +255,7 @@ export function QuickCreateDealForm({
           <select
             value={etapa}
             onChange={e => setEtapa(e.target.value as EtapaNegocio)}
-            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full px-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
           >
             {currentStages.map(st => {
               const cfg = getEtapaConfig(st);
@@ -282,13 +282,13 @@ export function QuickCreateDealForm({
                 value={valorEstimado}
                 onChange={e => setValorEstimado(e.target.value)}
                 placeholder="4500"
-                className="w-full pl-6 pr-2 py-1.5 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full pl-6 pr-2 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
               />
             </div>
             <select
               value={moneda}
               onChange={e => setMoneda(e.target.value as 'USD' | 'EUR' | 'ARS')}
-              className="w-16 px-1.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] text-slate-900 dark:text-white text-xs focus:outline-hidden"
+              className="w-16 px-1.5 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden"
             >
               <option value="USD">USD</option>
               <option value="EUR">EUR</option>
@@ -308,7 +308,7 @@ export function QuickCreateDealForm({
             value={effectiveResponsableKey}
             onChange={e => setResponsableKey(e.target.value)}
             disabled={isLoadingPerfiles}
-            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] disabled:opacity-60"
+            className="w-full px-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] disabled:opacity-60"
           >
             {isLoadingPerfiles ? (
               <option value="">Cargando responsables...</option>
@@ -345,7 +345,7 @@ export function QuickCreateDealForm({
               type="date"
               value={fechaFin}
               onChange={e => setFechaFin(e.target.value)}
-              className="w-full pl-8 pr-2 py-1.5 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-2 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
             />
           </div>
         </div>
@@ -364,7 +364,7 @@ export function QuickCreateDealForm({
               value={linkReunion}
               onChange={e => setLinkReunion(e.target.value)}
               placeholder="https://meet.google.com/..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
             />
           </div>
         </div>
@@ -382,24 +382,24 @@ export function QuickCreateDealForm({
             value={notas}
             onChange={e => setNotas(e.target.value)}
             placeholder="Detalles sobre requerimientos o estado comercial..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#2e2e35] text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
           />
         </div>
       </div>
 
       {/* Submit / Cancel */}
-      <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-[#1f1f24]">
+      <div className="flex justify-end gap-2 pt-2 border-t border-line">
         <button
           type="button"
           onClick={onClose}
-          className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#14161e] border border-slate-200 dark:border-[#1f1f24] rounded-lg hover:bg-slate-200 dark:hover:bg-surface-hover transition-colors cursor-pointer"
+          className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-lg hover:bg-surface-hover transition-colors cursor-pointer"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={isCreating}
-          className="px-4 py-1.5 text-xs font-semibold text-white bg-[#ff5500] hover:bg-[#e64d00] rounded-lg shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
+          className="px-4 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
         >
           {isCreating ? 'Guardando...' : pipeline === 'ventas' ? 'Crear Oportunidad' : 'Crear Proyecto'}
         </button>

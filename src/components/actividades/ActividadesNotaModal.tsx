@@ -50,9 +50,9 @@ export function ActividadesNotaModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-      <div className="w-full max-w-lg bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-xl shadow-2xl overflow-hidden p-5">
+      <div className="w-full max-w-lg bg-surface border border-line rounded-xl shadow-2xl overflow-hidden p-4">
         <form onSubmit={onSubmit} className="space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1f1f24] pb-3">
+          <div className="flex items-center justify-between border-b border-line pb-3">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
               {editingNota ? 'Editar Nota / Minuta' : 'Registrar Nota o Minuta de Llamada'}
             </h3>
@@ -76,7 +76,7 @@ export function ActividadesNotaModal({
                 className={`py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1 cursor-pointer ${
                   formTipo === 'nota'
                     ? 'bg-[#ff5500]/10 border-[#ff5500] text-[#ff5500]'
-                    : 'border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400'
+                    : 'border-line text-slate-600 dark:text-zinc-400'
                 }`}
               >
                 <FileText className="w-3 h-3" />
@@ -88,7 +88,7 @@ export function ActividadesNotaModal({
                 className={`py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1 cursor-pointer ${
                   formTipo === 'llamada'
                     ? 'bg-purple-500/10 border-purple-500 text-purple-500'
-                    : 'border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400'
+                    : 'border-line text-slate-600 dark:text-zinc-400'
                 }`}
               >
                 <Phone className="w-3 h-3" />
@@ -100,7 +100,7 @@ export function ActividadesNotaModal({
                 className={`py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1 cursor-pointer ${
                   formTipo === 'seguimiento'
                     ? 'bg-emerald-500/10 border-emerald-500 text-emerald-500'
-                    : 'border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400'
+                    : 'border-line text-slate-600 dark:text-zinc-400'
                 }`}
               >
                 <CheckCircle2 className="w-3 h-3" />
@@ -121,7 +121,7 @@ export function ActividadesNotaModal({
                   className={`py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer ${
                     formDireccion === 'saliente'
                       ? 'bg-purple-500/15 border-purple-500 text-purple-600 dark:text-purple-300'
-                      : 'border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400'
+                      : 'border-line text-slate-600 dark:text-zinc-400'
                   }`}
                 >
                   <PhoneOutgoing className="w-3 h-3" />
@@ -133,7 +133,7 @@ export function ActividadesNotaModal({
                   className={`py-1.5 px-2 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer ${
                     formDireccion === 'entrante'
                       ? 'bg-purple-500/15 border-purple-500 text-purple-600 dark:text-purple-300'
-                      : 'border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400'
+                      : 'border-line text-slate-600 dark:text-zinc-400'
                   }`}
                 >
                   <PhoneIncoming className="w-3 h-3" />
@@ -153,7 +153,7 @@ export function ActividadesNotaModal({
               value={formTitulo}
               onChange={e => onChangeTitulo(e.target.value)}
               placeholder="Ej. Resumen de llamada telefónica o minuta técnica"
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
             />
           </div>
 
@@ -165,7 +165,7 @@ export function ActividadesNotaModal({
               <select
                 value={formContactoId}
                 onChange={e => onChangeContactoId(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
               >
                 <option value="">-- General (Sin contacto) --</option>
                 {activeContactos.map(c => (
@@ -183,7 +183,7 @@ export function ActividadesNotaModal({
               <select
                 value={formNegocioId}
                 onChange={e => onChangeNegocioId(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
               >
                 <option value="">-- Sin proyecto --</option>
                 {allProyectosYNegocios.map(p => (
@@ -204,7 +204,7 @@ export function ActividadesNotaModal({
               value={formDescripcion}
               onChange={e => onChangeDescripcion(e.target.value)}
               placeholder="Detalles, apuntes o conclusiones clave..."
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
             />
           </div>
 
@@ -212,14 +212,14 @@ export function ActividadesNotaModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 bg-slate-100 dark:bg-[#14161e] rounded-lg cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 bg-raised dark:bg-inset rounded-lg cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#ff5500] hover:bg-[#e64d00] rounded-lg cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg cursor-pointer disabled:opacity-50"
             >
               {isSaving ? 'Guardando...' : 'Guardar'}
             </button>

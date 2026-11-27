@@ -30,7 +30,7 @@ const AnaliticasPage = lazy(() => import('./pages/AnaliticasPage').then(m => ({ 
 
 function PageLoader() {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center p-8">
+    <div className="min-h-[60vh] flex items-center justify-center p-4">
       <div className="flex flex-col items-center gap-3">
         <div className="w-7 h-7 rounded-full border-2 border-[#ff5500] border-t-transparent animate-spin" />
         <span className="text-xs text-slate-500 dark:text-zinc-400">Cargando módulo...</span>
@@ -53,8 +53,8 @@ const queryClient = new QueryClient({
 
 function SupabaseConfigRequiredScreen() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0b0b0d] text-slate-900 dark:text-white flex items-center justify-center p-4">
-      <div className="max-w-lg w-full bg-white dark:bg-[#111114] border border-amber-500/30 rounded-2xl p-6 shadow-xl space-y-4">
+    <div className="min-h-screen bg-inset dark:bg-page text-slate-900 dark:text-white flex items-center justify-center p-4">
+      <div className="max-w-lg w-full bg-surface border border-amber-500/30 rounded-2xl p-4 shadow-xl space-y-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shrink-0">
             <AlertTriangle className="w-5 h-5" />
@@ -67,7 +67,7 @@ function SupabaseConfigRequiredScreen() {
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-slate-100 dark:bg-[#141417] border border-slate-200 dark:border-[#1f222c] space-y-2">
+        <div className="p-3 rounded-xl bg-raised dark:bg-surface border border-line space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200">
             <KeyRound className="w-3.5 h-3.5 text-[#ff5500]" />
             <span>Variables faltantes o inválidas:</span>
@@ -80,7 +80,7 @@ function SupabaseConfigRequiredScreen() {
         </div>
 
         <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-          Define estas variables en tu archivo <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#18181c] text-2xs">.env</code> (tomando como base <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#18181c] text-2xs">.env.example</code>) o en las variables de entorno de tu plataforma de despliegue y recarga la aplicación.
+          Define estas variables en tu archivo <code className="px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-2xs">.env</code> (tomando como base <code className="px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-2xs">.env.example</code>) o en las variables de entorno de tu plataforma de despliegue y recarga la aplicación.
         </p>
       </div>
     </div>

@@ -243,9 +243,9 @@ export function SLAPanelView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#111114] p-5 rounded-2xl border border-slate-200 dark:border-[#1f1f24] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-4 rounded-2xl border border-line shadow-xs">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-[#ff5500]/10 text-[#ff5500]">
@@ -263,7 +263,7 @@ export function SLAPanelView() {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#14161e] border border-slate-200 dark:border-[#1f1f24] rounded-xl hover:bg-slate-200 dark:hover:bg-surface-hover transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-xl hover:bg-surface-hover transition-all cursor-pointer shadow-xs"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Exportar SLA (.csv)</span>
@@ -272,7 +272,7 @@ export function SLAPanelView() {
             onClick={() => canWrite && openQuickCreate('tarea')}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Crear tarea de seguimiento'}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#ff5500] hover:bg-[#e64d00] disabled:opacity-40 disabled:cursor-not-allowed rounded-xl transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-xl transition-all cursor-pointer shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Nueva Tarea de Seguimiento</span>
@@ -291,7 +291,7 @@ export function SLAPanelView() {
       {/* Top Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: SLA Compliance */}
-        <div className="bg-white dark:bg-[#111114] p-4 rounded-2xl border border-slate-200 dark:border-[#1f1f24] shadow-xs flex items-center justify-between">
+        <div className="bg-surface p-4 rounded-2xl border border-line shadow-xs flex items-center justify-between">
           <div>
             <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
               Cumplimiento SLA
@@ -306,7 +306,7 @@ export function SLAPanelView() {
                 ({totalATiempo}/{totalActivos})
               </span>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500 block mt-0.5">
+            <span className="text-2xs text-slate-400 dark:text-muted block mt-0.5">
               Proyectos dentro de plazo
             </span>
           </div>
@@ -318,7 +318,7 @@ export function SLAPanelView() {
         </div>
 
         {/* Metric 2: Overdue SLA */}
-        <div className="bg-white dark:bg-[#111114] p-4 rounded-2xl border border-slate-200 dark:border-[#1f1f24] shadow-xs flex items-center justify-between">
+        <div className="bg-surface p-4 rounded-2xl border border-line shadow-xs flex items-center justify-between">
           <div>
             <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
               Estancados / Vencidos
@@ -331,7 +331,7 @@ export function SLAPanelView() {
                 + {totalAdvertencia} en riesgo
               </span>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500 block mt-0.5">
+            <span className="text-2xs text-slate-400 dark:text-muted block mt-0.5">
               Superaron el SLA límite
             </span>
           </div>
@@ -341,7 +341,7 @@ export function SLAPanelView() {
         </div>
 
         {/* Metric 3: Pipeline Value at Risk */}
-        <div className="bg-white dark:bg-[#111114] p-4 rounded-2xl border border-slate-200 dark:border-[#1f1f24] shadow-xs flex items-center justify-between">
+        <div className="bg-surface p-4 rounded-2xl border border-line shadow-xs flex items-center justify-between">
           <div>
             <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
               Valor en Riesgo
@@ -351,7 +351,7 @@ export function SLAPanelView() {
                 {valorEnRiesgoText}
               </span>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500 block mt-0.5">
+            <span className="text-2xs text-slate-400 dark:text-muted block mt-0.5">
               En oportunidades vencidas
             </span>
           </div>
@@ -361,7 +361,7 @@ export function SLAPanelView() {
         </div>
 
         {/* Metric 4: Top Bottleneck */}
-        <div className="bg-white dark:bg-[#111114] p-4 rounded-2xl border border-slate-200 dark:border-[#1f1f24] shadow-xs flex items-center justify-between">
+        <div className="bg-surface p-4 rounded-2xl border border-line shadow-xs flex items-center justify-between">
           <div className="min-w-0 flex-1 pr-2">
             <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
               Principal Cuello de Botella
@@ -382,8 +382,8 @@ export function SLAPanelView() {
       </div>
 
       {/* Stage Velocity Comparison Chart */}
-      <div className="bg-white dark:bg-[#111114] p-5 rounded-2xl border border-slate-200 dark:border-[#1f1f24] shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-[#1f1f24] pb-3">
+      <div className="bg-surface p-4 rounded-2xl border border-line shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line/60 dark:border-line pb-3">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Activity className="w-4 h-4 text-[#ff5500]" />
@@ -400,7 +400,7 @@ export function SLAPanelView() {
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 pipelineFilter === 'todos'
                   ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-surface-hover'
+                  : 'text-slate-600 dark:text-zinc-400 hover:bg-raised dark:hover:bg-surface-hover'
               }`}
             >
               Todos
@@ -409,8 +409,8 @@ export function SLAPanelView() {
               onClick={() => setPipelineFilter('ventas')}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 pipelineFilter === 'ventas'
-                  ? 'bg-[#ff5500] text-white'
-                  : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-surface-hover'
+                  ? 'bg-accent text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:bg-raised dark:hover:bg-surface-hover'
               }`}
             >
               Ventas
@@ -419,8 +419,8 @@ export function SLAPanelView() {
               onClick={() => setPipelineFilter('desarrollo')}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 pipelineFilter === 'desarrollo'
-                  ? 'bg-[#ff5500] text-white'
-                  : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-surface-hover'
+                  ? 'bg-accent text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:bg-raised dark:hover:bg-surface-hover'
               }`}
             >
               Desarrollo
@@ -444,6 +444,7 @@ export function SLAPanelView() {
                 unit="d"
               />
               <Tooltip
+                cursor={{ fill: 'transparent' }}
                 content={({ active, payload }) => {
                   if (active && payload && payload.length) {
                     const data = payload[0].payload;
@@ -490,9 +491,9 @@ export function SLAPanelView() {
       </div>
 
       {/* Active Stagnant & Overdue Matrix */}
-      <div className="bg-white dark:bg-[#111114] rounded-2xl border border-slate-200 dark:border-[#1f1f24] shadow-xs overflow-hidden space-y-4 p-5">
+      <div className="bg-surface rounded-2xl border border-line shadow-xs overflow-hidden space-y-4 p-4">
         {/* Table Filter Controls */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 dark:border-[#1f1f24] pb-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-line/60 dark:border-line pb-4">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-rose-500" />
@@ -508,7 +509,7 @@ export function SLAPanelView() {
             <select
               value={riskFilter}
               onChange={e => setRiskFilter(e.target.value as 'todos' | 'vencidos' | 'advertencia' | 'a_tiempo')}
-              className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs font-medium focus:outline-hidden focus:border-[#ff5500]"
+              className="px-2.5 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs font-medium focus:outline-hidden focus:border-[#ff5500]"
             >
               <option value="todos">Todos los Estados ({dealsWithSLA.length})</option>
               <option value="vencidos">🔴 Solo Vencidos ({totalVencidos})</option>
@@ -520,7 +521,7 @@ export function SLAPanelView() {
             <select
               value={ownerFilter}
               onChange={e => setOwnerFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs font-medium focus:outline-hidden focus:border-[#ff5500]"
+              className="px-2.5 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs font-medium focus:outline-hidden focus:border-[#ff5500]"
             >
               <option value="todos">Todos los Responsables</option>
               {ownerOptions.map(name => (
@@ -534,7 +535,7 @@ export function SLAPanelView() {
             <select
               value={sortOrder}
               onChange={e => setSortOrder(e.target.value as 'mas_demorados' | 'monto_mayor')}
-              className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white text-xs font-medium focus:outline-hidden focus:border-[#ff5500]"
+              className="px-2.5 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs font-medium focus:outline-hidden focus:border-[#ff5500]"
             >
               <option value="mas_demorados">Ordenar: Más Estancados</option>
               <option value="monto_mayor">Ordenar: Mayor Monto</option>
@@ -544,7 +545,7 @@ export function SLAPanelView() {
 
         {/* Table / Cards List */}
         {filteredDeals.length === 0 ? (
-          <div className="p-8 text-center bg-slate-50 dark:bg-[#0b0b0d] rounded-xl border border-slate-200 dark:border-[#1f1f24]">
+          <div className="p-4 text-center bg-inset dark:bg-page rounded-xl border border-line">
             <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
             <span className="text-sm font-semibold text-slate-900 dark:text-white block">
               ¡Excelente! No hay proyectos en este estado de riesgo
@@ -556,7 +557,7 @@ export function SLAPanelView() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 dark:bg-[#0b0b0d] text-slate-500 dark:text-zinc-400 border-b border-slate-200 dark:border-[#1f1f24]">
+              <thead className="bg-inset dark:bg-page text-slate-500 dark:text-zinc-400 border-b border-line">
                 <tr>
                   <th className="px-3.5 py-2.5 font-semibold">Semáforo</th>
                   <th className="px-3.5 py-2.5 font-semibold">Proyecto & Cliente</th>
@@ -567,7 +568,7 @@ export function SLAPanelView() {
                   <th className="px-3.5 py-2.5 font-semibold text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#1f1f24]">
+              <tbody className="divide-y divide-line/60 dark:divide-line">
                 {filteredDeals.map(deal => {
                   const isOverdue = deal.status === 'vencido';
                   const isWarning = deal.status === 'advertencia';
@@ -575,7 +576,7 @@ export function SLAPanelView() {
                   return (
                     <tr
                       key={deal.id}
-                      className="hover:bg-slate-50 dark:hover:bg-surface-hover transition-colors"
+                      className="hover:bg-inset dark:hover:bg-surface-hover transition-colors"
                     >
                       {/* SLA Badge */}
                       <td className="px-3.5 py-3 whitespace-nowrap">
@@ -599,7 +600,7 @@ export function SLAPanelView() {
                       <td className="px-3.5 py-3">
                         <Link
                           to={`/negocios/${deal.id}`}
-                          className="font-bold text-slate-900 dark:text-white hover:text-[#ff5500] dark:hover:text-[#ff5500] block truncate max-w-[200px]"
+                          className="font-bold text-slate-900 dark:text-white hover:text-[#ff5500] block truncate max-w-[200px]"
                         >
                           {deal.nombre_proyecto}
                         </Link>
@@ -612,7 +613,7 @@ export function SLAPanelView() {
                       {/* Stage */}
                       <td className="px-3.5 py-3 whitespace-nowrap">
                         <StageBadge etapa={deal.etapa} size="sm" />
-                        <span className="block text-2xs text-slate-400 dark:text-zinc-500 tracking-tight mt-0.5 capitalize">
+                        <span className="block text-2xs text-slate-400 dark:text-muted tracking-tight mt-0.5 capitalize">
                           Pipeline: {deal.pipeline || 'ventas'}
                         </span>
                       </td>
@@ -630,10 +631,10 @@ export function SLAPanelView() {
                           <span className={`font-bold ${isOverdue ? 'text-rose-500' : isWarning ? 'text-amber-500' : 'text-slate-800 dark:text-zinc-200'}`}>
                             {deal.elapsedDays} días
                           </span>
-                          <span className="text-slate-400 dark:text-zinc-500 text-2xs"> / {deal.slaDays}d límite</span>
+                          <span className="text-slate-400 dark:text-muted text-2xs"> / {deal.slaDays}d límite</span>
                         </div>
                         {/* Progress Bar */}
-                        <div className="w-24 h-1.5 bg-slate-200 dark:bg-[#18181c] rounded-full overflow-hidden mt-1">
+                        <div className="w-24 h-1.5 bg-surface-hover dark:bg-inset rounded-full overflow-hidden mt-1">
                           <div
                             className={`h-full rounded-full ${
                               isOverdue ? 'bg-rose-500' : isWarning ? 'bg-amber-500' : 'bg-emerald-500'
@@ -652,7 +653,7 @@ export function SLAPanelView() {
                       <td className="px-3.5 py-3 whitespace-nowrap text-right space-x-1">
                         <Link
                           to={`/negocios/${deal.id}`}
-                          className="inline-flex items-center px-2.5 py-1 rounded-lg text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-[#14161e] border border-slate-200 dark:border-[#1f1f24] hover:bg-slate-200 dark:hover:bg-surface-hover transition-colors"
+                          className="inline-flex items-center px-2.5 py-1 rounded-lg text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line hover:bg-surface-hover transition-colors"
                         >
                           Ver
                         </Link>

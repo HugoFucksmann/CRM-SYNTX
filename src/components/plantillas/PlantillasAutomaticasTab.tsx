@@ -89,9 +89,9 @@ export function PlantillasAutomaticasTab() {
   const tareasActivasCount = allPlantillas.filter(p => p.tarea_activa === true).length;
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-200">
+    <div className="space-y-4 animate-in fade-in duration-200">
       {/* Information Banner */}
-      <div className="p-4 rounded-xl bg-white dark:bg-[#0f1118] border border-slate-200 dark:border-[#1f1f24] text-slate-900 dark:text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="p-4 rounded-xl bg-surface border border-line text-slate-900 dark:text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="p-2.5 rounded-xl bg-[#ff5500]/15 dark:bg-[#ff5500]/20 text-[#ff5500] border border-[#ff5500]/30 shrink-0">
             <Zap className="w-5 h-5" />
@@ -101,10 +101,10 @@ export function PlantillasAutomaticasTab() {
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                 Automatizaciones & Tareas por Etapa
               </h2>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-2xs font-bold flex items-center gap-1">
+ <span className="px-2 py-0.5 rounded-full text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-2xs font-bold flex items-center gap-1">
                 <Mail className="w-3 h-3" /> {emailActivasCount} emails activos
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-blue-500/15 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400 border border-blue-500/30 text-2xs font-bold flex items-center gap-1">
+ <span className="px-2 py-0.5 rounded-full text-blue-700 dark:text-blue-400 border border-blue-500/30 text-2xs font-bold flex items-center gap-1">
                 <CheckSquare className="w-3 h-3" /> {tareasActivasCount} tareas activas
               </span>
             </div>
@@ -119,7 +119,7 @@ export function PlantillasAutomaticasTab() {
             type="button"
             onClick={handleReset}
             disabled={isResetting}
-            className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1b1b20] dark:hover:bg-surface-hover border border-slate-200 dark:border-[#282c3c] text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+            className="px-3 py-1.5 rounded-lg bg-raised hover:bg-surface-hover dark:bg-inset border border-line dark:border-line-strong text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Restaurar Predeterminados</span>
@@ -128,7 +128,7 @@ export function PlantillasAutomaticasTab() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-xl p-3 shadow-xs space-y-3">
+      <div className="bg-surface border border-line rounded-xl p-3 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           {/* Pipeline selector tabs */}
           <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
@@ -136,8 +136,8 @@ export function PlantillasAutomaticasTab() {
               onClick={() => setSelectedPipeline('todos')}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
                 selectedPipeline === 'todos'
-                  ? 'bg-[#ff5500] text-white font-semibold shadow-xs'
-                  : 'bg-slate-100 dark:bg-[#18181c] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-slate-200 dark:hover:bg-surface-hover'
+                  ? 'bg-accent text-white font-semibold shadow-xs'
+                  : 'bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-surface-hover'
               }`}
             >
               <span>Todos los Pipelines</span>
@@ -151,7 +151,7 @@ export function PlantillasAutomaticasTab() {
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
                 selectedPipeline === 'ventas'
                   ? 'bg-amber-600 text-white font-semibold shadow-xs'
-                  : 'bg-slate-100 dark:bg-[#18181c] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-slate-200 dark:hover:bg-surface-hover'
+                  : 'bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-surface-hover'
               }`}
             >
               <span>Pipeline Ventas</span>
@@ -165,7 +165,7 @@ export function PlantillasAutomaticasTab() {
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
                 selectedPipeline === 'desarrollo'
                   ? 'bg-blue-600 text-white font-semibold shadow-xs'
-                  : 'bg-slate-100 dark:bg-[#18181c] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-slate-200 dark:hover:bg-surface-hover'
+                  : 'bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-surface-hover'
               }`}
             >
               <span>Pipeline Desarrollo</span>
@@ -177,13 +177,13 @@ export function PlantillasAutomaticasTab() {
 
           {/* Search box */}
           <div className="relative w-full sm:w-72">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-muted" />
             <input
               type="text"
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               placeholder="Buscar por etapa, tarea o disparador..."
-              className="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] rounded-lg text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-3 py-1.5 bg-inset border border-line dark:border-line-strong rounded-lg text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
             />
           </div>
         </div>
@@ -201,8 +201,8 @@ export function PlantillasAutomaticasTab() {
               key={p.id}
               className={`p-4.5 rounded-2xl border transition-all flex flex-col justify-between ${
                 isEmailActivo || isTareaActiva
-                  ? 'bg-white dark:bg-[#111114] border-slate-200 dark:border-[#1f1f24] hover:border-slate-300 dark:hover:border-[#2b3040] shadow-xs'
-                  : 'bg-slate-50/70 dark:bg-[#090a0d] border-slate-200 dark:border-[#15171f] opacity-75'
+                  ? 'bg-surface border-line hover:border-line-strong shadow-xs'
+                  : 'bg-inset/70 dark:bg-page border-line opacity-75'
               }`}
             >
               <div>
@@ -230,7 +230,7 @@ export function PlantillasAutomaticasTab() {
                     <button
                       type="button"
                       onClick={() => handleEdit(p)}
-                      className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-surface-hover transition-colors cursor-pointer"
+                      className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-lg hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer"
                       title="Configurar automatizaciones"
                     >
                       <Sliders className="w-4 h-4 text-[#ff5500]" />
@@ -240,7 +240,7 @@ export function PlantillasAutomaticasTab() {
 
                 {/* Trigger & Purpose Badges */}
                 <div className="space-y-2 mb-3">
-                  <div className="p-2 rounded-xl bg-orange-500/5 dark:bg-[#141722] border border-orange-500/10 dark:border-[#202538] text-2xs flex items-center gap-2">
+                  <div className="p-2 rounded-xl bg-orange-500/5 dark:bg-inset border border-orange-500/10 dark:border-line-strong text-2xs flex items-center gap-2">
                     <Zap className="w-3.5 h-3.5 text-[#ff5500] shrink-0" />
                     <span className="text-slate-600 dark:text-zinc-300 font-medium">
                       <strong>Disparo:</strong> {p.disparador}
@@ -249,7 +249,7 @@ export function PlantillasAutomaticasTab() {
                 </div>
 
                 {/* SECTION 1: TAREA AUTOMÁTICA */}
-                <div className="mb-3.5 p-3 rounded-xl bg-slate-50 dark:bg-[#11131a] border border-slate-200 dark:border-[#1f1f24] space-y-2">
+                <div className="mb-3.5 space-y-2 not-first:border-t not-first:border-line/60 not-first:pt-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                       <CheckSquare className="w-3.5 h-3.5 text-[#ff5500]" />
@@ -279,10 +279,10 @@ export function PlantillasAutomaticasTab() {
                         }
                         className={`relative inline-flex h-4 w-7 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                           isAdmin ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'
-                        } ${isTareaActiva ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-zinc-700'}`}
+                        } ${isTareaActiva ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-raised'}`}
                       >
                         <span
-                          className={`pointer-events-none inline-block h-3 w-3 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                          className={`pointer-events-none inline-block h-3 w-3 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
                             isTareaActiva ? 'translate-x-3' : 'translate-x-0'
                           }`}
                         />
@@ -310,14 +310,14 @@ export function PlantillasAutomaticasTab() {
                       </div>
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-400 dark:text-zinc-500 italic">
+                    <p className="text-xs text-slate-400 dark:text-muted italic">
                       Sin tarea asignada a esta etapa
                     </p>
                   )}
                 </div>
 
                 {/* SECTION 2: EMAIL AUTOMÁTICO */}
-                <div className="p-3 rounded-xl bg-slate-50/70 dark:bg-[#0a0b0e] border border-slate-200/80 dark:border-[#181a24] space-y-2">
+                <div className="space-y-2 not-first:border-t not-first:border-line/60 not-first:pt-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                       <Mail className="w-3.5 h-3.5 text-blue-500" />
@@ -347,10 +347,10 @@ export function PlantillasAutomaticasTab() {
                         }
                         className={`relative inline-flex h-4 w-7 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                           isAdmin ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'
-                        } ${isEmailActivo ? 'bg-blue-600' : 'bg-slate-300 dark:bg-zinc-700'}`}
+                        } ${isEmailActivo ? 'bg-blue-600' : 'bg-slate-300 dark:bg-raised'}`}
                       >
                         <span
-                          className={`pointer-events-none inline-block h-3 w-3 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                          className={`pointer-events-none inline-block h-3 w-3 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
                             isEmailActivo ? 'translate-x-3' : 'translate-x-0'
                           }`}
                         />
@@ -365,11 +365,11 @@ export function PlantillasAutomaticasTab() {
               </div>
 
               {/* Card Footer Actions */}
-              <div className="flex items-center justify-between mt-4 pt-3 border-t border-slate-200 dark:border-[#181a24]">
+              <div className="flex items-center justify-between mt-4 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => handleCopy(p.contenido, p.id)}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#18181c] hover:bg-slate-200 dark:hover:bg-surface-hover border border-slate-200 dark:border-[#26262c] text-2xs font-semibold text-slate-700 dark:text-zinc-300 transition-colors flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-raised dark:bg-inset hover:bg-surface-hover border border-line dark:border-line-strong text-2xs font-semibold text-slate-700 dark:text-zinc-300 transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   {copiedId === p.id ? (
                     <>
@@ -389,7 +389,7 @@ export function PlantillasAutomaticasTab() {
                     <button
                       type="button"
                       onClick={() => handleEdit(p, 'tarea')}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#18181c] hover:bg-slate-200 dark:hover:bg-surface-hover border border-slate-200 dark:border-[#26262c] text-2xs font-semibold text-slate-700 dark:text-zinc-300 transition-colors flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-raised dark:bg-inset hover:bg-surface-hover border border-line dark:border-line-strong text-2xs font-semibold text-slate-700 dark:text-zinc-300 transition-colors flex items-center gap-1 cursor-pointer"
                     >
                       <CheckSquare className="w-3 h-3 text-[#ff5500]" />
                       <span>Editar Tarea</span>
@@ -398,7 +398,7 @@ export function PlantillasAutomaticasTab() {
                     <button
                       type="button"
                       onClick={() => handleEdit(p, 'email')}
-                      className="px-3 py-1 rounded-lg bg-[#ff5500] hover:bg-[#e64d00] text-white text-2xs font-bold transition-all shadow-xs flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1 rounded-lg bg-accent hover:bg-accent-hover text-white text-2xs font-bold transition-all shadow-xs flex items-center gap-1 cursor-pointer"
                     >
                       <Edit2 className="w-3 h-3" />
                       <span>Personalizar</span>

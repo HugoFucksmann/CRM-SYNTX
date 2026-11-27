@@ -272,9 +272,9 @@ function MantenimientoArchivadosContent({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-surface border border-line rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-[#1f1f24] flex items-center justify-between bg-slate-50/50 dark:bg-[#0b0b0d]">
+        <div className="p-4 sm:p-4 border-b border-line flex items-center justify-between bg-inset/50 dark:bg-page">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#ff5500]/10 text-[#ff5500] flex items-center justify-center shrink-0 border border-[#ff5500]/20">
               <Archive className="w-5 h-5" />
@@ -284,7 +284,7 @@ function MantenimientoArchivadosContent({
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                   Archivado Lógico & Purga Configurable
                 </h2>
-                <span className="px-2 py-0.5 rounded text-2xs font-bold bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30">
+ <span className="px-2 py-0.5 rounded text-2xs font-bold text-[#ff5500] border border-[#ff5500]/30">
                   Mantenimiento
                 </span>
               </div>
@@ -296,29 +296,29 @@ function MantenimientoArchivadosContent({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-surface-hover transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Quick Stats Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3.5 bg-slate-100/60 dark:bg-[#090a0d] border-b border-slate-200 dark:border-[#1f1f24] text-xs">
-          <div className="p-2.5 rounded-lg bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24]">
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">Proyectos archivados</span>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 bg-raised/60 dark:bg-page border-b border-line text-xs">
+          <div className="p-2.5 rounded-lg bg-surface border border-line">
+            <span className="text-2xs text-slate-400 dark:text-muted">Proyectos archivados</span>
             <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{proyectosArchivados.length}</div>
           </div>
-          <div className="p-2.5 rounded-lg bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24]">
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">Tareas archivadas</span>
+          <div className="p-2.5 rounded-lg bg-surface border border-line">
+            <span className="text-2xs text-slate-400 dark:text-muted">Tareas archivadas</span>
             <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{tareasArchivadas.length}</div>
           </div>
-          <div className="p-2.5 rounded-lg bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24]">
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">CANDIDATOS PURGA (&gt;{purgaDias}d)</span>
+          <div className="p-2.5 rounded-lg bg-surface border border-line">
+            <span className="text-2xs text-slate-400 dark:text-muted">CANDIDATOS PURGA (&gt;{purgaDias}d)</span>
             <div className="text-lg font-bold text-rose-500 mt-0.5">{proyectosParaPurgar.length + tareasParaPurgar.length}</div>
           </div>
-          <div className="p-2.5 rounded-lg bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] flex items-center justify-between">
+          <div className="p-2.5 rounded-lg bg-surface border border-line flex items-center justify-between">
             <div>
-              <span className="text-2xs text-slate-400 dark:text-zinc-500">Estado DB</span>
+              <span className="text-2xs text-slate-400 dark:text-muted">Estado DB</span>
               <div className="text-xs font-bold text-emerald-500 flex items-center gap-1 mt-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Optimizado</span>
@@ -328,7 +328,7 @@ function MantenimientoArchivadosContent({
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-slate-200 dark:border-[#1f1f24] px-4 pt-2 gap-2 overflow-x-auto bg-white dark:bg-[#111114]">
+        <div className="flex border-b border-line px-4 pt-2 gap-2 overflow-x-auto bg-surface">
           <button
             onClick={() => setActiveTab('proyectos')}
             className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
@@ -365,7 +365,7 @@ function MantenimientoArchivadosContent({
         </div>
 
         {/* Modal Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 custom-scrollbar min-h-[320px]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-4 custom-scrollbar min-h-[320px]">
           {/* TAB 1: PROYECTOS ARCHIVADOS */}
           {activeTab === 'proyectos' && (
             <div className="space-y-4">
@@ -379,13 +379,13 @@ function MantenimientoArchivadosContent({
                       placeholder="Buscar por proyecto o cliente..."
                       value={searchTerm}
                       onChange={e => setSearchTerm(e.target.value)}
-                      className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-[#ff5500]"
+                      className="w-full pl-9 pr-3 py-1.5 text-xs bg-inset border border-line dark:border-line-strong rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-[#ff5500]"
                     />
                   </div>
                   <select
                     value={pipelineFilter}
                     onChange={e => setPipelineFilter(e.target.value as 'todos' | 'ventas' | 'desarrollo')}
-                    className="px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] rounded-lg text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-[#ff5500]"
+                    className="px-2.5 py-1.5 text-xs bg-inset border border-line dark:border-line-strong rounded-lg text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-[#ff5500]"
                   >
                     <option value="todos">Todos los pipelines</option>
                     <option value="ventas">Ventas</option>
@@ -422,20 +422,20 @@ function MantenimientoArchivadosContent({
               </div>
 
               {filteredProyectosArchivados.length === 0 ? (
-                <div className="p-8 text-center bg-slate-50 dark:bg-[#0b0b0d] rounded-xl border border-dashed border-slate-200 dark:border-[#1f1f24] space-y-2">
-                  <Archive className="w-8 h-8 text-slate-400 dark:text-zinc-600 mx-auto" />
+                <div className="p-4 text-center bg-inset dark:bg-page rounded-xl border border-dashed border-line space-y-2">
+                  <Archive className="w-8 h-8 text-slate-400 dark:text-faint mx-auto" />
                   <p className="text-xs text-slate-500 dark:text-zinc-400">
                     No hay proyectos archivados que coincidan con el filtro.
                   </p>
-                  <p className="text-2xs text-slate-400 dark:text-zinc-500">
+                  <p className="text-2xs text-slate-400 dark:text-muted">
                     Los proyectos se archivan automáticamente al finalizar o manualmente desde su ficha de detalle.
                   </p>
                 </div>
               ) : (
-                <div className="border border-slate-200 dark:border-[#1f1f24] rounded-xl overflow-hidden bg-white dark:bg-[#111114]">
+                <div className="border border-line rounded-xl overflow-hidden bg-surface">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-[#1f1f24] bg-slate-50 dark:bg-[#0a0b0e] text-slate-500 dark:text-zinc-400 text-2xs">
+                      <tr className="border-b border-line bg-inset dark:bg-page text-slate-500 dark:text-zinc-400 text-2xs">
                         <th className="p-3 w-10">
                           <input
                             type="checkbox"
@@ -444,7 +444,7 @@ function MantenimientoArchivadosContent({
                               filteredProyectosArchivados.length > 0
                             }
                             onChange={handleSelectAllProyectos}
-                            className="rounded border-slate-300 dark:border-zinc-700 text-[#ff5500] focus:ring-[#ff5500]"
+                            className="rounded border-line-strong text-[#ff5500] focus:ring-[#ff5500]"
                           />
                         </th>
                         <th className="p-3">Proyecto / Cliente</th>
@@ -454,13 +454,13 @@ function MantenimientoArchivadosContent({
                         <th className="p-3 text-right">Acciones</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-[#14161f]">
+                    <tbody className="divide-y divide-line/60 dark:divide-line">
                       {filteredProyectosArchivados.map(p => {
                         const isSelected = selectedProyectosIds.includes(p.id);
                         return (
                           <tr
                             key={p.id}
-                            className={`hover:bg-slate-50 dark:hover:bg-surface-hover transition-colors ${
+                            className={`hover:bg-inset dark:hover:bg-surface-hover transition-colors ${
                               isSelected ? 'bg-[#ff5500]/5 dark:bg-[#ff5500]/10' : ''
                             }`}
                           >
@@ -469,7 +469,7 @@ function MantenimientoArchivadosContent({
                                 type="checkbox"
                                 checked={isSelected}
                                 onChange={() => handleToggleSelectProyecto(p.id)}
-                                className="rounded border-slate-300 dark:border-zinc-700 text-[#ff5500] focus:ring-[#ff5500]"
+                                className="rounded border-line-strong text-[#ff5500] focus:ring-[#ff5500]"
                               />
                             </td>
                             <td className="p-3">
@@ -482,7 +482,7 @@ function MantenimientoArchivadosContent({
                             </td>
                             <td className="p-3">
                               <div className="flex items-center gap-1.5">
-                                <span className="px-1.5 py-0.5 rounded text-2xs bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] text-slate-600 dark:text-zinc-400">
+                                <span className="px-1.5 py-0.5 rounded text-2xs bg-raised dark:bg-inset border border-line dark:border-line-strong text-slate-600 dark:text-zinc-400">
                                   {p.pipeline === 'desarrollo' ? 'Dev' : 'Ventas'}
                                 </span>
                                 <StageBadge etapa={p.etapa} size="sm" />
@@ -498,7 +498,7 @@ function MantenimientoArchivadosContent({
                               <div className="flex items-center justify-end gap-1.5">
                                 <button
                                   onClick={() => toggleMultiplesArchivadoProyectos({ ids: [p.id], archivado: false })}
-                                  className="px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-[#ff5500] bg-slate-100 dark:bg-[#18181c] hover:bg-slate-200 dark:hover:bg-surface-hover border border-slate-200 dark:border-[#242735] rounded-md transition-colors cursor-pointer"
+                                  className="px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-[#ff5500] bg-raised dark:bg-inset hover:bg-surface-hover border border-line dark:border-line-strong rounded-md transition-colors cursor-pointer"
                                   title="Restaurar a tablero activo"
                                 >
                                   <span className="flex items-center gap-1">
@@ -537,7 +537,7 @@ function MantenimientoArchivadosContent({
                     placeholder="Buscar tareas archivadas..."
                     value={searchTerm}
                     onChange={e => setSearchTerm(e.target.value)}
-                    className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-[#ff5500]"
+                    className="w-full pl-9 pr-3 py-1.5 text-xs bg-inset border border-line dark:border-line-strong rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-[#ff5500]"
                   />
                 </div>
 
@@ -568,17 +568,17 @@ function MantenimientoArchivadosContent({
               </div>
 
               {filteredTareasArchivadas.length === 0 ? (
-                <div className="p-8 text-center bg-slate-50 dark:bg-[#0b0b0d] rounded-xl border border-dashed border-slate-200 dark:border-[#1f1f24] space-y-2">
-                  <CheckSquare className="w-8 h-8 text-slate-400 dark:text-zinc-600 mx-auto" />
+                <div className="p-4 text-center bg-inset dark:bg-page rounded-xl border border-dashed border-line space-y-2">
+                  <CheckSquare className="w-8 h-8 text-slate-400 dark:text-faint mx-auto" />
                   <p className="text-xs text-slate-500 dark:text-zinc-400">
                     No hay tareas archivadas registradas.
                   </p>
                 </div>
               ) : (
-                <div className="border border-slate-200 dark:border-[#1f1f24] rounded-xl overflow-hidden bg-white dark:bg-[#111114]">
+                <div className="border border-line rounded-xl overflow-hidden bg-surface">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-[#1f1f24] bg-slate-50 dark:bg-[#0a0b0e] text-slate-500 dark:text-zinc-400 text-2xs">
+                      <tr className="border-b border-line bg-inset dark:bg-page text-slate-500 dark:text-zinc-400 text-2xs">
                         <th className="p-3 w-10">
                           <input
                             type="checkbox"
@@ -587,7 +587,7 @@ function MantenimientoArchivadosContent({
                               filteredTareasArchivadas.length > 0
                             }
                             onChange={handleSelectAllTareas}
-                            className="rounded border-slate-300 dark:border-zinc-700 text-[#ff5500] focus:ring-[#ff5500]"
+                            className="rounded border-line-strong text-[#ff5500] focus:ring-[#ff5500]"
                           />
                         </th>
                         <th className="p-3">Título de la Tarea</th>
@@ -597,13 +597,13 @@ function MantenimientoArchivadosContent({
                         <th className="p-3 text-right">Acciones</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-[#14161f]">
+                    <tbody className="divide-y divide-line/60 dark:divide-line">
                       {filteredTareasArchivadas.map(t => {
                         const isSelected = selectedTareasIds.includes(t.id);
                         return (
                           <tr
                             key={t.id}
-                            className={`hover:bg-slate-50 dark:hover:bg-surface-hover transition-colors ${
+                            className={`hover:bg-inset dark:hover:bg-surface-hover transition-colors ${
                               isSelected ? 'bg-[#ff5500]/5 dark:bg-[#ff5500]/10' : ''
                             }`}
                           >
@@ -612,7 +612,7 @@ function MantenimientoArchivadosContent({
                                 type="checkbox"
                                 checked={isSelected}
                                 onChange={() => handleToggleSelectTarea(t.id)}
-                                className="rounded border-slate-300 dark:border-zinc-700 text-[#ff5500] focus:ring-[#ff5500]"
+                                className="rounded border-line-strong text-[#ff5500] focus:ring-[#ff5500]"
                               />
                             </td>
                             <td className="p-3">
@@ -650,7 +650,7 @@ function MantenimientoArchivadosContent({
                               <div className="flex items-center justify-end gap-1.5">
                                 <button
                                   onClick={() => toggleTareaArchivado({ id: t.id, archivado: false })}
-                                  className="px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-[#ff5500] bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#242735] rounded-md transition-colors cursor-pointer"
+                                  className="px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-[#ff5500] bg-raised dark:bg-inset border border-line dark:border-line-strong rounded-md transition-colors cursor-pointer"
                                   title="Restaurar tarea"
                                 >
                                   Restaurar
@@ -676,7 +676,7 @@ function MantenimientoArchivadosContent({
 
           {/* TAB 3: PURGA PARAMETRIZADA POR ANTIGÜEDAD (Opción B) */}
           {activeTab === 'purga' && (
-            <div className="space-y-5">
+            <div className="space-y-4">
               {/* Information Alert */}
               <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3">
                 <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
@@ -691,7 +691,7 @@ function MantenimientoArchivadosContent({
               </div>
 
               {/* Time Period Selector */}
-              <div className="space-y-3 p-4 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24]">
+              <div className="space-y-3 p-4 rounded-xl bg-inset dark:bg-page border border-line">
                 <label className="block text-xs font-bold text-slate-900 dark:text-white">
                   Seleccionar Antigüedad de Registros a Purgar:
                 </label>
@@ -708,11 +708,11 @@ function MantenimientoArchivadosContent({
                       className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
                         purgaDias === dias
                           ? 'bg-[#ff5500]/15 border-[#ff5500] text-[#ff5500] font-bold shadow-xs'
-                          : 'bg-white dark:bg-[#111114] border-slate-200 dark:border-[#1f1f24] text-slate-700 dark:text-zinc-300 hover:border-slate-300 dark:hover:border-zinc-700'
+                          : 'bg-surface border-line text-slate-700 dark:text-zinc-300 hover:border-line-strong'
                       }`}
                     >
                       <div className="text-base font-black ">{dias}</div>
-                      <div className="text-2xs text-slate-400 dark:text-zinc-500 mt-0.5">Días</div>
+                      <div className="text-2xs text-slate-400 dark:text-muted mt-0.5">Días</div>
                     </button>
                   ))}
                 </div>
@@ -730,14 +730,14 @@ function MantenimientoArchivadosContent({
                       const num = parseInt(e.target.value, 10);
                       if (!isNaN(num) && num > 0) setPurgaDias(num);
                     }}
-                    className="w-24 px-2.5 py-1 rounded-lg bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#26262c] text-slate-900 dark:text-white text-center focus:outline-hidden focus:border-[#ff5500]"
+                    className="w-24 px-2.5 py-1 rounded-lg bg-surface border border-line dark:border-line-strong text-slate-900 dark:text-white text-center focus:outline-hidden focus:border-[#ff5500]"
                   />
                   <span className="text-slate-500 dark:text-zinc-400">días de antigüedad</span>
                 </div>
               </div>
 
               {/* Impact Preview Card */}
-              <div className="p-4 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] space-y-3">
+              <div className="p-4 rounded-xl bg-surface border border-line space-y-3">
                 <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center justify-between">
                   <span>Impacto de la Purga (Fecha de corte: {formatDate(cutoffDate.toISOString())})</span>
                   <span className="text-[#ff5500] ">
@@ -746,26 +746,26 @@ function MantenimientoArchivadosContent({
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] space-y-1">
+                  <div className="p-3 rounded-lg bg-inset dark:bg-page border border-line space-y-1">
                     <div className="flex items-center justify-between text-slate-600 dark:text-zinc-400">
                       <span>Proyectos archivados &gt; {purgaDias} días:</span>
                       <strong className="text-slate-900 dark:text-white text-sm">
                         {proyectosParaPurgar.length}
                       </strong>
                     </div>
-                    <p className="text-2xs text-slate-400 dark:text-zinc-500">
+                    <p className="text-2xs text-slate-400 dark:text-muted">
                       Incluye eliminación de tareas vinculadas, historial y cotizaciones del proyecto.
                     </p>
                   </div>
 
-                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200 dark:border-[#1f1f24] space-y-1">
+                  <div className="p-3 rounded-lg bg-inset dark:bg-page border border-line space-y-1">
                     <div className="flex items-center justify-between text-slate-600 dark:text-zinc-400">
                       <span>Tareas archivadas &gt; {purgaDias} días:</span>
                       <strong className="text-slate-900 dark:text-white text-sm">
                         {tareasParaPurgar.length}
                       </strong>
                     </div>
-                    <p className="text-2xs text-slate-400 dark:text-zinc-500">
+                    <p className="text-2xs text-slate-400 dark:text-muted">
                       Tareas archivadas con fecha de archivado anterior al corte.
                     </p>
                   </div>
@@ -773,8 +773,8 @@ function MantenimientoArchivadosContent({
 
                 {/* Execute button */}
                 <div className="pt-2 flex items-center justify-between">
-                  <div className="text-2xs text-slate-500 dark:text-zinc-500">
-                    💡 La purga ejecuta la Stored Procedure <code className=" text-slate-700 dark:text-zinc-300">purgar_registros_archivados({purgaDias})</code>.
+                  <div className="text-2xs text-slate-500 dark:text-muted">
+                    💡 La purga ejecuta la Stored Procedure <code className="text-slate-700 dark:text-zinc-300">purgar_registros_archivados({purgaDias})</code>.
                   </div>
 
                   <button
@@ -782,7 +782,7 @@ function MantenimientoArchivadosContent({
                     disabled={isPurgando || (proyectosParaPurgar.length === 0 && tareasParaPurgar.length === 0)}
                     className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer ${
                       proyectosParaPurgar.length === 0 && tareasParaPurgar.length === 0
-                        ? 'bg-slate-200 dark:bg-[#18181c] text-slate-400 dark:text-zinc-600 cursor-not-allowed'
+                        ? 'bg-surface-hover dark:bg-inset text-slate-400 dark:text-faint cursor-not-allowed'
                         : 'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-600/20 active:scale-[0.98]'
                     }`}
                   >
@@ -798,7 +798,7 @@ function MantenimientoArchivadosContent({
         </div>
 
         {/* Footer */}
-        <div className="p-3.5 border-t border-slate-200 dark:border-[#1f1f24] bg-slate-50 dark:bg-[#0b0b0d] flex items-center justify-between">
+        <div className="p-3 border-t border-line bg-inset dark:bg-page flex items-center justify-between">
           <div className="text-2xs text-slate-500 dark:text-zinc-400 flex items-center gap-1.5 ">
             <Info className="w-3.5 h-3.5 text-[#ff5500]" />
             <span>Los registros archivados no aparecen en Kanban ni Dashboard diarios.</span>
@@ -806,7 +806,7 @@ function MantenimientoArchivadosContent({
 
           <button
             onClick={onClose}
-            className="px-4 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-300 bg-white dark:bg-[#18181c] hover:bg-slate-100 dark:hover:bg-surface-hover border border-slate-200 dark:border-[#26262c] rounded-lg transition-colors cursor-pointer"
+            className="px-4 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-300 bg-surface dark:bg-inset hover:bg-raised dark:hover:bg-surface-hover border border-line dark:border-line-strong rounded-lg transition-colors cursor-pointer"
           >
             Cerrar Panel
           </button>

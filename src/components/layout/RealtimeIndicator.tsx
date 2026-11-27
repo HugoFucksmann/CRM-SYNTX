@@ -69,7 +69,7 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
             ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:border-emerald-500/60'
             : isConnecting
             ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-500/30 text-amber-700 dark:text-amber-400 hover:border-amber-500/60'
-            : 'bg-slate-100 dark:bg-[#111114] border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400'
+            : 'bg-raised dark:bg-surface border-line text-slate-600 dark:text-zinc-400'
         }`}
       >
         <span className="relative flex h-2 w-2 shrink-0">
@@ -88,7 +88,7 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
               {isConnected ? 'Supabase DB' : isConnecting ? 'Conectando...' : 'Sincronizado'}
             </span>
             {eventsCount > 0 && (
-              <span className="text-2xs text-slate-400 dark:text-zinc-500 shrink-0">
+              <span className="text-2xs text-slate-400 dark:text-muted shrink-0">
                 {eventsCount}ev
               </span>
             )}
@@ -103,10 +103,10 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
             placement === 'sidebar'
               ? 'bottom-full left-0 mb-2 w-72 sm:w-80'
               : 'right-0 mt-2 w-80 sm:w-96'
-          } rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] shadow-2xl z-50 p-3.5 space-y-3 animate-in fade-in zoom-in-95 duration-100`}
+          } rounded-xl bg-surface dark:bg-surface border border-line dark:border-line shadow-2xl z-50 p-3 space-y-3 animate-in fade-in zoom-in-95 duration-100`}
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#1f1f24] pb-2.5">
+          <div className="flex items-center justify-between border-b border-line/60 dark:border-line pb-2.5">
             <div className="flex items-center gap-2">
               <Radio className="w-4 h-4 text-[#ff5500]" />
               <h3 className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">
@@ -125,7 +125,7 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
           </div>
 
           {/* Diagnostics Info */}
-          <div className="bg-slate-50 dark:bg-[#0b0b0d] border border-slate-100 dark:border-[#1f1f24] rounded-lg p-2.5 space-y-1.5 text-2xs ">
+          <div className="space-y-1.5 text-2xs not-first:border-t not-first:border-line/60 not-first:pt-4">
             <div className="flex justify-between text-slate-600 dark:text-zinc-400">
               <span>Canal WebSocket:</span>
               <span className="text-slate-900 dark:text-white font-semibold">crm-global-realtime</span>
@@ -144,7 +144,7 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
 
           {/* Tables tracked */}
           <div className="space-y-1">
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               Tablas Sincronizadas en Vivo:
             </span>
             <div className="flex flex-wrap gap-1">
@@ -152,7 +152,7 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
                 tab => (
                   <span
                     key={tab}
-                    className="text-2xs px-2 py-0.5 rounded bg-slate-100 dark:bg-[#151720] text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-[#222227]"
+                    className="text-2xs px-2 py-0.5 rounded bg-raised dark:bg-inset text-slate-600 dark:text-zinc-300 border border-line"
                   >
                     ✓ {tab}
                   </span>
@@ -162,7 +162,7 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
           </div>
 
           {/* Sync Button */}
-          <div className="pt-2 border-t border-slate-100 dark:border-[#1f1f24]">
+          <div className="pt-2 border-t border-line/60 dark:border-line">
             <button
               onClick={handleSync}
               disabled={isSyncing}

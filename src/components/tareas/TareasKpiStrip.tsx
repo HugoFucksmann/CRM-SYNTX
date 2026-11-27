@@ -28,20 +28,20 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
     <>
       {/* KPI Cards Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] shadow-2xs">
+        <div className="p-3 rounded-xl bg-surface border border-line shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
               Total Tareas
             </span>
-            <CheckSquare className="w-4 h-4 text-slate-400 dark:text-zinc-500" />
+            <CheckSquare className="w-4 h-4 text-slate-400 dark:text-muted" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-xl font-bold text-slate-900 dark:text-white">{stats.total}</span>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">en sistema</span>
+            <span className="text-2xs text-slate-400 dark:text-muted">en sistema</span>
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] shadow-2xs">
+        <div className="p-3 rounded-xl bg-surface border border-line shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
               Pendientes
@@ -50,13 +50,13 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-xl font-bold text-[#ff5500]">{stats.pendientes}</span>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">
+            <span className="text-2xs text-slate-400 dark:text-muted">
               {stats.enProgreso > 0 ? `+${stats.enProgreso} en progreso` : 'por realizar'}
             </span>
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] shadow-2xs">
+        <div className="p-3 rounded-xl bg-surface border border-line shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
               Alta Prioridad
@@ -65,11 +65,11 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-xl font-bold text-rose-500">{stats.urgentes}</span>
-            <span className="text-2xs text-slate-400 dark:text-zinc-500">urgentes/altas</span>
+            <span className="text-2xs text-slate-400 dark:text-muted">urgentes/altas</span>
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] shadow-2xs">
+        <div className="p-3 rounded-xl bg-surface border border-line shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
               Completadas
@@ -91,12 +91,12 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
           onClick={() => onCategoryChange('todas')}
           className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
             categoryFilter === 'todas'
-              ? 'bg-[#ff5500] text-white shadow-xs'
-              : 'bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-accent text-white shadow-xs'
+              : 'bg-surface border border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <span>Todas</span>
-          <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'todas' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'}`}>
+          <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'todas' ? 'bg-white/20 text-white' : 'bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400'}`}>
             {stats.total}
           </span>
         </button>
@@ -105,8 +105,8 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
           onClick={() => onCategoryChange('hoy')}
           className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
             categoryFilter === 'hoy'
-              ? 'bg-[#ff5500] text-white shadow-xs'
-              : 'bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-accent text-white shadow-xs'
+              : 'bg-surface border border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <span>☀️ Mis tareas de hoy</span>
@@ -122,11 +122,11 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
           className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
             categoryFilter === 'comercial'
               ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              : 'bg-surface border border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <span>🎯 Comercial / Ventas</span>
-          <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'comercial' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'}`}>
+          <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'comercial' ? 'bg-white/20 text-white' : 'bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400'}`}>
             {stats.comercialCount}
           </span>
         </button>
@@ -136,11 +136,11 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
           className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
             categoryFilter === 'desarrollo'
               ? 'bg-sky-600 text-white shadow-xs'
-              : 'bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              : 'bg-surface border border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <span>💻 Desarrollo / Dev</span>
-          <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'desarrollo' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'}`}>
+          <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'desarrollo' ? 'bg-white/20 text-white' : 'bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400'}`}>
             {stats.devCount}
           </span>
         </button>
@@ -149,12 +149,12 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
           onClick={() => onCategoryChange('general')}
           className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
             categoryFilter === 'general'
-              ? 'bg-[#ff5500] text-white shadow-xs'
-              : 'bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-accent text-white shadow-xs'
+              : 'bg-surface border border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <span>📋 General</span>
-          <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'general' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'}`}>
+          <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'general' ? 'bg-white/20 text-white' : 'bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400'}`}>
             {stats.generalCount}
           </span>
         </button>
@@ -164,7 +164,7 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
           className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
             categoryFilter === 'vencidas'
               ? 'bg-rose-600 text-white shadow-xs'
-              : 'bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              : 'bg-surface border border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <span>⚠️ Vencidas</span>

@@ -208,12 +208,12 @@ export function PlantillasView() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Top Header & Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">Plantillas & Mensajes</h1><span className="px-2 py-0.5 rounded-full bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30 text-xs font-bold">
+ <h1 className="text-base font-semibold text-slate-900 dark:text-white">Plantillas & Mensajes</h1><span className="px-2 py-0.5 rounded-full text-[#ff5500] border border-[#ff5500]/30 text-xs font-bold">
               {activeSection === 'manuales' ? `${allPlantillas.length} manuales` : `${autoTemplates.length} automáticas`}
             </span>
           </div>
@@ -222,7 +222,7 @@ export function PlantillasView() {
         <div className="flex items-center gap-2">
           <Link
             to="/inbox"
-            className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#18181c] hover:bg-slate-100 dark:hover:bg-surface-hover border border-slate-200 dark:border-[#26262c] text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-surface dark:bg-inset hover:bg-raised dark:hover:bg-surface-hover border border-line dark:border-line-strong text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Send className="w-3.5 h-3.5 text-[#ff5500]" />
             <span>Ir a Inbox</span>
@@ -232,7 +232,7 @@ export function PlantillasView() {
               onClick={handleOpenCreate}
               disabled={!canWrite}
               title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Crear nueva plantilla'}
-              className="px-3.5 py-1.5 rounded-lg bg-[#ff5500] hover:bg-[#e64d00] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#ff5500]/10 transition-all cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#ff5500]/10 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Nueva Plantilla</span>
@@ -242,19 +242,19 @@ export function PlantillasView() {
       </div>
 
       {/* Main Section Selector (Manuales vs Automáticas) */}
-      <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] w-fit">
+      <div className="flex items-center p-1 rounded-xl bg-raised dark:bg-surface border border-line w-fit">
         <button
           type="button"
           onClick={() => setActiveSection('manuales')}
           className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
             activeSection === 'manuales'
-              ? 'bg-white dark:bg-[#1b1b20] text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-[#262a38]'
+              ? 'bg-surface dark:bg-inset text-slate-900 dark:text-white shadow-xs border border-line/80 dark:border-line-strong'
               : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <MessageSquare className="w-4 h-4 text-[#ff5500]" />
           <span>Plantillas Manuales & Snippets</span>
-          <span className="px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-[#232635] text-2xs ">
+          <span className="px-1.5 py-0.5 rounded-full bg-surface-hover text-2xs ">
             {allPlantillas.length}
           </span>
         </button>
@@ -264,7 +264,7 @@ export function PlantillasView() {
           onClick={() => setActiveSection('automaticas')}
           className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
             activeSection === 'automaticas'
-              ? 'bg-white dark:bg-[#1b1b20] text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-[#262a38]'
+              ? 'bg-surface dark:bg-inset text-slate-900 dark:text-white shadow-xs border border-line/80 dark:border-line-strong'
               : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
@@ -297,7 +297,7 @@ export function PlantillasView() {
       ) : (
         <>
           {/* Filters & Search */}
-          <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-xl p-3 space-y-3 shadow-xs">
+          <div className="bg-surface border border-line rounded-xl p-3 space-y-3 shadow-xs">
             {/* Category Tabs */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
               {CATEGORIA_TABS.map(tab => {
@@ -313,14 +313,14 @@ export function PlantillasView() {
                     onClick={() => setSelectedCategoria(tab.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#ff5500] text-white font-semibold shadow-xs'
-                        : 'bg-slate-100 dark:bg-[#18181c] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-slate-200 dark:hover:bg-surface-hover'
+                        ? 'bg-accent text-white font-semibold shadow-xs'
+                        : 'bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-surface-hover'
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
                       className={`text-2xs  px-1.5 py-0.5 rounded-full ${
-                        isSelected ? 'bg-black/30 text-white' : 'bg-slate-200 dark:bg-[#222530] text-slate-600 dark:text-zinc-400'
+                        isSelected ? 'bg-black/30 text-white' : 'bg-surface-hover text-slate-600 dark:text-zinc-400'
                       }`}
                     >
                       {count}
@@ -331,28 +331,28 @@ export function PlantillasView() {
             </div>
 
             {/* Search & Channel Filter */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-1 border-t border-slate-200 dark:border-[#161821]">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-1 border-t border-line">
               <div className="relative w-full sm:w-80">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-muted" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={e => setSearchTerm(e.target.value)}
                   placeholder="Buscar por título, atajo /intro o contenido..."
-                  className="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] rounded-lg text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:outline-hidden focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-3 py-1.5 bg-inset border border-line dark:border-line-strong rounded-lg text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
                 />
               </div>
 
               <div className="flex items-center gap-1.5 w-full sm:w-auto justify-end">
-                <span className="text-2xs text-slate-500 dark:text-zinc-500 font-medium mr-1">Canal:</span>
+                <span className="text-2xs text-slate-500 dark:text-muted font-medium mr-1">Canal:</span>
                 {(['todos', 'email', 'general'] as const).map(ch => (
                   <button
                     key={ch}
                     onClick={() => setSelectedCanal(ch)}
                     className={`px-2.5 py-1 rounded-md text-2xs font-medium transition-colors cursor-pointer ${
                       selectedCanal === ch
-                        ? 'bg-slate-200 dark:bg-[#242838] text-slate-900 dark:text-white border border-slate-300 dark:border-[#373d52]'
-                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-hover'
+                        ? 'bg-surface-hover text-slate-900 dark:text-white border border-line-strong'
+                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover'
                     }`}
                   >
                     {ch === 'todos' ? 'Todos' : ch === 'email' ? 'Email' : 'General'}
@@ -363,17 +363,17 @@ export function PlantillasView() {
           </div>
 
           {/* Main Grid: Template Cards + Live Variable Sandbox */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Left Column: Template Cards List (7 cols) */}
             <div className="lg:col-span-7 space-y-3">
               {plantillas.length === 0 ? (
-                <div className="bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-xl p-10 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-[#1b1b20] flex items-center justify-center mx-auto text-slate-400 dark:text-zinc-500">
+                <div className="bg-surface border border-line rounded-xl p-10 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-full bg-raised dark:bg-inset flex items-center justify-center mx-auto text-slate-400 dark:text-muted">
                     <Wand2 className="w-6 h-6" />
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-slate-900 dark:text-white">No se encontraron plantillas</p>
-                    <p className="text-xs text-slate-500 dark:text-zinc-500 max-w-sm mx-auto mt-1">
+                    <p className="text-xs text-slate-500 dark:text-muted max-w-sm mx-auto mt-1">
                       Intenta cambiar el filtro o crea una nueva plantilla para respuestas rápidas.
                     </p>
                   </div>
@@ -381,7 +381,7 @@ export function PlantillasView() {
                     onClick={handleOpenCreate}
                     disabled={!canWrite}
                     title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Crear plantilla'}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#ff5500] hover:bg-[#e64d00] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Crear Plantilla</span>
@@ -398,8 +398,8 @@ export function PlantillasView() {
                       onClick={() => setSelectedPlantillaForPreview(p)}
                       className={`p-4 rounded-xl border transition-all cursor-pointer group ${
                         isSelected
-                          ? 'bg-orange-50/90 dark:bg-[#12141c] border-[#ff5500] dark:border-[#ff5500]/50 shadow-sm shadow-[#ff5500]/10 ring-1 ring-[#ff5500]/30'
-                          : 'bg-white dark:bg-[#111114] border-slate-200 dark:border-[#1f1f24] hover:border-slate-300 dark:hover:border-[#2a2e3d] hover:bg-slate-50 dark:hover:bg-surface-hover'
+                          ? 'bg-orange-50/90 dark:bg-surface border-[#ff5500] dark:border-[#ff5500]/50 shadow-sm shadow-[#ff5500]/10 ring-1 ring-[#ff5500]/30'
+                          : 'bg-surface border-line hover:border-line-strong hover:bg-inset dark:hover:bg-surface-hover'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2 mb-2">
@@ -414,17 +414,17 @@ export function PlantillasView() {
                             {p.titulo}
                           </span>
                           {hasShortcut && (
-                            <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#181b24] border border-slate-200 dark:border-[#262a38] text-2xs text-[#ff5500] font-bold">
+                            <span className="px-1.5 py-0.5 rounded bg-raised dark:bg-inset border border-line dark:border-line-strong text-2xs text-[#ff5500] font-bold">
                               {p.atajo}
                             </span>
                           )}
                         </div>
 
                         <div className="flex items-center gap-1 opacity-90">
-                          <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#181b25] border border-slate-200 dark:border-[#26262c] text-2xs text-slate-600 dark:text-zinc-400 capitalize">
+                          <span className="px-2 py-0.5 rounded bg-raised dark:bg-inset border border-line dark:border-line-strong text-2xs text-slate-600 dark:text-zinc-400 capitalize">
                             {p.categoria}
                           </span>
-                          <span className="text-2xs text-slate-500 dark:text-zinc-500">
+                          <span className="text-2xs text-slate-500 dark:text-muted">
                             {p.canal === 'email' ? '✉️ Email' : '🌐 Gen'}
                           </span>
                         </div>
@@ -432,7 +432,7 @@ export function PlantillasView() {
 
                       {p.asunto && (
                         <div className="text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1.5 flex items-center gap-1.5">
-                          <Mail className="w-3 h-3 text-slate-400 dark:text-zinc-500 shrink-0" />
+                          <Mail className="w-3 h-3 text-slate-400 dark:text-muted shrink-0" />
                           <span className="truncate">Asunto: {p.asunto}</span>
                         </div>
                       )}
@@ -441,7 +441,7 @@ export function PlantillasView() {
                         {p.contenido}
                       </p>
 
-                      <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-200 dark:border-[#181a24]">
+                      <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-line">
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
@@ -450,7 +450,7 @@ export function PlantillasView() {
                               setSelectedPlantillaForPreview(p);
                               openEmailPreview({ titulo: p.titulo, asunto: p.asunto, cuerpo: p.contenido });
                             }}
-                            className="px-2.5 py-1 rounded-md bg-[#ff5500]/10 hover:bg-[#ff5500] hover:text-white border border-[#ff5500]/30 hover:border-transparent text-2xs font-semibold text-[#ff5500] transition-all flex items-center gap-1 cursor-pointer"
+                            className="px-2.5 py-1 rounded-md bg-[#ff5500]/10 hover:bg-accent hover:text-white border border-[#ff5500]/30 hover:border-transparent text-2xs font-semibold text-[#ff5500] transition-all flex items-center gap-1 cursor-pointer"
                             title="Ver cómo queda esta plantilla en el mail"
                           >
                             <Eye className="w-3 h-3" />
@@ -462,7 +462,7 @@ export function PlantillasView() {
                               e.stopPropagation();
                               handleCopy(p.contenido || '', p.id);
                             }}
-                            className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-[#18181c] hover:bg-[#ff5500] hover:text-white border border-slate-200 dark:border-[#242838] hover:border-transparent text-2xs font-semibold text-slate-700 dark:text-zinc-300 transition-all flex items-center gap-1 cursor-pointer"
+                            className="px-2.5 py-1 rounded-md bg-raised dark:bg-inset hover:bg-accent hover:text-white border border-line dark:border-line-strong hover:border-transparent text-2xs font-semibold text-slate-700 dark:text-zinc-300 transition-all flex items-center gap-1 cursor-pointer"
                           >
                             {copiedId === p.id ? (
                               <>
@@ -483,7 +483,7 @@ export function PlantillasView() {
                             type="button"
                             onClick={() => handleOpenEdit(p)}
                             disabled={!canWrite}
-                            className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="p-1.5 rounded-md hover:bg-raised dark:hover:bg-inset text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar plantilla'}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -507,8 +507,8 @@ export function PlantillasView() {
 
             {/* Right Column: Live Variable Substitution Sandbox (5 cols) */}
             <div className="lg:col-span-5">
-              <div className="sticky top-20 bg-white dark:bg-[#111114] border border-slate-200 dark:border-[#1f1f24] rounded-xl p-4 space-y-4 shadow-xs">
-                <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1f1f24] pb-3">
+              <div className="sticky top-20 bg-surface border border-line rounded-xl p-4 space-y-4 shadow-xs">
+                <div className="flex items-center justify-between border-b border-line pb-3">
                   <div className="flex items-center gap-2">
                     <div className="w-7 h-7 rounded-lg bg-[#ff5500]/15 flex items-center justify-center border border-[#ff5500]/30 text-[#ff5500]">
                       <Sparkles className="w-3.5 h-3.5" />
@@ -533,7 +533,7 @@ export function PlantillasView() {
                   <select
                     value={selectedContactoId || previewContact?.id || ''}
                     onChange={e => setSelectedContactoId(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
                   >
                     {contactos.map(c => (
                       <option key={c.id} value={c.id}>
@@ -544,27 +544,27 @@ export function PlantillasView() {
                 </div>
 
                 {/* Simulated Values Pill List */}
-                <div className="grid grid-cols-2 gap-2 text-2xs ">
-                  <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c]">
-                    <span className="text-slate-400 dark:text-zinc-500 block">{'{{nombre}}'}</span>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-2xs ">
+                  <div className="min-w-0">
+                    <span className="text-slate-400 dark:text-muted block">{'{{nombre}}'}</span>
                     <span className="text-slate-900 dark:text-white font-semibold truncate block">
                       {previewContact?.nombre || 'Martín Rodríguez'}
                     </span>
                   </div>
-                  <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c]">
-                    <span className="text-slate-400 dark:text-zinc-500 block">{'{{empresa}}'}</span>
+                  <div className="min-w-0">
+                    <span className="text-slate-400 dark:text-muted block">{'{{empresa}}'}</span>
                     <span className="text-slate-900 dark:text-white font-semibold truncate block">
                       {previewContact?.empresa || 'Apex Labs'}
                     </span>
                   </div>
-                  <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c]">
-                    <span className="text-slate-400 dark:text-zinc-500 block">{'{{proyecto}}'}</span>
+                  <div className="min-w-0">
+                    <span className="text-slate-400 dark:text-muted block">{'{{proyecto}}'}</span>
                     <span className="text-slate-900 dark:text-white font-semibold truncate block">
                       {previewDeal?.nombre_proyecto || 'Desarrollo App Móvil'}
                     </span>
                   </div>
-                  <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c]">
-                    <span className="text-slate-400 dark:text-zinc-500 block">{'{{calcom_link}}'}</span>
+                  <div className="min-w-0">
+                    <span className="text-slate-400 dark:text-muted block">{'{{calcom_link}}'}</span>
                     <span className="text-[#ff5500] font-semibold truncate block" title={DEFAULT_CRM_LINKS.calcom_link}>
                       {DEFAULT_CRM_LINKS.calcom_link.replace(/^https?:\/\//, '')}
                     </span>
@@ -572,7 +572,7 @@ export function PlantillasView() {
                 </div>
 
                 {/* Rendered Live Preview Card */}
-                <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-[#1f1f24]">
+                <div className="space-y-2 pt-2 border-t border-line">
                   <div className="flex items-center justify-between">
                     <span className="text-2xs font-bold text-slate-700 dark:text-zinc-300">
                       Resultado para enviar:
@@ -585,13 +585,13 @@ export function PlantillasView() {
                   </div>
 
                   {renderedSubject && (
-                    <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] text-xs font-semibold text-slate-900 dark:text-white">
-                      <span className="text-2xs text-slate-400 dark:text-zinc-500 block">Asunto:</span>
+                    <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                      <span className="text-2xs font-normal text-slate-400 dark:text-muted block">Asunto:</span>
                       {renderedSubject}
                     </div>
                   )}
 
-                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#18181c] border border-slate-200 dark:border-[#26262c] text-xs text-slate-700 dark:text-zinc-300 whitespace-pre-wrap font-sans leading-relaxed min-h-[120px] max-h-[220px] overflow-y-auto">
+                  <div className="p-3 rounded-lg bg-inset border border-line dark:border-line-strong text-xs text-slate-700 dark:text-zinc-300 whitespace-pre-wrap font-sans leading-relaxed min-h-[120px] max-h-[220px] overflow-y-auto">
                     {renderedPreview || 'Selecciona una plantilla para ver su previsualización.'}
                   </div>
 
@@ -605,7 +605,7 @@ export function PlantillasView() {
                           cuerpo: activePlantilla.contenido,
                         })
                       }
-                      className="w-full py-2 rounded-lg bg-slate-100 dark:bg-[#18181c] hover:bg-slate-200 dark:hover:bg-surface-hover border border-slate-200 dark:border-[#26262c] text-slate-800 dark:text-zinc-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="w-full py-2 rounded-lg bg-raised dark:bg-inset hover:bg-surface-hover border border-line dark:border-line-strong text-slate-800 dark:text-zinc-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5 text-[#ff5500]" />
                       <span>Ver cómo queda en el mail</span>
@@ -616,7 +616,7 @@ export function PlantillasView() {
                     <button
                       type="button"
                       onClick={() => handleCopy(renderedPreview, 'preview-btn')}
-                      className="w-full py-2 rounded-lg bg-[#ff5500] hover:bg-[#e64d00] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                      className="w-full py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                     >
                       {copiedId === 'preview-btn' ? (
                         <>

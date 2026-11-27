@@ -125,12 +125,12 @@ export function ActividadesTimelineItem({
   return (
     <div className="relative group transition-all">
       <div
-        className={`absolute -left-6 sm:-left-8 top-3.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white dark:bg-[#0b0b0d] border-2 ${config.nodeBorder} flex items-center justify-center shadow-xs z-10`}
+        className={`absolute -left-6 sm:-left-8 top-3.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-surface dark:bg-page border-2 ${config.nodeBorder} flex items-center justify-center shadow-xs z-10`}
       >
         <div className={`w-2.5 h-2.5 rounded-full ${config.nodeBg}`} />
       </div>
 
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#111114] border border-slate-200/90 dark:border-[#1f1f24] hover:border-slate-300 dark:hover:border-[#262936] shadow-xs space-y-2.5 transition-all">
+      <div className="p-4 rounded-2xl bg-surface border border-line/90 dark:border-line hover:border-line-strong shadow-xs space-y-2.5 transition-all">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 flex-wrap">
             <div className={`p-1.5 rounded-lg border flex items-center gap-1.5 text-xs font-semibold ${config.bg}`}>
@@ -139,7 +139,7 @@ export function ActividadesTimelineItem({
             </div>
 
             {a.tipo === 'llamada' && rawRecord?.direccion && (
-              <span className="px-2 py-0.5 rounded-md text-2xs font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/30">
+ <span className="px-2 py-0.5 rounded-md text-2xs font-semibold text-purple-600 dark:text-purple-300 border border-purple-500/30">
                 {rawRecord.direccion === 'entrante' || rawRecord.direccion === 'inbound' ? 'Entrante' : 'Saliente'}
               </span>
             )}
@@ -150,7 +150,7 @@ export function ActividadesTimelineItem({
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
-            <div className="flex items-center gap-1.5 text-2xs text-slate-400 dark:text-zinc-500">
+            <div className="flex items-center gap-1.5 text-2xs text-slate-400 dark:text-muted">
               <Clock className="w-3 h-3" />
               <span>{timeAgo ? `${timeAgo} (${formattedDate})` : formattedDate}</span>
             </div>
@@ -160,7 +160,7 @@ export function ActividadesTimelineItem({
                 <button
                   onClick={() => onEditNota(a.rawItem as Nota)}
                   disabled={!canWrite}
-                  className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-surface-hover rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   title={canWrite ? 'Editar nota o llamada' : 'Solo lectura: tu rol no permite modificar datos'}
                 >
                   <Edit2 className="w-3.5 h-3.5" />
@@ -183,7 +183,7 @@ export function ActividadesTimelineItem({
         </div>
 
         {a.descripcion && (
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0b0b0d] border border-slate-200/80 dark:border-[#1f1f24] text-xs text-slate-700 dark:text-zinc-300 leading-relaxed font-sans">
+          <div className="text-xs text-slate-700 dark:text-zinc-300 leading-relaxed font-sans py-1">
             <p className="whitespace-pre-line break-words">{a.descripcion}</p>
           </div>
         )}
@@ -194,12 +194,12 @@ export function ActividadesTimelineItem({
               {contact && (
                 <Link
                   to={`/contactos/${contact.id}`}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#1e212d] hover:text-[#ff5500] hover:border-[#ff5500]/40 transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-raised dark:bg-inset border border-line hover:text-[#ff5500] hover:border-[#ff5500]/40 transition-colors"
                 >
                   <User className="w-3 h-3 text-[#ff5500]" />
                   <span className="font-semibold text-slate-800 dark:text-zinc-200">{contact.nombre}</span>
                   {contact.empresa && (
-                    <span className="text-slate-400 dark:text-zinc-500">({contact.empresa})</span>
+                    <span className="text-slate-400 dark:text-muted">({contact.empresa})</span>
                   )}
                 </Link>
               )}
@@ -207,11 +207,11 @@ export function ActividadesTimelineItem({
               {deal && (
                 <Link
                   to={`/negocios/${deal.id}`}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#18181c] border border-slate-200 dark:border-[#1e212d] hover:text-[#ff5500] hover:border-[#ff5500]/40 transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-raised dark:bg-inset border border-line hover:text-[#ff5500] hover:border-[#ff5500]/40 transition-colors"
                 >
                   <Target className="w-3 h-3 text-[#ff5500]" />
                   <span className="font-semibold text-slate-800 dark:text-zinc-200">{deal.nombre_proyecto}</span>
-                  <span className="text-2xs text-slate-400 dark:text-zinc-500">
+                  <span className="text-2xs text-slate-400 dark:text-muted">
                     [{deal.pipeline === 'desarrollo' ? 'Dev' : 'Ventas'}]
                   </span>
                 </Link>
@@ -222,7 +222,7 @@ export function ActividadesTimelineItem({
           )}
 
           {(rawRecord?.responsable || rawRecord?.responsable_nombre) && (
-            <span className="text-2xs text-slate-400 dark:text-zinc-500 flex items-center gap-1">
+            <span className="text-2xs text-slate-400 dark:text-muted flex items-center gap-1">
               <User className="w-3 h-3 text-slate-400" />
               {rawRecord.responsable || rawRecord.responsable_nombre}
             </span>

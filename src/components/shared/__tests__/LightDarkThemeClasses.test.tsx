@@ -105,8 +105,10 @@ describe('Light/dark theme Tailwind variants (V2-B1)', () => {
       />
     );
     const html = container.innerHTML;
-    expect(html).toContain('bg-white');
-    expect(html).toContain('dark:bg-slate-900');
+    // Superficie y borde salen de los tokens de paleta (index.css), que cambian solos con el tema
+    expect(html).toContain('bg-surface');
+    expect(html).toContain('border-line');
+    expect(html).not.toContain('bg-white');
     expect(html).toContain('text-slate-900');
     expect(html).toContain('dark:text-white');
   });
@@ -115,12 +117,12 @@ describe('Light/dark theme Tailwind variants (V2-B1)', () => {
     const { container: emptyContainer } = render(
       <EmptyState icon={FolderOpen} title="Sin datos" description="Nada por aquí" />
     );
-    expect(emptyContainer.innerHTML).toContain('bg-slate-50/80');
-    expect(emptyContainer.innerHTML).toContain('dark:bg-slate-900/40');
+    expect(emptyContainer.innerHTML).toContain('bg-inset/80');
+    expect(emptyContainer.innerHTML).toContain('dark:bg-surface/40');
 
     const { container: skeletonContainer } = render(<LoadingSkeleton count={1} type="card" />);
-    expect(skeletonContainer.innerHTML).toContain('bg-white');
-    expect(skeletonContainer.innerHTML).toContain('dark:bg-slate-900/60');
+    expect(skeletonContainer.innerHTML).toContain('bg-surface');
+    expect(skeletonContainer.innerHTML).toContain('dark:bg-surface/60');
   });
 
   it('renders StageGateModal with light-mode surface classes paired with dark: variants', () => {
@@ -144,8 +146,9 @@ describe('Light/dark theme Tailwind variants (V2-B1)', () => {
       />
     );
     const html = container.innerHTML;
-    expect(html).toContain('bg-white dark:bg-[#0e1017]');
-    expect(html).toContain('bg-slate-50 dark:bg-[#121520]');
+    expect(html).toContain('bg-surface dark:bg-page');
+    expect(html).toContain('border-line');
+    expect(html).not.toMatch(/dark:bg-\[#/);
     expect(html).toContain('text-slate-900 dark:text-white');
   });
 
@@ -158,7 +161,8 @@ describe('Light/dark theme Tailwind variants (V2-B1)', () => {
         <PlantillasAutomaticasTab />
       </QueryClientProvider>
     );
-    expect(tabContainer.innerHTML).toContain('bg-white dark:bg-[#0f1118]');
+    expect(tabContainer.innerHTML).toContain('bg-surface');
+    expect(tabContainer.innerHTML).toContain('border-line');
     expect(tabContainer.innerHTML).toContain('text-slate-900 dark:text-white');
 
     const { container: notifContainer, getByTitle } = render(

@@ -49,11 +49,11 @@ export function InboxMessageBubble({
 
   return (
     <div className={`flex flex-col group/msg ${isOutbound ? 'items-end' : 'items-start'}`}>
-      <div className="flex items-center gap-1.5 mb-1 text-2xs text-slate-400 dark:text-zinc-500">
+      <div className="flex items-center gap-1.5 mb-1 text-2xs text-slate-400 dark:text-muted">
         <ChannelBadge canal={m.canal} direccion={m.direccion} size="sm" />
         <span>{formatDateTime(m.created_at)}</span>
         {msgProj && (
-          <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-slate-100 dark:bg-[#181b24] text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-[#26262c]">
+          <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400 border border-line dark:border-line-strong">
             <Code2 className="w-2.5 h-2.5 text-[#ff5500]" />
             <span>{msgProj.nombre_proyecto}</span>
           </span>
@@ -66,8 +66,8 @@ export function InboxMessageBubble({
             isDeliveryFailed
               ? 'bg-rose-950/90 text-rose-50 border border-rose-500/60 rounded-br-xs'
               : isOutbound
-              ? 'bg-[#ff5500] text-white rounded-br-xs'
-              : 'bg-white dark:bg-[#18181c] text-slate-800 dark:text-zinc-200 border border-slate-200 dark:border-[#26262c] rounded-bl-xs'
+              ? 'bg-accent text-white rounded-br-xs'
+              : 'bg-surface dark:bg-inset text-slate-800 dark:text-zinc-200 border border-line dark:border-line-strong rounded-bl-xs'
           }`}
         >
           {m.metadata?.asunto && (
@@ -128,13 +128,13 @@ export function InboxMessageBubble({
         <div
           className={`opacity-0 group-hover/msg:opacity-100 focus-within:opacity-100 transition-opacity absolute -bottom-3 ${
             isOutbound ? 'right-2' : 'left-2'
-          } z-10 flex items-center gap-1 bg-white dark:bg-[#1a1d29] border border-slate-200 dark:border-[#2d3246] px-1.5 py-0.5 rounded-md shadow-md text-2xs `}
+          } z-10 flex items-center gap-1 bg-surface dark:bg-raised border border-line dark:border-line-strong px-1.5 py-0.5 rounded-md shadow-md text-2xs `}
         >
           <button
             type="button"
             disabled={!canWrite}
             onClick={() => onCreateTask(m)}
-            className="flex items-center gap-1 text-slate-600 dark:text-zinc-300 hover:text-[#ff5500] dark:hover:text-[#ff5500] px-1 py-0.5 rounded cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 text-slate-600 dark:text-zinc-300 hover:text-[#ff5500] px-1 py-0.5 rounded cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={canWrite ? 'Crear tarea a partir de este mensaje' : 'Solo lectura: tu rol no permite modificar datos'}
           >
             <CheckSquare className="w-2.5 h-2.5" />
