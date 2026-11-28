@@ -45,7 +45,7 @@ import {
   Users,
   Clock,
   Archive,
-} from 'lucide-react';
+} from 'lucide-react';
 import { CHART_FONT_SIZE } from '../../constants/typography';
 
 type PeriodFilter = '7d' | '30d' | '90d' | 'todo';
@@ -70,14 +70,14 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-surface dark:bg-page border border-line dark:border-line-strong p-2.5 rounded-lg shadow-xl text-xs space-y-1 z-50">
-        <p className="font-bold text-slate-900 dark:text-white text-2xs border-b border-line/60 dark:border-line pb-1">
+      <div className="bg-surface dark:bg-page border border-line dark:border-line-strong p-2 rounded-md shadow-lg text-xs space-y-1 z-50 tabular-nums">
+        <p className="font-semibold text-slate-900 dark:text-white text-2xs border-b border-line pb-1">
           {label || payload[0]?.name}
         </p>
         {payload.map((entry, index) => (
-          <div key={`tip-${index}`} className="flex items-center justify-between gap-3 text-2xs ">
+          <div key={`tip-${index}`} className="flex items-center justify-between gap-3 text-2xs">
             <span className="text-slate-500 dark:text-zinc-400 capitalize">{entry.name || 'Cantidad'}:</span>
-            <span className="font-bold text-slate-900 dark:text-white" style={{ color: entry.fill || entry.color }}>
+            <span className="font-semibold text-slate-900 dark:text-white" style={{ color: entry.fill || entry.color }}>
               {entry.value} {entry.payload?.formattedTotal ? `(${entry.payload.formattedTotal})` : ''}
             </span>
           </div>
@@ -377,32 +377,32 @@ export function ChartsView() {
   }, [activeTasks]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Top Tab Switcher: Métricas vs SLA + Maintenance / Archive */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 p-1 bg-raised dark:bg-surface border border-line rounded-xl w-fit">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="inline-flex items-center gap-0.5 p-0.5 bg-inset border border-line rounded-lg w-fit">
           <button
             type="button"
             onClick={() => setActiveTab('metricas')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'metricas'
-                ? 'bg-surface dark:bg-inset text-[#ff5500] shadow-xs'
-                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
+                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
             }`}
           >
-            <BarChart3 className="w-4 h-4" />
+            <BarChart3 className="w-3.5 h-3.5 text-accent" />
             <span>Métricas & Embudo General</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('sla')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'sla'
-                ? 'bg-accent text-white shadow-xs'
-                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
+                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
             }`}
           >
-            <Clock className="w-4 h-4" />
+            <Clock className="w-3.5 h-3.5 text-accent" />
             <span>Panel SLA & Cuellos de Botella</span>
           </button>
         </div>
@@ -411,7 +411,7 @@ export function ChartsView() {
           <button
             type="button"
             onClick={() => setIsMantenimientoOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 transition-all cursor-pointer shadow-2xs"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-amber-500/10 hover:bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 transition-colors cursor-pointer"
             title="Gestión de archivados y purga de base de datos"
           >
             <Archive className="w-3.5 h-3.5" />
@@ -433,499 +433,497 @@ export function ChartsView() {
           )}
 
           {/* 1. Header with Compact Control Ribbon & Filters */}
-          <div className="bg-surface border border-line rounded-2xl p-4 shadow-sm space-y-3">
-        <div className="flex flex-wrap items-center justify-end gap-3">
-          
-
-          {/* Controls Bar */}
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Contact Filter */}
-            <div className="relative">
-              <select
-                id="analytics-contact-filter"
-                value={selectedContactoId}
-                onChange={e => setSelectedContactoId(e.target.value)}
-                className="text-xs bg-inset dark:bg-page border border-line rounded-lg px-2.5 py-1.5 text-slate-700 dark:text-zinc-300 font-medium focus:outline-none focus:border-[#ff5500]"
-              >
-                <option value="todos">Todos los Clientes ({activeContactos.length})</option>
-                {activeContactos.map(c => (
-                  <option key={c.id} value={c.id}>
-                    {c.nombre} {c.empresa ? `(${c.empresa})` : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Pipeline Filter */}
-            <div className="flex items-center p-0.5 bg-raised dark:bg-page border border-line rounded-lg text-xs font-semibold">
-              <button
-                id="pipeline-filter-todos"
-                onClick={() => setPipelineFilter('todos')}
-                className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
-                  pipelineFilter === 'todos'
-                    ? 'bg-surface dark:bg-inset text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                Todos
-              </button>
-              <button
-                id="pipeline-filter-ventas"
-                onClick={() => setPipelineFilter('ventas')}
-                className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
-                  pipelineFilter === 'ventas'
-                    ? 'bg-accent text-white shadow-xs'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                Ventas
-              </button>
-              <button
-                id="pipeline-filter-desarrollo"
-                onClick={() => setPipelineFilter('desarrollo')}
-                className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
-                  pipelineFilter === 'desarrollo'
-                    ? 'bg-accent text-white shadow-xs'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                Desarrollo
-              </button>
-            </div>
-
-            {/* Time Period Filter */}
-            <div className="flex items-center p-0.5 bg-raised dark:bg-page border border-line rounded-lg text-xs font-semibold">
-              <button
-                id="period-filter-7d"
-                onClick={() => setPeriodo('7d')}
-                className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
-                  periodo === '7d'
-                    ? 'bg-surface dark:bg-inset text-slate-900 dark:text-white shadow-xs font-bold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                7D
-              </button>
-              <button
-                id="period-filter-30d"
-                onClick={() => setPeriodo('30d')}
-                className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
-                  periodo === '30d'
-                    ? 'bg-surface dark:bg-inset text-slate-900 dark:text-white shadow-xs font-bold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                30D
-              </button>
-              <button
-                id="period-filter-90d"
-                onClick={() => setPeriodo('90d')}
-                className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
-                  periodo === '90d'
-                    ? 'bg-surface dark:bg-inset text-slate-900 dark:text-white shadow-xs font-bold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                90D
-              </button>
-              <button
-                id="period-filter-todo"
-                onClick={() => setPeriodo('todo')}
-                className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
-                  periodo === 'todo'
-                    ? 'bg-surface dark:bg-inset text-slate-900 dark:text-white shadow-xs font-bold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                Todo
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Compact High-Signal Metric Cards (6 KPI Grid) */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
-        {/* Total Cotizado */}
-        <div className="p-3 rounded-xl bg-surface border border-line space-y-1 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              Cotizado
-            </span>
-            <DollarSign className="w-3.5 h-3.5 text-blue-500" />
-          </div>
-          <div className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate" title={totalCotizadoText}>
-            {totalCotizadoText}
-          </div>
-          <div className="text-2xs text-blue-600 dark:text-blue-400 font-medium truncate">
-            {cotizacionesCount} cotiz. ({approvalRate}% aprob)
-          </div>
-        </div>
-
-        {/* Total Aprobado */}
-        <div className="p-3 rounded-xl bg-surface border border-line space-y-1 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              Aprobado
-            </span>
-            <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
-          </div>
-          <div className="text-sm sm:text-base font-semibold text-emerald-600 dark:text-emerald-400 truncate" title={totalAprobadoText}>
-            {totalAprobadoText}
-          </div>
-          <div className="text-2xs text-slate-500 dark:text-zinc-400 truncate">
-            {aprobadosCount} cotizaciones
-          </div>
-        </div>
-
-        {/* Win Rate */}
-        <div className="p-3 rounded-xl bg-surface border border-line space-y-1 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              Win rate
-            </span>
-            <Award className="w-3.5 h-3.5 text-[#ff5500]" />
-          </div>
-          <div className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white ">
-            {winRate}%
-          </div>
-          <div className="text-2xs text-emerald-600 dark:text-emerald-400 font-medium truncate">
-            {ganados} ganados / {perdidos} perdidos
-          </div>
-        </div>
-
-        {/* Proyectos Activos */}
-        <div className="p-3 rounded-xl bg-surface border border-line space-y-1 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              Proyectos
-            </span>
-            <Briefcase className="w-3.5 h-3.5 text-purple-500" />
-          </div>
-          <div className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white ">
-            {filteredNegocios.length}
-          </div>
-          <div className="text-2xs text-slate-500 dark:text-zinc-400 truncate">
-            {ventasUnicasCount} ventas / {devUnicosCount} dev
-          </div>
-        </div>
-
-        {/* Tareas y Compromisos */}
-        <div className="p-3 rounded-xl bg-surface border border-line space-y-1 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              Tareas
-            </span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />
-          </div>
-          <div className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white ">
-            {taskRate}%
-          </div>
-          <div className={`text-2xs  font-medium truncate ${tareasVencidas > 0 ? 'text-rose-500 font-bold' : 'text-slate-500 dark:text-zinc-400'}`}>
-            {tareasCompletadas}/{activeTasks.length} ({tareasVencidas} vencidas)
-          </div>
-        </div>
-
-        {/* Comunicaciones Totales */}
-        <div className="p-3 rounded-xl bg-surface border border-line space-y-1 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              Mensajes
-            </span>
-            <MessageCircle className="w-3.5 h-3.5 text-cyan-500" />
-          </div>
-          <div className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white ">
-            {filteredMensajes.length}
-          </div>
-          <div className="text-2xs text-cyan-600 dark:text-cyan-400 font-medium truncate">
-            {filteredMensajes.filter(m => m.direccion === 'inbound').length} in / {filteredMensajes.filter(m => m.direccion === 'outbound').length} out
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Modular Bento Grid: Compact, High-Density 2 & 3 Column Charts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {/* Widget 1: Embudo de Conversión de Ventas */}
-        <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <BarChart3 className="w-3.5 h-3.5 text-[#ff5500]" />
-              <h3 className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">
-                Embudo Comercial
-              </h3>
-            </div>
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              {ventasFunnelFiltered.length} oportunidades
-            </span>
-          </div>
-
-          <div className="h-44 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={funnelData} layout="vertical" margin={{ top: 5, right: 10, left: 15, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" horizontal={false} />
-                <XAxis type="number" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
-                <YAxis dataKey="name" type="category" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} width={75} tickLine={false} />
-                <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
-                <Bar dataKey="count" radius={[0, 4, 4, 0]}>
-                  {funnelData.map((entry, index) => (
-                    <Cell key={`funnel-${index}`} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-2xs text-slate-500 dark:text-zinc-400">
-            <span>Conversión Cierre:</span>
-            <span className="font-bold text-emerald-600 dark:text-emerald-400">{winRate}%</span>
-          </div>
-        </div>
-
-        {/* Widget 2: Estado y Distribución de Cotizaciones */}
-        <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <DollarSign className="w-3.5 h-3.5 text-blue-500" />
-              <h3 className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">
-                Estado Cotizaciones
-              </h3>
-            </div>
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              {filteredDocumentos.length} emitidas
-            </span>
-          </div>
-
-          <div className="h-44 w-full flex items-center justify-center">
-            {quotationStatusData.length === 0 ? (
-              <div className="text-xs text-slate-400 dark:text-muted py-4 ">Sin cotizaciones en período</div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={quotationStatusData}
-                    cx="50%"
-                    cy="46%"
-                    innerRadius={42}
-                    outerRadius={65}
-                    paddingAngle={3}
-                    dataKey="value"
+          <div className="bg-surface border border-line rounded-lg p-2.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {/* Controls Bar */}
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Contact Filter */}
+                <div className="relative">
+                  <select
+                    id="analytics-contact-filter"
+                    value={selectedContactoId}
+                    onChange={e => setSelectedContactoId(e.target.value)}
+                    className="text-xs bg-inset border border-line rounded-md px-2.5 py-1 text-slate-700 dark:text-zinc-300 font-medium focus:outline-none focus:border-accent/70"
                   >
-                    {quotationStatusData.map((entry, index) => (
-                      <Cell key={`quota-${index}`} fill={entry.color} />
+                    <option value="todos">Todos los Clientes ({activeContactos.length})</option>
+                    {activeContactos.map(c => (
+                      <option key={c.id} value={c.id}>
+                        {c.nombre} {c.empresa ? `(${c.empresa})` : ''}
+                      </option>
                     ))}
-                  </Pie>
-                  <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
-                  <Legend
-                    verticalAlign="bottom"
-                    height={26}
-                    formatter={value => (
-                      <span className="text-2xs text-slate-700 dark:text-zinc-300 ">{value}</span>
-                    )}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
-          </div>
+                  </select>
+                </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-2xs text-slate-500 dark:text-zinc-400">
-            <span>En Negociación:</span>
-            <span className="font-bold text-blue-600 dark:text-blue-400">{totalEnNegociacionText}</span>
-          </div>
-        </div>
-
-        {/* Widget 3: Fuentes de Captación (Lead Source) */}
-        <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-emerald-500" />
-              <h3 className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">
-                Fuentes de Clientes
-              </h3>
-            </div>
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              {activeContactos.length} contactos
-            </span>
-          </div>
-
-          <div className="h-44 w-full flex items-center justify-center">
-            {leadSourceData.length === 0 ? (
-              <div className="text-xs text-slate-400 dark:text-muted py-4 ">Sin datos de fuente</div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={leadSourceData}
-                    cx="50%"
-                    cy="46%"
-                    innerRadius={42}
-                    outerRadius={65}
-                    paddingAngle={3}
-                    dataKey="value"
+                {/* Pipeline Filter */}
+                <div className="flex items-center p-0.5 bg-inset border border-line rounded-md text-xs font-medium">
+                  <button
+                    id="pipeline-filter-todos"
+                    onClick={() => setPipelineFilter('todos')}
+                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                      pipelineFilter === 'todos'
+                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
+                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                    }`}
                   >
-                    {leadSourceData.map((entry, index) => (
-                      <Cell key={`src-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
-                  <Legend
-                    verticalAlign="bottom"
-                    height={26}
-                    formatter={value => (
-                      <span className="text-2xs text-slate-700 dark:text-zinc-300 truncate">{value}</span>
-                    )}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
-          </div>
+                    Todos
+                  </button>
+                  <button
+                    id="pipeline-filter-ventas"
+                    onClick={() => setPipelineFilter('ventas')}
+                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                      pipelineFilter === 'ventas'
+                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
+                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                    }`}
+                  >
+                    Ventas
+                  </button>
+                  <button
+                    id="pipeline-filter-desarrollo"
+                    onClick={() => setPipelineFilter('desarrollo')}
+                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                      pipelineFilter === 'desarrollo'
+                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
+                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                    }`}
+                  >
+                    Desarrollo
+                  </button>
+                </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-2xs text-slate-500 dark:text-zinc-400">
-            <span>Principal canal:</span>
-            <span className="font-bold text-[#ff5500] truncate max-w-[140px]">{leadSourceData[0]?.name || 'N/A'}</span>
-          </div>
-        </div>
-
-        {/* Widget 4: Pipeline de Desarrollo & Proyectos */}
-        <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-cyan-500" />
-              <h3 className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">
-                Fases de Desarrollo
-              </h3>
+                {/* Time Period Filter */}
+                <div className="flex items-center p-0.5 bg-inset border border-line rounded-md text-xs font-medium tabular-nums">
+                  <button
+                    id="period-filter-7d"
+                    onClick={() => setPeriodo('7d')}
+                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                      periodo === '7d'
+                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong font-semibold'
+                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                    }`}
+                  >
+                    7D
+                  </button>
+                  <button
+                    id="period-filter-30d"
+                    onClick={() => setPeriodo('30d')}
+                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                      periodo === '30d'
+                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong font-semibold'
+                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                    }`}
+                  >
+                    30D
+                  </button>
+                  <button
+                    id="period-filter-90d"
+                    onClick={() => setPeriodo('90d')}
+                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                      periodo === '90d'
+                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong font-semibold'
+                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                    }`}
+                  >
+                    90D
+                  </button>
+                  <button
+                    id="period-filter-todo"
+                    onClick={() => setPeriodo('todo')}
+                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                      periodo === 'todo'
+                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong font-semibold'
+                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                    }`}
+                  >
+                    Todo
+                  </button>
+                </div>
+              </div>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              {filteredNegocios.filter(n => n.pipeline === 'desarrollo').length} proyectos
-            </span>
           </div>
 
-          <div className="h-44 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={devData} margin={{ top: 10, right: 5, left: -25, bottom: 15 }}>
-                <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
-                <XAxis
-                  dataKey="name"
-                  stroke="#94a3b8"
-                  fontSize={CHART_FONT_SIZE}
-                  tickLine={false}
-                  interval={0}
-                  angle={-20}
-                  textAnchor="end"
-                />
-                <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
-                <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
-                <Bar dataKey="count" radius={[3, 3, 0, 0]}>
-                  {devData.map((entry, index) => (
-                    <Cell key={`dev-${index}`} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-2xs text-slate-500 dark:text-zinc-400">
-            <span>En ejecución activa:</span>
-            <span className="font-bold text-cyan-600 dark:text-cyan-400">
-              {filteredNegocios.filter(n => n.pipeline === 'desarrollo' && n.etapa !== 'finalizado').length}
-            </span>
-          </div>
-        </div>
-
-        {/* Widget 5: Canales de Comunicación (Inbound vs Outbound) */}
-        <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <MessageCircle className="w-3.5 h-3.5 text-emerald-500" />
-              <h3 className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">
-                Canales & Dirección
-              </h3>
+          {/* 2. Compact High-Signal Metric Cards (6 KPI Grid) */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {/* Total Cotizado */}
+            <div className="p-2.5 rounded-lg bg-surface border border-line space-y-0.5 tabular-nums">
+              <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
+                <span className="text-2xs text-slate-400 dark:text-muted">
+                  Cotizado
+                </span>
+                <DollarSign className="w-3.5 h-3.5 text-blue-500" />
+              </div>
+              <div className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate" title={totalCotizadoText}>
+                {totalCotizadoText}
+              </div>
+              <div className="text-2xs text-blue-600 dark:text-blue-400 font-medium truncate">
+                {cotizacionesCount} cotiz. ({approvalRate}% aprob)
+              </div>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              {filteredMensajes.length} mensajes
-            </span>
-          </div>
 
-          <div className="h-44 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={channelData} margin={{ top: 10, right: 5, left: -25, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
-                <XAxis dataKey="channel" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} tickLine={false} />
-                <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
-                <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
-                <Legend
-                  verticalAlign="top"
-                  height={22}
-                  formatter={value => (
-                    <span className="text-2xs text-slate-700 dark:text-zinc-300 capitalize">{value}</span>
-                  )}
-                />
-                <Bar dataKey="inbound" name="Entrante (In)" fill="#3b82f6" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="outbound" name="Saliente (Out)" fill="#ff5500" radius={[2, 2, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-2xs text-slate-500 dark:text-zinc-400">
-            <span>Volumen Total Registrado:</span>
-            <span className="font-bold text-[#ff5500]">
-              {channelData[0]?.total || 0} Emails / {channelData[1]?.total || 0} Llamadas
-            </span>
-          </div>
-        </div>
-
-        {/* Widget 6: Tareas por Prioridad & Salud Operativa */}
-        <div className="p-3 rounded-xl bg-surface border border-line space-y-2.5 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />
-              <h3 className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">
-                Resolución de Tareas
-              </h3>
+            {/* Total Aprobado */}
+            <div className="p-2.5 rounded-lg bg-surface border border-line space-y-0.5 tabular-nums">
+              <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
+                <span className="text-2xs text-slate-400 dark:text-muted">
+                  Aprobado
+                </span>
+                <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
+              </div>
+              <div className="text-sm sm:text-base font-semibold text-emerald-600 dark:text-emerald-400 truncate" title={totalAprobadoText}>
+                {totalAprobadoText}
+              </div>
+              <div className="text-2xs text-slate-500 dark:text-zinc-400 truncate">
+                {aprobadosCount} cotizaciones
+              </div>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              {activeTasks.length} tareas
-            </span>
+
+            {/* Win Rate */}
+            <div className="p-2.5 rounded-lg bg-surface border border-line space-y-0.5 tabular-nums">
+              <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
+                <span className="text-2xs text-slate-400 dark:text-muted">
+                  Win rate
+                </span>
+                <Award className="w-3.5 h-3.5 text-accent" />
+              </div>
+              <div className="text-base font-semibold text-slate-900 dark:text-white">
+                {winRate}%
+              </div>
+              <div className="text-2xs text-emerald-600 dark:text-emerald-400 font-medium truncate">
+                {ganados} ganados / {perdidos} perdidos
+              </div>
+            </div>
+
+            {/* Proyectos Activos */}
+            <div className="p-2.5 rounded-lg bg-surface border border-line space-y-0.5 tabular-nums">
+              <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
+                <span className="text-2xs text-slate-400 dark:text-muted">
+                  Proyectos
+                </span>
+                <Briefcase className="w-3.5 h-3.5 text-purple-500" />
+              </div>
+              <div className="text-base font-semibold text-slate-900 dark:text-white">
+                {filteredNegocios.length}
+              </div>
+              <div className="text-2xs text-slate-500 dark:text-zinc-400 truncate">
+                {ventasUnicasCount} ventas / {devUnicosCount} dev
+              </div>
+            </div>
+
+            {/* Tareas y Compromisos */}
+            <div className="p-2.5 rounded-lg bg-surface border border-line space-y-0.5 tabular-nums">
+              <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
+                <span className="text-2xs text-slate-400 dark:text-muted">
+                  Tareas
+                </span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />
+              </div>
+              <div className="text-base font-semibold text-slate-900 dark:text-white">
+                {taskRate}%
+              </div>
+              <div className={`text-2xs font-medium truncate ${tareasVencidas > 0 ? 'text-rose-500 font-semibold' : 'text-slate-500 dark:text-zinc-400'}`}>
+                {tareasCompletadas}/{activeTasks.length} ({tareasVencidas} vencidas)
+              </div>
+            </div>
+
+            {/* Comunicaciones Totales */}
+            <div className="p-2.5 rounded-lg bg-surface border border-line space-y-0.5 tabular-nums">
+              <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
+                <span className="text-2xs text-slate-400 dark:text-muted">
+                  Mensajes
+                </span>
+                <MessageCircle className="w-3.5 h-3.5 text-cyan-500" />
+              </div>
+              <div className="text-base font-semibold text-slate-900 dark:text-white">
+                {filteredMensajes.length}
+              </div>
+              <div className="text-2xs text-cyan-600 dark:text-cyan-400 font-medium truncate">
+                {filteredMensajes.filter(m => m.direccion === 'inbound').length} in / {filteredMensajes.filter(m => m.direccion === 'outbound').length} out
+              </div>
+            </div>
           </div>
 
-          <div className="h-44 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={taskPriorityData} margin={{ top: 10, right: 5, left: -25, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
-                <XAxis dataKey="name" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} tickLine={false} />
-                <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
-                <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
-                <Legend
-                  verticalAlign="top"
-                  height={22}
-                  formatter={value => (
-                    <span className="text-2xs text-slate-700 dark:text-zinc-300 capitalize">{value}</span>
-                  )}
-                />
-                <Bar dataKey="completadas" name="Completadas" fill="#10b981" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="pendientes" name="Pendientes" fill="#f59e0b" radius={[2, 2, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          {/* 3. Modular Bento Grid: Compact, High-Density 2 & 3 Column Charts */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {/* Widget 1: Embudo de Conversión de Ventas */}
+            <div className="p-3 rounded-lg bg-surface border border-line space-y-2 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <BarChart3 className="w-3.5 h-3.5 text-accent" />
+                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                    Embudo Comercial
+                  </h3>
+                </div>
+                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+                  {ventasFunnelFiltered.length} oportunidades
+                </span>
+              </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-line/60 dark:border-line text-2xs ">
-            <span className="text-slate-500 dark:text-zinc-400">Tareas Vencidas:</span>
-            <span className={`font-bold ${tareasVencidas > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-              {tareasVencidas} {tareasVencidas > 0 ? 'requieren atención' : 'al día'}
-            </span>
-          </div>
-        </div>
-      </div>
-    </>
-  )}
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={funnelData} layout="vertical" margin={{ top: 5, right: 10, left: 15, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" horizontal={false} />
+                    <XAxis type="number" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
+                    <YAxis dataKey="name" type="category" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} width={75} tickLine={false} />
+                    <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
+                    <Bar dataKey="count" radius={[0, 4, 4, 0]}>
+                      {funnelData.map((entry, index) => (
+                        <Cell key={`funnel-${index}`} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
 
-  {/* Maintenance and Archiving Modal */}
-  {isAdmin && (
-    <MantenimientoArchivadosModal
-      isOpen={isMantenimientoOpen}
-      onClose={() => setIsMantenimientoOpen(false)}
-      defaultTab="purga"
-    />
-  )}
-</div>
+              <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
+                <span>Conversión Cierre:</span>
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">{winRate}%</span>
+              </div>
+            </div>
+
+            {/* Widget 2: Estado y Distribución de Cotizaciones */}
+            <div className="p-3 rounded-lg bg-surface border border-line space-y-2 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <DollarSign className="w-3.5 h-3.5 text-blue-500" />
+                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                    Estado Cotizaciones
+                  </h3>
+                </div>
+                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+                  {filteredDocumentos.length} emitidas
+                </span>
+              </div>
+
+              <div className="h-44 w-full flex items-center justify-center">
+                {quotationStatusData.length === 0 ? (
+                  <div className="text-xs text-slate-400 dark:text-muted py-4">Sin cotizaciones en período</div>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={quotationStatusData}
+                        cx="50%"
+                        cy="46%"
+                        innerRadius={42}
+                        outerRadius={65}
+                        paddingAngle={3}
+                        dataKey="value"
+                      >
+                        {quotationStatusData.map((entry, index) => (
+                          <Cell key={`quota-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
+                      <Legend
+                        verticalAlign="bottom"
+                        height={26}
+                        formatter={value => (
+                          <span className="text-2xs text-slate-700 dark:text-zinc-300">{value}</span>
+                        )}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
+                <span>En Negociación:</span>
+                <span className="font-semibold text-blue-600 dark:text-blue-400">{totalEnNegociacionText}</span>
+              </div>
+            </div>
+
+            {/* Widget 3: Fuentes de Captación (Lead Source) */}
+            <div className="p-3 rounded-lg bg-surface border border-line space-y-2 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-emerald-500" />
+                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                    Fuentes de Clientes
+                  </h3>
+                </div>
+                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+                  {activeContactos.length} contactos
+                </span>
+              </div>
+
+              <div className="h-44 w-full flex items-center justify-center">
+                {leadSourceData.length === 0 ? (
+                  <div className="text-xs text-slate-400 dark:text-muted py-4">Sin datos de fuente</div>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={leadSourceData}
+                        cx="50%"
+                        cy="46%"
+                        innerRadius={42}
+                        outerRadius={65}
+                        paddingAngle={3}
+                        dataKey="value"
+                      >
+                        {leadSourceData.map((entry, index) => (
+                          <Cell key={`src-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
+                      <Legend
+                        verticalAlign="bottom"
+                        height={26}
+                        formatter={value => (
+                          <span className="text-2xs text-slate-700 dark:text-zinc-300 truncate">{value}</span>
+                        )}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400">
+                <span>Principal canal:</span>
+                <span className="font-semibold text-accent truncate max-w-[140px]">{leadSourceData[0]?.name || 'N/A'}</span>
+              </div>
+            </div>
+
+            {/* Widget 4: Pipeline de Desarrollo & Proyectos */}
+            <div className="p-3 rounded-lg bg-surface border border-line space-y-2 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-cyan-500" />
+                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                    Fases de Desarrollo
+                  </h3>
+                </div>
+                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+                  {filteredNegocios.filter(n => n.pipeline === 'desarrollo').length} proyectos
+                </span>
+              </div>
+
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={devData} margin={{ top: 10, right: 5, left: -25, bottom: 15 }}>
+                    <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
+                    <XAxis
+                      dataKey="name"
+                      stroke="#94a3b8"
+                      fontSize={CHART_FONT_SIZE}
+                      tickLine={false}
+                      interval={0}
+                      angle={-20}
+                      textAnchor="end"
+                    />
+                    <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
+                    <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
+                    <Bar dataKey="count" radius={[3, 3, 0, 0]}>
+                      {devData.map((entry, index) => (
+                        <Cell key={`dev-${index}`} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
+                <span>En ejecución activa:</span>
+                <span className="font-semibold text-cyan-600 dark:text-cyan-400">
+                  {filteredNegocios.filter(n => n.pipeline === 'desarrollo' && n.etapa !== 'finalizado').length}
+                </span>
+              </div>
+            </div>
+
+            {/* Widget 5: Canales de Comunicación (Inbound vs Outbound) */}
+            <div className="p-3 rounded-lg bg-surface border border-line space-y-2 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <MessageCircle className="w-3.5 h-3.5 text-emerald-500" />
+                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                    Canales & Dirección
+                  </h3>
+                </div>
+                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+                  {filteredMensajes.length} mensajes
+                </span>
+              </div>
+
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={channelData} margin={{ top: 10, right: 5, left: -25, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
+                    <XAxis dataKey="channel" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} tickLine={false} />
+                    <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
+                    <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
+                    <Legend
+                      verticalAlign="top"
+                      height={22}
+                      formatter={value => (
+                        <span className="text-2xs text-slate-700 dark:text-zinc-300 capitalize">{value}</span>
+                      )}
+                    />
+                    <Bar dataKey="inbound" name="Entrante (In)" fill="#3b82f6" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="outbound" name="Saliente (Out)" fill="#ff5500" radius={[2, 2, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
+                <span>Volumen Total Registrado:</span>
+                <span className="font-semibold text-accent">
+                  {channelData[0]?.total || 0} Emails / {channelData[1]?.total || 0} Llamadas
+                </span>
+              </div>
+            </div>
+
+            {/* Widget 6: Tareas por Prioridad & Salud Operativa */}
+            <div className="p-3 rounded-lg bg-surface border border-line space-y-2 flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />
+                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                    Resolución de Tareas
+                  </h3>
+                </div>
+                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+                  {activeTasks.length} tareas
+                </span>
+              </div>
+
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={taskPriorityData} margin={{ top: 10, right: 5, left: -25, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
+                    <XAxis dataKey="name" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} tickLine={false} />
+                    <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
+                    <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
+                    <Legend
+                      verticalAlign="top"
+                      height={22}
+                      formatter={value => (
+                        <span className="text-2xs text-slate-700 dark:text-zinc-300 capitalize">{value}</span>
+                      )}
+                    />
+                    <Bar dataKey="completadas" name="Completadas" fill="#10b981" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="pendientes" name="Pendientes" fill="#f59e0b" radius={[2, 2, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-line text-2xs tabular-nums">
+                <span className="text-slate-500 dark:text-zinc-400">Tareas Vencidas:</span>
+                <span className={`font-semibold ${tareasVencidas > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+                  {tareasVencidas} {tareasVencidas > 0 ? 'requieren atención' : 'al día'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Maintenance and Archiving Modal */}
+      {isAdmin && (
+        <MantenimientoArchivadosModal
+          isOpen={isMantenimientoOpen}
+          onClose={() => setIsMantenimientoOpen(false)}
+          defaultTab="purga"
+        />
+      )}
+    </div>
   );
 }

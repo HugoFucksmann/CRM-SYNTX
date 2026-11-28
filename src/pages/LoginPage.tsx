@@ -40,8 +40,8 @@ export const LoginPage = () => {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-page flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-[#ff5500] animate-spin" />
+      <div className="min-h-screen bg-inset dark:bg-page flex items-center justify-center">
+        <Loader2 className="w-7 h-7 text-accent animate-spin" />
       </div>
     );
   }
@@ -132,20 +132,20 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-inset dark:bg-page flex flex-col justify-center py-12 sm:px-4 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
+    <div className="min-h-screen bg-inset dark:bg-page flex flex-col justify-center py-8 sm:px-4 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-sm">
         <div className="flex justify-center">
-          <div className="grid grid-cols-2 gap-[3px] w-6 h-6" aria-hidden="true">
-            <div className="bg-[#ff5500] rounded-[2px]" />
-            <div className="bg-[#ff5500] rounded-[2px] opacity-60" />
-            <div className="bg-[#ff5500] rounded-[2px] opacity-60" />
-            <div className="bg-[#ff5500] rounded-[2px]" />
+          <div className="grid grid-cols-2 gap-[3px] w-5 h-5" aria-hidden="true">
+            <div className="bg-accent rounded-[2px]" />
+            <div className="bg-accent rounded-[2px] opacity-55" />
+            <div className="bg-accent rounded-[2px] opacity-55" />
+            <div className="bg-accent rounded-[2px]" />
           </div>
         </div>
-        <h2 className="mt-6 text-center text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
+        <h2 className="mt-4 text-center text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
           SYNTX CRM
         </h2>
-        <p className="mt-2 text-center text-sm text-slate-500 dark:text-muted">
+        <p className="mt-1 text-center text-xs text-slate-500 dark:text-muted">
           {isPasswordRecovery
             ? 'Establece una nueva contraseña para tu cuenta'
             : isResetMode
@@ -154,19 +154,17 @@ export const LoginPage = () => {
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-surface py-8 px-4 sm:rounded-2xl sm:px-8 border border-line dark:border-line-strong">
-          <form className="space-y-4" onSubmit={handleSubmit}>
+      <div className="mt-5 sm:mx-auto sm:w-full sm:max-w-sm">
+        <div className="bg-surface p-5 sm:rounded-lg border border-line">
+          <form className="space-y-3" onSubmit={handleSubmit}>
             {activeError && (
-              <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 p-3 rounded-lg">
-                <div className="flex items-start">
-                  <div className="flex-shrink-0 mt-0.5">
-                    <AlertCircle className="h-5 w-5 text-red-500" />
-                  </div>
-                  <div className="ml-3 space-y-1">
-                    <p className="text-sm text-red-700 dark:text-red-400">{activeError}</p>
+              <div className="bg-red-500/10 border border-red-500/20 p-2.5 rounded-md">
+                <div className="flex items-start gap-2.5">
+                  <AlertCircle className="h-4 w-4 text-red-500 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-xs text-red-700 dark:text-red-400">{activeError}</p>
                     {!error && authBlockDetail && (
-                      <p className="text-xs text-red-600/90 dark:text-red-300/80 break-words">
+                      <p className="text-2xs text-red-600/90 dark:text-red-300/80 break-words">
                         {authBlockDetail}
                       </p>
                     )}
@@ -176,14 +174,10 @@ export const LoginPage = () => {
             )}
 
             {successMsg && (
-              <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 p-3 rounded-lg">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm text-emerald-700 dark:text-emerald-400">{successMsg}</p>
-                  </div>
+              <div className="bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-md">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                  <p className="text-xs text-emerald-700 dark:text-emerald-400">{successMsg}</p>
                 </div>
               </div>
             )}
@@ -207,7 +201,7 @@ export const LoginPage = () => {
                       minLength={6}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="focus:ring-1 focus:ring-[#ff5500]/60 focus:border-[#ff5500]/60 block w-full pl-10 sm:text-sm border-line dark:border-line-strong bg-surface dark:bg-page text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint rounded-lg py-2.5 border"
+                      className="focus:border-accent/70 block w-full pl-9 text-xs border-line bg-inset dark:bg-page text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint rounded-md py-2 border outline-none"
                       placeholder="Mínimo 6 caracteres"
                     />
                   </div>
@@ -217,9 +211,9 @@ export const LoginPage = () => {
                   <label htmlFor="confirm-password" className="block text-xs font-medium text-slate-600 dark:text-zinc-400">
                     Confirmar nueva contraseña
                   </label>
-                  <div className="mt-1.5 relative">
+                  <div className="mt-1 relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Lock className="h-4 w-4 text-slate-400 dark:text-faint" />
+                      <Lock className="h-3.5 w-3.5 text-slate-400 dark:text-faint" />
                     </div>
                     <input
                       id="confirm-password"
@@ -230,7 +224,7 @@ export const LoginPage = () => {
                       minLength={6}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="focus:ring-1 focus:ring-[#ff5500]/60 focus:border-[#ff5500]/60 block w-full pl-10 sm:text-sm border-line dark:border-line-strong bg-surface dark:bg-page text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint rounded-lg py-2.5 border"
+                      className="focus:border-accent/70 block w-full pl-9 text-xs border-line bg-inset dark:bg-page text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint rounded-md py-2 border outline-none"
                       placeholder="Repite tu nueva contraseña"
                     />
                   </div>
@@ -242,9 +236,9 @@ export const LoginPage = () => {
                   <label htmlFor="email" className="block text-xs font-medium text-slate-600 dark:text-zinc-400">
                     Correo electrónico
                   </label>
-                  <div className="mt-1.5 relative">
+                  <div className="mt-1 relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Mail className="h-4 w-4 text-slate-400 dark:text-faint" />
+                      <Mail className="h-3.5 w-3.5 text-slate-400 dark:text-faint" />
                     </div>
                     <input
                       id="email"
@@ -254,7 +248,7 @@ export const LoginPage = () => {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="focus:ring-1 focus:ring-[#ff5500]/60 focus:border-[#ff5500]/60 block w-full pl-10 sm:text-sm border-line dark:border-line-strong bg-surface dark:bg-page text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint rounded-lg py-2.5 border"
+                      className="focus:border-accent/70 block w-full pl-9 text-xs border-line bg-inset dark:bg-page text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint rounded-md py-2 border outline-none"
                       placeholder="tu@email.com"
                     />
                   </div>
@@ -265,9 +259,9 @@ export const LoginPage = () => {
                     <label htmlFor="password" className="block text-xs font-medium text-slate-600 dark:text-zinc-400">
                       Contraseña
                     </label>
-                    <div className="mt-1.5 relative">
+                    <div className="mt-1 relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Lock className="h-4 w-4 text-slate-400 dark:text-faint" />
+                        <Lock className="h-3.5 w-3.5 text-slate-400 dark:text-faint" />
                       </div>
                       <input
                         id="password"
@@ -277,7 +271,7 @@ export const LoginPage = () => {
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="focus:ring-1 focus:ring-[#ff5500]/60 focus:border-[#ff5500]/60 block w-full pl-10 sm:text-sm border-line dark:border-line-strong bg-surface dark:bg-page text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint rounded-lg py-2.5 border"
+                        className="focus:border-accent/70 block w-full pl-9 text-xs border-line bg-inset dark:bg-page text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint rounded-md py-2 border outline-none"
                         placeholder="••••••••"
                       />
                     </div>

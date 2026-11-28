@@ -60,36 +60,29 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
         id="realtime-status-badge"
         onClick={() => setIsOpen(!isOpen)}
         title={isConnected ? 'Base de datos Supabase: Online (Realtime)' : isConnecting ? 'Conectando con Supabase' : 'Sincronizado'}
-        className={`flex items-center gap-1.5 rounded-lg border text-2xs  transition-all cursor-pointer ${
-          collapsed
-            ? 'p-2 justify-center'
-            : 'px-2 py-1'
+        className={`flex items-center gap-1.5 rounded-md border text-2xs transition-colors cursor-pointer ${
+          collapsed ? 'p-1.5 justify-center' : 'px-2 py-1'
         } ${
           isConnected
-            ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:border-emerald-500/60'
+            ? 'bg-emerald-500/8 border-emerald-500/25 text-emerald-700 dark:text-emerald-400 hover:border-emerald-500/45'
             : isConnecting
-            ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-500/30 text-amber-700 dark:text-amber-400 hover:border-amber-500/60'
+            ? 'bg-amber-500/8 border-amber-500/25 text-amber-700 dark:text-amber-400 hover:border-amber-500/45'
             : 'bg-raised dark:bg-surface border-line text-slate-600 dark:text-zinc-400'
         }`}
       >
-        <span className="relative flex h-2 w-2 shrink-0">
-          {isConnected && (
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-          )}
-          <span
-            className={`relative inline-flex rounded-full h-2 w-2 ${
-              isConnected ? 'bg-emerald-500' : isConnecting ? 'bg-amber-500' : 'bg-slate-400'
-            }`}
-          />
-        </span>
+        <span
+          className={`inline-flex rounded-full h-1.5 w-1.5 shrink-0 ${
+            isConnected ? 'bg-emerald-500' : isConnecting ? 'bg-amber-500' : 'bg-slate-400'
+          }`}
+        />
         {!collapsed && (
           <>
-            <span className="font-semibold truncate">
-              {isConnected ? 'Supabase DB' : isConnecting ? 'Conectando...' : 'Sincronizado'}
+            <span className="font-medium truncate">
+              {isConnected ? 'En línea' : isConnecting ? 'Conectando...' : 'Sincronizado'}
             </span>
             {eventsCount > 0 && (
-              <span className="text-2xs text-slate-400 dark:text-muted shrink-0">
-                {eventsCount}ev
+              <span className="text-3xs text-slate-400 dark:text-muted shrink-0 tabular-nums">
+                {eventsCount}
               </span>
             )}
           </>
@@ -101,60 +94,58 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
         <div
           className={`absolute ${
             placement === 'sidebar'
-              ? 'bottom-full left-0 mb-2 w-72 sm:w-80'
-              : 'right-0 mt-2 w-80 sm:w-96'
-          } rounded-xl bg-surface dark:bg-surface border border-line dark:border-line shadow-2xl z-50 p-3 space-y-3 animate-in fade-in zoom-in-95 duration-100`}
+              ? 'bottom-full left-0 mb-2 w-72'
+              : 'right-0 mt-2 w-80'
+          } rounded-lg bg-surface border border-line shadow-lg z-50 p-2.5 space-y-2.5`}
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-line/60 dark:border-line pb-2.5">
-            <div className="flex items-center gap-2">
-              <Radio className="w-4 h-4 text-[#ff5500]" />
-              <h3 className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">
-                Supabase Realtime Engine
+          <div className="flex items-center justify-between border-b border-line pb-2">
+            <div className="flex items-center gap-1.5">
+              <Radio className="w-3.5 h-3.5 text-accent" />
+              <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                Estado de sincronización
               </h3>
             </div>
             <span
-              className={`text-2xs  font-bold px-2 py-0.5 rounded-full ${
+              className={`text-3xs font-medium px-1.5 py-0.5 rounded ${
                 isConnected
-                  ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400'
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
               }`}
             >
-              {isConnected ? 'LIVE (ONLINE)' : 'SINCRONIZANDO'}
+              {isConnected ? 'Activo' : 'Conectando'}
             </span>
           </div>
 
           {/* Diagnostics Info */}
-          <div className="space-y-1.5 text-2xs not-first:border-t not-first:border-line/60 not-first:pt-4">
+          <div className="space-y-1 text-2xs">
             <div className="flex justify-between text-slate-600 dark:text-zinc-400">
-              <span>Canal WebSocket:</span>
-              <span className="text-slate-900 dark:text-white font-semibold">crm-global-realtime</span>
+              <span>Canal</span>
+              <span className="text-slate-900 dark:text-white font-medium">crm-global-realtime</span>
             </div>
             <div className="flex justify-between text-slate-600 dark:text-zinc-400">
-              <span>Eventos Recibidos:</span>
-              <span className="text-[#ff5500] font-bold">{eventsCount} eventos</span>
+              <span>Eventos</span>
+              <span className="text-slate-900 dark:text-white font-medium tabular-nums">{eventsCount}</span>
             </div>
             <div className="flex justify-between text-slate-600 dark:text-zinc-400">
-              <span>Última Actividad:</span>
-              <span className="text-slate-900 dark:text-white">
+              <span>Última actividad</span>
+              <span className="text-slate-900 dark:text-white tabular-nums">
                 {lastEventTime ? `${formatTimeAgo(lastEventTime)} (${lastEventTable})` : 'En espera'}
               </span>
             </div>
           </div>
 
           {/* Tables tracked */}
-          <div className="space-y-1">
-            <span className="text-2xs text-slate-400 dark:text-muted">
-              Tablas Sincronizadas en Vivo:
-            </span>
+          <div className="space-y-1 pt-1.5 border-t border-line">
+            <span className="text-3xs text-slate-400 dark:text-muted">Tablas activas</span>
             <div className="flex flex-wrap gap-1">
               {['mensajes', 'contactos', 'negocios', 'reuniones', 'actividades', 'tareas', 'crm_documentos'].map(
                 tab => (
                   <span
                     key={tab}
-                    className="text-2xs px-2 py-0.5 rounded bg-raised dark:bg-inset text-slate-600 dark:text-zinc-300 border border-line"
+                    className="text-3xs px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-slate-600 dark:text-zinc-300 border border-line"
                   >
-                    ✓ {tab}
+                    {tab}
                   </span>
                 )
               )}
@@ -162,11 +153,11 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
           </div>
 
           {/* Sync Button */}
-          <div className="pt-2 border-t border-line/60 dark:border-line">
+          <div className="pt-1.5 border-t border-line">
             <button
               onClick={handleSync}
               disabled={isSyncing}
-              className="w-full flex items-center justify-center gap-2 py-1.5 px-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-zinc-200 rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-slate-800 dark:hover:bg-white rounded-md text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
               <span>{isSyncing ? 'Sincronizando...' : 'Refrescar Caché General'}</span>

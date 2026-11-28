@@ -33,13 +33,13 @@ export function TopHeader() {
   const { title, subtitle } = getPageTitle();
 
   return (
-    <header className="h-14 border-b border-line bg-white/90 dark:bg-page/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-4 flex items-center justify-between gap-3 sm:gap-4">
+    <header className="h-12 border-b border-line bg-surface/90 dark:bg-page/90 backdrop-blur-md sticky top-0 z-30 px-3 sm:px-4 flex items-center justify-between gap-3">
       {/* Title */}
       <div className="min-w-0 shrink-0">
-        <h1 className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight leading-none truncate max-w-[160px] sm:max-w-[240px]">
+        <h1 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight leading-none truncate max-w-[160px] sm:max-w-[240px]">
           {title}
         </h1>
-        <p className="text-2xs text-slate-500 dark:text-muted hidden xl:block leading-tight mt-1 truncate max-w-[280px]">
+        <p className="text-3xs text-slate-500 dark:text-muted hidden xl:block leading-tight mt-0.5 truncate max-w-[260px]">
           {subtitle}
         </p>
       </div>
@@ -50,7 +50,7 @@ export function TopHeader() {
       </div>
 
       {/* Right controls */}
-      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <NotificationCenter />
 
         <div className="hidden md:flex items-center gap-2 pl-2 ml-1 border-l border-line">
@@ -64,9 +64,9 @@ export function TopHeader() {
           onClick={() => signOut()}
           title="Cerrar sesión"
           aria-label="Cerrar sesión"
-          className="flex items-center justify-center w-8 h-8 text-slate-400 dark:text-muted hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover rounded-lg cursor-pointer"
+          className="flex items-center justify-center w-7 h-7 text-slate-400 dark:text-muted hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover rounded-md cursor-pointer"
         >
-          <LogOut className="w-4 h-4" />
+          <LogOut className="w-3.5 h-3.5" />
         </button>
       </div>
     </header>

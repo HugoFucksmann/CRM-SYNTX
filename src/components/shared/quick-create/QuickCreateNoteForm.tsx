@@ -54,9 +54,9 @@ export function QuickCreateNoteForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-4 space-y-4">
+    <form onSubmit={handleSubmit} className="p-3.5 space-y-2.5">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
+        <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
           Registrar Nota o Llamada
         </h3>
         <span className="text-2xs text-slate-500 dark:text-zinc-400">
@@ -66,16 +66,16 @@ export function QuickCreateNoteForm({
 
       {/* Type Selector (Nota vs Llamada vs Seguimiento) */}
       <div>
-        <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
           Tipo de registro
         </label>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1.5">
           <button
             type="button"
             onClick={() => setTipo('nota')}
-            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
               tipo === 'nota'
-                ? 'bg-[#ff5500]/10 border-[#ff5500] text-[#ff5500] shadow-xs'
+                ? 'bg-accent/10 border-accent text-accent'
                 : 'bg-inset dark:bg-surface border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -86,9 +86,9 @@ export function QuickCreateNoteForm({
           <button
             type="button"
             onClick={() => setTipo('llamada')}
-            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
               tipo === 'llamada'
-                ? 'bg-purple-500/10 border-purple-500 text-purple-600 dark:text-purple-400 shadow-xs'
+                ? 'bg-purple-500/10 border-purple-500 text-purple-600 dark:text-purple-400'
                 : 'bg-inset dark:bg-surface border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -99,9 +99,9 @@ export function QuickCreateNoteForm({
           <button
             type="button"
             onClick={() => setTipo('seguimiento')}
-            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
               tipo === 'seguimiento'
-                ? 'bg-emerald-500/10 border-emerald-500 text-emerald-600 dark:text-emerald-400 shadow-xs'
+                ? 'bg-emerald-500/10 border-emerald-500 text-emerald-600 dark:text-emerald-400'
                 : 'bg-inset dark:bg-surface border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -114,16 +114,16 @@ export function QuickCreateNoteForm({
       {/* Direction Selector when tipo === 'llamada' */}
       {tipo === 'llamada' && (
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Dirección de la llamada
           </label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={() => setDireccion('saliente')}
-              className={`flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
                 direccion === 'saliente'
-                  ? 'bg-purple-500/15 border-purple-500 text-purple-600 dark:text-purple-300 shadow-xs'
+                  ? 'bg-purple-500/10 border-purple-500 text-purple-600 dark:text-purple-300'
                   : 'bg-inset dark:bg-surface border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -133,9 +133,9 @@ export function QuickCreateNoteForm({
             <button
               type="button"
               onClick={() => setDireccion('entrante')}
-              className={`flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
                 direccion === 'entrante'
-                  ? 'bg-purple-500/15 border-purple-500 text-purple-600 dark:text-purple-300 shadow-xs'
+                  ? 'bg-purple-500/10 border-purple-500 text-purple-600 dark:text-purple-300'
                   : 'bg-inset dark:bg-surface border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -148,7 +148,7 @@ export function QuickCreateNoteForm({
 
       {/* Asunto / Título */}
       <div>
-        <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
           {tipo === 'llamada' ? 'Motivo o Asunto de la Llamada *' : 'Título o Asunto de la Nota *'}
         </label>
         <input
@@ -161,20 +161,20 @@ export function QuickCreateNoteForm({
               ? 'Ej. Llamada de feedback con el CTO sobre presupuesto'
               : 'Ej. Acuerdos de reunión técnica y requerimientos'
           }
-          className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+          className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
         />
       </div>
 
       {/* Relaciones (Contacto & Proyecto) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Cliente / Contacto
           </label>
           <select
             value={contactoId}
             onChange={e => setContactoId(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
           >
             <option value="">-- Sin asignar (General) --</option>
             {contactos.map(c => (
@@ -185,13 +185,13 @@ export function QuickCreateNoteForm({
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Proyecto / Negocio
           </label>
           <select
             value={negocioId}
             onChange={e => setNegocioId(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
           >
             <option value="">-- Sin vincular --</option>
             {allProyectosYNegocios.map(n => (
@@ -205,7 +205,7 @@ export function QuickCreateNoteForm({
 
       {/* Descripción / Minuta */}
       <div>
-        <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
           {tipo === 'llamada' ? 'Minuta de la llamada / Conclusiones' : 'Contenido de la nota'}
         </label>
         <textarea
@@ -217,23 +217,23 @@ export function QuickCreateNoteForm({
               ? 'El cliente confirmó que aprobarán la propuesta el viernes si incluimos soporte 24/7...'
               : 'Detalles, ideas clave, acuerdos con el equipo o notas del cliente...'
           }
-          className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+          className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
         />
       </div>
 
       {/* Actions */}
-      <div className="flex justify-end gap-2 pt-2">
+      <div className="flex justify-end gap-2 pt-2 border-t border-line">
         <button
           type="button"
           onClick={onClose}
-          className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-lg hover:bg-surface-hover transition-colors cursor-pointer"
+          className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={isSaving}
-          className="px-3.5 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
+          className="px-3.5 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent-hover rounded-md disabled:opacity-50 transition-colors cursor-pointer"
         >
           {isSaving ? 'Guardando...' : tipo === 'llamada' ? 'Registrar Llamada' : 'Guardar Nota'}
         </button>

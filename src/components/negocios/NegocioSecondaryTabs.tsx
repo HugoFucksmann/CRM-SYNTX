@@ -44,61 +44,61 @@ export const NegocioDocumentosTab: React.FC<NegocioDocumentosTabProps> = ({
   onDeleteDoc,
   onConvertBudgetToWon,
 }) => (
-  <div className="space-y-4">
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-surface border border-line shadow-sm">
+  <div className="space-y-3">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-lg bg-surface border border-line">
       <div>
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white">Presupuestos, Propuestas & Documentos del Proyecto</h3>
-        <p className="text-xs text-slate-500 dark:text-zinc-400">
-          Genera presupuestos en PDF con desglose de ítems, calcula totales y descarga comprobantes profesionales.
+        <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Presupuestos, propuestas y documentos</h3>
+        <p className="text-2xs text-slate-500 dark:text-zinc-400">
+          Genera presupuestos en PDF con desglose de ítems y descarga comprobantes.
         </p>
       </div>
       <button
         onClick={onNewDoc}
         disabled={!canWrite}
         title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-        className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+        className="px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
       >
         <Plus className="w-3.5 h-3.5" />
-        <span>Crear Documento / Presupuesto</span>
+        <span>Crear documento</span>
       </button>
     </div>
 
     {documentos.length === 0 ? (
-      <div className="p-4 rounded-xl bg-surface border border-dashed border-line text-center space-y-3">
-        <FileText className="w-8 h-8 text-slate-400 dark:text-faint mx-auto" />
-        <p className="text-xs text-slate-500 dark:text-zinc-400 ">No hay presupuestos ni documentos asociados a este proyecto.</p>
+      <div className="p-4 rounded-lg bg-surface border border-dashed border-line text-center space-y-2.5">
+        <FileText className="w-6 h-6 text-slate-400 dark:text-faint mx-auto" />
+        <p className="text-xs text-slate-500 dark:text-zinc-400">No hay presupuestos ni documentos asociados a este proyecto.</p>
         <button
           onClick={onNewDoc}
           disabled={!canWrite}
           title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-          className="px-4 py-2 rounded-lg bg-raised dark:bg-inset border border-line dark:border-line-strong text-xs font-semibold text-slate-700 dark:text-white hover:border-[#ff5500] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-3 py-1.5 rounded-md bg-raised dark:bg-inset border border-line text-xs font-medium text-slate-700 dark:text-white hover:border-line-strong transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Crear el primer presupuesto
         </button>
       </div>
     ) : (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {documentos.map(doc => {
           const docEstado = normalizeDocumentoEstado(doc.estado);
           return (
             <div
               key={doc.id}
-              className="p-4 rounded-xl bg-surface border border-line hover:border-line-strong shadow-sm transition-all flex flex-col justify-between space-y-4"
+              className="p-3 rounded-lg bg-surface border border-line hover:border-line-strong transition-colors flex flex-col justify-between space-y-3"
             >
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 rounded bg-raised dark:bg-inset border border-line dark:border-line-strong text-2xs text-[#ff5500] font-bold">
+                  <span className="px-1.5 py-0.5 rounded bg-raised dark:bg-inset border border-line text-3xs text-slate-600 dark:text-zinc-300 font-medium tabular-nums">
                     {doc.numero_documento}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded text-2xs   font-bold ${
+                    className={`px-1.5 py-0.5 rounded text-3xs font-medium capitalize ${
                       docEstado === 'aprobado'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                        ? 'bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
                         : docEstado === 'enviado'
-                        ? 'bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300'
+                        ? 'bg-blue-500/10 border border-blue-500/25 text-blue-700 dark:text-blue-300'
                         : docEstado === 'rechazado'
-                        ? 'bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
-                        : 'bg-raised dark:bg-surface border border-line text-slate-600 dark:text-zinc-400'
+                        ? 'bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300'
+                        : 'bg-raised dark:bg-inset border border-line text-slate-600 dark:text-zinc-400'
                     }`}
                   >
                     {docEstado}
@@ -213,11 +213,11 @@ export const NegocioTareasTab: React.FC<NegocioTareasTabProps> = ({
   onNewTarea,
   onToggleComplete,
 }) => (
-  <div className="space-y-4">
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-surface border border-line shadow-sm">
+  <div className="space-y-3">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-lg bg-surface border border-line">
       <div>
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white">Checklist de Requerimientos & Tareas Técnicas</h3>
-        <p className="text-xs text-slate-500 dark:text-zinc-400">
+        <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Checklist de requerimientos y tareas</h3>
+        <p className="text-2xs text-slate-500 dark:text-zinc-400">
           Lleva el control de sprints, asignaciones y entregables del proyecto.
         </p>
       </div>
@@ -225,38 +225,38 @@ export const NegocioTareasTab: React.FC<NegocioTareasTabProps> = ({
         onClick={onNewTarea}
         disabled={!canWrite}
         title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-        className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+        className="px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
       >
         <Plus className="w-3.5 h-3.5" />
-        <span>Nueva Tarea</span>
+        <span>Nueva tarea</span>
       </button>
     </div>
 
     {tareas.length === 0 ? (
-      <div className="p-4 rounded-xl bg-surface border border-dashed border-line text-center space-y-3">
-        <CheckCircle2 className="w-8 h-8 text-slate-400 dark:text-faint mx-auto" />
-        <p className="text-xs text-slate-500 dark:text-zinc-400 ">No hay tareas pendientes en este proyecto.</p>
+      <div className="p-4 rounded-lg bg-surface border border-dashed border-line text-center space-y-2.5">
+        <CheckCircle2 className="w-6 h-6 text-slate-400 dark:text-faint mx-auto" />
+        <p className="text-xs text-slate-500 dark:text-zinc-400">No hay tareas pendientes en este proyecto.</p>
         <button
           onClick={onNewTarea}
           disabled={!canWrite}
           title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-          className="px-4 py-2 rounded-lg bg-raised dark:bg-inset border border-line dark:border-line-strong text-xs font-semibold text-slate-700 dark:text-white hover:border-[#ff5500] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-3 py-1.5 rounded-md bg-raised dark:bg-inset border border-line text-xs font-medium text-slate-700 dark:text-white hover:border-line-strong transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Agregar tarea
         </button>
       </div>
     ) : (
-      <div className="space-y-2">
+      <div className="bg-surface border border-line rounded-lg divide-y divide-line">
         {tareas.map(t => (
           <div
             key={t.id}
-            className="flex items-start gap-3 p-3 rounded-xl bg-surface border border-line hover:border-line-strong shadow-sm transition-all text-xs"
+            className="flex items-start gap-2.5 px-3 py-2 hover:bg-inset/50 transition-colors text-xs"
           >
             <button
               onClick={() => onToggleComplete({ id: t.id, completed: t.estado !== 'completada' })}
               disabled={!canWrite}
               title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-              className="mt-0.5 text-slate-400 hover:text-[#ff5500] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="mt-0.5 text-slate-400 hover:text-accent transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <CheckCircle2
                 className={`w-4 h-4 ${t.estado === 'completada' ? 'text-emerald-500 fill-emerald-500/20' : ''}`}
@@ -309,11 +309,11 @@ export const NegocioReunionesTab: React.FC<NegocioReunionesTabProps> = ({
   canWrite,
   onNewReunion,
 }) => (
-  <div className="space-y-4">
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-surface border border-line shadow-sm">
+  <div className="space-y-3">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-lg bg-surface border border-line">
       <div>
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white">Reuniones de Diagnóstico, Sprint & Cierre</h3>
-        <p className="text-xs text-slate-500 dark:text-zinc-400">
+        <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Reuniones de diagnóstico, sprint y cierre</h3>
+        <p className="text-2xs text-slate-500 dark:text-zinc-400">
           Agenda sesiones de Google Meet / Cal.com y registra notas de acuerdos.
         </p>
       </div>
@@ -321,43 +321,43 @@ export const NegocioReunionesTab: React.FC<NegocioReunionesTabProps> = ({
         onClick={onNewReunion}
         disabled={!canWrite}
         title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-        className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+        className="px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
       >
         <Plus className="w-3.5 h-3.5" />
-        <span>Agendar Reunión</span>
+        <span>Agendar reunión</span>
       </button>
     </div>
 
     {reuniones.length === 0 ? (
-      <div className="p-4 rounded-xl bg-surface border border-dashed border-line text-center space-y-3">
-        <Video className="w-8 h-8 text-slate-400 dark:text-faint mx-auto" />
-        <p className="text-xs text-slate-500 dark:text-zinc-400 ">No hay reuniones programadas para este proyecto.</p>
+      <div className="p-4 rounded-lg bg-surface border border-dashed border-line text-center space-y-2.5">
+        <Video className="w-6 h-6 text-slate-400 dark:text-faint mx-auto" />
+        <p className="text-xs text-slate-500 dark:text-zinc-400">No hay reuniones programadas para este proyecto.</p>
         <button
           onClick={onNewReunion}
           disabled={!canWrite}
           title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-          className="px-4 py-2 rounded-lg bg-raised dark:bg-inset border border-line dark:border-line-strong text-xs font-semibold text-slate-700 dark:text-white hover:border-[#ff5500] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-3 py-1.5 rounded-md bg-raised dark:bg-inset border border-line text-xs font-medium text-slate-700 dark:text-white hover:border-line-strong transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Programar primera reunión
         </button>
       </div>
     ) : (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {reuniones.map(r => (
-          <div key={r.id} className="p-4 rounded-xl bg-surface border border-line shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-900 dark:text-white text-sm">{r.titulo}</span>
-              <span className="px-2 py-0.5 rounded bg-raised dark:bg-inset text-2xs text-slate-600 dark:text-zinc-400">
+          <div key={r.id} className="p-3 rounded-lg bg-surface border border-line space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-slate-900 dark:text-white text-xs">{r.titulo}</span>
+              <span className="px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-3xs text-slate-600 dark:text-zinc-400 tabular-nums shrink-0">
                 {formatDateTime(r.fecha_inicio)}
               </span>
             </div>
 
-            {r.notas && <p className="text-xs text-slate-700 dark:text-zinc-300 leading-relaxed">{r.notas}</p>}
+            {r.notas && <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">{r.notas}</p>}
 
             {r.link && (
               <SafeExternalLink
                 href={r.link}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800/60 text-purple-700 dark:text-purple-300 hover:text-purple-900 dark:hover:text-white text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-purple-500/10 border border-purple-500/25 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 text-xs font-medium transition-colors"
               >
                 <Video className="w-3.5 h-3.5" />
                 <span>Ingresar a videollamada</span>
@@ -376,44 +376,46 @@ interface NegocioHistorialTabProps {
 }
 
 export const NegocioHistorialTab: React.FC<NegocioHistorialTabProps> = ({ historial }) => (
-  <div className="bg-surface border border-line rounded-xl p-4 shadow-sm space-y-4">
-    <div className="flex items-center gap-2">
-      <History className="w-4 h-4 text-[#ff5500]" />
-      <h3 className="text-sm font-bold text-slate-900 dark:text-white">Línea de Tiempo & Auditoría de Etapas ({historial.length})</h3>
+  <div className="bg-surface border border-line rounded-lg p-3 space-y-3">
+    <div className="flex items-center gap-1.5">
+      <History className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
+      <h3 className="text-xs font-semibold text-slate-900 dark:text-white tabular-nums">
+        Auditoría de etapas ({historial.length})
+      </h3>
     </div>
-    <p className="text-xs text-slate-500 dark:text-zinc-400">
-      Registro inmutable de transiciones y tiempos de permanencia en cada estado del pipeline.
+    <p className="text-2xs text-slate-500 dark:text-zinc-400">
+      Registro de transiciones y permanencia en cada estado del pipeline.
     </p>
 
     {historial.length === 0 ? (
-      <div className="p-4 rounded-lg bg-inset dark:bg-page border border-dashed border-line text-center text-xs text-slate-400 dark:text-muted ">
-        No hay cambios de etapa registrados aún en la tabla de auditoría
+      <div className="p-3 rounded-md bg-inset dark:bg-page border border-dashed border-line text-center text-xs text-slate-400 dark:text-muted">
+        No hay cambios de etapa registrados aún
       </div>
     ) : (
-      <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-hover dark:before:bg-raised">
+      <div className="relative pl-5 space-y-3 before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-px before:bg-line">
         {historial.map(h => {
           const etapaName = h.etapa || '';
           const conf = getEtapaConfig(etapaName);
           return (
-            <div key={h.id} className="relative space-y-1 text-xs">
-              <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-[#ff5500] ring-4 ring-white dark:ring-[#0d0e12]" />
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-800 dark:text-zinc-200">{`Pase a ${conf.label}`}</span>
-                <span className="text-2xs text-slate-500 dark:text-muted ">
+            <div key={h.id} className="relative space-y-0.5 text-xs">
+              <div className="absolute -left-[18px] top-1.5 w-2 h-2 rounded-full bg-accent ring-4 ring-surface" />
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-slate-800 dark:text-zinc-200">{`Pase a ${conf.label}`}</span>
+                <span className="text-2xs text-slate-500 dark:text-muted tabular-nums">
                   {formatDateTime(h.fecha_inicio || h.created_at)}
                 </span>
               </div>
-              <div className="text-slate-500 dark:text-zinc-400 text-2xs">
-                Pipeline: <span className="text-slate-800 dark:text-zinc-200 capitalize">{h.pipeline}</span> • Fase:{' '}
-                <span className="text-[#ff5500] font-bold">{conf.label}</span>
+              <div className="text-slate-500 dark:text-zinc-400 text-2xs tabular-nums">
+                Pipeline: <span className="text-slate-800 dark:text-zinc-200 capitalize">{h.pipeline}</span> · Fase:{' '}
+                <span className="text-slate-800 dark:text-zinc-200 font-medium">{conf.label}</span>
                 {h.responsable && (
                   <>
-                    {' '}• Responsable: <span className="text-slate-800 dark:text-zinc-200">{h.responsable}</span>
+                    {' '}· Responsable: <span className="text-slate-800 dark:text-zinc-200">{h.responsable}</span>
                   </>
                 )}
                 {h.duracion_dias !== null && h.duracion_dias !== undefined && (
                   <>
-                    {' '}• Duración: <span className="text-slate-800 dark:text-zinc-200">{h.duracion_dias} días</span>
+                    {' '}· Duración: <span className="text-slate-800 dark:text-zinc-200">{h.duracion_dias} días</span>
                   </>
                 )}
               </div>

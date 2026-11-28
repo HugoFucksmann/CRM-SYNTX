@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckSquare, Clock, AlertTriangle, CheckCircle } from 'lucide-react';
+import { CheckSquare, Clock, AlertTriangle, CheckCircle, Sun, Target, Code2, ListTodo } from 'lucide-react';
 
 export type TaskCategoryFilter = 'todas' | 'hoy' | 'comercial' | 'desarrollo' | 'general' | 'vencidas';
 
@@ -27,58 +27,58 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
   return (
     <>
       {/* KPI Cards Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3 rounded-xl bg-surface border border-line shadow-2xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="p-2.5 rounded-lg bg-surface border border-line">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
+            <span className="text-2xs font-medium text-muted">
               Total Tareas
             </span>
-            <CheckSquare className="w-4 h-4 text-slate-400 dark:text-muted" />
+            <CheckSquare className="w-3.5 h-3.5 text-faint" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-slate-900 dark:text-white">{stats.total}</span>
-            <span className="text-2xs text-slate-400 dark:text-muted">en sistema</span>
+          <div className="mt-1.5 flex items-baseline gap-1.5">
+            <span className="text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{stats.total}</span>
+            <span className="text-2xs text-faint">en sistema</span>
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-surface border border-line shadow-2xs">
+        <div className="p-2.5 rounded-lg bg-surface border border-line">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
+            <span className="text-2xs font-medium text-muted">
               Pendientes
             </span>
-            <Clock className="w-4 h-4 text-[#ff5500]" />
+            <Clock className="w-3.5 h-3.5 text-accent" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-[#ff5500]">{stats.pendientes}</span>
-            <span className="text-2xs text-slate-400 dark:text-muted">
+          <div className="mt-1.5 flex items-baseline gap-1.5">
+            <span className="text-lg font-semibold text-accent tabular-nums">{stats.pendientes}</span>
+            <span className="text-2xs text-faint tabular-nums">
               {stats.enProgreso > 0 ? `+${stats.enProgreso} en progreso` : 'por realizar'}
             </span>
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-surface border border-line shadow-2xs">
+        <div className="p-2.5 rounded-lg bg-surface border border-line">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
+            <span className="text-2xs font-medium text-muted">
               Alta Prioridad
             </span>
-            <AlertTriangle className="w-4 h-4 text-rose-500" />
+            <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-rose-500">{stats.urgentes}</span>
-            <span className="text-2xs text-slate-400 dark:text-muted">urgentes/altas</span>
+          <div className="mt-1.5 flex items-baseline gap-1.5">
+            <span className="text-lg font-semibold text-rose-600 dark:text-rose-400 tabular-nums">{stats.urgentes}</span>
+            <span className="text-2xs text-faint">urgentes/altas</span>
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-surface border border-line shadow-2xs">
+        <div className="p-2.5 rounded-lg bg-surface border border-line">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
+            <span className="text-2xs font-medium text-muted">
               Completadas
             </span>
-            <CheckCircle className="w-4 h-4 text-emerald-500" />
+            <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-emerald-500">{stats.completadas}</span>
-            <span className="text-2xs text-emerald-600/80 dark:text-emerald-400/80 ">
+          <div className="mt-1.5 flex items-baseline gap-1.5">
+            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">{stats.completadas}</span>
+            <span className="text-2xs text-emerald-600/80 dark:text-emerald-400/80 tabular-nums">
               ({stats.porcentajeCompletadas}%)
             </span>
           </div>
@@ -86,32 +86,33 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
       </div>
 
       {/* Quick Category Tabs Strip */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 custom-scrollbar">
         <button
           onClick={() => onCategoryChange('todas')}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
             categoryFilter === 'todas'
-              ? 'bg-accent text-white shadow-xs'
-              : 'bg-surface border border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
+              : 'bg-surface border-line text-muted hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <span>Todas</span>
-          <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'todas' ? 'bg-white/20 text-white' : 'bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400'}`}>
+          <span className="px-1.5 py-0.5 rounded bg-inset text-2xs text-muted tabular-nums">
             {stats.total}
           </span>
         </button>
 
         <button
           onClick={() => onCategoryChange('hoy')}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
             categoryFilter === 'hoy'
-              ? 'bg-accent text-white shadow-xs'
-              : 'bg-surface border border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
+              : 'bg-surface border-line text-muted hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <span>☀️ Mis tareas de hoy</span>
+          <Sun className="w-3.5 h-3.5 text-amber-500" />
+          <span>Mis tareas de hoy</span>
           {stats.hoyCount > 0 && (
-            <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'hoy' ? 'bg-white/20 text-white' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}`}>
+            <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-2xs text-amber-600 dark:text-amber-400 tabular-nums">
               {stats.hoyCount}
             </span>
           )}
@@ -119,57 +120,61 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
 
         <button
           onClick={() => onCategoryChange('comercial')}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
             categoryFilter === 'comercial'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-surface border border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
+              : 'bg-surface border-line text-muted hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <span>🎯 Comercial / Ventas</span>
-          <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'comercial' ? 'bg-white/20 text-white' : 'bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400'}`}>
+          <Target className="w-3.5 h-3.5 text-indigo-500" />
+          <span>Comercial / Ventas</span>
+          <span className="px-1.5 py-0.5 rounded bg-inset text-2xs text-muted tabular-nums">
             {stats.comercialCount}
           </span>
         </button>
 
         <button
           onClick={() => onCategoryChange('desarrollo')}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
             categoryFilter === 'desarrollo'
-              ? 'bg-sky-600 text-white shadow-xs'
-              : 'bg-surface border border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
+              : 'bg-surface border-line text-muted hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <span>💻 Desarrollo / Dev</span>
-          <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'desarrollo' ? 'bg-white/20 text-white' : 'bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400'}`}>
+          <Code2 className="w-3.5 h-3.5 text-sky-500" />
+          <span>Desarrollo / Dev</span>
+          <span className="px-1.5 py-0.5 rounded bg-inset text-2xs text-muted tabular-nums">
             {stats.devCount}
           </span>
         </button>
 
         <button
           onClick={() => onCategoryChange('general')}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
             categoryFilter === 'general'
-              ? 'bg-accent text-white shadow-xs'
-              : 'bg-surface border border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
+              : 'bg-surface border-line text-muted hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <span>📋 General</span>
-          <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'general' ? 'bg-white/20 text-white' : 'bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400'}`}>
+          <ListTodo className="w-3.5 h-3.5 text-muted" />
+          <span>General</span>
+          <span className="px-1.5 py-0.5 rounded bg-inset text-2xs text-muted tabular-nums">
             {stats.generalCount}
           </span>
         </button>
 
         <button
           onClick={() => onCategoryChange('vencidas')}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
             categoryFilter === 'vencidas'
-              ? 'bg-rose-600 text-white shadow-xs'
-              : 'bg-surface border border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+              : 'bg-surface border-line text-muted hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <span>⚠️ Vencidas</span>
+          <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
+          <span>Vencidas</span>
           {stats.vencidasCount > 0 && (
-            <span className={`px-1.5 py-0.5 rounded-full text-2xs  ${categoryFilter === 'vencidas' ? 'bg-white/20 text-white' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`}>
+            <span className="px-1.5 py-0.5 rounded bg-rose-500/10 text-2xs text-rose-600 dark:text-rose-400 tabular-nums">
               {stats.vencidasCount}
             </span>
           )}

@@ -41,69 +41,69 @@ export const ActividadesFilterBar: React.FC<ActividadesFilterBarProps> = ({
 
   return (
     <>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3 rounded-xl bg-surface border border-line shadow-2xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="p-2.5 rounded-lg bg-surface border border-line">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">Total Actividades 360°</span>
-            <Activity className="w-4 h-4 text-slate-400 dark:text-muted" />
+            <span className="text-2xs font-medium text-muted">Total Actividades 360°</span>
+            <Activity className="w-3.5 h-3.5 text-faint" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-slate-900 dark:text-white">{stats.total}</span>
-            <span className="text-2xs text-slate-400 dark:text-muted">eventos</span>
+          <div className="mt-1.5 flex items-baseline gap-1.5">
+            <span className="text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{stats.total}</span>
+            <span className="text-2xs text-faint">eventos</span>
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-surface border border-line shadow-2xs">
+        <div className="p-2.5 rounded-lg bg-surface border border-line">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">Emails & Mensajes</span>
-            <Mail className="w-4 h-4 text-sky-500" />
+            <span className="text-2xs font-medium text-muted">Emails & Mensajes</span>
+            <Mail className="w-3.5 h-3.5 text-sky-500" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-sky-500">{stats.emails}</span>
-            <span className="text-2xs text-slate-400 dark:text-muted">mensajes</span>
+          <div className="mt-1.5 flex items-baseline gap-1.5">
+            <span className="text-lg font-semibold text-sky-600 dark:text-sky-400 tabular-nums">{stats.emails}</span>
+            <span className="text-2xs text-faint">mensajes</span>
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-surface border border-line shadow-2xs">
+        <div className="p-2.5 rounded-lg bg-surface border border-line">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">Meetings & Documentos</span>
-            <Calendar className="w-4 h-4 text-indigo-400" />
+            <span className="text-2xs font-medium text-muted">Meetings & Documentos</span>
+            <Calendar className="w-3.5 h-3.5 text-indigo-400" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-indigo-500 dark:text-indigo-400">{stats.reunionesDocs}</span>
-            <span className="text-2xs text-slate-400 dark:text-muted">hitos</span>
+          <div className="mt-1.5 flex items-baseline gap-1.5">
+            <span className="text-lg font-semibold text-indigo-500 dark:text-indigo-400 tabular-nums">{stats.reunionesDocs}</span>
+            <span className="text-2xs text-faint">hitos</span>
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-surface border border-line shadow-2xs">
+        <div className="p-2.5 rounded-lg bg-surface border border-line">
           <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">Notas & Llamadas</span>
-            <FileText className="w-4 h-4 text-[#ff5500]" />
+            <span className="text-2xs font-medium text-muted">Notas & Llamadas</span>
+            <FileText className="w-3.5 h-3.5 text-accent" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-[#ff5500]">{stats.notasLlamadas}</span>
-            <span className="text-2xs text-slate-400 dark:text-muted">registros</span>
+          <div className="mt-1.5 flex items-baseline gap-1.5">
+            <span className="text-lg font-semibold text-accent tabular-nums">{stats.notasLlamadas}</span>
+            <span className="text-2xs text-faint">registros</span>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 p-3 rounded-xl bg-surface border border-line shadow-2xs">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="flex flex-col gap-2.5 p-2.5 rounded-lg bg-surface border border-line">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 dark:text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-faint absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={e => onSearchTermChange(e.target.value)}
               placeholder="Buscar por notas, acuerdos, correos, clientes o negocios..."
-              className="w-full pl-10 pr-3.5 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8.5 pr-3 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-faint focus:outline-hidden focus:border-accent/70"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center bg-inset dark:bg-page border border-line rounded-lg px-2 py-1">
+            <div className="flex items-center bg-inset dark:bg-page border border-line rounded-md px-2 py-1">
               <div className="relative flex items-center">
-                <Calendar className="w-3.5 h-3.5 text-slate-400 absolute left-0 pointer-events-none" />
+                <Calendar className="w-3.5 h-3.5 text-faint absolute left-0 pointer-events-none" />
                 <input
                   ref={dateFromRef}
                   type="date"
@@ -116,11 +116,11 @@ export const ActividadesFilterBar: React.FC<ActividadesFilterBarProps> = ({
                       // showPicker unsupported
                     }
                   }}
-                  className="pl-5 relative bg-transparent text-xs text-slate-700 dark:text-zinc-300 outline-none w-32 cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                  className="pl-5 relative bg-transparent text-xs text-slate-700 dark:text-zinc-300 tabular-nums outline-none w-30 cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                 />
               </div>
 
-              <span className="text-slate-400 mx-2">-</span>
+              <span className="text-faint mx-1.5">-</span>
 
               <div className="relative flex items-center">
                 <input
@@ -135,7 +135,7 @@ export const ActividadesFilterBar: React.FC<ActividadesFilterBarProps> = ({
                       // showPicker unsupported
                     }
                   }}
-                  className="relative bg-transparent text-xs text-slate-700 dark:text-zinc-300 outline-none w-32 cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                  className="relative bg-transparent text-xs text-slate-700 dark:text-zinc-300 tabular-nums outline-none w-28 cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                 />
               </div>
 
@@ -145,7 +145,7 @@ export const ActividadesFilterBar: React.FC<ActividadesFilterBarProps> = ({
                     onDateFromChange('');
                     onDateToChange('');
                   }}
-                  className="ml-2 text-slate-400 hover:text-rose-500 transition-colors z-10 relative"
+                  className="ml-1.5 text-faint hover:text-rose-500 transition-colors z-10 relative cursor-pointer"
                   title="Limpiar fechas"
                 >
                   &times;
@@ -155,15 +155,15 @@ export const ActividadesFilterBar: React.FC<ActividadesFilterBarProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+        <div className="flex flex-wrap items-center gap-1 overflow-x-auto pb-0.5 md:pb-0">
           {tabs.map(tab => (
             <button
               key={tab.id}
               onClick={() => onTipoFilterChange(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 tipoFilter === tab.id
-                  ? 'bg-accent text-white shadow-xs'
-                  : 'bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
+                  : 'bg-inset border-transparent text-muted hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {tab.label}

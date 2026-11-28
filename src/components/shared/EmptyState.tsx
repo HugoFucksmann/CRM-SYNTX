@@ -20,17 +20,17 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`flex flex-col items-center justify-center px-4 py-8 text-center rounded-2xl border border-dashed border-line-strong dark:border-line bg-inset/80 dark:bg-surface/40 ${className}`}
+      className={`flex flex-col items-center justify-center px-4 py-6 text-center rounded-lg border border-dashed border-line-strong dark:border-line bg-inset/80 dark:bg-surface/40 ${className}`}
     >
-      <div className="p-3 mb-3 rounded-2xl bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
-        <Icon className="w-6 h-6" />
+      <div className="p-2 mb-2.5 rounded-lg bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400 border border-line">
+        <Icon className="w-5 h-5" />
       </div>
-      <h4 className="text-base font-semibold text-slate-900 dark:text-white mb-1">{title}</h4>
-      <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mb-4 leading-relaxed">{description}</p>
+      <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">{title}</h4>
+      <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mb-3 leading-relaxed">{description}</p>
       {actionText && onAction && (
         <button
           onClick={onAction}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-orange-600 hover:bg-orange-500 rounded-xl shadow-md shadow-orange-950/20 dark:shadow-orange-950/40 transition-all cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent-hover rounded-md transition-colors cursor-pointer"
         >
           {actionText}
         </button>
@@ -42,15 +42,15 @@ export function EmptyState({
 export function LoadingSkeleton({ count = 3, type = 'card' }: { count?: number; type?: 'card' | 'row' | 'kanban' }) {
   if (type === 'row') {
     return (
-      <div className="space-y-3">
+      <div className="space-y-2">
         {Array.from({ length: count }).map((_, i) => (
-          <div key={i} className="flex items-center gap-4 p-4 rounded-xl bg-surface dark:bg-surface/60 border border-line animate-pulse">
-            <div className="w-10 h-10 rounded-full bg-surface-hover dark:bg-inset" />
-            <div className="flex-1 space-y-2">
-              <div className="h-4 bg-surface-hover dark:bg-inset rounded-md w-1/4" />
-              <div className="h-3 bg-raised dark:bg-inset/60 rounded-md w-1/2" />
+          <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-surface dark:bg-surface/60 border border-line animate-pulse">
+            <div className="w-8 h-8 rounded-full bg-surface-hover dark:bg-inset" />
+            <div className="flex-1 space-y-1.5">
+              <div className="h-3.5 bg-surface-hover dark:bg-inset rounded w-1/4" />
+              <div className="h-2.5 bg-raised dark:bg-inset/60 rounded w-1/2" />
             </div>
-            <div className="w-20 h-6 bg-surface-hover dark:bg-inset rounded-md" />
+            <div className="w-16 h-5 bg-surface-hover dark:bg-inset rounded" />
           </div>
         ))}
       </div>
@@ -58,17 +58,17 @@ export function LoadingSkeleton({ count = 3, type = 'card' }: { count?: number; 
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="p-4 rounded-2xl bg-surface dark:bg-surface/60 border border-line space-y-3 animate-pulse">
+        <div key={i} className="p-3 rounded-lg bg-surface dark:bg-surface/60 border border-line space-y-2.5 animate-pulse">
           <div className="flex items-center justify-between">
-            <div className="h-4 bg-surface-hover dark:bg-inset rounded-md w-1/3" />
-            <div className="h-5 bg-surface-hover dark:bg-inset rounded-full w-16" />
+            <div className="h-3.5 bg-surface-hover dark:bg-inset rounded w-1/3" />
+            <div className="h-4 bg-surface-hover dark:bg-inset rounded-full w-14" />
           </div>
-          <div className="h-3 bg-raised dark:bg-inset/60 rounded-md w-3/4" />
+          <div className="h-2.5 bg-raised dark:bg-inset/60 rounded w-3/4" />
           <div className="pt-2 flex items-center justify-between border-t border-line dark:border-line/60">
-            <div className="h-3 bg-raised dark:bg-inset/60 rounded-md w-20" />
-            <div className="h-3 bg-raised dark:bg-inset/60 rounded-md w-12" />
+            <div className="h-2.5 bg-raised dark:bg-inset/60 rounded w-16" />
+            <div className="h-2.5 bg-raised dark:bg-inset/60 rounded w-10" />
           </div>
         </div>
       ))}

@@ -146,25 +146,25 @@ export function QuickCreateDealForm({
   const currentStages = pipeline === 'ventas' ? ETAPAS_VENTAS_ORDEN : ETAPAS_DESARROLLO_ORDEN;
 
   return (
-    <form onSubmit={handleSubmit} className="p-4 space-y-3.5 overflow-y-auto">
+    <form onSubmit={handleSubmit} className="p-3.5 space-y-2.5 overflow-y-auto">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-          <Target className="w-4 h-4 text-[#ff5500]" />
+        <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight flex items-center gap-1.5">
+          <Target className="w-3.5 h-3.5 text-accent" />
           <span>{pipeline === 'ventas' ? 'Nueva Oportunidad Comercial' : 'Nuevo Proyecto de Desarrollo'}</span>
         </h3>
       </div>
 
       {/* Switch Pipeline */}
-      <div className="grid grid-cols-2 gap-2 p-1 bg-raised dark:bg-inset rounded-xl border border-line dark:border-line-strong">
+      <div className="grid grid-cols-2 gap-1 p-1 bg-raised dark:bg-inset rounded-md border border-line">
         <button
           type="button"
           onClick={() => {
             setPipeline('ventas');
             setEtapa('consulta');
           }}
-          className={`py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+          className={`py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
             pipeline === 'ventas'
-              ? 'bg-surface dark:bg-raised text-[#ff5500] shadow-xs'
+              ? 'bg-surface dark:bg-raised text-slate-900 dark:text-white border border-line'
               : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-white'
           }`}
         >
@@ -176,9 +176,9 @@ export function QuickCreateDealForm({
             setPipeline('desarrollo');
             setEtapa('inicio_proyecto');
           }}
-          className={`py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+          className={`py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
             pipeline === 'desarrollo'
-              ? 'bg-surface dark:bg-raised text-[#ff5500] shadow-xs'
+              ? 'bg-surface dark:bg-raised text-slate-900 dark:text-white border border-line'
               : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-white'
           }`}
         >
@@ -188,7 +188,7 @@ export function QuickCreateDealForm({
 
       {/* Title */}
       <div>
-        <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
           Nombre de {pipeline === 'ventas' ? 'la Oportunidad / Negocio' : 'el Proyecto'} *
         </label>
         <input
@@ -197,14 +197,14 @@ export function QuickCreateDealForm({
           value={nombreProyecto}
           onChange={e => setNombreProyecto(e.target.value)}
           placeholder="Ej. Rediseño App Móvil / Plataforma E-commerce"
-          className="w-full px-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
+          className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-accent/70"
         />
       </div>
 
       {/* Empresa & Contacto */}
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Empresa / Cuenta
           </label>
           <div className="relative">
@@ -212,7 +212,7 @@ export function QuickCreateDealForm({
             <select
               value={empresaId}
               onChange={e => handleEmpresaChange(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
             >
               <option value="">-- Sin empresa --</option>
               {allEmpresas.map(emp => (
@@ -225,7 +225,7 @@ export function QuickCreateDealForm({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Contacto Principal
           </label>
           <div className="relative">
@@ -233,7 +233,7 @@ export function QuickCreateDealForm({
             <select
               value={contactoId}
               onChange={e => handleContactoChange(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
             >
               <option value="">-- Sin contacto --</option>
               {filteredContactos.map(c => (
@@ -247,15 +247,15 @@ export function QuickCreateDealForm({
       </div>
 
       {/* Etapa & Valor */}
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Etapa Inicial
           </label>
           <select
             value={etapa}
             onChange={e => setEtapa(e.target.value as EtapaNegocio)}
-            className="w-full px-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
           >
             {currentStages.map(st => {
               const cfg = getEtapaConfig(st);
@@ -269,7 +269,7 @@ export function QuickCreateDealForm({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             {pipeline === 'ventas' ? 'Valor Estimado' : 'Presupuesto Total'}
           </label>
           <div className="flex gap-1.5">
@@ -282,13 +282,13 @@ export function QuickCreateDealForm({
                 value={valorEstimado}
                 onChange={e => setValorEstimado(e.target.value)}
                 placeholder="4500"
-                className="w-full pl-6 pr-2 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full pl-6 pr-2 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs tabular-nums placeholder:text-slate-400 focus:outline-hidden focus:border-accent/70"
               />
             </div>
             <select
               value={moneda}
               onChange={e => setMoneda(e.target.value as 'USD' | 'EUR' | 'ARS')}
-              className="w-16 px-1.5 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden"
+              className="w-16 px-1.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
             >
               <option value="USD">USD</option>
               <option value="EUR">EUR</option>
@@ -299,16 +299,16 @@ export function QuickCreateDealForm({
       </div>
 
       {/* Responsable & Fechas */}
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Responsable (Owner)
           </label>
           <select
             value={effectiveResponsableKey}
             onChange={e => setResponsableKey(e.target.value)}
             disabled={isLoadingPerfiles}
-            className="w-full px-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] disabled:opacity-60"
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70 disabled:opacity-60"
           >
             {isLoadingPerfiles ? (
               <option value="">Cargando responsables...</option>
@@ -336,7 +336,7 @@ export function QuickCreateDealForm({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Fecha {pipeline === 'ventas' ? 'de Cierre Prevista' : 'Entrega Estimada'}
           </label>
           <div className="relative">
@@ -345,7 +345,7 @@ export function QuickCreateDealForm({
               type="date"
               value={fechaFin}
               onChange={e => setFechaFin(e.target.value)}
-              className="w-full pl-8 pr-2 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-2 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs tabular-nums focus:outline-hidden focus:border-accent/70"
             />
           </div>
         </div>
@@ -354,7 +354,7 @@ export function QuickCreateDealForm({
       {/* Link de reunión (solo Ventas - negocios) */}
       {pipeline === 'ventas' && (
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Link Reunión / Meet / Cal.com (Opcional)
           </label>
           <div className="relative">
@@ -364,7 +364,7 @@ export function QuickCreateDealForm({
               value={linkReunion}
               onChange={e => setLinkReunion(e.target.value)}
               placeholder="https://meet.google.com/..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-accent/70"
             />
           </div>
         </div>
@@ -372,7 +372,7 @@ export function QuickCreateDealForm({
 
       {/* Notas / Descripción */}
       <div>
-        <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
           {pipeline === 'ventas' ? 'Notas y Alcance' : 'Descripción y Alcance'}
         </label>
         <div className="relative">
@@ -382,7 +382,7 @@ export function QuickCreateDealForm({
             value={notas}
             onChange={e => setNotas(e.target.value)}
             placeholder="Detalles sobre requerimientos o estado comercial..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full pl-8 pr-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-accent/70"
           />
         </div>
       </div>
@@ -392,14 +392,14 @@ export function QuickCreateDealForm({
         <button
           type="button"
           onClick={onClose}
-          className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-lg hover:bg-surface-hover transition-colors cursor-pointer"
+          className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={isCreating}
-          className="px-4 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
+          className="px-3.5 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent-hover rounded-md disabled:opacity-50 transition-colors cursor-pointer"
         >
           {isCreating ? 'Guardando...' : pipeline === 'ventas' ? 'Crear Oportunidad' : 'Crear Proyecto'}
         </button>

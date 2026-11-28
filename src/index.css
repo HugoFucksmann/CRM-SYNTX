@@ -41,10 +41,9 @@
   --c-line-strong: #474d5b;
   --c-muted: #8b8f9c;
   --c-faint: #6f7380;
-  /* Naranja de marca para botones/pestañas con texto blanco: apagado y
-     semitransparente (el #ff5500 puro con 100% de opacidad era muy fuerte). */
-  --c-accent: rgb(255 85 0 / 0.78);
-  --c-accent-hover: rgb(255 85 0 / 0.92);
+  /* Naranja de marca calmado para botones/pestañas con texto blanco */
+  --c-accent: rgb(234 88 12 / 0.86);
+  --c-accent-hover: rgb(234 88 12 / 0.96);
 }
 
 html.light {
@@ -59,9 +58,9 @@ html.light {
   --c-line-strong: #bcc4d0;
   --c-muted: #64748b;
   --c-faint: #94a3b8;
-  /* Más oscuro que en dark para mantener contraste con el texto blanco. */
-  --c-accent: rgb(200 75 18 / 0.94);
-  --c-accent-hover: rgb(180 63 12);
+  /* Más sobrio en modo claro para contraste limpio sin saturar. */
+  --c-accent: rgb(194 65 12 / 0.94);
+  --c-accent-hover: rgb(154 52 18);
 }
 
 @theme inline {
@@ -128,8 +127,8 @@ html.light {
 }
 
 :root {
-  --syntx-orange: #ff5500;
-  --syntx-orange-glow: rgba(255, 85, 0, 0.15);
+  --syntx-orange: #ea580c;
+  --syntx-orange-glow: rgba(234, 88, 12, 0.12);
 }
 
 body {
@@ -192,11 +191,11 @@ html.light header {
 
 /* Custom scrollbar in light mode */
 html.light .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 85, 0, 0.35);
+  background: rgba(100, 116, 139, 0.25);
 }
 
 html.light .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 85, 0, 0.7);
+  background: rgba(100, 116, 139, 0.45);
 }
 
 
@@ -204,7 +203,7 @@ html.light .custom-scrollbar::-webkit-scrollbar-thumb:hover {
    POLISH: foco accesible, selección y transiciones suaves
    ------------------------------------------------------------- */
 :focus-visible {
-  outline: 2px solid rgba(255, 85, 0, 0.55);
+  outline: 2px solid rgba(234, 88, 12, 0.45);
   outline-offset: 2px;
   border-radius: 6px;
 }

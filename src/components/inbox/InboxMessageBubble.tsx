@@ -49,12 +49,12 @@ export function InboxMessageBubble({
 
   return (
     <div className={`flex flex-col group/msg ${isOutbound ? 'items-end' : 'items-start'}`}>
-      <div className="flex items-center gap-1.5 mb-1 text-2xs text-slate-400 dark:text-muted">
+      <div className="flex items-center gap-1.5 mb-1 text-2xs text-muted tabular-nums">
         <ChannelBadge canal={m.canal} direccion={m.direccion} size="sm" />
         <span>{formatDateTime(m.created_at)}</span>
         {msgProj && (
-          <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400 border border-line dark:border-line-strong">
-            <Code2 className="w-2.5 h-2.5 text-[#ff5500]" />
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-slate-700 dark:text-zinc-300 border border-line">
+            <Code2 className="w-2.5 h-2.5 text-accent" />
             <span>{msgProj.nombre_proyecto}</span>
           </span>
         )}
@@ -62,28 +62,28 @@ export function InboxMessageBubble({
 
       <div className="relative max-w-[90%] sm:max-w-[75%] xl:max-w-2xl">
         <div
-          className={`px-4 py-3 rounded-2xl text-sm leading-relaxed space-y-1.5 shadow-sm transition-all ${
+          className={`px-3 py-2.5 rounded-lg text-xs leading-relaxed space-y-1 transition-colors ${
             isDeliveryFailed
-              ? 'bg-rose-950/90 text-rose-50 border border-rose-500/60 rounded-br-xs'
+              ? 'bg-rose-950/90 text-rose-50 border border-rose-500/60'
               : isOutbound
-              ? 'bg-accent text-white rounded-br-xs'
-              : 'bg-surface dark:bg-inset text-slate-800 dark:text-zinc-200 border border-line dark:border-line-strong rounded-bl-xs'
+              ? 'bg-accent text-white'
+              : 'bg-surface dark:bg-inset text-slate-800 dark:text-zinc-200 border border-line'
           }`}
         >
           {m.metadata?.asunto && (
-            <div className="font-bold border-b border-current/15 pb-1.5 mb-1 text-xs">
+            <div className="font-semibold border-b border-current/15 pb-1 mb-1 text-xs">
               {m.metadata.asunto}
             </div>
           )}
           <p className="whitespace-pre-wrap break-words">{m.contenido}</p>
           {m.metadata?.duracion_minutos && (
-            <div className="text-2xs opacity-80 pt-0.5">
+            <div className="text-2xs opacity-80 pt-0.5 tabular-nums">
               Duración llamada: {m.metadata.duracion_minutos} min
             </div>
           )}
 
           {isOutbound && (
-            <div className="flex items-center justify-end gap-2 pt-1 text-2xs ">
+            <div className="flex items-center justify-end gap-2 pt-1 text-2xs">
               {isDeliveryFailed ? (
                 <div className="flex items-center flex-wrap justify-end gap-2 w-full pt-1 border-t border-rose-400/30">
                   <span
@@ -98,7 +98,7 @@ export function InboxMessageBubble({
                     disabled={isRetryingEmail || !canWrite}
                     title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
                     onClick={() => canWrite && onRetryEmail(m)}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500 hover:bg-rose-400 text-white font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500 hover:bg-rose-400 text-white font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <RotateCcw className="w-2.5 h-2.5" />
                     <span>{isRetryingEmail ? 'Reintentando...' : 'Reintentar envío'}</span>
@@ -128,34 +128,34 @@ export function InboxMessageBubble({
         <div
           className={`opacity-0 group-hover/msg:opacity-100 focus-within:opacity-100 transition-opacity absolute -bottom-3 ${
             isOutbound ? 'right-2' : 'left-2'
-          } z-10 flex items-center gap-1 bg-surface dark:bg-raised border border-line dark:border-line-strong px-1.5 py-0.5 rounded-md shadow-md text-2xs `}
+          } z-10 flex items-center gap-1 bg-surface dark:bg-raised border border-line dark:border-line-strong px-1.5 py-0.5 rounded-md shadow-sm text-2xs`}
         >
           <button
             type="button"
             disabled={!canWrite}
             onClick={() => onCreateTask(m)}
-            className="flex items-center gap-1 text-slate-600 dark:text-zinc-300 hover:text-[#ff5500] px-1 py-0.5 rounded cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 text-muted hover:text-accent px-1 py-0.5 rounded cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={canWrite ? 'Crear tarea a partir de este mensaje' : 'Solo lectura: tu rol no permite modificar datos'}
           >
             <CheckSquare className="w-2.5 h-2.5" />
             <span>Tarea</span>
           </button>
-          <span className="text-slate-300 dark:text-zinc-700">|</span>
+          <span className="text-line">|</span>
           <button
             type="button"
             disabled={!canWrite}
             onClick={() => onCreateNote(m)}
-            className="flex items-center gap-1 text-slate-600 dark:text-zinc-300 hover:text-amber-500 px-1 py-0.5 rounded cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 text-muted hover:text-amber-500 px-1 py-0.5 rounded cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={canWrite ? 'Guardar como nota de actividad' : 'Solo lectura: tu rol no permite modificar datos'}
           >
             <StickyNote className="w-2.5 h-2.5" />
             <span>Nota</span>
           </button>
-          <span className="text-slate-300 dark:text-zinc-700">|</span>
+          <span className="text-line">|</span>
           <button
             type="button"
             onClick={() => onCopy(m.contenido)}
-            className="flex items-center gap-1 text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white px-1 py-0.5 rounded cursor-pointer"
+            className="flex items-center gap-1 text-muted hover:text-slate-900 dark:hover:text-white px-1 py-0.5 rounded cursor-pointer"
             title="Copiar contenido"
           >
             <Copy className="w-2.5 h-2.5" />

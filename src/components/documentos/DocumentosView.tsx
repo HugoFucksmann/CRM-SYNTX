@@ -38,17 +38,27 @@ import {
   Send,
   XCircle,
   Trophy,
+  FolderOpen,
+  FileCode,
+  ScrollText,
+  ClipboardList,
+  Receipt,
+  Link2,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const TABS: { id: TipoDocumento | 'todos' | 'cloud_links'; label: string; icon: string }[] = [
-  { id: 'todos', label: 'Todos los Documentos', icon: '📁' },
-  { id: 'presupuesto', label: 'Presupuestos & Cotizaciones', icon: '💰' },
-  { id: 'propuesta', label: 'Propuestas Técnicas', icon: '📄' },
-  { id: 'contrato', label: 'Contratos', icon: '📜' },
-  { id: 'brief', label: 'Briefs', icon: '📝' },
-  { id: 'factura', label: 'Facturas / Cobros', icon: '🧾' },
-  { id: 'cloud_links', label: 'Enlaces & Adjuntos', icon: '🔗' },
+const TABS: {
+  id: TipoDocumento | 'todos' | 'cloud_links';
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: 'todos', label: 'Todos', icon: FolderOpen },
+  { id: 'presupuesto', label: 'Presupuestos', icon: DollarSign },
+  { id: 'propuesta', label: 'Propuestas', icon: FileCode },
+  { id: 'contrato', label: 'Contratos', icon: ScrollText },
+  { id: 'brief', label: 'Briefs', icon: ClipboardList },
+  { id: 'factura', label: 'Facturas', icon: Receipt },
+  { id: 'cloud_links', label: 'Enlaces', icon: Link2 },
 ];
 
 const ESTADOS_CONFIG: Record<string, { label: string; color: string; bg: string; icon: React.ComponentType<{ className?: string }> }> = {
@@ -61,19 +71,19 @@ const ESTADOS_CONFIG: Record<string, { label: string; color: string; bg: string;
   enviado: {
     label: 'Enviado',
     color: 'text-sky-600 dark:text-sky-400',
-    bg: 'bg-sky-50 dark:bg-sky-950/40 border-sky-300 dark:border-sky-800/60',
+    bg: 'bg-sky-500/10 border-sky-500/25',
     icon: Send,
   },
   aprobado: {
     label: 'Aprobado',
     color: 'text-emerald-600 dark:text-emerald-400',
-    bg: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800/60',
+    bg: 'bg-emerald-500/10 border-emerald-500/25',
     icon: CheckCircle2,
   },
   rechazado: {
     label: 'Rechazado',
-    color: 'text-red-600 dark:text-red-400',
-    bg: 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800/60',
+    color: 'text-rose-600 dark:text-rose-400',
+    bg: 'bg-rose-500/10 border-rose-500/25',
     icon: XCircle,
   },
 };
@@ -233,29 +243,30 @@ export function DocumentosView() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Top Header & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <div className="flex items-center gap-2">
+            <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
               Cotizaciones & Documentos
- </h1><span className="px-2.5 py-0.5 rounded-full text-[#ff5500] border border-[#ff5500]/30 text-xs font-bold">
+            </h1>
+            <span className="px-2 py-0.5 rounded-md bg-raised text-muted border border-line text-2xs font-medium tabular-nums">
               {totalCount ?? allDocumentos.length} docs
             </span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Export full ZIP */}
           <button
             onClick={handleExportZip}
             disabled={isExportingZip}
-            className="px-3.5 py-2 rounded-xl bg-raised hover:bg-surface-hover dark:bg-inset border border-line dark:border-line-strong text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-2.5 py-1.5 rounded-md bg-raised hover:bg-surface-hover dark:bg-inset border border-line dark:border-line-strong text-xs font-medium text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Descargar todos los presupuestos en un archivo ZIP ordenado por cliente"
           >
-            <Archive className="w-4 h-4 text-amber-500" />
-            <span>{isExportingZip ? 'Generando ZIP...' : 'Descargar ZIP (Clientes)'}</span>
+            <Archive className="w-3.5 h-3.5 text-muted" />
+            <span>{isExportingZip ? 'Generando ZIP...' : 'Descargar ZIP'}</span>
           </button>
 
           {/* New Quote Button */}
@@ -263,9 +274,9 @@ export function DocumentosView() {
             onClick={() => handleOpenCreate('presupuesto')}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-            className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#ff5500]/20 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Nueva Cotización</span>
           </button>
         </div>
@@ -292,58 +303,58 @@ export function DocumentosView() {
       )}
 
       {/* Commercial Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-surface border border-line rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-[#ff5500]/10 border border-[#ff5500]/25 text-[#ff5500] flex items-center justify-center shrink-0 font-bold">
-            <DollarSign className="w-5 h-5" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="bg-surface border border-line rounded-lg p-3 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-md bg-inset border border-line text-accent flex items-center justify-center shrink-0">
+            <DollarSign className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <span className="text-2xs font-semibold text-slate-500 dark:text-zinc-400 block">
+            <span className="text-2xs font-medium text-slate-500 dark:text-muted block">
               Total Presupuestado
             </span>
-            <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white break-words">
+            <span className="text-sm font-semibold text-slate-900 dark:text-white break-words tabular-nums">
               {totalCotizadoText}
             </span>
           </div>
         </div>
 
-        <div className="bg-surface border border-line rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-5 h-5" />
+        <div className="bg-surface border border-line rounded-lg p-3 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <span className="text-2xs font-semibold text-slate-500 dark:text-zinc-400 block">
+            <span className="text-2xs font-medium text-slate-500 dark:text-muted block tabular-nums">
               Aprobados ({aprobadosCount})
             </span>
-            <span className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 break-words">
+            <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 break-words tabular-nums">
               {totalAprobadoText}
             </span>
           </div>
         </div>
 
-        <div className="bg-surface border border-line rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-            <Send className="w-5 h-5" />
+        <div className="bg-surface border border-line rounded-lg p-3 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <Send className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <span className="text-2xs font-semibold text-slate-500 dark:text-zinc-400 block">
-              Enviados / En Negociación ({pendientesCount})
+            <span className="text-2xs font-medium text-slate-500 dark:text-muted block tabular-nums">
+              En Negociación ({pendientesCount})
             </span>
-            <span className="text-sm sm:text-base font-bold text-sky-600 dark:text-sky-400 break-words">
+            <span className="text-sm font-semibold text-sky-600 dark:text-sky-400 break-words tabular-nums">
               {totalPendienteText}
             </span>
           </div>
         </div>
 
-        <div className="bg-surface border border-line rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/25 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-            <FileText className="w-5 h-5" />
+        <div className="bg-surface border border-line rounded-lg p-3 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-md bg-inset border border-line text-muted flex items-center justify-center shrink-0">
+            <FileText className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <span className="text-2xs font-semibold text-slate-500 dark:text-zinc-400 block">
+            <span className="text-2xs font-medium text-slate-500 dark:text-muted block">
               Efectividad de Cierre
             </span>
-            <span className="text-base font-bold text-purple-600 dark:text-purple-400">
+            <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
               {approvalRate}%
             </span>
           </div>
@@ -351,10 +362,12 @@ export function DocumentosView() {
       </div>
 
       {/* Filters Bar: Document Type + Client Selector + Search */}
-      <div className="bg-surface border border-line rounded-2xl p-3 shadow-sm space-y-3">
+      <div className="bg-surface border border-line rounded-lg p-2.5 space-y-2.5">
         {/* Document Type Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none border-b border-line/60 dark:border-line">
+        <div className="flex items-center gap-1 overflow-x-auto pb-2 scrollbar-none border-b border-line">
           {TABS.map(tab => {
+            const TabIcon = tab.icon;
+            const isActive = selectedTab === tab.id;
             const count =
               tab.id === 'todos'
                 ? summaryDocumentos.length
@@ -365,19 +378,15 @@ export function DocumentosView() {
               <button
                 key={tab.id}
                 onClick={() => setSelectedTab(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
-                  selectedTab === tab.id
-                    ? 'bg-accent text-white shadow-xs'
-                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover'
+                className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer border ${
+                  isActive
+                    ? 'bg-raised border-line-strong text-slate-900 dark:text-white shadow-2xs'
+                    : 'border-transparent text-slate-600 dark:text-muted hover:text-slate-900 dark:hover:text-white hover:bg-raised/60'
                 }`}
               >
-                <span>{tab.icon}</span>
+                <TabIcon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-accent' : 'text-faint'}`} />
                 <span>{tab.label}</span>
-                <span
-                  className={`text-2xs px-1.5 py-0.5 rounded-full  ${
-                    selectedTab === tab.id ? 'bg-white/20 text-white' : 'bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400'
-                  }`}
-                >
+                <span className="text-3xs px-1.5 py-0.2 rounded bg-inset text-muted tabular-nums">
                   {count}
                 </span>
               </button>
@@ -386,15 +395,15 @@ export function DocumentosView() {
         </div>
 
         {/* Secondary Filters: Client selector, Status & Search */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
           {/* Client Filter Dropdown */}
           <div className="sm:col-span-4">
             <div className="relative">
-              <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <User className="w-3.5 h-3.5 text-faint absolute left-2.5 top-1/2 -translate-y-1/2" />
               <select
                 value={selectedContactoFilter}
                 onChange={e => setSelectedContactoFilter(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-inset border border-line dark:border-line-strong text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full pl-8 pr-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
               >
                 <option value="todos">Todos los Clientes ({contactos.length})</option>
                 {contactos.map(c => (
@@ -411,7 +420,7 @@ export function DocumentosView() {
             <select
               value={selectedEstadoFilter}
               onChange={e => setSelectedEstadoFilter(e.target.value)}
-              className="w-full px-3 py-1.5 rounded-xl bg-inset border border-line dark:border-line-strong text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
             >
               <option value="todos">Todos los Estados</option>
               <option value="borrador">Borradores</option>
@@ -424,13 +433,13 @@ export function DocumentosView() {
           {/* Search bar */}
           <div className="sm:col-span-5">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-faint absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 placeholder="Buscar por título, nº documento o concepto..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full pl-8 pr-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
               />
             </div>
           </div>
@@ -439,14 +448,14 @@ export function DocumentosView() {
 
       {/* Documents Grid / List */}
       {displayedDocumentos.length === 0 ? (
-        <div className="p-4 text-center bg-surface border border-line rounded-2xl shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-[#ff5500]/10 border border-[#ff5500]/20 text-[#ff5500] flex items-center justify-center mx-auto mb-3">
-            <FileText className="w-6 h-6" />
+        <div className="p-6 text-center bg-surface border border-line rounded-lg">
+          <div className="w-10 h-10 rounded-lg bg-inset border border-line text-muted flex items-center justify-center mx-auto mb-2.5">
+            <FileText className="w-5 h-5" />
           </div>
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
             No se encontraron documentos
           </h3>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto mb-4">
+          <p className="text-xs text-slate-500 dark:text-muted max-w-sm mx-auto mb-3">
             {searchTerm || selectedContactoFilter !== 'todos' || selectedEstadoFilter !== 'todos'
               ? 'Prueba modificando los filtros de búsqueda o seleccionando otro cliente.'
               : 'Crea tu primera cotización comercial o adjunta un enlace para comenzar.'}
@@ -455,14 +464,14 @@ export function DocumentosView() {
             onClick={() => handleOpenCreate('presupuesto')}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-            className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-[#ff5500]/20 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Crear Cotización</span>
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {displayedDocumentos.map(doc => {
             const normalizedEstado = normalizeDocumentoEstado(doc.estado);
             const estadoCfg = ESTADOS_CONFIG[normalizedEstado] || ESTADOS_CONFIG.borrador;
@@ -473,12 +482,12 @@ export function DocumentosView() {
             return (
               <div
                 key={doc.id}
-                className="bg-surface border border-line rounded-2xl p-4.5 shadow-sm hover:border-line-strong transition-all flex flex-col justify-between group"
+                className="bg-surface border border-line rounded-lg p-3 hover:border-line-strong transition-colors flex flex-col justify-between group"
               >
                 <div>
                   {/* Card Header: Doc Number + Status Pill */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-2xs font-bold text-slate-500 dark:text-zinc-400 bg-raised dark:bg-inset px-2 py-0.5 rounded-md border border-line dark:border-line-strong">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="text-2xs font-medium text-muted bg-raised dark:bg-inset px-2 py-0.5 rounded border border-line tabular-nums">
                       {doc.numero_documento}
                     </span>
 
@@ -489,7 +498,7 @@ export function DocumentosView() {
                         disabled={!canWrite}
                         title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
                         onChange={e => updateEstado({ id: doc.id, estado: e.target.value as DocumentoEstadoCanonical })}
-                        className={`text-2xs font-bold px-2 py-0.5 rounded-full border cursor-pointer focus:outline-hidden disabled:opacity-60 disabled:cursor-not-allowed ${estadoCfg.bg} ${estadoCfg.color}`}
+                        className={`text-2xs font-semibold px-2 py-0.5 rounded-md border cursor-pointer focus:outline-hidden disabled:opacity-60 disabled:cursor-not-allowed ${estadoCfg.bg} ${estadoCfg.color}`}
                       >
                         <option value="borrador">Borrador</option>
                         <option value="enviado">Enviado</option>
@@ -500,34 +509,34 @@ export function DocumentosView() {
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug mb-2 group-hover:text-[#ff5500] transition-colors line-clamp-2">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-snug mb-2 group-hover:text-accent transition-colors line-clamp-2">
                     {doc.titulo}
                   </h3>
 
                   {/* Client & Project Relation */}
-                  <div className="bg-inset p-2.5 rounded-xl border border-line/80 dark:border-line space-y-1.5 mb-3 text-xs">
+                  <div className="bg-inset p-2 rounded-md border border-line space-y-1.5 mb-2.5 text-xs">
                     {/* Contact Link */}
                     {doc.contacto ? (
                       <Link
                         to={`/contactos/${doc.contacto.id}`}
-                        className="flex items-center gap-2 hover:text-[#ff5500] transition-colors"
+                        className="flex items-center gap-2 hover:text-accent transition-colors"
                       >
-                        <div className={`w-5 h-5 rounded-full flex items-center justify-center text-2xs font-bold text-white shrink-0 ${getAvatarColor(doc.contacto.nombre)}`}>
+                        <div className={`w-5 h-5 rounded flex items-center justify-center text-3xs font-bold text-white shrink-0 ${getAvatarColor(doc.contacto.nombre)}`}>
                           {getInitials(doc.contacto.nombre)}
                         </div>
                         <div className="min-w-0 flex-1 truncate">
-                          <span className="font-semibold text-slate-900 dark:text-zinc-200 truncate block">
+                          <span className="font-medium text-slate-900 dark:text-zinc-200 truncate block">
                             {doc.contacto.nombre}
                           </span>
                           {doc.contacto.empresa && (
-                            <span className="text-2xs text-slate-400 dark:text-muted truncate block">
+                            <span className="text-2xs text-muted truncate block">
                               {doc.contacto.empresa}
                             </span>
                           )}
                         </div>
                       </Link>
                     ) : (
-                      <div className="flex items-center gap-1.5 text-slate-400 dark:text-muted text-2xs">
+                      <div className="flex items-center gap-1.5 text-muted text-2xs">
                         <User className="w-3.5 h-3.5" />
                         <span>Sin cliente específico</span>
                       </div>
@@ -535,8 +544,8 @@ export function DocumentosView() {
 
                     {/* Linked Project */}
                     {doc.negocio && (
-                      <div className="flex items-center gap-1.5 text-2xs text-slate-600 dark:text-zinc-400 pt-1 border-t border-line/60 dark:border-line">
-                        <Building className="w-3 h-3 text-[#ff5500] shrink-0" />
+                      <div className="flex items-center gap-1.5 text-2xs text-slate-600 dark:text-zinc-400 pt-1 border-t border-line">
+                        <Building className="w-3 h-3 text-muted shrink-0" />
                         <span className="truncate">{doc.negocio.nombre_proyecto}</span>
                       </div>
                     )}
@@ -544,12 +553,12 @@ export function DocumentosView() {
 
                   {/* Total & Line items summary */}
                   {doc.tipo !== 'enlace' && (
-                    <div className="flex items-baseline justify-between mb-3 pt-1 border-t border-line/60 dark:border-line">
-                      <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
+                    <div className="flex items-baseline justify-between mb-2 pt-1.5 border-t border-line">
+                      <span className="text-2xs font-medium text-muted tabular-nums">
                         {hasItems ? `${doc.items?.length} conceptos` : 'Sin desglose'}
                       </span>
                       <div className="text-right">
-                        <span className="text-base font-bold text-slate-900 dark:text-white">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
                           {formatCurrency(doc.total, doc.moneda || 'USD')}
                         </span>
                       </div>
@@ -569,7 +578,7 @@ export function DocumentosView() {
                           openExternalUrl(signed);
                         }
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-medium mb-3 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-medium mb-2 cursor-pointer"
                     >
                       <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate max-w-[210px]">
@@ -581,7 +590,7 @@ export function DocumentosView() {
                     doc.url_externa && (
                       <SafeExternalLink
                         href={doc.url_externa}
-                        className="inline-flex items-center gap-1 text-xs text-blue-500 hover:text-blue-600 font-medium mb-3 hover:underline"
+                        className="inline-flex items-center gap-1 text-xs text-sky-600 dark:text-sky-400 hover:underline font-medium mb-2"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span className="truncate max-w-[200px]">{doc.url_externa}</span>
@@ -590,7 +599,7 @@ export function DocumentosView() {
                   )}
 
                   {/* Date info */}
-                  <div className="flex items-center justify-between text-2xs text-slate-400 dark:text-muted mb-3 ">
+                  <div className="flex items-center justify-between text-2xs text-muted mb-2.5 tabular-nums">
                     <span>Emisión: {doc.fecha_emision ? formatDate(doc.fecha_emision) : '—'}</span>
                     {doc.fecha_vencimiento && (
                       <span>Vence: {formatDate(doc.fecha_vencimiento)}</span>
@@ -599,35 +608,35 @@ export function DocumentosView() {
                 </div>
 
                 {/* Card Footer Actions */}
-                <div className="pt-3 border-t border-line/60 dark:border-line flex items-center justify-between gap-1.5">
+                <div className="pt-2.5 border-t border-line flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1">
                     {/* Preview Button */}
                     <button
                       onClick={() => handleOpenPreview(doc)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white hover:bg-raised dark:hover:bg-inset transition-colors cursor-pointer"
+                      className="p-1.5 rounded-md text-muted hover:text-slate-900 dark:hover:text-white hover:bg-raised transition-colors cursor-pointer"
                       title="Vista Previa & Imprimir"
                     >
-                      <Eye className="w-4 h-4" />
+                      <Eye className="w-3.5 h-3.5" />
                     </button>
 
                     {/* Edit Button */}
                     <button
                       onClick={() => handleOpenEdit(doc)}
                       disabled={!canWrite}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white hover:bg-raised dark:hover:bg-inset transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="p-1.5 rounded-md text-muted hover:text-slate-900 dark:hover:text-white hover:bg-raised transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       title={canWrite ? 'Editar' : 'Solo lectura: tu rol no permite modificar datos'}
                     >
-                      <Edit2 className="w-4 h-4" />
+                      <Edit2 className="w-3.5 h-3.5" />
                     </button>
 
                     {/* Delete Button */}
                     <button
                       onClick={() => handleDelete(doc.id, doc.titulo)}
                       disabled={!canDeleteDoc}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="p-1.5 rounded-md text-faint hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       title={canDeleteDoc ? 'Eliminar' : 'Solo el administrador o el creador puede eliminar este registro'}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
@@ -645,7 +654,7 @@ export function DocumentosView() {
                       <button
                         onClick={() => handleConvertirPresupuesto(doc)}
                         disabled={!canWrite || processingDocId === doc.id}
-                        className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Convertir presupuesto en Negocio Ganado y generar proyecto de desarrollo'}
                       >
                         <Trophy className="w-3.5 h-3.5" />
@@ -658,10 +667,10 @@ export function DocumentosView() {
                       <button
                         onClick={() => handleDownloadPDF(doc)}
                         disabled={isDownloading}
-                        className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-black dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-slate-900 text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                        className="px-2.5 py-1 rounded-md bg-raised hover:bg-surface-hover border border-line-strong text-slate-900 dark:text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                         title="Descargar archivo PDF"
                       >
-                        <Download className="w-3.5 h-3.5" />
+                        <Download className="w-3.5 h-3.5 text-muted" />
                         <span>{isDownloading ? 'Generando...' : 'PDF'}</span>
                       </button>
                     )}

@@ -25,16 +25,16 @@ export function QuickCreateModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-lg bg-surface border border-line rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-lg bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header with 6 clear entity switcher tabs */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-line bg-inset dark:bg-page">
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+        <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-line bg-inset dark:bg-page">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => openQuickCreate('empresa')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 quickCreateType === 'empresa'
-                  ? 'bg-surface text-[#ff5500] shadow-xs border border-line'
+                  ? 'bg-surface text-accent border border-line-strong'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -44,9 +44,9 @@ export function QuickCreateModal() {
             <button
               type="button"
               onClick={() => openQuickCreate('contacto')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 quickCreateType === 'contacto'
-                  ? 'bg-surface text-[#ff5500] shadow-xs border border-line'
+                  ? 'bg-surface text-accent border border-line-strong'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -56,9 +56,9 @@ export function QuickCreateModal() {
             <button
               type="button"
               onClick={() => openQuickCreate('proyecto')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 quickCreateType === 'negocio' || quickCreateType === 'proyecto'
-                  ? 'bg-surface text-[#ff5500] shadow-xs border border-line'
+                  ? 'bg-surface text-accent border border-line-strong'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -68,9 +68,9 @@ export function QuickCreateModal() {
             <button
               type="button"
               onClick={() => openQuickCreate('tarea')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 quickCreateType === 'tarea'
-                  ? 'bg-surface text-[#ff5500] shadow-xs border border-line'
+                  ? 'bg-surface text-accent border border-line-strong'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -80,9 +80,9 @@ export function QuickCreateModal() {
             <button
               type="button"
               onClick={() => openQuickCreate('reunion')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 quickCreateType === 'reunion'
-                  ? 'bg-surface text-[#ff5500] shadow-xs border border-line'
+                  ? 'bg-surface text-accent border border-line-strong'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -92,9 +92,9 @@ export function QuickCreateModal() {
             <button
               type="button"
               onClick={() => openQuickCreate('nota')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 isNoteTab
-                  ? 'bg-surface text-[#ff5500] shadow-xs border border-line'
+                  ? 'bg-surface text-accent border border-line-strong'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -106,14 +106,14 @@ export function QuickCreateModal() {
           <button
             type="button"
             onClick={closeQuickCreate}
-            className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-lg hover:bg-surface-hover transition-colors cursor-pointer ml-2"
+            className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-md hover:bg-surface-hover transition-colors cursor-pointer ml-2"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Form Body - Render active subform */}
-        <div className="overflow-y-auto max-h-[calc(90vh-60px)]">
+        <div className="overflow-y-auto max-h-[calc(90vh-54px)]">
           {quickCreateType === 'empresa' && (
             <QuickCreateEmpresaForm onClose={closeQuickCreate} />
           )}
@@ -150,7 +150,7 @@ export function QuickCreateModal() {
             />
           )}
           {quickCreateType === 'documento' && (
-            <div className="p-4 text-center space-y-3">
+            <div className="p-4 text-center space-y-2.5">
               <p className="text-xs text-slate-600 dark:text-zinc-300">
                 Los documentos y presupuestos detallados se crean desde el módulo de Documentos.
               </p>
@@ -160,7 +160,7 @@ export function QuickCreateModal() {
                   closeQuickCreate();
                   navigate('/documentos');
                 }}
-                className="px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-medium transition-colors cursor-pointer"
               >
                 Ir a Documentos
               </button>

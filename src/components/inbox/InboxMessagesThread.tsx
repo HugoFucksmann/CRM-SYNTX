@@ -51,43 +51,43 @@ export function InboxMessagesThread({
   return (
     <div
       ref={scrollRef}
-      className="flex-1 min-h-0 p-4 sm:p-4 overflow-y-auto space-y-4 custom-scrollbar"
+      className="flex-1 min-h-0 p-3.5 overflow-y-auto space-y-3 custom-scrollbar"
     >
       {!activeContact && activeMessages.length === 0 ? (
-        <div className="h-full flex flex-col items-center justify-center text-center p-4 space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-surface dark:bg-inset border border-line dark:border-line-strong flex items-center justify-center text-[#ff5500] shadow-sm">
-            <Mail className="w-7 h-7" />
+        <div className="h-full flex flex-col items-center justify-center text-center p-4 space-y-3">
+          <div className="w-11 h-11 rounded-lg bg-surface dark:bg-inset border border-line flex items-center justify-center text-accent">
+            <Mail className="w-5 h-5" />
           </div>
-          <div className="max-w-sm space-y-1.5">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+          <div className="max-w-sm space-y-1">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Centro de Mensajería
             </h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400">
+            <p className="text-xs text-muted">
               Selecciona un cliente y proyecto para redactar correos electrónicos. Puedes usar
-              atajos escribiendo <code className="text-[#ff5500] ">/nombreatajo</code> (ej:{' '}
-              <code className="text-[#ff5500] ">/intro</code>,{' '}
-              <code className="text-[#ff5500] ">/calcom</code>,{' '}
-              <code className="text-[#ff5500] ">/presupuesto</code>).
+              atajos escribiendo <code className="text-accent">/nombreatajo</code> (ej:{' '}
+              <code className="text-accent">/intro</code>,{' '}
+              <code className="text-accent">/calcom</code>,{' '}
+              <code className="text-accent">/presupuesto</code>).
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
             <button
               type="button"
               onClick={onOpenContactPicker}
-              className="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+              className="px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Mail className="w-4 h-4" />
+              <Mail className="w-3.5 h-3.5" />
               <span>Redactar Email</span>
             </button>
           </div>
         </div>
       ) : activeMessages.length === 0 ? (
-        <div className="h-full flex flex-col items-center justify-center text-slate-400 dark:text-muted text-xs space-y-2">
-          <Mail className="w-8 h-8 text-slate-400 dark:text-faint mb-1" />
+        <div className="h-full flex flex-col items-center justify-center text-muted text-xs space-y-1.5">
+          <Mail className="w-6 h-6 text-faint mb-1" />
           <div>Sin mensajes previos con {activeContact?.nombre}</div>
-          <div className="text-2xs text-slate-500 dark:text-faint">
+          <div className="text-2xs text-faint">
             Escribe en el cuadro de abajo para enviar el primer mensaje o inserta una plantilla con{' '}
-            <code className="text-[#ff5500]">/</code>.
+            <code className="text-accent">/</code>.
           </div>
         </div>
       ) : (
@@ -100,11 +100,11 @@ export function InboxMessagesThread({
             <React.Fragment key={m.id}>
               {showDay && (
                 <div className="flex items-center gap-3 py-1" role="separator">
-                  <div className="flex-1 h-px bg-surface-hover dark:bg-raised" />
-                  <span className="text-2xs font-semibold capitalize text-slate-400 dark:text-muted">
+                  <div className="flex-1 h-px bg-line" />
+                  <span className="text-2xs font-medium capitalize text-muted">
                     {dayLabel(m.created_at)}
                   </span>
-                  <div className="flex-1 h-px bg-surface-hover dark:bg-raised" />
+                  <div className="flex-1 h-px bg-line" />
                 </div>
               )}
               <InboxMessageBubble

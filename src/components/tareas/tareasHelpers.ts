@@ -25,28 +25,28 @@ export function isOverdue(dateString?: string | null, isCompleted?: boolean): bo
 export function getPriorityBadge(p: PrioridadTarea): string {
   switch (p) {
     case 'urgente':
-      return 'text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-500/30';
+      return 'text-rose-700 dark:text-rose-300 bg-rose-500/10 border-rose-500/25';
     case 'alta':
-      return 'text-orange-900 dark:text-[#ff7733] border-orange-300 dark:border-[#ff5500]/30';
+      return 'text-accent bg-accent/10 border-accent/25';
     case 'media':
-      return 'text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-500/30';
+      return 'text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/25';
     case 'baja':
     default:
-      return 'text-slate-700 dark:text-zinc-400 border-line-strong';
+      return 'text-slate-600 dark:text-zinc-400 bg-raised border-line-strong';
   }
 }
 
 export function getStatusBadge(s: EstadoTarea): string {
   switch (s) {
     case 'completada':
-      return 'text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/30';
+      return 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25';
     case 'en_progreso':
-      return 'text-sky-800 dark:text-sky-300 border-sky-300 dark:border-sky-500/30';
+      return 'text-sky-700 dark:text-sky-300 bg-sky-500/10 border-sky-500/25';
     case 'cancelada':
-      return 'text-slate-600 dark:text-zinc-400 border-line-strong';
+      return 'text-slate-600 dark:text-zinc-400 bg-raised border-line-strong';
     case 'pendiente':
     default:
-      return 'text-orange-900 dark:text-[#ff7733] border-orange-300 dark:border-[#ff5500]/30';
+      return 'text-accent bg-accent/10 border-accent/25';
   }
 }
 
@@ -54,19 +54,19 @@ export function getTipoBadge(tipo?: string): { label: string; style: string } {
   switch (tipo) {
     case 'comercial':
       return {
-        label: '🎯 Comercial',
-        style: 'text-indigo-800 dark:text-indigo-300 border-indigo-300 dark:border-indigo-500/30',
+        label: 'Comercial',
+        style: 'text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 border-indigo-500/25',
       };
     case 'desarrollo':
       return {
-        label: '💻 Dev',
-        style: 'text-sky-800 dark:text-sky-300 border-sky-300 dark:border-sky-500/30',
+        label: 'Dev',
+        style: 'text-sky-700 dark:text-sky-300 bg-sky-500/10 border-sky-500/25',
       };
     case 'general':
     default:
       return {
-        label: '📋 General',
-        style: 'text-slate-700 dark:text-zinc-400 border-line',
+        label: 'General',
+        style: 'text-slate-600 dark:text-zinc-400 bg-raised border-line',
       };
   }
 }

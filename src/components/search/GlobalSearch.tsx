@@ -52,7 +52,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Métricas clave, embudo comercial, SLAs y resumen operativo',
     badge: 'Inicio',
     link: '/',
-    icon: <LayoutDashboard className="w-4 h-4 text-[#ff5500]" />,
+    icon: <LayoutDashboard className="w-4 h-4 text-accent" />,
     keywords: ['dashboard', 'inicio', 'home', 'resumen', 'kpis', 'metricas', 'ingresos', 'panel'],
   },
   {
@@ -63,7 +63,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Embudo comercial, oportunidades, leads y cotizaciones',
     badge: 'Ventas',
     link: '/pipeline-ventas',
-    icon: <DollarSign className="w-4 h-4 text-emerald-400" />,
+    icon: <DollarSign className="w-4 h-4 text-emerald-500" />,
     keywords: ['ventas', 'pipeline', 'deals', 'leads', 'prospectos', 'cotizaciones', 'comercial', 'oportunidades', 'etapas'],
   },
   {
@@ -74,7 +74,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Gestión técnica de proyectos, sprints, QA y entregas',
     badge: 'Desarrollo',
     link: '/pipeline-desarrollo',
-    icon: <Layers className="w-4 h-4 text-[#ff5500]" />,
+    icon: <Layers className="w-4 h-4 text-accent" />,
     keywords: ['desarrollo', 'dev', 'proyectos', 'sprints', 'entregas', 'qa', 'soporte', 'tech', 'software'],
   },
   {
@@ -85,7 +85,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Directorio corporativo B2B, cuentas y pipelines vinculados',
     badge: 'Empresas',
     link: '/empresas',
-    icon: <Building2 className="w-4 h-4 text-[#ff5500]" />,
+    icon: <Building2 className="w-4 h-4 text-accent" />,
     keywords: ['empresas', 'cuentas', 'b2b', 'companias', 'organizaciones', 'industrias', 'clientes'],
   },
   {
@@ -96,7 +96,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Base unificada de clientes, prospectos, cargos y empresas',
     badge: 'Clientes',
     link: '/contactos',
-    icon: <User className="w-4 h-4 text-blue-400" />,
+    icon: <User className="w-4 h-4 text-blue-500" />,
     keywords: ['contactos', 'clientes', 'empresas', 'directorio', 'agenda', 'personas', 'emails'],
   },
   {
@@ -107,7 +107,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Email (Resend) y registro de llamadas',
     badge: 'Inbox',
     link: '/inbox',
-    icon: <Mail className="w-4 h-4 text-purple-400" />,
+    icon: <Mail className="w-4 h-4 text-purple-500" />,
     keywords: ['inbox', 'mensajes', 'chat', 'email', 'correo', 'resend', 'llamadas', 'conversaciones', 'buzon'],
   },
   {
@@ -118,7 +118,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Generador de presupuestos, cotizaciones, descargas e historial',
     badge: 'Documentos',
     link: '/documentos',
-    icon: <FileText className="w-4 h-4 text-amber-400" />,
+    icon: <FileText className="w-4 h-4 text-amber-500" />,
     keywords: ['documentos', 'presupuestos', 'cotizaciones', 'pdf', 'propuestas', 'facturas', 'descargas'],
   },
   {
@@ -129,7 +129,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Calendario, Google Meet, Cal.com y llamadas programadas',
     badge: 'Agenda',
     link: '/agenda',
-    icon: <Calendar className="w-4 h-4 text-indigo-400" />,
+    icon: <Calendar className="w-4 h-4 text-indigo-500" />,
     keywords: ['agenda', 'calendario', 'reuniones', 'meet', 'google meet', 'cal.com', 'citas', 'eventos', 'llamadas'],
   },
   {
@@ -140,7 +140,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Tareas de hoy, comerciales, técnicas, prioridades y plazos',
     badge: 'Tareas',
     link: '/tareas',
-    icon: <CheckCircle2 className="w-4 h-4 text-emerald-400" />,
+    icon: <CheckCircle2 className="w-4 h-4 text-emerald-500" />,
     keywords: ['tareas', 'pendientes', 'todos', 'actividades', 'compromisos', 'entregables', 'hoy', 'vencidas'],
   },
   {
@@ -151,7 +151,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Bitácora interna, notas de reuniones y acuerdos telefónicos',
     badge: 'Bitácora',
     link: '/notas',
-    icon: <Phone className="w-4 h-4 text-[#ff5500]" />,
+    icon: <Phone className="w-4 h-4 text-accent" />,
     keywords: ['notas', 'llamadas', 'bitacora', 'acuerdos', 'minutas', 'apuntes', 'registro'],
   },
   {
@@ -162,7 +162,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Línea de tiempo consolidada y auditoría de eventos del CRM',
     badge: 'Timeline',
     link: '/actividades',
-    icon: <Clock className="w-4 h-4 text-sky-400" />,
+    icon: <Clock className="w-4 h-4 text-sky-500" />,
     keywords: ['actividades', 'timeline', 'historial', 'auditoria', 'feed', 'eventos', 'cambios'],
   },
   {
@@ -173,7 +173,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Respuestas predefinidas, atajos "/" y variables dinámicas',
     badge: 'Plantillas',
     link: '/plantillas',
-    icon: <Zap className="w-4 h-4 text-orange-400" />,
+    icon: <Zap className="w-4 h-4 text-accent" />,
     keywords: ['plantillas', 'templates', 'atajos', 'respuestas', 'mensajes rapidos', 'variables'],
   },
   {
@@ -184,7 +184,7 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Rendimiento de embudos, distribución de ingresos y SLA operativo',
     badge: 'Métricas',
     link: '/analiticas',
-    icon: <BarChart3 className="w-4 h-4 text-cyan-400" />,
+    icon: <BarChart3 className="w-4 h-4 text-cyan-500" />,
     keywords: ['analiticas', 'metricas', 'sla', 'reportes', 'graficos', 'conversion', 'estadisticas', 'rendimiento'],
   },
 ];
@@ -280,7 +280,7 @@ export function GlobalSearch() {
           subtitle: [emp.industria, emp.dominio, emp.telefono].filter(Boolean).join(' • ') || 'Cuenta B2B en CRM',
           badge: emp.industria || 'Empresa',
           link: `/empresas`,
-          icon: <Building2 className="w-4 h-4 text-[#ff5500]" />,
+          icon: <Building2 className="w-4 h-4 text-accent" />,
         });
       }
     });
@@ -303,7 +303,7 @@ export function GlobalSearch() {
             : c.email || 'Contacto en CRM',
           badge: c.fuente || 'Contacto',
           link: `/contactos/${c.id}`,
-          icon: <User className="w-4 h-4 text-blue-400" />,
+          icon: <User className="w-4 h-4 text-blue-500" />,
         });
       }
     });
@@ -325,7 +325,7 @@ export function GlobalSearch() {
           subtitle: `Cliente: ${n.contacto?.nombre || 'General'} • Etapa: ${n.etapa} • ${formatCurrency(n.valor_estimado || n.valor || 0, n.moneda || 'USD')}`,
           badge: 'Ventas',
           link: `/negocios/${n.id}`,
-          icon: <DollarSign className="w-4 h-4 text-emerald-400" />,
+          icon: <DollarSign className="w-4 h-4 text-emerald-500" />,
         });
       }
     });
@@ -347,7 +347,7 @@ export function GlobalSearch() {
           subtitle: `Cliente: ${p.contacto?.nombre || 'General'} • Etapa: ${p.etapa} • ${formatCurrency(p.presupuesto_total || p.valor_estimado || 0, p.moneda || 'USD')}`,
           badge: 'Desarrollo',
           link: `/proyectos/${p.id}`,
-          icon: <Layers className="w-4 h-4 text-[#ff5500]" />,
+          icon: <Layers className="w-4 h-4 text-accent" />,
         });
       }
     });
@@ -367,7 +367,7 @@ export function GlobalSearch() {
           subtitle: `Total: ${formatCurrency(d.total || 0, d.moneda)} • Estado: ${d.estado || 'borrador'}`,
           badge: d.tipo.toUpperCase(),
           link: `/documentos`,
-          icon: <FileText className="w-4 h-4 text-amber-400" />,
+          icon: <FileText className="w-4 h-4 text-amber-500" />,
         });
       }
     });
@@ -386,7 +386,7 @@ export function GlobalSearch() {
           subtitle: `Prioridad: ${t.prioridad} • Estado: ${t.estado.replace('_', ' ')} ${t.tipo_tarea ? `• [${t.tipo_tarea}]` : ''}`,
           badge: t.estado === 'completada' ? 'Completada' : 'Pendiente',
           link: `/tareas`,
-          icon: <CheckCircle2 className="w-4 h-4 text-emerald-400" />,
+          icon: <CheckCircle2 className="w-4 h-4 text-emerald-500" />,
         });
       }
     });
@@ -405,7 +405,7 @@ export function GlobalSearch() {
           subtitle: nota.descripcion ? nota.descripcion.slice(0, 70) + (nota.descripcion.length > 70 ? '...' : '') : 'Sin descripción',
           badge: nota.tipo.toUpperCase(),
           link: `/notas`,
-          icon: <Phone className="w-4 h-4 text-[#ff5500]" />,
+          icon: <Phone className="w-4 h-4 text-accent" />,
         });
       }
     });
@@ -424,7 +424,7 @@ export function GlobalSearch() {
           subtitle: `Fecha: ${formatDate(r.fecha_inicio)} ${r.link ? `• ${r.link}` : ''}`,
           badge: 'Agenda',
           link: `/agenda`,
-          icon: <Calendar className="w-4 h-4 text-indigo-400" />,
+          icon: <Calendar className="w-4 h-4 text-indigo-500" />,
         });
       }
     });
@@ -443,7 +443,7 @@ export function GlobalSearch() {
           subtitle: msg.contenido ? msg.contenido.slice(0, 80) + (msg.contenido.length > 80 ? '...' : '') : '',
           badge: msg.canal.toUpperCase(),
           link: msg.contacto_id ? `/inbox?contactoId=${msg.contacto_id}` : `/inbox`,
-          icon: <Send className="w-4 h-4 text-purple-400" />,
+          icon: <Send className="w-4 h-4 text-purple-500" />,
         });
       }
     });
@@ -463,7 +463,7 @@ export function GlobalSearch() {
           subtitle: p.atajo ? `Atajo: /${p.atajo.replace(/^\//, '')} • Canal: ${p.canal}` : `Canal: ${p.canal}`,
           badge: 'Plantilla',
           link: `/plantillas`,
-          icon: <Zap className="w-4 h-4 text-orange-400" />,
+          icon: <Zap className="w-4 h-4 text-accent" />,
         });
       }
     });
@@ -495,7 +495,7 @@ export function GlobalSearch() {
     <div className="relative flex-1 max-w-xs sm:max-w-md lg:max-w-lg" ref={containerRef}>
       {/* Permanent Search Input on Top Header */}
       <div className="relative flex items-center">
-        <Search className="w-4 h-4 absolute left-3 text-slate-400 dark:text-zinc-400 pointer-events-none" />
+        <Search className="w-3.5 h-3.5 absolute left-2.5 text-slate-400 dark:text-zinc-400 pointer-events-none" />
         <input
           ref={inputRef}
           type="text"
@@ -508,12 +508,12 @@ export function GlobalSearch() {
             setSelectedIndex(0);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Buscar sección, contacto, proyecto, tarea, presupuesto..."
-          className="w-full pl-9 pr-14 py-1.5 rounded-lg bg-raised dark:bg-surface border border-line hover:border-line-strong focus:border-[#ff5500] text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 text-xs outline-none transition-all shadow-xs"
+          placeholder="Buscar sección, contacto, proyecto..."
+          className="w-full pl-8 pr-12 py-1 rounded-md bg-inset dark:bg-surface border border-line hover:border-line-strong focus:border-accent/70 text-slate-900 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-500 text-xs outline-none transition-colors"
         />
 
         <div className="absolute right-2 flex items-center gap-1 pointer-events-none">
-          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-surface-hover dark:bg-inset border border-line-strong text-2xs text-slate-600 dark:text-zinc-400 font-bold">
+          <kbd className="hidden sm:inline-flex items-center px-1 py-0.5 rounded bg-raised dark:bg-inset border border-line text-3xs text-slate-500 dark:text-zinc-400 font-medium">
             ⌘K
           </kbd>
         </div>
@@ -530,25 +530,25 @@ export function GlobalSearch() {
 
       {/* Floating Spotlight Results Menu */}
       {isOpen && (
-        <div className="absolute left-0 right-0 mt-2 bg-surface dark:bg-page border border-line rounded-xl shadow-2xl z-50 overflow-hidden max-h-[500px] flex flex-col animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute left-0 right-0 mt-1.5 bg-surface dark:bg-page border border-line rounded-lg shadow-xl z-50 overflow-hidden max-h-[460px] flex flex-col">
           {/* Top category / info label */}
-          <div className="p-2.5 bg-inset dark:bg-surface border-b border-line flex items-center justify-between text-2xs text-slate-600 dark:text-zinc-400">
+          <div className="px-2.5 py-2 bg-inset dark:bg-surface border-b border-line flex items-center justify-between text-2xs text-slate-500 dark:text-zinc-400">
             <span>
               {query
                 ? `Resultados para "${query}" (${searchResults.length})`
-                : 'Navegación Rápida & Búsqueda Global'}
+                : 'Navegación rápida'}
             </span>
-            <span className="text-2xs text-slate-400 dark:text-muted hidden sm:inline">Usa ↑ ↓ para navegar, Enter para abrir</span>
+            <span className="text-3xs text-slate-400 dark:text-muted hidden sm:inline">↑ ↓ para navegar · Enter para abrir</span>
           </div>
 
           {/* Results List */}
-          <div className="overflow-y-auto p-1.5 space-y-1 divide-y divide-line/60 dark:divide-line custom-scrollbar">
+          <div className="overflow-y-auto p-1 divide-y divide-line/50 custom-scrollbar">
             {searchResults.length === 0 ? (
-              <div className="p-4 text-center space-y-2">
-                <Search className="w-6 h-6 text-slate-400 dark:text-faint mx-auto" />
-                <p className="text-xs text-slate-600 dark:text-zinc-400 ">No se encontraron resultados para "{query}"</p>
+              <div className="p-4 text-center space-y-1.5">
+                <Search className="w-5 h-5 text-slate-400 dark:text-faint mx-auto" />
+                <p className="text-xs text-slate-600 dark:text-zinc-400">No se encontraron resultados para "{query}"</p>
                 <p className="text-2xs text-slate-400 dark:text-muted">
-                  Prueba con nombres de clientes, proyectos, estados de tareas, números de documento o nombres de módulos.
+                  Prueba con nombres de clientes, proyectos, tareas o documentos.
                 </p>
               </div>
             ) : (
@@ -559,26 +559,26 @@ export function GlobalSearch() {
                     key={item.id}
                     onClick={() => handleSelectResult(item)}
                     onMouseEnter={() => setSelectedIndex(idx)}
-                    className={`flex items-center justify-between p-2.5 rounded-lg text-xs cursor-pointer transition-all ${
+                    className={`flex items-center justify-between p-2 rounded-md text-xs cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-[#ff5500]/15 border border-[#ff5500]/40 text-slate-900 dark:text-white'
+                        ? 'bg-raised dark:bg-inset text-slate-900 dark:text-white'
                         : 'hover:bg-inset dark:hover:bg-surface-hover text-slate-700 dark:text-zinc-300'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <div
-                        className={`p-2 rounded-lg shrink-0 ${
-                          isSelected ? 'bg-[#ff5500]/20 text-[#ff5500]' : 'bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400'
+                        className={`p-1.5 rounded-md shrink-0 ${
+                          isSelected ? 'bg-surface dark:bg-raised' : 'bg-raised dark:bg-inset'
                         }`}
                       >
                         {item.icon}
                       </div>
 
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold truncate text-slate-900 dark:text-white">{item.title}</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-medium truncate text-slate-900 dark:text-white">{item.title}</span>
                           {item.badge && (
-                            <span className="px-1.5 py-0.5 rounded text-2xs bg-raised dark:bg-inset border border-line dark:border-line-strong text-[#ff5500] font-bold shrink-0">
+                            <span className="px-1.5 py-0.5 rounded text-3xs bg-inset dark:bg-surface border border-line text-slate-600 dark:text-zinc-300 font-medium shrink-0">
                               {item.badge}
                             </span>
                           )}
@@ -590,12 +590,12 @@ export function GlobalSearch() {
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                      <span className="text-2xs text-slate-400 dark:text-muted hidden sm:inline">
+                      <span className="text-3xs text-slate-400 dark:text-muted hidden sm:inline">
                         {item.categoryLabel}
                       </span>
                       <ArrowRight
                         className={`w-3.5 h-3.5 transition-transform ${
-                          isSelected ? 'text-[#ff5500] translate-x-0.5' : 'text-slate-400 dark:text-faint'
+                          isSelected ? 'text-accent translate-x-0.5' : 'text-slate-400 dark:text-faint'
                         }`}
                       />
                     </div>
@@ -606,16 +606,16 @@ export function GlobalSearch() {
           </div>
 
           {/* Footer Shortcuts hint */}
-          <div className="p-2 bg-inset dark:bg-page border-t border-line flex items-center justify-between text-2xs text-slate-500 dark:text-muted px-3">
-            <div className="flex items-center gap-3">
+          <div className="px-2.5 py-1.5 bg-inset dark:bg-page border-t border-line flex items-center justify-between text-3xs text-slate-500 dark:text-muted">
+            <div className="flex items-center gap-2.5">
               <span>
-                <kbd className="px-1 py-0.5 rounded bg-surface-hover dark:bg-inset border border-line-strong text-slate-700 dark:text-zinc-400">Esc</kbd> cerrar
+                <kbd className="px-1 py-0.5 rounded bg-raised dark:bg-inset border border-line text-slate-600 dark:text-zinc-400">Esc</kbd> cerrar
               </span>
               <span>
-                <kbd className="px-1 py-0.5 rounded bg-surface-hover dark:bg-inset border border-line-strong text-slate-700 dark:text-zinc-400">↵</kbd> abrir
+                <kbd className="px-1 py-0.5 rounded bg-raised dark:bg-inset border border-line text-slate-600 dark:text-zinc-400">↵</kbd> abrir
               </span>
             </div>
-            <span className="text-[#ff5500] font-bold">SYNTX Spotlight</span>
+            <span className="text-slate-400 dark:text-faint font-medium">Búsqueda global</span>
           </div>
         </div>
       )}

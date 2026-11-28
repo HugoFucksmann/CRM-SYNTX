@@ -243,19 +243,19 @@ export function SLAPanelView() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-4 rounded-2xl border border-line shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-surface p-3 rounded-lg border border-line">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-[#ff5500]/10 text-[#ff5500]">
-              <Clock className="w-5 h-5" />
+            <span className="p-1.5 rounded-md bg-accent/10 text-accent">
+              <Clock className="w-4 h-4" />
             </span>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
               Panel SLA & Velocidad de Procesos
             </h2>
           </div>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-xs text-muted mt-0.5">
             Monitoreo en tiempo real de estancamientos, tiempos por etapa y salud operativa de ventas y desarrollo
           </p>
         </div>
@@ -263,7 +263,7 @@ export function SLAPanelView() {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-xl hover:bg-surface-hover transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Exportar SLA (.csv)</span>
@@ -272,7 +272,7 @@ export function SLAPanelView() {
             onClick={() => canWrite && openQuickCreate('tarea')}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Crear tarea de seguimiento'}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-xl transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-md transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Nueva Tarea de Seguimiento</span>
@@ -289,138 +289,138 @@ export function SLAPanelView() {
       )}
 
       {/* Top Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         {/* Metric 1: SLA Compliance */}
-        <div className="bg-surface p-4 rounded-2xl border border-line shadow-xs flex items-center justify-between">
+        <div className="bg-surface p-3 rounded-lg border border-line flex items-center justify-between">
           <div>
-            <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
+            <span className="text-2xs font-medium text-muted">
               Cumplimiento SLA
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className={`text-2xl font-bold  ${
-                cumplimientoPorcentaje >= 80 ? 'text-emerald-500' : cumplimientoPorcentaje >= 60 ? 'text-amber-500' : 'text-rose-500'
+              <span className={`text-xl font-semibold tabular-nums ${
+                cumplimientoPorcentaje >= 80 ? 'text-emerald-600 dark:text-emerald-400' : cumplimientoPorcentaje >= 60 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'
               }`}>
                 {cumplimientoPorcentaje}%
               </span>
-              <span className="text-xs text-slate-500 dark:text-zinc-400">
+              <span className="text-xs text-muted tabular-nums">
                 ({totalATiempo}/{totalActivos})
               </span>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-muted block mt-0.5">
+            <span className="text-2xs text-faint block mt-0.5">
               Proyectos dentro de plazo
             </span>
           </div>
-          <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${
+          <div className={`w-9 h-9 rounded-md flex items-center justify-center ${
             cumplimientoPorcentaje >= 80 ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'
           }`}>
-            <CheckCircle2 className="w-6 h-6" />
+            <CheckCircle2 className="w-5 h-5" />
           </div>
         </div>
 
         {/* Metric 2: Overdue SLA */}
-        <div className="bg-surface p-4 rounded-2xl border border-line shadow-xs flex items-center justify-between">
+        <div className="bg-surface p-3 rounded-lg border border-line flex items-center justify-between">
           <div>
-            <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
+            <span className="text-2xs font-medium text-muted">
               Estancados / Vencidos
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-bold text-rose-500">
+              <span className="text-xl font-semibold text-rose-600 dark:text-rose-400 tabular-nums">
                 {totalVencidos}
               </span>
-              <span className="text-xs text-slate-500 dark:text-zinc-400">
+              <span className="text-xs text-muted tabular-nums">
                 + {totalAdvertencia} en riesgo
               </span>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-muted block mt-0.5">
+            <span className="text-2xs text-faint block mt-0.5">
               Superaron el SLA límite
             </span>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
-            <ShieldAlert className="w-6 h-6" />
+          <div className="w-9 h-9 rounded-md bg-rose-500/10 text-rose-500 flex items-center justify-center">
+            <ShieldAlert className="w-5 h-5" />
           </div>
         </div>
 
         {/* Metric 3: Pipeline Value at Risk */}
-        <div className="bg-surface p-4 rounded-2xl border border-line shadow-xs flex items-center justify-between">
+        <div className="bg-surface p-3 rounded-lg border border-line flex items-center justify-between">
           <div>
-            <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
+            <span className="text-2xs font-medium text-muted">
               Valor en Riesgo
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white break-words">
+              <span className="text-lg font-semibold text-slate-900 dark:text-white break-words tabular-nums">
                 {valorEnRiesgoText}
               </span>
             </div>
-            <span className="text-2xs text-slate-400 dark:text-muted block mt-0.5">
+            <span className="text-2xs text-faint block mt-0.5">
               En oportunidades vencidas
             </span>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-            <TrendingDown className="w-6 h-6" />
+          <div className="w-9 h-9 rounded-md bg-amber-500/10 text-amber-500 flex items-center justify-center">
+            <TrendingDown className="w-5 h-5" />
           </div>
         </div>
 
         {/* Metric 4: Top Bottleneck */}
-        <div className="bg-surface p-4 rounded-2xl border border-line shadow-xs flex items-center justify-between">
+        <div className="bg-surface p-3 rounded-lg border border-line flex items-center justify-between">
           <div className="min-w-0 flex-1 pr-2">
-            <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400">
+            <span className="text-2xs font-medium text-muted">
               Principal Cuello de Botella
             </span>
             <div className="mt-1">
-              <span className="text-sm font-bold text-slate-900 dark:text-white block truncate">
+              <span className="text-xs font-semibold text-slate-900 dark:text-white block truncate">
                 {topBottleneck ? topBottleneck.name : 'Ninguno'}
               </span>
-              <span className="text-xs text-rose-500 font-semibold block mt-0.5">
+              <span className="text-xs text-rose-600 dark:text-rose-400 font-medium block mt-0.5 tabular-nums">
                 {topBottleneck ? `Promedio ${topBottleneck.avgDays}d (Meta: ${topBottleneck.targetSLA}d)` : 'Flujo óptimo'}
               </span>
             </div>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center shrink-0">
-            <Zap className="w-6 h-6" />
+          <div className="w-9 h-9 rounded-md bg-purple-500/10 text-purple-500 flex items-center justify-center shrink-0">
+            <Zap className="w-5 h-5" />
           </div>
         </div>
       </div>
 
       {/* Stage Velocity Comparison Chart */}
-      <div className="bg-surface p-4 rounded-2xl border border-line shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line/60 dark:border-line pb-3">
+      <div className="bg-surface p-3 rounded-lg border border-line space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-2.5">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Activity className="w-4 h-4 text-[#ff5500]" />
+            <h3 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5 text-accent" />
               <span>Velocidad de Etapa: Promedio Real vs SLA Objetivo</span>
             </h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+            <p className="text-2xs text-muted mt-0.5">
               Comparativa de días reales transcurridos frente al tiempo máximo pactado para cada fase
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 p-0.5 rounded-lg bg-inset border border-line">
             <button
               onClick={() => setPipelineFilter('todos')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 pipelineFilter === 'todos'
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-600 dark:text-zinc-400 hover:bg-raised dark:hover:bg-surface-hover'
+                  ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
+                  : 'text-muted hover:text-slate-900 dark:hover:text-white border border-transparent'
               }`}
             >
               Todos
             </button>
             <button
               onClick={() => setPipelineFilter('ventas')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 pipelineFilter === 'ventas'
-                  ? 'bg-accent text-white'
-                  : 'text-slate-600 dark:text-zinc-400 hover:bg-raised dark:hover:bg-surface-hover'
+                  ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
+                  : 'text-muted hover:text-slate-900 dark:hover:text-white border border-transparent'
               }`}
             >
               Ventas
             </button>
             <button
               onClick={() => setPipelineFilter('desarrollo')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 pipelineFilter === 'desarrollo'
-                  ? 'bg-accent text-white'
-                  : 'text-slate-600 dark:text-zinc-400 hover:bg-raised dark:hover:bg-surface-hover'
+                  ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
+                  : 'text-muted hover:text-slate-900 dark:hover:text-white border border-transparent'
               }`}
             >
               Desarrollo
@@ -428,7 +428,7 @@ export function SLAPanelView() {
           </div>
         </div>
 
-        <div className="h-72 w-full pt-2">
+        <div className="h-68 w-full pt-1">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={stageStats} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#334155" opacity={0.2} />
@@ -449,21 +449,21 @@ export function SLAPanelView() {
                   if (active && payload && payload.length) {
                     const data = payload[0].payload;
                     return (
-                      <div className="bg-slate-900 text-white p-3 rounded-xl border border-slate-700 shadow-xl text-xs space-y-1">
-                        <span className="font-bold text-sm block text-[#ff5500]">{data.name}</span>
-                        <div className="flex justify-between gap-4">
+                      <div className="bg-slate-900 text-white p-2.5 rounded-md border border-line-strong shadow-lg text-xs space-y-1">
+                        <span className="font-semibold text-xs block text-accent">{data.name}</span>
+                        <div className="flex justify-between gap-4 tabular-nums">
                           <span className="text-slate-400">SLA Objetivo:</span>
-                          <span className=" font-semibold">{data.targetSLA} días</span>
+                          <span className="font-semibold">{data.targetSLA} días</span>
                         </div>
-                        <div className="flex justify-between gap-4">
+                        <div className="flex justify-between gap-4 tabular-nums">
                           <span className="text-slate-400">Promedio Real:</span>
-                          <span className={` font-semibold ${data.avgDays > data.targetSLA ? 'text-rose-400' : 'text-emerald-400'}`}>
+                          <span className={`font-semibold ${data.avgDays > data.targetSLA ? 'text-rose-400' : 'text-emerald-400'}`}>
                             {data.avgDays} días
                           </span>
                         </div>
-                        <div className="flex justify-between gap-4">
+                        <div className="flex justify-between gap-4 tabular-nums">
                           <span className="text-slate-400">Proyectos Activos:</span>
-                          <span className=" font-semibold">{data.count} ({data.overdueCount} vencidos)</span>
+                          <span className="font-semibold">{data.count} ({data.overdueCount} vencidos)</span>
                         </div>
                       </div>
                     );
@@ -491,25 +491,25 @@ export function SLAPanelView() {
       </div>
 
       {/* Active Stagnant & Overdue Matrix */}
-      <div className="bg-surface rounded-2xl border border-line shadow-xs overflow-hidden space-y-4 p-4">
+      <div className="bg-surface rounded-lg border border-line overflow-hidden space-y-3 p-3">
         {/* Table Filter Controls */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-line/60 dark:border-line pb-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 border-b border-line pb-2.5">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-rose-500" />
+            <h3 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 tabular-nums">
+              <ShieldAlert className="w-3.5 h-3.5 text-rose-500" />
               <span>Matriz de Oportunidades & Alertas de SLA ({filteredDeals.length})</span>
             </h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+            <p className="text-2xs text-muted mt-0.5">
               Listado priorizado con semáforo de riesgo y accesos directos para desbloquear proyectos
             </p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
             {/* Risk filter */}
             <select
               value={riskFilter}
               onChange={e => setRiskFilter(e.target.value as 'todos' | 'vencidos' | 'advertencia' | 'a_tiempo')}
-              className="px-2.5 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs font-medium focus:outline-hidden focus:border-[#ff5500]"
+              className="px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs font-medium focus:outline-hidden focus:border-accent/70"
             >
               <option value="todos">Todos los Estados ({dealsWithSLA.length})</option>
               <option value="vencidos">🔴 Solo Vencidos ({totalVencidos})</option>
@@ -521,7 +521,7 @@ export function SLAPanelView() {
             <select
               value={ownerFilter}
               onChange={e => setOwnerFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs font-medium focus:outline-hidden focus:border-[#ff5500]"
+              className="px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs font-medium focus:outline-hidden focus:border-accent/70"
             >
               <option value="todos">Todos los Responsables</option>
               {ownerOptions.map(name => (
@@ -535,7 +535,7 @@ export function SLAPanelView() {
             <select
               value={sortOrder}
               onChange={e => setSortOrder(e.target.value as 'mas_demorados' | 'monto_mayor')}
-              className="px-2.5 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs font-medium focus:outline-hidden focus:border-[#ff5500]"
+              className="px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs font-medium focus:outline-hidden focus:border-accent/70"
             >
               <option value="mas_demorados">Ordenar: Más Estancados</option>
               <option value="monto_mayor">Ordenar: Mayor Monto</option>
@@ -545,30 +545,30 @@ export function SLAPanelView() {
 
         {/* Table / Cards List */}
         {filteredDeals.length === 0 ? (
-          <div className="p-4 text-center bg-inset dark:bg-page rounded-xl border border-line">
-            <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-            <span className="text-sm font-semibold text-slate-900 dark:text-white block">
-              ¡Excelente! No hay proyectos en este estado de riesgo
+          <div className="p-4 text-center bg-inset dark:bg-page rounded-lg border border-line">
+            <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto mb-1.5" />
+            <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+              No hay proyectos en este estado de riesgo
             </span>
-            <span className="text-xs text-slate-500 dark:text-zinc-400 mt-1 block">
+            <span className="text-xs text-muted mt-0.5 block">
               Todos los proyectos seleccionados cumplen con sus plazos operativos
             </span>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-inset dark:bg-page text-slate-500 dark:text-zinc-400 border-b border-line">
+              <thead className="bg-inset dark:bg-page text-muted border-b border-line">
                 <tr>
-                  <th className="px-3.5 py-2.5 font-semibold">Semáforo</th>
-                  <th className="px-3.5 py-2.5 font-semibold">Proyecto & Cliente</th>
-                  <th className="px-3.5 py-2.5 font-semibold">Etapa Actual</th>
-                  <th className="px-3.5 py-2.5 font-semibold">Responsable</th>
-                  <th className="px-3.5 py-2.5 font-semibold">Días / SLA Límite</th>
-                  <th className="px-3.5 py-2.5 font-semibold">Valor Estimado</th>
-                  <th className="px-3.5 py-2.5 font-semibold text-right">Acciones</th>
+                  <th className="px-3 py-2 font-medium">Semáforo</th>
+                  <th className="px-3 py-2 font-medium">Proyecto & Cliente</th>
+                  <th className="px-3 py-2 font-medium">Etapa Actual</th>
+                  <th className="px-3 py-2 font-medium">Responsable</th>
+                  <th className="px-3 py-2 font-medium">Días / SLA Límite</th>
+                  <th className="px-3 py-2 font-medium">Valor Estimado</th>
+                  <th className="px-3 py-2 font-medium text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line/60 dark:divide-line">
+              <tbody className="divide-y divide-line">
                 {filteredDeals.map(deal => {
                   const isOverdue = deal.status === 'vencido';
                   const isWarning = deal.status === 'advertencia';
@@ -579,14 +579,14 @@ export function SLAPanelView() {
                       className="hover:bg-inset dark:hover:bg-surface-hover transition-colors"
                     >
                       {/* SLA Badge */}
-                      <td className="px-3.5 py-3 whitespace-nowrap">
+                      <td className="px-3 py-2.5 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-2xs font-bold ${
+                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-2xs font-medium tabular-nums ${
                             isOverdue
-                              ? 'bg-rose-500/15 text-rose-500 border border-rose-500/30'
+                              ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25'
                               : isWarning
-                              ? 'bg-amber-500/15 text-amber-500 border border-amber-500/30'
-                              : 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+                              ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25'
+                              : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25'
                           }`}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${
@@ -597,44 +597,44 @@ export function SLAPanelView() {
                       </td>
 
                       {/* Project & Client */}
-                      <td className="px-3.5 py-3">
+                      <td className="px-3 py-2.5">
                         <Link
                           to={`/negocios/${deal.id}`}
-                          className="font-bold text-slate-900 dark:text-white hover:text-[#ff5500] block truncate max-w-[200px]"
+                          className="font-semibold text-slate-900 dark:text-white hover:text-accent block truncate max-w-[200px]"
                         >
                           {deal.nombre_proyecto}
                         </Link>
-                        <div className="flex items-center gap-1 text-2xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                        <div className="flex items-center gap-1 text-2xs text-muted mt-0.5">
                           <span>{deal.contacto?.nombre || 'Sin contacto'}</span>
                           {deal.contacto?.empresa && <span>({deal.contacto.empresa})</span>}
                         </div>
                       </td>
 
                       {/* Stage */}
-                      <td className="px-3.5 py-3 whitespace-nowrap">
+                      <td className="px-3 py-2.5 whitespace-nowrap">
                         <StageBadge etapa={deal.etapa} size="sm" />
-                        <span className="block text-2xs text-slate-400 dark:text-muted tracking-tight mt-0.5 capitalize">
+                        <span className="block text-2xs text-faint tracking-tight mt-0.5 capitalize">
                           Pipeline: {deal.pipeline || 'ventas'}
                         </span>
                       </td>
 
                       {/* Owner */}
-                      <td className="px-3.5 py-3 whitespace-nowrap">
+                      <td className="px-3 py-2.5 whitespace-nowrap">
                         <span className="text-slate-700 dark:text-zinc-300 font-medium">
                           {deal.responsable_nombre || deal.responsable || 'Sin Asignar'}
                         </span>
                       </td>
 
                       {/* Time / SLA */}
-                      <td className="px-3.5 py-3 whitespace-nowrap">
-                        <div className="">
-                          <span className={`font-bold ${isOverdue ? 'text-rose-500' : isWarning ? 'text-amber-500' : 'text-slate-800 dark:text-zinc-200'}`}>
+                      <td className="px-3 py-2.5 whitespace-nowrap tabular-nums">
+                        <div>
+                          <span className={`font-semibold ${isOverdue ? 'text-rose-600 dark:text-rose-400' : isWarning ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-zinc-200'}`}>
                             {deal.elapsedDays} días
                           </span>
-                          <span className="text-slate-400 dark:text-muted text-2xs"> / {deal.slaDays}d límite</span>
+                          <span className="text-faint text-2xs"> / {deal.slaDays}d límite</span>
                         </div>
                         {/* Progress Bar */}
-                        <div className="w-24 h-1.5 bg-surface-hover dark:bg-inset rounded-full overflow-hidden mt-1">
+                        <div className="w-24 h-1.5 bg-inset rounded-full overflow-hidden mt-1">
                           <div
                             className={`h-full rounded-full ${
                               isOverdue ? 'bg-rose-500' : isWarning ? 'bg-amber-500' : 'bg-emerald-500'
@@ -645,15 +645,15 @@ export function SLAPanelView() {
                       </td>
 
                       {/* Estimated Value */}
-                      <td className="px-3.5 py-3 whitespace-nowrap font-semibold text-slate-900 dark:text-white">
+                      <td className="px-3 py-2.5 whitespace-nowrap font-semibold text-slate-900 dark:text-white tabular-nums">
                         {deal.valor_estimado ? formatCurrency(deal.valor_estimado, deal.moneda || 'USD') : '-'}
                       </td>
 
                       {/* Actions */}
-                      <td className="px-3.5 py-3 whitespace-nowrap text-right space-x-1">
+                      <td className="px-3 py-2.5 whitespace-nowrap text-right space-x-1">
                         <Link
                           to={`/negocios/${deal.id}`}
-                          className="inline-flex items-center px-2.5 py-1 rounded-lg text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line hover:bg-surface-hover transition-colors"
+                          className="inline-flex items-center px-2 py-1 rounded-md text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line hover:bg-surface-hover transition-colors"
                         >
                           Ver
                         </Link>

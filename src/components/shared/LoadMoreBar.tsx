@@ -28,11 +28,11 @@ export function LoadMoreBar({
     <div
       className={`flex flex-wrap items-center justify-between gap-2 ${
         compact
-          ? 'px-3 py-2 text-2xs'
-          : 'px-4 py-2.5 rounded-xl bg-surface border border-line text-xs shadow-2xs'
+          ? 'px-3 py-1.5 text-2xs'
+          : 'px-3.5 py-2 rounded-lg bg-surface border border-line text-xs'
       }`}
     >
-      <span className="text-slate-500 dark:text-zinc-400">
+      <span className="text-slate-500 dark:text-zinc-400 tabular-nums">
         Mostrando <strong className="text-slate-800 dark:text-zinc-200">{loadedCount}</strong> de{' '}
         <strong className="text-slate-800 dark:text-zinc-200">{effectiveTotal}</strong> {itemLabel}
       </span>
@@ -42,7 +42,7 @@ export function LoadMoreBar({
           type="button"
           onClick={() => void onLoadMore()}
           disabled={isLoadingMore}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ff5500]/10 hover:bg-accent text-[#ff5500] hover:text-white border border-[#ff5500]/30 font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-accent/10 hover:bg-accent text-accent hover:text-white border border-accent/30 font-medium text-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isLoadingMore ? (
             <>

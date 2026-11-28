@@ -89,49 +89,49 @@ export function TareasCollection({
       <div
         key={t.id}
         onClick={e => handleTaskClick(e, t)}
-        className={`px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-colors ${
+        className={`px-3 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 transition-colors ${
           canWrite ? 'cursor-pointer' : ''
         } ${
           isCompleted
             ? 'bg-inset/60 dark:bg-page/50 opacity-70 hover:opacity-100'
             : 'hover:bg-inset dark:hover:bg-surface-hover'
-        } ${isSelected ? 'bg-orange-50/50 dark:bg-[#ff5500]/10 border-l-2 border-l-[#ff5500]' : ''}`}
+        } ${isSelected ? 'bg-inset border-l-2 border-l-accent' : ''}`}
       >
-        <div className="flex items-start gap-3.5 min-w-0 flex-1 w-full">
+        <div className="flex items-start gap-2.5 min-w-0 flex-1 w-full">
           <button
             onClick={() => onToggleComplete(t.id, !isCompleted)}
             disabled={!canWrite}
             className={`mt-0.5 transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
               isCompleted
                 ? 'text-emerald-500 hover:text-emerald-600 dark:text-emerald-400'
-                : 'text-slate-300 dark:text-faint hover:text-[#ff5500]'
+                : 'text-slate-300 dark:text-faint hover:text-accent'
             }`}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : isCompleted ? 'Marcar como pendiente' : 'Marcar como completada'}
           >
-            <CheckCircle2 className="w-5 h-5" />
+            <CheckCircle2 className="w-4.5 h-4.5" />
           </button>
 
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span
-                className={`font-semibold text-xs sm:text-sm tracking-tight ${
+                className={`font-semibold text-xs tracking-tight ${
                   isCompleted
-                    ? 'line-through text-slate-400 dark:text-muted'
+                    ? 'line-through text-muted'
                     : 'text-slate-900 dark:text-white'
                 }`}
               >
                 {t.titulo}
               </span>
 
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className={`px-2 py-0.5 rounded-md text-2xs font-semibold   border ${getStatusBadge(t.estado)}`}>
+              <div className="flex items-center gap-1 flex-wrap">
+                <span className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${getStatusBadge(t.estado)}`}>
                   {t.estado.replace('_', ' ')}
                 </span>
-                <span className={`px-2 py-0.5 rounded-md text-2xs font-semibold   border ${getPriorityBadge(t.prioridad)}`}>
+                <span className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${getPriorityBadge(t.prioridad)}`}>
                   {t.prioridad}
                 </span>
                 {t.tipo_tarea && (
-                  <span className={`px-2 py-0.5 rounded-md text-2xs font-semibold   border ${getTipoBadge(t.tipo_tarea).style}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${getTipoBadge(t.tipo_tarea).style}`}>
                     {getTipoBadge(t.tipo_tarea).label}
                   </span>
                 )}
@@ -139,20 +139,20 @@ export function TareasCollection({
             </div>
 
             {t.descripcion && (
-              <p className="text-xs text-slate-500 dark:text-zinc-400 line-clamp-1 pr-4">
+              <p className="text-xs text-muted line-clamp-1 pr-4">
                 {t.descripcion}
               </p>
             )}
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-2xs mt-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs">
               {t.origen_tipo === 'email' && (
-                <div className="flex items-center gap-1 text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 px-1.5 py-0.5 rounded">
+                <div className="flex items-center gap-1 text-sky-600 dark:text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded">
                   <Sparkles className="w-3 h-3" />
                   <span>Generado desde Mail</span>
                 </div>
               )}
               {t.origen_tipo === 'mensaje' && (
-                <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
                   <Sparkles className="w-3 h-3" />
                   <span>Generado desde WPP</span>
                 </div>
@@ -161,33 +161,33 @@ export function TareasCollection({
               {contact && (
                 <Link
                   to={`/contactos/${contact.id}`}
-                  className="flex items-center gap-1 text-slate-600 dark:text-zinc-400 hover:text-[#ff5500] truncate"
+                  className="flex items-center gap-1 text-muted hover:text-accent truncate"
                 >
-                  <User className="w-3 h-3 text-[#ff5500] shrink-0" />
-                  <span className="truncate max-w-[120px]">{contact.nombre}</span>
+                  <User className="w-3 h-3 text-faint shrink-0" />
+                  <span className="truncate max-w-[140px]">{contact.nombre}</span>
                 </Link>
               )}
 
               {deal && (
                 <Link
                   to={`/negocios/${deal.id}`}
-                  className="flex items-center gap-1 text-slate-600 dark:text-zinc-400 hover:text-indigo-500 truncate"
+                  className="flex items-center gap-1 text-muted hover:text-accent truncate"
                 >
-                  <Target className="w-3 h-3 text-indigo-400 shrink-0" />
-                  <span className="truncate max-w-[120px]">{deal.nombre_proyecto}</span>
+                  <Target className="w-3 h-3 text-faint shrink-0" />
+                  <span className="truncate max-w-[140px]">{deal.nombre_proyecto}</span>
                 </Link>
               )}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 pl-8 sm:pl-0">
+        <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-3 pl-7 sm:pl-0">
           {t.fecha_vencimiento && (
             <div
-              className={`flex items-center gap-1 text-2xs  font-medium ${
+              className={`flex items-center gap-1 text-2xs font-medium tabular-nums ${
                 overdue
-                  ? 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 px-2 py-1 rounded-md'
-                  : 'text-slate-500 dark:text-zinc-400'
+                  ? 'text-rose-600 dark:text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded'
+                  : 'text-muted'
               }`}
             >
               {overdue ? <AlertTriangle className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
@@ -195,22 +195,22 @@ export function TareasCollection({
             </div>
           )}
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0">
             <button
               onClick={() => onEdit(t)}
               disabled={!canWrite}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1.5 rounded-md text-faint hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar'}
             >
-              <Edit2 className="w-4 h-4" />
+              <Edit2 className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => onDelete(t.id)}
               disabled={!canDeleteRecord(t.created_by)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1.5 rounded-md text-faint hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               title={canDeleteRecord(t.created_by) ? 'Eliminar' : 'Solo el administrador o el creador puede eliminar este registro'}
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -221,14 +221,14 @@ export function TareasCollection({
   const renderGroup = (title: string, icon: React.ReactNode, tasks: Tarea[]) => {
     if (tasks.length === 0) return null;
     return (
-      <div className="space-y-3">
-        <div className="flex items-center gap-1.5 px-2">
+      <div className="space-y-2">
+        <div className="flex items-center gap-1.5 px-1">
           {icon}
-          <h3 className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">
+          <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight tabular-nums">
             {title} ({tasks.length})
           </h3>
         </div>
-        <div className="bg-surface border border-line rounded-2xl divide-y divide-line/60 dark:divide-line overflow-hidden shadow-2xs">
+        <div className="bg-surface border border-line rounded-lg divide-y divide-line overflow-hidden">
           {tasks.map(t => renderTaskRow(t))}
         </div>
       </div>
@@ -238,18 +238,18 @@ export function TareasCollection({
   if (viewMode === 'lista') {
     const groupedTasks = groupTasksByDate(tareas);
     return (
-      <div className="space-y-4">
+      <div className="space-y-3">
         {selectedTaskIds.size > 0 && (
-          <div className="flex items-center justify-between p-3 bg-orange-50 dark:bg-[#ff5500]/10 border border-[#ff5500]/30 rounded-xl">
-            <span className="text-xs font-semibold text-[#ff5500]">
+          <div className="flex items-center justify-between p-2.5 bg-inset border border-accent/30 rounded-lg">
+            <span className="text-xs font-semibold text-accent tabular-nums">
               {selectedTaskIds.size} tareas seleccionadas
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 disabled={!canWrite || isUpdatingMultiple}
                 title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
                 onClick={onBulkPostpone}
-                className="px-3 py-1.5 bg-raised dark:bg-inset text-slate-700 dark:text-zinc-300 text-2xs font-bold rounded-lg shadow-sm hover:bg-surface-hover dark:hover:bg-raised transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="px-2.5 py-1 bg-raised border border-line text-slate-700 dark:text-zinc-300 text-2xs font-medium rounded-md hover:bg-surface-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 Posponer a mañana
               </button>
@@ -257,7 +257,7 @@ export function TareasCollection({
                 disabled={!canBulkDelete}
                 title={!canBulkDelete ? 'Solo el administrador o el creador puede eliminar este registro' : undefined}
                 onClick={onOpenBulkDelete}
-                className="px-3 py-1.5 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 text-2xs font-bold rounded-lg shadow-sm hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="px-2.5 py-1 bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-2xs font-medium rounded-md hover:bg-rose-500/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 Eliminar
               </button>
@@ -265,7 +265,7 @@ export function TareasCollection({
                 disabled={!canWrite || isUpdatingMultiple}
                 title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
                 onClick={onBulkComplete}
-                className="px-3 py-1.5 bg-accent text-white text-2xs font-bold rounded-lg shadow hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="px-2.5 py-1 bg-accent text-white text-2xs font-semibold rounded-md hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 Completar
               </button>
@@ -273,16 +273,16 @@ export function TareasCollection({
           </div>
         )}
 
-        {renderGroup('Para Hoy / Vencidas', <AlertTriangle className="w-4 h-4 text-rose-500" />, groupedTasks.hoy)}
-        {renderGroup('Esta Semana', <Calendar className="w-4 h-4 text-[#ff5500]" />, groupedTasks.semana)}
-        {renderGroup('Más Adelante', <Clock className="w-4 h-4 text-slate-400" />, groupedTasks.futuro)}
-        {renderGroup('Sin Fecha Asignada', <List className="w-4 h-4 text-slate-400" />, groupedTasks.sin_fecha)}
+        {renderGroup('Para Hoy / Vencidas', <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />, groupedTasks.hoy)}
+        {renderGroup('Esta Semana', <Calendar className="w-3.5 h-3.5 text-accent" />, groupedTasks.semana)}
+        {renderGroup('Más Adelante', <Clock className="w-3.5 h-3.5 text-faint" />, groupedTasks.futuro)}
+        {renderGroup('Sin Fecha Asignada', <List className="w-3.5 h-3.5 text-faint" />, groupedTasks.sin_fecha)}
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4.5">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
       {tareas.map(t => {
         const isCompleted = t.estado === 'completada';
         const isClosed = isTaskClosed(t);
@@ -294,33 +294,33 @@ export function TareasCollection({
           <div
             key={t.id}
             onClick={e => handleTaskClick(e, t)}
-            className={`p-4.5 rounded-2xl border transition-all flex flex-col justify-between shadow-2xs ${
+            className={`p-3 rounded-lg border transition-colors flex flex-col justify-between ${
               canWrite ? 'cursor-pointer' : ''
             } ${
               isCompleted
-                ? 'bg-inset/70 dark:bg-page/60 border-line/60 dark:border-line opacity-75'
-                : 'bg-surface border-line hover:border-[#ff5500]/40'
+                ? 'bg-inset/70 dark:bg-page/60 border-line opacity-75'
+                : 'bg-surface border-line hover:border-line-strong'
             }`}
           >
             <div>
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className={`px-2 py-0.5 rounded-md text-2xs  font-bold  border ${getPriorityBadge(t.prioridad)}`}>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <div className="flex items-center gap-1 flex-wrap">
+                  <span className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${getPriorityBadge(t.prioridad)}`}>
                     {t.prioridad}
                   </span>
-                  <span className={`px-2 py-0.5 rounded-md text-2xs  font-bold  border ${getStatusBadge(t.estado)}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${getStatusBadge(t.estado)}`}>
                     {t.estado.replace('_', ' ')}
                   </span>
-                  <span className={`px-2 py-0.5 rounded-md text-2xs font-semibold border ${getTipoBadge(t.tipo_tarea).style}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${getTipoBadge(t.tipo_tarea).style}`}>
                     {getTipoBadge(t.tipo_tarea).label}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-0.5 shrink-0">
                   <button
                     onClick={() => onEdit(t)}
                     disabled={!canWrite}
-                    className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="p-1 text-faint hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar tarea'}
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -328,7 +328,7 @@ export function TareasCollection({
                   <button
                     onClick={() => onDelete(t.id)}
                     disabled={!canDeleteRecord(t.created_by)}
-                    className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="p-1 text-faint hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     title={canDeleteRecord(t.created_by) ? 'Eliminar tarea' : 'Solo el administrador o el creador puede eliminar este registro'}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -336,23 +336,23 @@ export function TareasCollection({
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 mb-3">
+              <div className="flex items-start gap-2 mb-2">
                 <button
                   onClick={() => onToggleComplete(t.id, !isCompleted)}
                   disabled={!canWrite}
                   className={`mt-0.5 transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
                     isCompleted
                       ? 'text-emerald-500 hover:text-emerald-600 dark:text-emerald-400'
-                      : 'text-slate-300 dark:text-faint hover:text-[#ff5500]'
+                      : 'text-slate-300 dark:text-faint hover:text-accent'
                   }`}
                   title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : isCompleted ? 'Marcar como pendiente' : 'Marcar como completada'}
                 >
-                  <CheckCircle2 className="w-4.5 h-4.5" />
+                  <CheckCircle2 className="w-4 h-4" />
                 </button>
                 <h3
-                  className={`text-sm font-semibold leading-snug break-words ${
+                  className={`text-xs font-semibold leading-snug break-words ${
                     isCompleted
-                      ? 'line-through text-slate-400 dark:text-muted'
+                      ? 'line-through text-muted'
                       : 'text-slate-900 dark:text-white'
                   }`}
                 >
@@ -361,30 +361,30 @@ export function TareasCollection({
               </div>
 
               {t.descripcion && (
-                <p className="mb-3 pl-7 text-xs text-slate-600 dark:text-zinc-400 leading-relaxed whitespace-pre-line break-words line-clamp-4">
+                <p className="mb-2.5 pl-6 text-xs text-muted leading-relaxed whitespace-pre-line break-words line-clamp-3">
                   {t.descripcion}
                 </p>
               )}
             </div>
 
-            <div className="pt-3 border-t border-line/60 dark:border-line space-y-2.5">
-              <div className="flex flex-col gap-1.5 text-2xs text-slate-500 dark:text-zinc-400">
+            <div className="pt-2.5 border-t border-line space-y-1.5">
+              <div className="flex flex-col gap-1 text-2xs text-muted">
                 {(t.responsable || t.responsable_nombre) && (
-                  <div className="flex items-center gap-1.5 text-slate-500 dark:text-zinc-400 text-2xs">
-                    <User className="w-3 h-3 text-[#ff5500] shrink-0" />
+                  <div className="flex items-center gap-1.5 text-muted text-2xs">
+                    <User className="w-3 h-3 text-faint shrink-0" />
                     <span className="truncate">Asignado: {t.responsable || t.responsable_nombre}</span>
                   </div>
                 )}
 
                 {t.fecha_vencimiento && (
                   <div
-                    className={`flex items-center gap-1.5  ${
-                      overdue ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-slate-500 dark:text-zinc-400'
+                    className={`flex items-center gap-1.5 tabular-nums ${
+                      overdue ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-muted'
                     }`}
                   >
                     <Calendar className="w-3.5 h-3.5" />
                     <span>
-                      {overdue ? '⚠️ Vencido el ' : 'Vence el '}
+                      {overdue ? 'Vencido el ' : 'Vence el '}
                       {formatDate(t.fecha_vencimiento)}
                     </span>
                   </div>
@@ -393,12 +393,12 @@ export function TareasCollection({
                 {contact && (
                   <Link
                     to={`/contactos/${contact.id}`}
-                    className="flex items-center gap-1.5 hover:text-[#ff5500] transition-colors truncate"
+                    className="flex items-center gap-1.5 hover:text-accent transition-colors truncate"
                   >
-                    <User className="w-3.5 h-3.5 text-[#ff5500] shrink-0" />
+                    <User className="w-3.5 h-3.5 text-faint shrink-0" />
                     <span className="truncate">{contact.nombre}</span>
                     {contact.empresa && (
-                      <span className="text-slate-400 dark:text-faint truncate">· {contact.empresa}</span>
+                      <span className="text-faint truncate">· {contact.empresa}</span>
                     )}
                   </Link>
                 )}
@@ -406,9 +406,9 @@ export function TareasCollection({
                 {deal && (
                   <Link
                     to={`/negocios/${deal.id}`}
-                    className="flex items-center gap-1.5 hover:text-[#ff5500] transition-colors truncate"
+                    className="flex items-center gap-1.5 hover:text-accent transition-colors truncate"
                   >
-                    <Target className="w-3.5 h-3.5 text-[#ff5500] shrink-0" />
+                    <Target className="w-3.5 h-3.5 text-faint shrink-0" />
                     <span className="truncate">{deal.nombre_proyecto}</span>
                   </Link>
                 )}

@@ -33,41 +33,41 @@ export function ConfirmationModal({
   const getButtonStyles = () => {
     switch (variant) {
       case 'danger':
-        return 'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-900/40';
+        return 'bg-rose-600 hover:bg-rose-700 text-white';
       case 'warning':
-        return 'bg-amber-600 hover:bg-amber-700 text-white shadow-amber-900/40';
+        return 'bg-amber-600 hover:bg-amber-700 text-white';
       case 'primary':
       default:
-        return 'bg-orange-600 hover:bg-orange-700 text-white shadow-orange-900/40';
+        return 'bg-accent hover:bg-accent-hover text-white';
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-      <div className="bg-surface border border-line rounded-2xl max-w-md w-full p-4 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-        <div className="flex items-start justify-between gap-4 mb-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
-              <AlertTriangle className="w-5 h-5" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+      <div className="bg-surface border border-line rounded-xl max-w-md w-full p-3.5 shadow-xl">
+        <div className="flex items-start justify-between gap-3 mb-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="p-1.5 rounded-lg bg-inset text-slate-600 dark:text-zinc-300 border border-line">
+              <AlertTriangle className="w-4 h-4" />
             </div>
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg hover:bg-raised dark:hover:bg-inset transition-colors cursor-pointer"
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-md hover:bg-raised dark:hover:bg-inset transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <p className="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">{displayMessage}</p>
+        <p className="text-xs text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">{displayMessage}</p>
 
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-inset rounded-xl transition-colors cursor-pointer"
+            className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-inset rounded-lg transition-colors cursor-pointer"
           >
             {cancelText}
           </button>
@@ -75,7 +75,7 @@ export function ConfirmationModal({
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all shadow-md ${getButtonStyles()} disabled:opacity-50 cursor-pointer`}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${getButtonStyles()} disabled:opacity-50 cursor-pointer`}
           >
             {isLoading ? 'Procesando...' : confirmText}
           </button>

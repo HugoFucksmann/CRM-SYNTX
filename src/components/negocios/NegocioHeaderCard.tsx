@@ -114,22 +114,22 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
   return (
     <>
       {slaStatus.isExceeded && (
-        <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex items-center justify-between gap-3 text-xs shadow-xs">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-              <AlertTriangle className="w-4 h-4" />
+        <div className="p-2.5 rounded-lg bg-rose-500/8 border border-rose-500/25 flex items-center justify-between gap-2.5 text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-6 h-6 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-3.5 h-3.5" />
             </div>
             <div className="min-w-0">
-              <div className="font-bold text-rose-900 dark:text-rose-200 flex items-center gap-2">
+              <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-2 tabular-nums">
                 <span>
-                  Alerta de Estancamiento SLA ({slaStatus.daysInStage} días en {getEtapaConfig(negocio.etapa).label})
+                  SLA excedido ({slaStatus.daysInStage} días en {getEtapaConfig(negocio.etapa).label})
                 </span>
-                <span className="px-1.5 py-0.5 rounded text-2xs bg-rose-600 text-white font-bold">
-                  +{daysExceeded}d Excedido
+                <span className="px-1.5 py-0.5 rounded text-3xs bg-rose-600 text-white font-medium">
+                  +{daysExceeded}d
                 </span>
               </div>
-              <p className="text-rose-700 dark:text-rose-300/80 text-2xs truncate">
-                El tiempo límite estipulado para esta fase es de {slaStatus.slaLimit ?? '-'} días. Requiere seguimiento urgente.
+              <p className="text-slate-600 dark:text-zinc-400 text-2xs truncate tabular-nums">
+                Límite estipulado: {slaStatus.slaLimit ?? '-'} días.
               </p>
             </div>
           </div>
@@ -138,7 +138,7 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
               onClick={() => onRequestStageChange(nextStage)}
               disabled={!canWrite}
               title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : `Avanzar a ${getEtapaConfig(nextStage).label}`}
-              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-xs shrink-0 transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-xs shrink-0 transition-colors cursor-pointer"
             >
               Avanzar Etapa
             </button>
@@ -146,35 +146,35 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
         </div>
       )}
 
-      <div className="bg-surface border border-line rounded-xl p-3 sm:p-4 shadow-xs space-y-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-surface border border-line rounded-lg p-3 space-y-2.5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <Link
               to={negocio.pipeline === 'desarrollo' ? '/pipeline-desarrollo' : '/pipeline-ventas'}
-              className="p-1.5 rounded-lg bg-raised dark:bg-inset hover:bg-surface-hover text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0"
+              className="p-1.5 rounded-md bg-raised dark:bg-inset hover:bg-surface-hover text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0"
               title={`Volver al Pipeline (${negocio.pipeline === 'desarrollo' ? 'Desarrollo' : 'Ventas'})`}
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-3.5 h-3.5" />
             </Link>
 
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate max-w-lg">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white tracking-tight truncate max-w-lg">
                   {negocio.nombre_proyecto}
                 </h1>
                 <StageBadge etapa={negocio.etapa} size="sm" />
-                <span className="px-1.5 py-0.5 rounded text-2xs bg-raised dark:bg-inset border border-line dark:border-line-strong text-slate-700 dark:text-zinc-300 font-bold">
+                <span className="px-1.5 py-0.5 rounded text-3xs bg-raised dark:bg-inset border border-line text-slate-600 dark:text-zinc-300 font-medium">
                   {negocio.pipeline === 'desarrollo' ? 'Dev' : 'Ventas'}
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-2xs sm:text-2xs text-slate-400 dark:text-muted mt-0.5">
-                <span>ID: {negocio.id.substring(0, 8)}</span>
-                <span>•</span>
-                <span>Creado: {formatDate(negocio.created_at)}</span>
+              <div className="flex items-center gap-2 text-2xs text-slate-400 dark:text-muted mt-0.5 tabular-nums">
+                <span>ID {negocio.id.substring(0, 8)}</span>
+                <span>·</span>
+                <span>Creado {formatDate(negocio.created_at)}</span>
                 {negocio.fecha_inicio && (
                   <>
-                    <span>•</span>
-                    <span>Inicio: {formatDate(negocio.fecha_inicio)}</span>
+                    <span>·</span>
+                    <span>Inicio {formatDate(negocio.fecha_inicio)}</span>
                   </>
                 )}
               </div>
@@ -187,13 +187,13 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
                 onClick={onOpenStartDev}
                 disabled={!canWrite}
                 title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                   isVentasGanado
-                    ? 'bg-gradient-to-r from-[#ff5500] to-amber-600 hover:from-[#e64d00] hover:to-amber-700 text-white shadow-[#ff5500]/20'
-                    : 'bg-raised hover:bg-surface-hover dark:bg-inset border border-line dark:border-line-strong text-slate-700 dark:text-zinc-300'
+                    ? 'bg-accent hover:bg-accent-hover text-white'
+                    : 'bg-raised hover:bg-surface-hover dark:bg-inset border border-line text-slate-700 dark:text-zinc-300'
                 }`}
               >
-                <Rocket className="w-3.5 h-3.5 text-orange-500 dark:text-orange-200" />
+                <Rocket className="w-3.5 h-3.5" />
                 <span>Iniciar Desarrollo</span>
               </button>
             )}
@@ -202,7 +202,7 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
               onClick={onOpenNewDoc}
               disabled={!canWrite}
               title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-              className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-lg font-bold shadow-xs transition-colors cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 text-xs text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-md font-medium transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Presupuesto</span>
@@ -212,7 +212,7 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
               <button
                 onClick={onStartEditing}
                 disabled={!canWrite}
-                className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 bg-raised dark:bg-inset hover:bg-surface-hover border border-line dark:border-line-strong rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-raised dark:bg-inset hover:bg-surface-hover border border-line rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar datos del proyecto'}
               >
                 <Edit2 className="w-3.5 h-3.5" />
@@ -223,14 +223,14 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
                 <button
                   onClick={onSaveEdit}
                   disabled={!canWrite || isUpdating}
-                  className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shadow-xs transition-colors cursor-pointer disabled:opacity-40"
+                  className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-500 rounded-md transition-colors cursor-pointer disabled:opacity-40"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Guardar</span>
                 </button>
                 <button
                   onClick={onCancelEdit}
-                  className="px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset rounded-lg cursor-pointer"
+                  className="px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset rounded-md cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -241,7 +241,7 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
               <button
                 onClick={onOpenSwitchPipeline}
                 disabled={!canWrite}
-                className="p-1.5 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-surface hover:bg-surface-hover rounded-lg border border-line transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="p-1.5 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-surface hover:bg-surface-hover rounded-md border border-line transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 title={
                   !canWrite
                     ? 'Solo lectura: tu rol no permite modificar datos'
@@ -257,9 +257,9 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
             <button
               onClick={() => onToggleArchivado(!negocio.archivado)}
               disabled={!canWrite || isTogglingArchivado}
-              className={`p-1.5 rounded-lg border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`p-1.5 rounded-md border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                 negocio.archivado
-                  ? 'bg-amber-500/15 border-amber-500/30 text-amber-500 hover:bg-amber-500/25'
+                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-500 hover:bg-amber-500/20'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-surface hover:bg-surface-hover border-line'
               }`}
               title={
@@ -276,7 +276,7 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
             <button
               onClick={onOpenDelete}
               disabled={!canDeleteProject}
-              className="p-1.5 text-rose-500 dark:text-rose-400 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg border border-rose-200 dark:border-rose-900/40 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1.5 text-rose-500 dark:text-rose-400 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-500/10 rounded-md border border-line transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               title={canDeleteProject ? 'Eliminar proyecto permanentemente' : 'Solo el administrador o el creador puede eliminar este registro'}
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -285,35 +285,35 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
         </div>
 
         {negocio.archivado && (
-          <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center justify-between gap-3 text-xs animate-in fade-in">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-semibold">
-              <Archive className="w-4 h-4 shrink-0" />
-              <span>Este proyecto se encuentra ARCHIVADO (no satura los tableros Kanban activos).</span>
+          <div className="p-2.5 bg-amber-500/8 border border-amber-500/25 rounded-lg flex items-center justify-between gap-2.5 text-xs">
+            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-medium">
+              <Archive className="w-3.5 h-3.5 shrink-0" />
+              <span>Proyecto archivado (oculto de los tableros Kanban activos).</span>
             </div>
             <button
               onClick={() => onToggleArchivado(false)}
               disabled={!canWrite || isTogglingArchivado}
               title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-              className="flex items-center gap-1.5 px-3 py-1 bg-amber-500 hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold rounded-lg transition-colors cursor-pointer shrink-0 shadow-xs"
+              className="flex items-center gap-1 px-2.5 py-1 bg-amber-600 hover:bg-amber-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium rounded-md transition-colors cursor-pointer shrink-0"
             >
               <RotateCcw className="w-3 h-3" />
-              <span>Restaurar a Activo</span>
+              <span>Restaurar</span>
             </button>
           </div>
         )}
 
         {!isEditing && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2 pt-2 border-t border-line/60 dark:border-line text-xs">
-            <div className="flex items-center gap-2 min-w-0 py-1">
-              <div className="w-6 h-6 rounded-full bg-[#ff5500]/10 text-[#ff5500] flex items-center justify-center font-bold text-2xs shrink-0">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2 pt-2 border-t border-line text-xs">
+            <div className="flex items-center gap-2 min-w-0 py-0.5">
+              <div className="w-6 h-6 rounded-md bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400 flex items-center justify-center shrink-0">
                 <User className="w-3 h-3" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-2xs text-slate-400 dark:text-muted block leading-none">Contacto</span>
+                <span className="text-3xs text-slate-400 dark:text-muted block leading-none">Contacto</span>
                 {negocio.contacto ? (
                   <Link
                     to={`/contactos/${negocio.contacto.id}`}
-                    className="font-bold text-slate-900 dark:text-white hover:text-[#ff5500] truncate block leading-tight mt-0.5"
+                    className="font-medium text-slate-900 dark:text-white hover:text-accent truncate block leading-tight mt-0.5"
                   >
                     {negocio.contacto.nombre}
                   </Link>
@@ -323,25 +323,25 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 min-w-0 py-1">
-              <div className="w-6 h-6 rounded-full bg-surface-hover dark:bg-raised text-slate-600 dark:text-zinc-400 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2 min-w-0 py-0.5">
+              <div className="w-6 h-6 rounded-md bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400 flex items-center justify-center shrink-0">
                 <Building className="w-3 h-3" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-2xs text-slate-400 dark:text-muted block leading-none">Responsable</span>
-                <span className="font-semibold text-slate-800 dark:text-zinc-200 truncate block leading-tight mt-0.5">
+                <span className="text-3xs text-slate-400 dark:text-muted block leading-none">Responsable</span>
+                <span className="font-medium text-slate-800 dark:text-zinc-200 truncate block leading-tight mt-0.5">
                   {negocio.responsable_nombre || negocio.responsable || 'Equipo General'}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 min-w-0 py-1">
-              <div className="w-6 h-6 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2 min-w-0 py-0.5">
+              <div className="w-6 h-6 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <DollarSign className="w-3 h-3" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-2xs text-slate-400 dark:text-muted block leading-none">Valor Estimado</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400 truncate block leading-tight mt-0.5">
+                <span className="text-3xs text-slate-400 dark:text-muted block leading-none">Valor estimado</span>
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400 truncate block leading-tight mt-0.5 tabular-nums">
                   {negocio.valor_estimado
                     ? formatCurrency(negocio.valor_estimado, negocio.moneda || 'USD')
                     : approvedBudgetText}
@@ -349,14 +349,14 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 min-w-0 py-1">
-              <div className="w-6 h-6 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2 min-w-0 py-0.5">
+              <div className="w-6 h-6 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                 <Clock className="w-3 h-3" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-2xs text-slate-400 dark:text-muted block leading-none">SLA en Fase</span>
+                <span className="text-3xs text-slate-400 dark:text-muted block leading-none">SLA en fase</span>
                 <span
-                  className={`font-bold  truncate block leading-tight mt-0.5 ${
+                  className={`font-medium truncate block leading-tight mt-0.5 tabular-nums ${
                     slaStatus.isExceeded ? 'text-rose-600 dark:text-rose-400' : 'text-slate-800 dark:text-zinc-300'
                   }`}
                 >
@@ -366,16 +366,16 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
             </div>
 
             {isVentas && (
-              <div className="flex items-center gap-2 min-w-0 py-1">
-                <div className="w-6 h-6 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2 min-w-0 py-0.5">
+                <div className="w-6 h-6 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
                   <Video className="w-3 h-3" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="text-2xs text-slate-400 dark:text-muted block leading-none">Videollamada</span>
+                  <span className="text-3xs text-slate-400 dark:text-muted block leading-none">Videollamada</span>
                   {negocio.link_reunion ? (
                     <SafeExternalLink
                       href={negocio.link_reunion}
-                      className="font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5 truncate leading-tight mt-0.5"
+                      className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5 truncate leading-tight mt-0.5"
                     >
                       <span>Entrar a sala</span>
                       <ExternalLink className="w-2.5 h-2.5" />
@@ -389,14 +389,14 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
           </div>
         )}
 
-        <div className="pt-2 border-t border-line/60 dark:border-line">
-          <div className="flex items-center justify-between text-2xs mb-1.5 ">
-            <span className="font-semibold text-slate-500 dark:text-zinc-400 text-2xs">
-              Etapa ({negocio.pipeline}):
+        <div className="pt-2 border-t border-line">
+          <div className="flex items-center justify-between text-2xs mb-1.5">
+            <span className="font-medium text-slate-500 dark:text-zinc-400">
+              Etapa ({negocio.pipeline})
             </span>
-            <span className="text-slate-400 dark:text-muted text-2xs flex items-center gap-1">
+            <span className="text-slate-400 dark:text-muted flex items-center gap-1">
               <ShieldCheck className="w-3 h-3 text-emerald-500" />
-              <span>Validaciones Stage-Gates activas</span>
+              <span>Stage-Gates activos</span>
             </span>
           </div>
 
@@ -410,15 +410,15 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
                   onClick={() => onRequestStageChange(st)}
                   disabled={!canWrite}
                   title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-                  className={`py-1.5 px-2 rounded-lg border text-left text-2xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  className={`py-1 px-2 rounded-md border text-left text-2xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                     isCurrent
-                      ? 'bg-[#ff5500]/10 dark:bg-[#ff5500]/15 border-[#ff5500] text-[#ff5500] dark:text-white font-bold ring-1 ring-[#ff5500]/50'
+                      ? 'bg-raised dark:bg-inset border-accent/60 text-slate-900 dark:text-white font-semibold'
                       : 'bg-inset dark:bg-page border-line text-slate-600 dark:text-zinc-400 hover:border-line-strong hover:text-slate-900 dark:hover:text-zinc-200'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1 leading-none">
-                    <span className="text-2xs text-slate-400 dark:text-muted ">0{idx + 1}</span>
-                    {isCurrent && <span className="w-1.5 h-1.5 rounded-full bg-[#ff5500]" />}
+                    <span className="text-3xs text-slate-400 dark:text-muted tabular-nums">0{idx + 1}</span>
+                    {isCurrent && <span className="w-1.5 h-1.5 rounded-full bg-accent" />}
                   </div>
                   <div className="truncate font-medium mt-0.5">{config.label}</div>
                 </button>

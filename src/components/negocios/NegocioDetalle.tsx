@@ -269,21 +269,21 @@ export function NegocioDetalle() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="w-8 h-8 rounded-full border-2 border-[#ff5500] border-t-transparent animate-spin" />
+      <div className="flex items-center justify-center min-h-[360px]">
+        <div className="w-7 h-7 rounded-full border-2 border-accent border-t-transparent animate-spin" />
       </div>
     );
   }
 
   if (error || !negocio) {
     return (
-      <div className="p-4 text-center bg-surface rounded-xl border border-line shadow-sm">
-        <p className="text-sm text-rose-500 dark:text-rose-400 mb-4 ">No se pudo encontrar el proyecto solicitado.</p>
+      <div className="p-4 text-center bg-surface rounded-lg border border-line">
+        <p className="text-xs text-rose-500 dark:text-rose-400 mb-3">No se pudo encontrar el proyecto solicitado.</p>
         <Link
           to="/pipeline-ventas"
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-raised dark:bg-inset border border-line dark:border-line-strong rounded-lg hover:border-[#ff5500] transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-raised dark:bg-inset border border-line rounded-md hover:border-line-strong transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-3.5 h-3.5" />
           <span>Volver al Pipeline</span>
         </Link>
       </div>
@@ -318,7 +318,7 @@ export function NegocioDetalle() {
   };
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="space-y-3">
       <NegocioHeaderCard
         negocio={negocio}
         isVentas={isVentas}
@@ -367,13 +367,13 @@ export function NegocioDetalle() {
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`px-3 sm:px-4 py-2 text-xs font-semibold border-b-2 flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 text-xs font-medium border-b-2 flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
                 active
-                  ? 'border-[#ff5500] text-[#ff5500] dark:text-white bg-raised dark:bg-surface/60'
+                  ? 'border-accent text-slate-900 dark:text-white bg-raised/60 dark:bg-surface/60'
                   : 'border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className={`w-3.5 h-3.5 ${active ? 'text-accent' : ''}`} />
               <span>{tab.label}</span>
             </button>
           );

@@ -74,12 +74,12 @@ export function QuickCreateTaskForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-4 space-y-4">
-      <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
+    <form onSubmit={handleSubmit} className="p-3.5 space-y-2.5">
+      <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
         Nueva Tarea
       </h3>
       <div>
-        <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
           Título de la tarea *
         </label>
         <input
@@ -88,46 +88,46 @@ export function QuickCreateTaskForm({
           value={titulo}
           onChange={e => setTitulo(e.target.value)}
           placeholder="Ej. Enviar propuesta presupuestaria revisada"
-          className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+          className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
         />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Prioridad
           </label>
           <select
             value={prioridad}
             onChange={e => setPrioridad(e.target.value as PrioridadTarea)}
-            className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
           >
             <option value="baja">Baja</option>
             <option value="media">Media</option>
             <option value="alta">Alta</option>
-            <option value="urgente">Urgente 🔥</option>
+            <option value="urgente">Urgente</option>
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Fecha Vencimiento
           </label>
           <input
             type="date"
             value={vencimiento}
             onChange={e => setVencimiento(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs tabular-nums focus:outline-hidden focus:border-accent/70"
           />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Contacto
           </label>
           <select
             value={contactoId}
             onChange={e => setContactoId(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
           >
             <option value="">-- Opcional --</option>
             {contactos.map(c => (
@@ -138,13 +138,13 @@ export function QuickCreateTaskForm({
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Proyecto Asociado
           </label>
           <select
             value={negocioId}
             onChange={e => setNegocioId(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
           >
             <option value="">-- Opcional --</option>
             {allProyectosYNegocios.map(n => (
@@ -156,14 +156,14 @@ export function QuickCreateTaskForm({
         </div>
       </div>
       <div>
-        <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
           Responsable Asignado
         </label>
         <select
           value={effectiveResponsableKey}
           onChange={e => setResponsableKey(e.target.value)}
           disabled={isLoadingPerfiles}
-          className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] disabled:opacity-60"
+          className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70 disabled:opacity-60"
         >
           {isLoadingPerfiles ? (
             <option value="">Cargando responsables...</option>
@@ -190,7 +190,7 @@ export function QuickCreateTaskForm({
         )}
       </div>
       <div>
-        <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
           Descripción / Instrucciones
         </label>
         <textarea
@@ -198,22 +198,22 @@ export function QuickCreateTaskForm({
           value={descripcion}
           onChange={e => setDescripcion(e.target.value)}
           placeholder="Detalles sobre lo que se debe hacer..."
-          className="w-full px-3 py-2 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+          className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
         />
       </div>
 
-      <div className="flex justify-end gap-2 pt-2">
+      <div className="flex justify-end gap-2 pt-2 border-t border-line">
         <button
           type="button"
           onClick={onClose}
-          className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-lg hover:bg-surface-hover transition-colors cursor-pointer"
+          className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={isSaving}
-          className="px-3.5 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
+          className="px-3.5 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent-hover rounded-md disabled:opacity-50 transition-colors cursor-pointer"
         >
           {isSaving ? 'Guardando...' : 'Crear Tarea'}
         </button>

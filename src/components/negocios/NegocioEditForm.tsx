@@ -29,22 +29,22 @@ export const NegocioEditForm: React.FC<NegocioEditFormProps> = ({
   currentUserId,
   currentUserEmail,
 }) => (
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 text-xs border-t border-line/60 dark:border-line">
+  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2.5 text-xs border-t border-line">
     <div>
-      <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Nombre Proyecto</label>
+      <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Nombre Proyecto</label>
       <input
         type="text"
         value={editState.nombre}
         onChange={e => setEditField('nombre', e.target.value)}
-        className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
+        className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-accent/70 outline-none"
       />
     </div>
     <div>
-      <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Contacto Vinculado</label>
+      <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Contacto Vinculado</label>
       <select
         value={editState.contactoId}
         onChange={e => setEditField('contactoId', e.target.value)}
-        className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
+        className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-accent/70 outline-none"
       >
         <option value="">-- Sin contacto --</option>
         {contactos.map(c => (
@@ -55,12 +55,12 @@ export const NegocioEditForm: React.FC<NegocioEditFormProps> = ({
       </select>
     </div>
     <div>
-      <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Responsable Asignado</label>
+      <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Responsable Asignado</label>
       <select
         value={editState.responsableId}
         onChange={e => setEditField('responsableId', e.target.value)}
         disabled={isLoadingPerfiles}
-        className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none disabled:opacity-60"
+        className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-accent/70 outline-none disabled:opacity-60"
       >
         <option value="">{isLoadingPerfiles ? 'Cargando responsables...' : '-- Sin responsable --'}</option>
         {perfiles.map(p => (
@@ -81,19 +81,19 @@ export const NegocioEditForm: React.FC<NegocioEditFormProps> = ({
       )}
     </div>
     <div>
-      <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Valor Estimado</label>
-      <div className="flex gap-2">
+      <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Valor Estimado</label>
+      <div className="flex gap-1.5">
         <input
           type="number"
           value={editState.valorEstimado}
           onChange={e => setEditField('valorEstimado', e.target.value)}
           placeholder="0.00"
-          className="flex-1 px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none "
+          className="flex-1 px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs tabular-nums focus:border-accent/70 outline-none"
         />
         <select
           value={editState.moneda}
           onChange={e => setEditField('moneda', e.target.value as 'USD' | 'EUR' | 'ARS')}
-          className="w-20 px-2 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs "
+          className="w-20 px-2 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-accent/70 outline-none"
         >
           <option value="USD">USD</option>
           <option value="EUR">EUR</option>
@@ -102,11 +102,11 @@ export const NegocioEditForm: React.FC<NegocioEditFormProps> = ({
       </div>
     </div>
     <div>
-      <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Etapa</label>
+      <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Etapa</label>
       <select
         value={editState.etapa}
         onChange={e => setEditField('etapa', e.target.value as EtapaNegocio)}
-        className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
+        className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-accent/70 outline-none"
       >
         {currentStages.map(st => (
           <option key={st} value={st}>
@@ -116,39 +116,39 @@ export const NegocioEditForm: React.FC<NegocioEditFormProps> = ({
       </select>
     </div>
     <div>
-      <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Fecha Inicio</label>
+      <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Fecha Inicio</label>
       <input
         type="date"
         value={toDateInputValue(editState.fechaInicio)}
         onChange={e => setEditField('fechaInicio', e.target.value)}
-        className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
+        className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs tabular-nums focus:border-accent/70 outline-none"
       />
     </div>
     <div>
-      <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Fecha Fin Estimada</label>
+      <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Fecha Fin Estimada</label>
       <input
         type="date"
         value={toDateInputValue(editState.fechaFin)}
         onChange={e => setEditField('fechaFin', e.target.value)}
-        className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
+        className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs tabular-nums focus:border-accent/70 outline-none"
       />
     </div>
     {isVentas && (
       <div>
-        <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Link de Reunión (Meet / Cal.com)</label>
+        <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Link de Reunión (Meet / Cal.com)</label>
         <input
           type="url"
           value={editState.linkReunion}
           onChange={e => setEditField('linkReunion', e.target.value)}
           placeholder="https://meet.google.com/..."
-          className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
+          className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-accent/70 outline-none"
         />
       </div>
     )}
     {!isVentas && (
       <>
         <div>
-          <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Seña / Anticipo (%)</label>
+          <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Seña / Anticipo (%)</label>
           <input
             type="number"
             min="0"
@@ -156,60 +156,60 @@ export const NegocioEditForm: React.FC<NegocioEditFormProps> = ({
             value={editState.anticipoPorcentaje}
             onChange={e => setEditField('anticipoPorcentaje', e.target.value)}
             placeholder="50"
-            className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none "
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs tabular-nums focus:border-accent/70 outline-none"
           />
         </div>
         <div>
-          <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Repositorio Git (GitHub / GitLab)</label>
+          <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Repositorio Git (GitHub / GitLab)</label>
           <input
             type="url"
             value={editState.repositorioUrl}
             onChange={e => setEditField('repositorioUrl', e.target.value)}
             placeholder="https://github.com/..."
-            className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none "
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-accent/70 outline-none"
           />
         </div>
         <div>
-          <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Entorno Staging / Demo Cliente</label>
+          <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Entorno Staging / Demo Cliente</label>
           <input
             type="url"
             value={editState.stagingUrl}
             onChange={e => setEditField('stagingUrl', e.target.value)}
             placeholder="https://staging.app.com..."
-            className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none "
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-accent/70 outline-none"
           />
         </div>
         <div>
-          <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Dominio Producción</label>
+          <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Dominio Producción</label>
           <input
             type="url"
             value={editState.produccionUrl}
             onChange={e => setEditField('produccionUrl', e.target.value)}
             placeholder="https://app.com..."
-            className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none "
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-accent/70 outline-none"
           />
         </div>
         <div>
-          <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">Diseño UI / Figma</label>
+          <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Diseño UI / Figma</label>
           <input
             type="url"
             value={editState.figmaUrl}
             onChange={e => setEditField('figmaUrl', e.target.value)}
             placeholder="https://figma.com/file/..."
-            className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none "
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-accent/70 outline-none"
           />
         </div>
       </>
     )}
     <div className="sm:col-span-2 lg:col-span-3">
-      <label className="block text-slate-600 dark:text-zinc-400 mb-1 ">
+      <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">
         {isVentas ? 'Notas del Negocio' : 'Descripción / Alcance del Proyecto'}
       </label>
       <textarea
         rows={2}
         value={editState.notas}
         onChange={e => setEditField('notas', e.target.value)}
-        className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-[#ff5500] outline-none"
+        className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-xs focus:border-accent/70 outline-none"
       />
     </div>
   </div>

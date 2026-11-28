@@ -112,70 +112,70 @@ function EmpresaModalContent({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs animate-fade-in">
-      <div className="bg-surface border border-line dark:border-line-strong rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-surface border border-line dark:border-line-strong rounded-lg w-full max-w-2xl max-h-[92vh] flex flex-col shadow-xl overflow-hidden">
         {/* Header */}
-        <div className="px-4 py-4 border-b border-line flex items-center justify-between bg-inset/70">
+        <div className="px-4 py-3 border-b border-line flex items-center justify-between bg-inset">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[#ff5500]/10 text-[#ff5500] border border-[#ff5500]/20">
-              <Building2 className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-md bg-accent/10 text-accent border border-accent/25 flex items-center justify-center">
+              <Building2 className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {empresa ? 'Editar Cuenta / Empresa' : 'Nueva Cuenta / Empresa'}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
+              <p className="text-2xs text-slate-500 dark:text-muted">
                 Organización comercial, datos fiscales y ubicación corporativa
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-lg hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer"
+            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto p-4 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit} className="overflow-y-auto p-3.5 space-y-3 custom-scrollbar">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {/* Nombre */}
-            <div className="md:col-span-2 space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 flex items-center justify-between">
+            <div className="md:col-span-2 space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300 flex items-center justify-between">
                 <span>Nombre de la Empresa *</span>
                 {formData.nombre && (
-                  <span className="text-2xs text-slate-400 ">
+                  <span className="text-2xs text-slate-400 dark:text-faint">
                     Iniciales: {formData.nombre.substring(0, 2).toUpperCase()}
                   </span>
                 )}
               </label>
               <div className="relative">
-                <Building2 className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Building2 className="absolute left-2.5 top-2 w-3.5 h-3.5 text-slate-400 dark:text-faint" />
                 <input
                   type="text"
                   required
                   placeholder="Ej. Acme Global Corp"
                   value={formData.nombre}
                   onChange={e => setFormData({ ...formData, nombre: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70"
                 />
               </div>
             </div>
 
             {/* Industria */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            <div className="space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300">
                 Industria
               </label>
               <div className="relative">
-                <Tag className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Tag className="absolute left-2.5 top-2 w-3.5 h-3.5 text-slate-400 dark:text-faint" />
                 <input
                   type="text"
                   list="industrias-list"
                   placeholder="Ej. FinTech, SaaS, Retail"
                   value={formData.industria}
                   onChange={e => setFormData({ ...formData, industria: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70"
                 />
                 <datalist id="industrias-list">
                   {COMMON_INDUSTRIAS.map(sec => (
@@ -186,36 +186,36 @@ function EmpresaModalContent({
             </div>
 
             {/* Sector */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            <div className="space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300">
                 Sector / Nicho
               </label>
               <div className="relative">
-                <Briefcase className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Briefcase className="absolute left-2.5 top-2 w-3.5 h-3.5 text-slate-400 dark:text-faint" />
                 <input
                   type="text"
                   placeholder="Ej. B2B Enterprise, Salud Digital"
                   value={formData.sector}
                   onChange={e => setFormData({ ...formData, sector: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70"
                 />
               </div>
             </div>
 
             {/* Tamaño */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            <div className="space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300">
                 Tamaño de Empresa
               </label>
               <div className="relative">
-                <Users className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Users className="absolute left-2.5 top-2 w-3.5 h-3.5 text-slate-400 dark:text-faint" />
                 <input
                   type="text"
                   list="tamanos-list"
                   placeholder="Ej. 11-50 empleados"
                   value={formData.tamano}
                   onChange={e => setFormData({ ...formData, tamano: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70"
                 />
                 <datalist id="tamanos-list">
                   {TAMANOS_EMPRESA.map(t => (
@@ -226,110 +226,110 @@ function EmpresaModalContent({
             </div>
 
             {/* CIF / NIF */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            <div className="space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300">
                 CIF / NIF / CUIT / Tax ID
               </label>
               <div className="relative">
-                <Hash className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Hash className="absolute left-2.5 top-2 w-3.5 h-3.5 text-slate-400 dark:text-faint" />
                 <input
                   type="text"
                   placeholder="Ej. B12345678 / 30-12345678-9"
                   value={formData.cif_nif}
                   onChange={e => setFormData({ ...formData, cif_nif: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70"
                 />
               </div>
             </div>
 
             {/* Dominio */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            <div className="space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300">
                 Dominio Corporativo
               </label>
               <div className="relative">
-                <Globe className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Globe className="absolute left-2.5 top-2 w-3.5 h-3.5 text-slate-400 dark:text-faint" />
                 <input
                   type="text"
                   placeholder="empresa.com"
                   value={formData.dominio}
                   onChange={e => setFormData({ ...formData, dominio: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70"
                 />
               </div>
             </div>
 
             {/* Sitio Web */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            <div className="space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300">
                 Sitio Web (URL)
               </label>
               <div className="relative">
-                <Globe className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Globe className="absolute left-2.5 top-2 w-3.5 h-3.5 text-slate-400 dark:text-faint" />
                 <input
                   type="url"
                   placeholder="https://www.empresa.com"
                   value={formData.sitio_web}
                   onChange={e => setFormData({ ...formData, sitio_web: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70"
                 />
               </div>
             </div>
 
             {/* Email General */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            <div className="space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300">
                 Email General / Administración
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Mail className="absolute left-2.5 top-2 w-3.5 h-3.5 text-slate-400 dark:text-faint" />
                 <input
                   type="email"
                   placeholder="contacto@empresa.com"
                   value={formData.email_general}
                   onChange={e => setFormData({ ...formData, email_general: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70"
                 />
               </div>
             </div>
 
             {/* Teléfono */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            <div className="space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300">
                 Teléfono Corporativo
               </label>
               <div className="relative">
-                <Phone className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Phone className="absolute left-2.5 top-2 w-3.5 h-3.5 text-slate-400 dark:text-faint" />
                 <input
                   type="tel"
                   placeholder="+34 912 345 678"
                   value={formData.telefono}
                   onChange={e => setFormData({ ...formData, telefono: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70 tabular-nums"
                 />
               </div>
             </div>
 
             {/* Dirección */}
-            <div className="md:col-span-2 space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            <div className="md:col-span-2 space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300">
                 Dirección Fiscal / Oficina
               </label>
               <div className="relative">
-                <MapPin className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <MapPin className="absolute left-2.5 top-2 w-3.5 h-3.5 text-slate-400 dark:text-faint" />
                 <input
                   type="text"
                   placeholder="Av. Principal 123, Piso 4"
                   value={formData.direccion}
                   onChange={e => setFormData({ ...formData, direccion: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70"
                 />
               </div>
             </div>
 
             {/* Ciudad */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            <div className="space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300">
                 Ciudad
               </label>
               <input
@@ -337,13 +337,13 @@ function EmpresaModalContent({
                 placeholder="Ej. Madrid / Buenos Aires"
                 value={formData.ciudad}
                 onChange={e => setFormData({ ...formData, ciudad: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                className="w-full px-2.5 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70"
               />
             </div>
 
             {/* País */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            <div className="space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300">
                 País
               </label>
               <input
@@ -351,43 +351,43 @@ function EmpresaModalContent({
                 placeholder="Ej. España / Argentina / México"
                 value={formData.pais}
                 onChange={e => setFormData({ ...formData, pais: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                className="w-full px-2.5 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70"
               />
             </div>
 
             {/* Notas */}
-            <div className="md:col-span-2 space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+            <div className="md:col-span-2 space-y-1">
+              <label className="text-2xs font-medium text-slate-700 dark:text-zinc-300">
                 Notas y Perfil Estratégico
               </label>
               <div className="relative">
-                <FileText className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <FileText className="absolute left-2.5 top-2 w-3.5 h-3.5 text-slate-400 dark:text-faint" />
                 <textarea
                   rows={3}
                   placeholder="Detalles sobre el modelo de negocio, tecnología usada, stakeholders clave..."
                   value={formData.notas}
                   onChange={e => setFormData({ ...formData, notas: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2 text-sm bg-inset border border-line dark:border-line-strong rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70"
                 />
               </div>
             </div>
           </div>
 
           {/* Footer */}
-          <div className="pt-4 border-t border-line flex items-center justify-end gap-3">
+          <div className="pt-3 border-t border-line flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-zinc-300 hover:bg-raised dark:hover:bg-surface-hover rounded-xl transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:bg-surface-hover rounded-md transition-colors cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isCreating || isUpdating}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-xl shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-md shadow-2xs transition-colors disabled:opacity-50 cursor-pointer"
             >
-              <Check className="w-4 h-4" />
+              <Check className="w-3.5 h-3.5" />
               <span>{empresa ? 'Guardar Cambios' : 'Crear Empresa'}</span>
             </button>
           </div>

@@ -9,8 +9,8 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-page flex items-center justify-center">
-        <Loader2 className="w-10 h-10 text-[#ff5500] animate-spin" />
+      <div className="min-h-screen bg-page flex items-center justify-center">
+        <Loader2 className="w-7 h-7 text-accent animate-spin" />
       </div>
     );
   }

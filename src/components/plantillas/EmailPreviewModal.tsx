@@ -58,25 +58,25 @@ export function EmailPreviewModal({ data, onClose }: EmailPreviewModalProps) {
         aria-modal="true"
         aria-label="Vista previa del mail"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl bg-surface border border-line rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+        className="w-full max-w-3xl bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[92vh]"
       >
-        <div className="p-4 border-b border-line flex items-center justify-between gap-3 bg-inset dark:bg-page">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#ff5500]/15 flex items-center justify-center border border-[#ff5500]/30 text-[#ff5500] shrink-0">
-              <Mail className="w-4 h-4" />
+        <div className="px-4 py-3 border-b border-line flex items-center justify-between gap-3 bg-inset">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-md bg-accent/10 flex items-center justify-center border border-accent/25 text-accent shrink-0">
+              <Mail className="w-3.5 h-3.5" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white truncate">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                 Vista previa del mail
               </h2>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 truncate">
+              <p className="text-2xs text-slate-500 dark:text-zinc-400 truncate">
                 {data.titulo ? `Plantilla: ${data.titulo} · ` : ''}Así lo recibe el destinatario
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="flex items-center p-0.5 rounded-lg bg-raised dark:bg-inset border border-line dark:border-line-strong">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center p-0.5 rounded-md bg-surface border border-line">
               {(
                 [
                   { id: 'desktop', icon: Monitor, label: 'Escritorio' },
@@ -89,17 +89,17 @@ export function EmailPreviewModal({ data, onClose }: EmailPreviewModalProps) {
                   onClick={() => setDevice(d.id)}
                   title={d.label}
                   aria-pressed={device === d.id}
-                  className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                  className={`p-1 rounded transition-colors cursor-pointer ${
                     device === d.id
-                      ? 'bg-surface dark:bg-surface-hover text-[#ff5500] shadow-xs'
-                      : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-raised text-accent border border-line-strong'
+                      : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
                   }`}
                 >
-                  <d.icon className="w-4 h-4" />
+                  <d.icon className="w-3.5 h-3.5" />
                 </button>
               ))}
             </div>
-            <div className="flex items-center p-0.5 rounded-lg bg-raised dark:bg-inset border border-line dark:border-line-strong">
+            <div className="flex items-center p-0.5 rounded-md bg-surface border border-line">
               {(
                 [
                   { id: 'html', icon: Mail, label: 'Diseño' },
@@ -111,13 +111,13 @@ export function EmailPreviewModal({ data, onClose }: EmailPreviewModalProps) {
                   type="button"
                   onClick={() => setMode(m.id)}
                   aria-pressed={mode === m.id}
-                  className={`px-2.5 py-1.5 rounded-md text-2xs font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
+                  className={`px-2 py-1 rounded text-2xs font-medium flex items-center gap-1 transition-colors cursor-pointer ${
                     mode === m.id
-                      ? 'bg-surface dark:bg-surface-hover text-[#ff5500] shadow-xs'
-                      : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-raised text-accent border border-line-strong'
+                      : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
                   }`}
                 >
-                  <m.icon className="w-3.5 h-3.5" />
+                  <m.icon className="w-3 h-3" />
                   <span>{m.label}</span>
                 </button>
               ))}
@@ -126,15 +126,15 @@ export function EmailPreviewModal({ data, onClose }: EmailPreviewModalProps) {
               type="button"
               onClick={onClose}
               aria-label="Cerrar vista previa"
-              className="p-1 text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white rounded-lg hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer"
+              className="p-1 text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Cabecera estilo cliente de correo */}
-        <div className="px-4 py-3 border-b border-line text-xs space-y-1">
+        <div className="px-4 py-2.5 border-b border-line text-xs space-y-1">
           <div className="flex gap-2">
             <span className="w-12 shrink-0 text-slate-400 dark:text-muted">De</span>
             <span className="text-slate-800 dark:text-zinc-200 font-medium">SYNTX Software</span>
@@ -154,7 +154,7 @@ export function EmailPreviewModal({ data, onClose }: EmailPreviewModalProps) {
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto bg-raised dark:bg-page p-4 flex justify-center">
+        <div className="flex-1 overflow-auto bg-page p-3 flex justify-center">
           <div
             className={`transition-all duration-200 ${device === 'mobile' ? 'w-[375px]' : 'w-full'} max-w-full`}
           >
@@ -164,17 +164,17 @@ export function EmailPreviewModal({ data, onClose }: EmailPreviewModalProps) {
                 // sandbox vacío: sin scripts ni navegación; el contenido está escapado igual que en el servidor.
                 sandbox=""
                 srcDoc={html}
-                className="w-full h-[460px] rounded-lg border border-line dark:border-line-strong bg-surface"
+                className="w-full h-[460px] rounded-md border border-line bg-surface"
               />
             ) : (
-              <pre className="w-full min-h-[460px] whitespace-pre-wrap break-words font-sans text-sm leading-relaxed p-4 rounded-lg border border-line dark:border-line-strong bg-surface text-slate-800 dark:text-zinc-200">
+              <pre className="w-full min-h-[460px] whitespace-pre-wrap break-words font-sans text-xs leading-relaxed p-3 rounded-md border border-line bg-surface text-slate-800 dark:text-zinc-200">
                 {data.cuerpo}
               </pre>
             )}
           </div>
         </div>
 
-        <div className="px-4 py-3 border-t border-line flex items-center justify-between gap-3 bg-inset dark:bg-page">
+        <div className="px-4 py-2.5 border-t border-line flex items-center justify-between gap-3 bg-inset">
           <p className="text-2xs text-slate-500 dark:text-muted">
             Las variables se muestran con datos del contacto elegido. El diseño es el que envía la
             plataforma.
@@ -182,7 +182,7 @@ export function EmailPreviewModal({ data, onClose }: EmailPreviewModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-raised dark:bg-inset hover:bg-surface-hover text-slate-700 dark:text-zinc-300 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+            className="px-3 py-1.5 rounded-md bg-surface hover:bg-surface-hover border border-line text-slate-700 dark:text-zinc-300 text-xs font-medium transition-colors cursor-pointer shrink-0"
           >
             Cerrar
           </button>

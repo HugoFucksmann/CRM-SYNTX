@@ -9,11 +9,9 @@ import {
   User,
   Calendar,
   Video,
-  ArrowRight,
   CheckSquare,
   Clock,
   AlertTriangle,
-  ExternalLink,
   GitBranch,
   Globe,
   Figma,
@@ -36,22 +34,22 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
   return (
     <div
       onClick={() => navigate(`/negocios/${negocio.id}`)}
-      className={`rounded-lg cursor-pointer bg-surface dark:bg-surface border text-slate-900 dark:text-zinc-100 transition-all duration-150 shadow-xs flex flex-col justify-between ${
-        compact ? 'p-2 min-h-[92px]' : 'p-3'
+      className={`rounded-lg cursor-pointer bg-surface border text-slate-900 dark:text-zinc-100 transition-colors flex flex-col justify-between ${
+        compact ? 'p-2 min-h-[80px]' : 'p-2.5'
       } ${
         isDragging
-          ? 'border-[#ff5500] ring-2 ring-[#ff5500]/30 shadow-xl scale-102 bg-orange-50/80 dark:bg-inset'
+          ? 'border-accent ring-1 ring-accent/30 shadow-lg bg-inset dark:bg-inset'
           : sla.isExceeded
-          ? 'border-rose-300 dark:border-rose-900/60 hover:border-rose-400 bg-rose-50/30 dark:bg-rose-950/10'
-          : 'border-line hover:border-line-strong hover:bg-inset dark:hover:bg-surface-hover'
+          ? 'border-rose-400/50 dark:border-rose-800/60 hover:border-rose-400'
+          : 'border-line hover:border-line-strong hover:bg-inset/50 dark:hover:bg-surface-hover'
       }`}
     >
       <div>
         {/* SLA and Time Inactive / In Stage Header bar */}
-        <div className="flex items-center justify-between gap-1 mb-1.5">
+        <div className="flex items-center justify-between gap-1 mb-1">
           {sla.isExceeded ? (
             <span
- className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-bold text-rose-600 dark:text-rose-400 border border-rose-500/25 animate-pulse"
+              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-3xs font-medium text-rose-600 dark:text-rose-400 border border-rose-500/25 tabular-nums"
               title={`SLA Excedido: Lleva ${sla.daysInStage} días en esta etapa (Límite: ${sla.slaLimit}d). Última actividad: ${formatDateTime(stageTimestamp)}`}
             >
               <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
@@ -59,7 +57,7 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
             </span>
           ) : sla.isWarning ? (
             <span
- className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-semibold text-amber-600 dark:text-amber-400 border border-amber-500/25"
+              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-3xs font-medium text-amber-600 dark:text-amber-400 border border-amber-500/25 tabular-nums"
               title={`Atención SLA: Lleva ${sla.daysInStage} días de ${sla.slaLimit}d permitidos. En etapa desde: ${formatDateTime(stageTimestamp)}`}
             >
               <Clock className="w-2.5 h-2.5 shrink-0" />
@@ -67,7 +65,7 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
             </span>
           ) : (
             <span
-              className="inline-flex items-center gap-1 text-2xs text-slate-500 dark:text-muted hover:text-slate-700 dark:hover:text-zinc-300 transition-colors"
+              className="inline-flex items-center gap-1 text-3xs text-slate-500 dark:text-muted tabular-nums"
               title={`Tiempo en esta etapa: ${sla.timeLabel}. Fecha de ingreso: ${formatDateTime(stageTimestamp)}`}
             >
               <Clock className="w-2.5 h-2.5 shrink-0 text-slate-400 dark:text-faint" />
@@ -77,7 +75,7 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
 
           {/* Owner / Responsable tag */}
           {(negocio.responsable_nombre || negocio.responsable) && (
-            <span className="text-2xs text-slate-500 dark:text-zinc-400 bg-raised dark:bg-inset px-1.5 py-0.5 rounded truncate max-w-[80px]">
+            <span className="text-3xs text-slate-500 dark:text-zinc-400 bg-raised dark:bg-inset px-1.5 py-0.5 rounded truncate max-w-[80px]">
               {negocio.responsable_nombre || negocio.responsable}
             </span>
           )}
@@ -87,7 +85,7 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
           <Link
             to={`/negocios/${negocio.id}`}
             onClick={(e) => e.stopPropagation()}
-            className={`font-bold text-slate-900 dark:text-white hover:text-[#ff5500] dark:hover:text-[#ff5500] transition-colors leading-snug ${
+            className={`font-semibold text-slate-900 dark:text-white hover:text-accent transition-colors leading-snug ${
               compact ? 'text-2xs line-clamp-1' : 'text-xs line-clamp-2'
             }`}
             title={projectName}
@@ -97,7 +95,7 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
         </div>
 
         {/* Contact & Company */}
-        <div className={`space-y-0.5 text-slate-600 dark:text-zinc-400 ${compact ? 'text-2xs mb-1.5' : 'text-2xs mb-2'}`}>
+        <div className={`space-y-0.5 text-slate-600 dark:text-zinc-400 ${compact ? 'text-2xs mb-1' : 'text-2xs mb-1.5'}`}>
           {negocio.contacto ? (
             negocio.contacto.nombre && negocio.contacto.nombre.toLowerCase() !== projectName.toLowerCase() && (
               <div className="flex items-center gap-1 truncate">
@@ -106,8 +104,9 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
               </div>
             )
           ) : (
-            <div className="text-amber-600 dark:text-amber-400 text-2xs flex items-center gap-0.5">
-              <span>⚠️ Sin contacto asignado</span>
+            <div className="text-amber-600 dark:text-amber-400 text-2xs flex items-center gap-1">
+              <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
+              <span>Sin contacto asignado</span>
             </div>
           )}
 
@@ -118,25 +117,25 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
             </div>
           )}
 
-          {/* Cal.com / Deal Description or Notes */}
+          {/* Deal Description or Notes */}
           {(negocio.descripcion || negocio.notas) && (
-            <p className="text-2xs text-slate-500 dark:text-zinc-400 line-clamp-2 italic pt-0.5">
+            <p className="text-2xs text-slate-500 dark:text-zinc-400 line-clamp-2 pt-0.5">
               {negocio.descripcion || negocio.notas}
             </p>
           )}
         </div>
 
-        {/* Technical environments direct pills (Repo, Staging, Figma, Production) */}
+        {/* Technical environments direct links */}
         {(negocio.repositorio_url || negocio.staging_url || negocio.figma_url || negocio.produccion_url) && (
-          <div className="flex flex-wrap items-center gap-1 mb-2 pt-1 border-t border-line/60 dark:border-line">
+          <div className="flex flex-wrap items-center gap-1 mb-1.5 pt-1 border-t border-line/60">
             {negocio.repositorio_url && (
               <SafeExternalLink
                 href={negocio.repositorio_url}
                 onClick={e => e.stopPropagation()}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs bg-raised dark:bg-inset text-slate-700 dark:text-zinc-300 hover:text-white hover:bg-slate-800 dark:hover:bg-raised transition-colors border border-line dark:border-line-strong"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs bg-inset text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors border border-line"
                 title={`Repositorio Git: ${negocio.repositorio_url}`}
               >
-                <GitBranch className="w-2.5 h-2.5 text-[#ff5500]" />
+                <GitBranch className="w-2.5 h-2.5" />
                 <span>Repo</span>
               </SafeExternalLink>
             )}
@@ -144,7 +143,7 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
               <SafeExternalLink
                 href={negocio.staging_url}
                 onClick={e => e.stopPropagation()}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white transition-colors border border-emerald-500/20"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs bg-inset text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/15 transition-colors border border-line"
                 title={`Entorno Staging / Demo: ${negocio.staging_url}`}
               >
                 <Globe className="w-2.5 h-2.5" />
@@ -155,7 +154,7 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
               <SafeExternalLink
                 href={negocio.figma_url}
                 onClick={e => e.stopPropagation()}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white transition-colors border border-purple-500/20"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs bg-inset text-purple-700 dark:text-purple-400 hover:bg-purple-500/15 transition-colors border border-line"
                 title={`Diseño Figma: ${negocio.figma_url}`}
               >
                 <Figma className="w-2.5 h-2.5" />
@@ -166,7 +165,7 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
               <SafeExternalLink
                 href={negocio.produccion_url}
                 onClick={e => e.stopPropagation()}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition-colors border border-blue-500/20"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs bg-inset text-blue-700 dark:text-blue-400 hover:bg-blue-500/15 transition-colors border border-line"
                 title={`Producción: ${negocio.produccion_url}`}
               >
                 <ShieldCheck className="w-2.5 h-2.5" />
@@ -177,61 +176,47 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
         )}
       </div>
 
-      <div>
-        {/* Value/Amount, Deposit & Dates */}
-        <div className="pt-1.5 border-t border-line/60 dark:border-line flex items-center justify-between text-2xs text-slate-400 dark:text-muted ">
-          <div className="flex items-center gap-1">
-            <Calendar className="w-2.5 h-2.5" />
-            <span>{formatDate(negocio.fecha_inicio || negocio.created_at)}</span>
-          </div>
-
-          <div className="flex items-center gap-1.5 flex-wrap justify-end">
-            {negocio.valor_estimado ? (
-              <span className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1 py-0.5 rounded">
-                {formatCurrency(negocio.valor_estimado, negocio.moneda || 'USD')}
-              </span>
-            ) : null}
-
-            {negocio.anticipo_porcentaje ? (
-              <span className="text-3xs font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-1 py-0.5 rounded" title={`Seña acordada: ${negocio.anticipo_porcentaje}%`}>
-                Seña {negocio.anticipo_porcentaje}%
-              </span>
-            ) : null}
-
-            {negocio.link_reunion ? (
-              <SafeExternalLink
-                href={negocio.link_reunion}
-                assumeHttpsIfMissingProtocol
-                onClick={(e) => e.stopPropagation()}
-                className="flex items-center gap-0.5 text-[#ff5500] hover:text-white hover:bg-accent bg-[#ff5500]/10 border border-[#ff5500]/25 px-1.5 py-0.5 rounded font-bold transition-all cursor-pointer group/meet z-10 shadow-2xs"
-                title={`Unirse a la reunión Meet: ${negocio.link_reunion}`}
-              >
-                <Video className="w-2.5 h-2.5 shrink-0" />
-                <span>Meet</span>
-                <ExternalLink className="w-2 h-2 opacity-70 group-hover/meet:opacity-100" />
-              </SafeExternalLink>
-            ) : null}
-            {Boolean(negocio.tareas_pendientes_count) && (
-              <span
-                className="flex items-center gap-0.5 text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1 py-0.5 rounded font-bold"
-                title="Tareas pendientes"
-              >
-                <CheckSquare className="w-2.5 h-2.5" />
-                <span>{negocio.tareas_pendientes_count}</span>
-              </span>
-            )}
-          </div>
+      {/* Value/Amount, Deposit & Dates */}
+      <div className="pt-1.5 border-t border-line/60 flex items-center justify-between text-3xs text-slate-400 dark:text-muted tabular-nums">
+        <div className="flex items-center gap-1">
+          <Calendar className="w-2.5 h-2.5" />
+          <span>{formatDate(negocio.fecha_inicio || negocio.created_at)}</span>
         </div>
 
-        <div className="mt-1 pt-1 border-t border-line/60 dark:border-line flex items-center justify-end">
-          <Link
-            to={`/negocios/${negocio.id}`}
-            onClick={(e) => e.stopPropagation()}
-            className="text-2xs font-bold text-[#ff5500] hover:underline flex items-center gap-0.5"
-          >
-            <span>Ver Ficha</span>
-            <ArrowRight className="w-2 h-2" />
-          </Link>
+        <div className="flex items-center gap-1 flex-wrap justify-end">
+          {negocio.valor_estimado ? (
+            <span className="font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+              {formatCurrency(negocio.valor_estimado, negocio.moneda || 'USD')}
+            </span>
+          ) : null}
+
+          {negocio.anticipo_porcentaje ? (
+            <span className="text-3xs font-medium text-blue-700 dark:text-blue-400 bg-blue-500/10 px-1 py-0.5 rounded" title={`Seña acordada: ${negocio.anticipo_porcentaje}%`}>
+              {negocio.anticipo_porcentaje}%
+            </span>
+          ) : null}
+
+          {negocio.link_reunion ? (
+            <SafeExternalLink
+              href={negocio.link_reunion}
+              assumeHttpsIfMissingProtocol
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center gap-0.5 text-slate-600 dark:text-zinc-300 hover:text-accent bg-inset border border-line px-1.5 py-0.5 rounded font-medium transition-colors cursor-pointer z-10"
+              title={`Unirse a la reunión Meet: ${negocio.link_reunion}`}
+            >
+              <Video className="w-2.5 h-2.5 shrink-0" />
+              <span>Meet</span>
+            </SafeExternalLink>
+          ) : null}
+          {Boolean(negocio.tareas_pendientes_count) && (
+            <span
+              className="flex items-center gap-0.5 text-amber-700 dark:text-amber-400 bg-amber-500/10 px-1 py-0.5 rounded font-medium"
+              title="Tareas pendientes"
+            >
+              <CheckSquare className="w-2.5 h-2.5" />
+              <span>{negocio.tareas_pendientes_count}</span>
+            </span>
+          )}
         </div>
       </div>
     </div>

@@ -167,7 +167,7 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {isError && (
         <QueryErrorBanner
           title={isVentas ? 'No se pudieron cargar las oportunidades.' : 'No se pudieron cargar los proyectos.'}
@@ -177,27 +177,27 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
       )}
 
       {/* Filters bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-3.5 h-3.5 text-slate-400 dark:text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-slate-400 dark:text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
             placeholder="Buscar por proyecto, cliente o responsable..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-surface border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full pl-8 pr-3 py-1 rounded-md bg-surface border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {/* Status Filter (Activos / Archivados / Todos) */}
           <select
             value={archivadoFilter}
             onChange={e => setArchivadoFilter(e.target.value as 'activos' | 'archivados' | 'todos')}
-            className="px-2.5 py-1.5 rounded-lg bg-surface border border-line text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-[#ff5500]"
+            className="px-2.5 py-1 rounded-md bg-surface border border-line text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-accent/70"
           >
-            <option value="activos">Proyectos Activos</option>
-            <option value="archivados">🗄️ Solo Archivados</option>
+            <option value="activos">Proyectos activos</option>
+            <option value="archivados">Solo archivados</option>
             <option value="todos">Todos los registros</option>
           </select>
 
@@ -205,7 +205,7 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
           <select
             value={stageFilter}
             onChange={e => setStageFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg bg-surface border border-line text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-[#ff5500]"
+            className="px-2.5 py-1 rounded-md bg-surface border border-line text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-accent/70"
           >
             <option value="todas">Todas las etapas ({negocios.length})</option>
             {stages.map(st => (
@@ -219,7 +219,7 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
           <select
             value={ownerFilter}
             onChange={e => setOwnerFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg bg-surface border border-line text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-[#ff5500]"
+            className="px-2.5 py-1 rounded-md bg-surface border border-line text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-accent/70"
           >
             <option value="todos">Todos los responsables</option>
             <option value="sin_asignar">Sin asignar</option>
@@ -234,39 +234,39 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
 
       {/* Table */}
       {sorted.length === 0 ? (
-        <div className="p-4 rounded-xl bg-surface border border-dashed border-line text-center text-xs text-slate-500 dark:text-muted ">
+        <div className="p-4 rounded-lg bg-surface border border-dashed border-line text-center text-xs text-slate-500 dark:text-muted">
           No se encontraron proyectos
         </div>
       ) : (
-        <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-xs">
+        <div className="bg-surface border border-line rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600 dark:text-zinc-300">
               <thead className="text-2xs bg-inset dark:bg-page border-b border-line text-slate-500 dark:text-zinc-400">
                 <tr>
                   <th
                     onClick={() => handleSort('nombre_proyecto')}
-                    className="px-3.5 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors"
+                    className="px-3 py-2 font-medium cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors"
                   >
                     <div className="flex items-center gap-1">
                       <span>Proyecto</span>
                       <ArrowUpDown className="w-3 h-3 text-slate-400 dark:text-muted" />
                     </div>
                   </th>
-                  <th className="px-3.5 py-2.5">Contacto</th>
-                  <th className="px-3.5 py-2.5">Responsable</th>
-                  <th className="px-3.5 py-2.5">Etapa Actual & Validación</th>
-                  <th className="px-3.5 py-2.5">SLA / Alerta</th>
-                  <th className="px-3.5 py-2.5">Reunión</th>
+                  <th className="px-3 py-2 font-medium">Contacto</th>
+                  <th className="px-3 py-2 font-medium">Responsable</th>
+                  <th className="px-3 py-2 font-medium">Etapa</th>
+                  <th className="px-3 py-2 font-medium">SLA</th>
+                  <th className="px-3 py-2 font-medium">Reunión</th>
                   <th
                     onClick={() => handleSort('created_at')}
-                    className="px-3.5 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors"
+                    className="px-3 py-2 font-medium cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors"
                   >
                     <div className="flex items-center gap-1">
                       <span>Fecha</span>
                       <ArrowUpDown className="w-3 h-3 text-slate-400 dark:text-muted" />
                     </div>
                   </th>
-                  <th className="px-3.5 py-2.5 text-right">Ficha</th>
+                  <th className="px-3 py-2 font-medium text-right">Ficha</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -275,18 +275,18 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
                   const ownerLabel = n.responsable_nombre || n.responsable;
 
                   return (
-                    <tr key={n.id} className="hover:bg-inset dark:hover:bg-surface-hover transition-colors">
-                      <td className="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-white">
-                        <Link to={`/negocios/${n.id}`} className="hover:text-[#ff5500] transition-colors">
+                    <tr key={n.id} className="hover:bg-inset/70 dark:hover:bg-surface-hover transition-colors">
+                      <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
+                        <Link to={`/negocios/${n.id}`} className="hover:text-accent transition-colors">
                           {n.nombre_proyecto}
                         </Link>
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="px-3 py-2">
                         {n.contacto ? (
-                          <Link to={`/contactos/${n.contacto.id}`} className="text-slate-600 dark:text-zinc-300 hover:text-[#ff5500] truncate block">
+                          <Link to={`/contactos/${n.contacto.id}`} className="text-slate-600 dark:text-zinc-300 hover:text-accent truncate block">
                             {n.contacto.nombre}
                             {n.contacto.empresa && (
-                              <span className="text-slate-400 dark:text-muted text-2xs block ">({n.contacto.empresa})</span>
+                              <span className="text-slate-400 dark:text-muted text-2xs block">({n.contacto.empresa})</span>
                             )}
                           </Link>
                         ) : (
@@ -295,13 +295,13 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
                           </span>
                         )}
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="px-3 py-2">
                         {ownerLabel ? (
                           <div className="flex items-center gap-1.5">
-                            <div className="w-5 h-5 rounded-full bg-[#ff5500]/20 text-[#ff5500] flex items-center justify-center text-2xs font-bold">
+                            <div className="w-5 h-5 rounded-full bg-raised dark:bg-inset border border-line text-slate-600 dark:text-zinc-300 flex items-center justify-center text-3xs font-medium">
                               {getInitials(ownerLabel)}
                             </div>
-                            <span className="font-medium text-slate-700 dark:text-zinc-300 text-xs">
+                            <span className="text-slate-700 dark:text-zinc-300 text-xs">
                               {ownerLabel}
                             </span>
                           </div>
@@ -309,13 +309,13 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
                           <span className="text-slate-400 dark:text-faint text-2xs">Sin asignar</span>
                         )}
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="px-3 py-2">
                         <select
                           value={n.etapa}
                           disabled={!canWrite}
                           title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
                           onChange={e => handleStageSelectChange(n, e.target.value as EtapaNegocio)}
-                          className="text-xs rounded-md bg-inset dark:bg-page border border-line px-2 py-1 text-slate-700 dark:text-zinc-200 focus:border-[#ff5500] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="text-xs rounded-md bg-inset dark:bg-page border border-line px-2 py-0.5 text-slate-700 dark:text-zinc-200 focus:border-accent/70 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {stages.map(st => (
                             <option key={st} value={st}>
@@ -324,22 +324,22 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
                           ))}
                         </select>
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="px-3 py-2 tabular-nums">
                         {sla.slaLimit ? (
                           sla.isExceeded ? (
- <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-bold text-rose-500 border border-rose-500/30 animate-pulse">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-medium text-rose-600 dark:text-rose-400 border border-rose-500/25">
                               <ShieldAlert className="w-3 h-3 shrink-0" />
-                              <span>SLA Excedido ({sla.daysInStage}d/{sla.slaLimit}d)</span>
+                              <span>{sla.daysInStage}d / {sla.slaLimit}d</span>
                             </span>
                           ) : sla.isWarning ? (
- <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold text-amber-500 border border-amber-500/30">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-medium text-amber-600 dark:text-amber-400 border border-amber-500/25">
                               <Clock className="w-3 h-3 shrink-0" />
-                              <span>{sla.daysInStage}d en etapa</span>
+                              <span>{sla.daysInStage}d</span>
                             </span>
                           ) : (
                             <span className="text-2xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                              <span>{sla.daysInStage}d (SLA {sla.slaLimit}d)</span>
+                              <span>{sla.daysInStage}d / {sla.slaLimit}d</span>
                             </span>
                           )
                         ) : (
@@ -352,11 +352,11 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
                           </span>
                         )}
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td className="px-3 py-2">
                         {n.link_reunion ? (
                           <SafeExternalLink
                             href={n.link_reunion}
-                            className="inline-flex items-center gap-1 text-2xs text-[#ff5500] hover:underline font-medium"
+                            className="inline-flex items-center gap-1 text-2xs text-accent hover:underline font-medium"
                           >
                             <Video className="w-3 h-3" />
                             <span>Meet</span>
@@ -365,11 +365,11 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
                           <span className="text-slate-400 dark:text-faint text-2xs">—</span>
                         )}
                       </td>
-                      <td className="px-3.5 py-2.5 text-2xs text-slate-500 dark:text-muted">{formatDate(n.created_at)}</td>
-                      <td className="px-3.5 py-2.5 text-right">
+                      <td className="px-3 py-2 text-2xs text-slate-500 dark:text-muted tabular-nums">{formatDate(n.created_at)}</td>
+                      <td className="px-3 py-2 text-right">
                         <Link
                           to={`/negocios/${n.id}`}
-                          className="inline-flex items-center gap-1 text-2xs font-medium text-slate-500 dark:text-zinc-400 hover:text-[#ff5500]"
+                          className="inline-flex items-center gap-1 text-2xs font-medium text-slate-500 dark:text-zinc-400 hover:text-accent"
                         >
                           <span>Ver</span>
                           <ChevronRight className="w-3 h-3" />

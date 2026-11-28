@@ -35,7 +35,7 @@ const TIMELINE_TABS = [
   { id: 'reunion', label: 'Reuniones' },
   { id: 'documento', label: 'Cotizaciones' },
   { id: 'tarea', label: 'Tareas' },
-  { id: 'triggers', label: 'Triggers ⚡' },
+  { id: 'triggers', label: 'Triggers' },
 ] as const;
 
 export function ActividadesView() {
@@ -273,36 +273,33 @@ export function ActividadesView() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-[#ff5500]/10 border border-[#ff5500]/20 text-[#ff5500]">
-                
-              </span>
-              Línea de Tiempo 360° Unificada
- </h1><span className="px-2 py-0.5 rounded-full text-2xs font-semibold text-[#ff5500] border border-[#ff5500]/20">
-              {unifiedEvents.length} eventos consolidados
-            </span>
-          </div>
+    <div className="space-y-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2">
+          <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
+            <Activity className="w-4 h-4 text-accent" />
+            <span>Línea de Tiempo 360° Unificada</span>
+          </h1>
+          <span className="px-2 py-0.5 rounded-md bg-inset border border-line text-2xs font-medium text-muted tabular-nums">
+            {unifiedEvents.length} eventos
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
           <Link
             to="/notas"
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-200 bg-surface border border-line hover:border-line-strong rounded-xl transition-colors shadow-2xs"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line hover:border-line-strong rounded-md transition-colors"
           >
-            <StickyNote className="w-4 h-4 text-[#ff5500]" />
+            <StickyNote className="w-3.5 h-3.5 text-accent" />
             <span>Ver Vista de Notas</span>
           </Link>
           <button
             onClick={() => handleOpenCreate('nota')}
             disabled={!canWrite}
             title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Registrar Nota o Llamada</span>
           </button>
         </div>
@@ -330,15 +327,15 @@ export function ActividadesView() {
       />
 
       {filtered.length === 0 ? (
-        <div className="py-16 px-4 rounded-2xl bg-surface border border-dashed border-line text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-raised dark:bg-inset border border-line flex items-center justify-center mx-auto text-slate-400 dark:text-muted">
-            <Activity className="w-6 h-6" />
+        <div className="py-12 px-4 rounded-lg bg-surface border border-dashed border-line text-center space-y-2.5">
+          <div className="w-10 h-10 rounded-lg bg-inset border border-line flex items-center justify-center mx-auto text-muted">
+            <Activity className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-800 dark:text-zinc-200">
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-zinc-200">
               No se encontraron eventos en la línea de tiempo
             </h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto mt-1">
+            <p className="text-xs text-muted max-w-sm mx-auto mt-1">
               {searchTerm || tipoFilter !== 'todos'
                 ? 'No hay actividades coincidentes con los filtros aplicados.'
                 : 'Aún no hay actividad registrada. Envía un mensaje en el Inbox o registra una nota.'}
@@ -348,14 +345,14 @@ export function ActividadesView() {
             onClick={() => handleOpenCreate('nota')}
             disabled={!canWrite}
             title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
-            className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accent-hover transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent"
+            className="px-3 py-1.5 rounded-md bg-accent text-white text-xs font-semibold hover:bg-accent-hover transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Registrar primera nota o llamada</span>
           </button>
         </div>
       ) : (
-        <div className="relative pl-6 sm:pl-8 space-y-4 before:absolute before:left-3 sm:before:left-3.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-surface-hover dark:before:bg-raised">
+        <div className="relative pl-5 sm:pl-7 space-y-2.5 before:absolute before:left-2.5 sm:before:left-3 before:top-2.5 before:bottom-2.5 before:w-px before:bg-line">
           {filtered.map(evt => (
             <ActividadesTimelineItem
               key={evt.id}

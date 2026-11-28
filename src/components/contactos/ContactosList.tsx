@@ -58,27 +58,27 @@ export function ContactosList() {
   return (
     <div className="space-y-3">
       {/* Search & Actions Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-3.5 h-3.5 text-slate-400 dark:text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-slate-400 dark:text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
             placeholder="Buscar por nombre, email, empresa..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-surface border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-hidden focus:border-[#ff5500] transition-colors"
+            className="w-full pl-8 pr-3 py-1.5 rounded-md bg-surface border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-hidden focus:border-accent/70 transition-colors"
           />
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-2xs text-slate-500 dark:text-zinc-400">
+        <div className="flex items-center gap-2.5">
+          <span className="text-2xs text-slate-500 dark:text-muted tabular-nums">
             {totalDisplayCount} contactos
           </span>
           <button
             onClick={() => canWrite && openQuickCreate('contacto')}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Crear nuevo contacto'}
-            className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-sm transition-all cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-md shadow-2xs transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Crear Contacto</span>
@@ -90,11 +90,11 @@ export function ContactosList() {
       {isLoading ? (
         <LoadingSkeleton count={6} type="row" />
       ) : isError ? (
-        <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/30 text-center">
+        <div className="p-4 rounded-lg bg-rose-500/8 border border-rose-500/25 text-center">
           <p className="text-xs text-rose-600 dark:text-rose-300 mb-2">Error al cargar los contactos.</p>
           <button
             onClick={() => refetch()}
-            className="px-3 py-1 text-xs bg-rose-600 hover:bg-rose-500 text-white rounded-md"
+            className="px-3 py-1 text-xs bg-rose-600 hover:bg-rose-500 text-white rounded-md cursor-pointer"
           >
             Reintentar
           </button>
@@ -112,41 +112,41 @@ export function ContactosList() {
           onAction={() => (searchTerm ? setSearchTerm('') : canWrite && openQuickCreate('contacto'))}
         />
       ) : (
-        <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-xs">
+        <div className="bg-surface border border-line rounded-lg overflow-hidden shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600 dark:text-zinc-300">
-              <thead className="text-2xs bg-inset dark:bg-page border-b border-line text-slate-500 dark:text-zinc-400">
+              <thead className="text-2xs bg-inset dark:bg-page border-b border-line text-slate-500 dark:text-muted">
                 <tr>
                   <th
                     onClick={() => handleSort('nombre')}
-                    className="px-3.5 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors"
+                    className="px-3 py-2 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors font-medium"
                   >
                     <div className="flex items-center gap-1">
                       <span>Contacto</span>
-                      <ArrowUpDown className="w-3 h-3 text-slate-400 dark:text-muted" />
+                      <ArrowUpDown className="w-3 h-3 text-slate-400 dark:text-faint" />
                     </div>
                   </th>
-                  <th className="px-3.5 py-2.5">Email</th>
+                  <th className="px-3 py-2 font-medium">Email</th>
                   <th
                     onClick={() => handleSort('empresa')}
-                    className="px-3.5 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors"
+                    className="px-3 py-2 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors font-medium"
                   >
                     <div className="flex items-center gap-1">
                       <span>Empresa</span>
-                      <ArrowUpDown className="w-3 h-3 text-slate-400 dark:text-muted" />
+                      <ArrowUpDown className="w-3 h-3 text-slate-400 dark:text-faint" />
                     </div>
                   </th>
-                  <th className="px-3.5 py-2.5">Fuente</th>
+                  <th className="px-3 py-2 font-medium">Fuente</th>
                   <th
                     onClick={() => handleSort('created_at')}
-                    className="px-3.5 py-2.5 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors"
+                    className="px-3 py-2 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors font-medium"
                   >
                     <div className="flex items-center gap-1">
                       <span>Fecha</span>
-                      <ArrowUpDown className="w-3 h-3 text-slate-400 dark:text-muted" />
+                      <ArrowUpDown className="w-3 h-3 text-slate-400 dark:text-faint" />
                     </div>
                   </th>
-                  <th className="px-3.5 py-2.5 text-right">Ficha</th>
+                  <th className="px-3 py-2 text-right font-medium">Ficha</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -154,62 +154,62 @@ export function ContactosList() {
                   <tr
                     key={c.id}
                     onClick={() => navigate(`/contactos/${c.id}`)}
-                    className="hover:bg-inset dark:hover:bg-surface-hover transition-colors group cursor-pointer"
+                    className="hover:bg-inset/70 dark:hover:bg-surface-hover transition-colors group cursor-pointer"
                   >
-                    <td className="px-3.5 py-2.5">
+                    <td className="px-3 py-2">
                       <Link
                         to={`/contactos/${c.id}`}
                         onClick={e => e.stopPropagation()}
                         className="flex items-center gap-2.5"
                       >
                         <div
-                          className={`w-7 h-7 rounded-lg bg-gradient-to-tr ${getAvatarColor(
+                          className={`w-6.5 h-6.5 rounded-md bg-gradient-to-tr ${getAvatarColor(
                             c.nombre
-                          )} flex items-center justify-center text-white text-2xs font-bold shrink-0`}
+                          )} flex items-center justify-center text-white text-3xs font-semibold shrink-0`}
                         >
                           {getInitials(c.nombre)}
                         </div>
                         <div>
-                          <div className="font-semibold text-slate-900 dark:text-white group-hover:text-[#ff5500] transition-colors text-xs">
+                          <div className="font-semibold text-slate-900 dark:text-white group-hover:text-accent transition-colors text-xs">
                             {c.nombre}
                           </div>
-                          <div className="text-2xs text-slate-500 dark:text-muted ">{c.empresa || 'Particular'}</div>
+                          <div className="text-2xs text-slate-500 dark:text-muted">{c.empresa || 'Particular'}</div>
                         </div>
                       </Link>
                     </td>
-                    <td className="px-3.5 py-2.5">
+                    <td className="px-3 py-2">
                       <SafeExternalLink
                         href={`mailto:${c.email}`}
                         allowMailto
                         renderInvalidAsText
-                        className="inline-flex items-center gap-1 text-2xs text-slate-600 dark:text-zinc-300 hover:text-[#ff5500]"
+                        className="inline-flex items-center gap-1 text-2xs text-slate-600 dark:text-zinc-300 hover:text-accent"
                         onClick={e => e.stopPropagation()}
                       >
-                        <Mail className="w-3 h-3 text-slate-400 dark:text-muted" />
+                        <Mail className="w-3 h-3 text-slate-400 dark:text-faint" />
                         <span>{c.email}</span>
                       </SafeExternalLink>
                     </td>
-                    <td className="px-3.5 py-2.5 text-xs">
+                    <td className="px-3 py-2 text-xs">
                       {c.empresa ? (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-slate-700 dark:text-zinc-300 border border-line dark:border-line-strong text-2xs ">
-                          <Building className="w-2.5 h-2.5 text-slate-400 dark:text-zinc-400" />
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-slate-700 dark:text-zinc-300 border border-line text-2xs">
+                          <Building className="w-2.5 h-2.5 text-slate-400 dark:text-muted" />
                           {c.empresa}
                         </span>
                       ) : (
                         <span className="text-slate-400 dark:text-faint">—</span>
                       )}
                     </td>
-                    <td className="px-3.5 py-2.5">
- <span className="px-1.5 py-0.5 rounded text-2xs font-bold text-[#ff5500] border border-[#ff5500]/20">
+                    <td className="px-3 py-2">
+                      <span className="px-1.5 py-0.5 rounded text-2xs font-medium bg-raised dark:bg-inset text-slate-600 dark:text-zinc-300 border border-line">
                         {c.fuente || 'WEB'}
                       </span>
                     </td>
-                    <td className="px-3.5 py-2.5 text-2xs text-slate-500 dark:text-muted">{formatDate(c.created_at)}</td>
-                    <td className="px-3.5 py-2.5 text-right">
+                    <td className="px-3 py-2 text-2xs text-slate-500 dark:text-muted tabular-nums">{formatDate(c.created_at)}</td>
+                    <td className="px-3 py-2 text-right">
                       <Link
                         to={`/contactos/${c.id}`}
                         onClick={e => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 text-2xs text-slate-500 dark:text-zinc-400 hover:text-[#ff5500] font-medium"
+                        className="inline-flex items-center gap-0.5 text-2xs text-slate-500 dark:text-muted hover:text-accent font-medium"
                       >
                         <span>Ver</span>
                         <ChevronRight className="w-3 h-3" />

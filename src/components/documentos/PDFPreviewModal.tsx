@@ -86,31 +86,31 @@ function PDFPreviewModalContent({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 dark:bg-black/85 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/75 dark:bg-black/85 backdrop-blur-xs">
       <div
         id="pdf-preview-modal-dialog"
-        className="w-full max-w-3xl bg-surface border border-line rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+        className="w-full max-w-3xl bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[92vh]"
       >
         {/* Top bar */}
-        <div className="p-4 border-b border-line flex items-center justify-between bg-inset dark:bg-page">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#ff5500]/15 flex items-center justify-center border border-[#ff5500]/30 text-[#ff5500]">
+        <div className="px-4 py-3 border-b border-line flex items-center justify-between gap-3 bg-inset dark:bg-page">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-md bg-raised flex items-center justify-center border border-line text-accent shrink-0">
               <FileText className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">{documento.titulo}</h2>
-                <span className="px-2 py-0.5 rounded bg-raised text-2xs text-[#ff5500] font-bold border border-line dark:border-line-strong">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white truncate">{documento.titulo}</h2>
+                <span className="px-2 py-0.5 rounded bg-raised text-2xs text-accent font-medium border border-line tabular-nums">
                   {documento.numero_documento}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
-                Vista previa del documento y exportación en alta calidad PDF.
+              <p className="text-2xs text-slate-500 dark:text-muted">
+                Vista previa del documento y exportación en PDF.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             {onConvertToWon &&
               ['presupuesto', 'propuesta'].includes(documento.tipo) &&
               Boolean(documento.negocio_id) &&
@@ -122,7 +122,7 @@ function PDFPreviewModalContent({
               <button
                 onClick={() => onConvertToWon(documento)}
                 disabled={!canWrite}
-                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+                className="px-2.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Convertir presupuesto en Negocio Ganado'}
               >
                 <Trophy className="w-3.5 h-3.5" />
@@ -131,7 +131,7 @@ function PDFPreviewModalContent({
             )}
             <button
               onClick={handlePrint}
-              className="px-3 py-1.5 rounded-lg bg-surface hover:bg-raised dark:bg-inset dark:hover:bg-surface-hover text-slate-700 hover:text-slate-900 dark:text-zinc-200 dark:hover:text-white border border-line dark:border-line-strong text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 rounded-md bg-surface hover:bg-raised dark:bg-inset dark:hover:bg-surface-hover text-slate-700 hover:text-slate-900 dark:text-zinc-200 dark:hover:text-white border border-line dark:border-line-strong text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Imprimir</span>
@@ -139,30 +139,30 @@ function PDFPreviewModalContent({
             <button
               onClick={() => void handleDownload()}
               disabled={isDownloading}
-              className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+              className="px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{isDownloading ? 'Generando...' : 'Descargar PDF'}</span>
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-white rounded-lg hover:bg-surface-hover dark:hover:bg-inset transition-colors ml-1 cursor-pointer"
+              className="p-1.5 text-faint hover:text-slate-700 dark:hover:text-white rounded-md hover:bg-surface-hover dark:hover:bg-inset transition-colors ml-0.5 cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {actionError && (
-          <div className="px-4 py-2.5 bg-rose-50 dark:bg-rose-950/40 border-b border-rose-200 dark:border-rose-800/60 flex items-center gap-2 text-xs text-rose-700 dark:text-rose-300">
+          <div className="px-4 py-2 bg-rose-500/10 border-b border-rose-500/25 flex items-center gap-2 text-xs text-rose-700 dark:text-rose-300">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{actionError}</span>
           </div>
         )}
 
         {/* PDF Document Preview Canvas / Sheet */}
-        <div className="flex-1 overflow-y-auto p-4 bg-raised dark:bg-page flex justify-center">
-          <div className="w-full max-w-2xl bg-surface text-zinc-900 rounded-lg shadow-2xl p-4 border border-zinc-200 font-sans space-y-4">
+        <div className="flex-1 overflow-y-auto p-3.5 bg-raised dark:bg-page flex justify-center">
+          <div className="w-full max-w-2xl bg-surface text-zinc-900 rounded-lg shadow-lg p-4 border border-zinc-200 font-sans space-y-4">
             {/* Header */}
             <div className="flex justify-between items-start border-b border-zinc-200 pb-5">
               <div>
@@ -178,8 +178,8 @@ function PDFPreviewModalContent({
                 <p className="text-xs text-zinc-500 ">contacto@syntx.dev</p>
               </div>
 
-              <div className="text-right">
-                <span className="text-xs font-bold text-[#ff5500] block">
+              <div className="text-right tabular-nums">
+                <span className="text-xs font-bold text-accent block">
                   {documento.tipo.toUpperCase()}
                 </span>
                 <span className="text-base font-bold text-zinc-900 block">
@@ -254,13 +254,13 @@ function PDFPreviewModalContent({
                   <tbody className="divide-y divide-zinc-200 text-zinc-800">
                     {documento.items.map((it: DocumentoItem, idx: number) => (
                       <tr key={it.id || idx} className={idx % 2 === 0 ? 'bg-surface' : 'bg-zinc-50/70'}>
-                        <td className="py-2.5 px-3 text-zinc-400">{idx + 1}</td>
-                        <td className="py-2.5 px-3 font-medium">{it.descripcion}</td>
-                        <td className="py-2.5 px-3 text-right ">{it.cantidad}</td>
-                        <td className="py-2.5 px-3 text-right ">
+                        <td className="py-2 px-3 text-zinc-400 tabular-nums">{idx + 1}</td>
+                        <td className="py-2 px-3 font-medium">{it.descripcion}</td>
+                        <td className="py-2 px-3 text-right tabular-nums">{it.cantidad}</td>
+                        <td className="py-2 px-3 text-right tabular-nums">
                           {formatCurrency(it.precio_unitario, docCurrency)}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-bold">
+                        <td className="py-2 px-3 text-right font-bold tabular-nums">
                           {formatCurrency(it.total || it.cantidad * it.precio_unitario, docCurrency)}
                         </td>
                       </tr>
@@ -318,18 +318,18 @@ function PDFPreviewModalContent({
             {/* Totals Section */}
             {documento.items && documento.items.length > 0 && (
               <div className="flex justify-end">
-                <div className="w-64 bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-1.5 text-xs">
+                <div className="w-64 bg-zinc-50 border border-zinc-200 rounded-md p-3 space-y-1.5 text-xs tabular-nums">
                   <div className="flex justify-between text-zinc-600">
                     <span>Subtotal:</span>
-                    <span className=" font-semibold">
+                    <span className="font-semibold">
                       {formatCurrency(documento.subtotal || documento.total || 0, docCurrency)}
                     </span>
                   </div>
 
                   {Boolean(documento.descuento_porcentaje) && (
-                    <div className="flex justify-between text-red-600">
+                    <div className="flex justify-between text-rose-600">
                       <span>Descuento ({documento.descuento_porcentaje}%):</span>
-                      <span className="">
+                      <span>
                         -{formatCurrency(
                           ((documento.subtotal || documento.total || 0) * (documento.descuento_porcentaje || 0)) / 100,
                           docCurrency
@@ -340,7 +340,7 @@ function PDFPreviewModalContent({
 
                   <div className="pt-2 border-t border-zinc-200 flex justify-between text-sm font-bold text-zinc-900">
                     <span>TOTAL:</span>
-                    <span className="text-[#ff5500] ">
+                    <span className="text-accent">
                       {formatCurrency(documento.total || 0, docCurrency)}
                     </span>
                   </div>

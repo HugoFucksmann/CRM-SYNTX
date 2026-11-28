@@ -12,6 +12,11 @@ import {
   Building,
   User,
   Link as LinkIcon,
+  DollarSign,
+  FileCode,
+  ScrollText,
+  ClipboardList,
+  Receipt,
 } from 'lucide-react';
 
 interface DocumentoModalProps {
@@ -26,13 +31,18 @@ interface DocumentoModalProps {
   canWrite?: boolean;
 }
 
-const TIPOS_DOC: { id: TipoDocumento; label: string; icon: string; desc: string }[] = [
-  { id: 'presupuesto', label: 'Presupuesto / Cotización', icon: '💰', desc: 'Desglose de servicios, precios y condiciones' },
-  { id: 'propuesta', label: 'Propuesta Técnica', icon: '📄', desc: 'Alcance técnico y arquitectura de solución' },
-  { id: 'contrato', label: 'Contrato de Servicios', icon: '📜', desc: 'Acuerdo de desarrollo y términos legales' },
-  { id: 'brief', label: 'Brief de Requerimientos', icon: '📝', desc: 'Objetivos, especificaciones y requerimientos' },
-  { id: 'factura', label: 'Factura / Cobro', icon: '🧾', desc: 'Comprobante de pago o hito cumplido' },
-  { id: 'enlace', label: 'Enlace Externo / Adjunto', icon: '🔗', desc: 'URL externa (Figma, Notion, almacenamiento cloud o archivo)' },
+const TIPOS_DOC: {
+  id: TipoDocumento;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  desc: string;
+}[] = [
+  { id: 'presupuesto', label: 'Presupuesto / Cotización', icon: DollarSign, desc: 'Desglose de servicios, precios y condiciones' },
+  { id: 'propuesta', label: 'Propuesta Técnica', icon: FileCode, desc: 'Alcance técnico y arquitectura de solución' },
+  { id: 'contrato', label: 'Contrato de Servicios', icon: ScrollText, desc: 'Acuerdo de desarrollo y términos legales' },
+  { id: 'brief', label: 'Brief de Requerimientos', icon: ClipboardList, desc: 'Objetivos, especificaciones y requerimientos' },
+  { id: 'factura', label: 'Factura / Cobro', icon: Receipt, desc: 'Comprobante de pago o hito cumplido' },
+  { id: 'enlace', label: 'Enlace Externo / Adjunto', icon: LinkIcon, desc: 'URL externa (Figma, Notion, cloud o archivo)' },
 ];
 
 function getInitialNegocioId(
@@ -243,75 +253,79 @@ function DocumentoModalContent({
   const isExternalLink = tipo === 'enlace';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/75 backdrop-blur-xs">
       <div
         id="documento-modal-dialog"
-        className="w-full max-w-3xl bg-surface border border-line rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+        className="w-full max-w-3xl bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[92vh]"
       >
         {/* Header */}
-        <div className="p-4 sm:p-4 border-b border-line flex items-center justify-between bg-inset/70 dark:bg-page">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#ff5500]/15 flex items-center justify-center border border-[#ff5500]/30 text-[#ff5500] shrink-0">
-              <FileText className="w-5 h-5" />
+        <div className="px-4 py-3 border-b border-line flex items-center justify-between bg-inset/70 dark:bg-page">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-md bg-raised flex items-center justify-center border border-line text-accent shrink-0">
+              <FileText className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {initialData ? 'Editar Cotización / Documento' : 'Nueva Cotización & Presupuesto'}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
-                Genera propuestas comerciales vinculadas a tus clientes con cálculo automático de totales y descarga en PDF.
+              <p className="text-2xs text-slate-500 dark:text-muted">
+                Propuestas comerciales vinculadas con cálculo automático y exportación PDF.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white rounded-lg hover:bg-raised dark:hover:bg-inset transition-colors cursor-pointer"
+            className="p-1.5 text-faint hover:text-slate-900 dark:hover:text-white rounded-md hover:bg-raised transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 space-y-4">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-3.5 space-y-3">
           {formError && (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-500/30 text-xs font-medium text-rose-700 dark:text-rose-300">
+            <div className="p-2.5 rounded-md bg-rose-500/10 border border-rose-500/30 text-xs font-medium text-rose-700 dark:text-rose-300">
               {formError}
             </div>
           )}
           {/* Document Type Cards */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-2">
+            <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1.5">
               Tipo de Documento
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {TIPOS_DOC.map(t => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTipo(t.id)}
-                  className={`p-2.5 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
-                    tipo === t.id
-                      ? 'bg-[#ff5500]/10 border-[#ff5500] text-slate-900 dark:text-white shadow-xs'
-                      : 'bg-inset border-line dark:border-line-strong text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover'
-                  }`}
-                >
-                  <span className="text-lg leading-none mt-0.5">{t.icon}</span>
-                  <div className="min-w-0 flex-1">
-                    <span className="text-xs font-bold block truncate">{t.label}</span>
-                    <span className="text-2xs text-slate-400 dark:text-muted block truncate">{t.desc}</span>
-                  </div>
-                </button>
-              ))}
+              {TIPOS_DOC.map(t => {
+                const TypeIcon = t.icon;
+                const isSelected = tipo === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTipo(t.id)}
+                    className={`p-2 rounded-md border text-left flex items-start gap-2 transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-raised border-accent/70 text-slate-900 dark:text-white'
+                        : 'bg-inset border-line dark:border-line-strong text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-raised/70'
+                    }`}
+                  >
+                    <TypeIcon className={`w-4 h-4 shrink-0 mt-0.5 ${isSelected ? 'text-accent' : 'text-faint'}`} />
+                    <div className="min-w-0 flex-1">
+                      <span className="text-xs font-semibold block truncate">{t.label}</span>
+                      <span className="text-3xs text-muted block truncate">{t.desc}</span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Contact / Client and Deal Association */}
-          <div className="space-y-3 not-first:border-t not-first:border-line/60 not-first:pt-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-2.5 border-t border-line pt-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-[#ff5500]" />
-                  <span>Cliente / Contacto Vinculado <span className="text-[#ff5500]">*</span></span>
+                <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1 flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-muted" />
+                  <span>Cliente / Contacto Vinculado <span className="text-accent">*</span></span>
                 </label>
                 <select
                   required
@@ -326,7 +340,7 @@ function DocumentoModalContent({
                       }
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-lg bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+                  className="w-full px-2.5 py-1.5 rounded-md bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
                 >
                   <option value="">-- Selecciona un Cliente --</option>
                   {contactos.map(c => (
@@ -338,14 +352,14 @@ function DocumentoModalContent({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1 flex items-center gap-1.5">
-                  <Building className="w-3.5 h-3.5 text-[#ff5500]" />
+                <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1 flex items-center gap-1.5">
+                  <Building className="w-3.5 h-3.5 text-muted" />
                   <span>Proyecto Asociado</span>
                 </label>
                 <select
                   value={negocioId}
                   onChange={e => setNegocioId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+                  className="w-full px-2.5 py-1.5 rounded-md bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
                 >
                   <option value="">-- Sin Proyecto Asignado --</option>
                   {filteredProyectos.map(n => (
@@ -358,20 +372,20 @@ function DocumentoModalContent({
             </div>
 
             {selectedContacto && (
-              <div className="flex items-center gap-2 pt-2 border-t border-line/60 dark:border-line text-2xs text-slate-600 dark:text-zinc-400">
+              <div className="flex items-center gap-2 pt-2 border-t border-line text-2xs text-slate-600 dark:text-zinc-400">
                 <span className="font-semibold text-slate-900 dark:text-white">Cliente:</span>
                 <span>{selectedContacto.nombre}</span>
-                {selectedContacto.empresa && <span className="text-slate-400 dark:text-muted">• {selectedContacto.empresa}</span>}
-                {selectedContacto.email && <span className="text-slate-400 dark:text-muted">• {selectedContacto.email}</span>}
+                {selectedContacto.empresa && <span className="text-muted">• {selectedContacto.empresa}</span>}
+                {selectedContacto.email && <span className="text-muted">• {selectedContacto.email}</span>}
               </div>
             )}
           </div>
 
           {/* Title & Document Number */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             <div className="md:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
-                Título del Documento <span className="text-[#ff5500]">*</span>
+              <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">
+                Título del Documento <span className="text-accent">*</span>
               </label>
               <input
                 type="text"
@@ -379,13 +393,13 @@ function DocumentoModalContent({
                 value={titulo}
                 onChange={e => setTitulo(e.target.value)}
                 placeholder="Ej: Presupuesto Desarrollo Web & App Móvil"
-                className="w-full px-3 py-2 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
-                Nº Documento <span className="text-[#ff5500]">*</span>
+              <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">
+                Nº Documento <span className="text-accent">*</span>
               </label>
               <input
                 type="text"
@@ -393,39 +407,39 @@ function DocumentoModalContent({
                 value={numeroDocumento}
                 onChange={e => setNumeroDocumento(e.target.value)}
                 placeholder="COT-2026-001"
-                className="w-full px-3 py-2 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs tabular-nums focus:outline-hidden focus:border-accent/70"
               />
             </div>
           </div>
 
           {/* Dates & Currency & Status */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">Fecha Emisión</label>
+              <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Fecha Emisión</label>
               <input
                 type="date"
                 value={fechaEmision}
                 onChange={e => setFechaEmision(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white tabular-nums focus:outline-hidden focus:border-accent/70"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">Válido Hasta</label>
+              <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Válido Hasta</label>
               <input
                 type="date"
                 value={fechaVencimiento}
                 onChange={e => setFechaVencimiento(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white tabular-nums focus:outline-hidden focus:border-accent/70"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">Moneda</label>
+              <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Moneda</label>
               <select
                 value={moneda}
                 onChange={e => setMoneda(e.target.value as 'USD' | 'EUR' | 'ARS')}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-xs font-bold text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-xs font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
               >
                 <option value="USD">USD ($)</option>
                 <option value="EUR">EUR (€)</option>
@@ -434,12 +448,12 @@ function DocumentoModalContent({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">Estado</label>
+              <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Estado</label>
               <select
                 value={estado}
                 onChange={e => setEstado(normalizeDocumentoEstado(e.target.value))}
                 disabled={!canWrite}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-inset border border-line dark:border-line-strong text-xs font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500] disabled:opacity-50"
+                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70 disabled:opacity-50"
               >
                 <option value="borrador">Borrador</option>
                 <option value="enviado">Enviado</option>
@@ -451,18 +465,18 @@ function DocumentoModalContent({
 
           {/* External link view or Items breakdown */}
           {isExternalLink ? (
-            <div className="space-y-3 not-first:border-t not-first:border-line/60 not-first:pt-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                <LinkIcon className="w-4 h-4 text-[#ff5500]" />
+            <div className="space-y-2.5 border-t border-line pt-3">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
+                <LinkIcon className="w-3.5 h-3.5 text-muted" />
                 <span>Enlace Web o Documento Externo</span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">Plataforma</label>
+                  <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">Plataforma</label>
                   <select
                     value={servicioCloud}
                     onChange={e => setServicioCloud(e.target.value as 'figma' | 'notion' | 'dropbox' | 'otro')}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+                    className="w-full px-2.5 py-1.5 rounded-md bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
                   >
                     <option value="figma">Figma (Diseño)</option>
                     <option value="notion">Notion (Documentación)</option>
@@ -471,22 +485,22 @@ function DocumentoModalContent({
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">URL / Link del Documento</label>
+                  <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">URL / Link del Documento</label>
                   <input
                     type="url"
                     value={urlExterna}
                     onChange={e => setUrlExterna(e.target.value)}
                     placeholder="https://figma.com/file/... o https://notion.so/..."
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+                    className="w-full px-2.5 py-1.5 rounded-md bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
                   />
                 </div>
               </div>
             </div>
           ) : (
             /* Items Table for Cotizaciones / Presupuestos */
-            <div className="space-y-2">
+            <div className="space-y-2 border-t border-line pt-3">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                <label className="block text-2xs font-medium text-slate-600 dark:text-muted">
                   Conceptos & Servicios ({moneda})
                 </label>
                 <button
@@ -494,65 +508,65 @@ function DocumentoModalContent({
                   onClick={handleAddItem}
                   disabled={!canWrite}
                   title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-                  className="px-2.5 py-1 rounded-lg bg-[#ff5500]/10 hover:bg-[#ff5500]/20 text-[#ff5500] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="px-2 py-1 rounded-md bg-raised hover:bg-surface-hover border border-line text-slate-700 dark:text-zinc-200 text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5 text-accent" />
                   <span>Agregar Concepto</span>
                 </button>
               </div>
 
-              <div className="bg-inset dark:bg-surface rounded-xl border border-line overflow-hidden shadow-xs">
+              <div className="bg-inset dark:bg-surface rounded-lg border border-line overflow-hidden">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400 text-2xs">
+                  <thead className="bg-raised dark:bg-inset text-muted text-2xs">
                     <tr>
-                      <th className="p-2.5 w-1/2">Descripción del Servicio</th>
-                      <th className="p-2.5 text-right w-16">Cant.</th>
-                      <th className="p-2.5 text-right w-24">Precio Unit.</th>
-                      <th className="p-2.5 text-right w-24">Total</th>
-                      <th className="p-2.5 w-8"></th>
+                      <th className="p-2 w-1/2 font-medium">Descripción del Servicio</th>
+                      <th className="p-2 text-right w-16 font-medium">Cant.</th>
+                      <th className="p-2 text-right w-24 font-medium">Precio Unit.</th>
+                      <th className="p-2 text-right w-24 font-medium">Total</th>
+                      <th className="p-2 w-8"></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
                     {items.map(it => (
                       <tr key={it.id}>
-                        <td className="p-2.5">
+                        <td className="p-2">
                           <input
                             type="text"
                             value={it.descripcion}
                             onChange={e => handleItemChange(it.id, 'descripcion', e.target.value)}
                             placeholder="Descripción del entregable o servicio..."
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-[#ff5500]"
+                            className="w-full px-2 py-1 rounded-md bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
                           />
                         </td>
-                        <td className="p-2.5 text-right">
+                        <td className="p-2 text-right">
                           <input
                             type="number"
                             min="1"
                             value={it.cantidad}
                             onChange={e => handleItemChange(it.id, 'cantidad', e.target.value)}
-                            className="w-14 px-2 py-1.5 rounded-lg bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white text-right focus:outline-hidden focus:border-[#ff5500]"
+                            className="w-14 px-2 py-1 rounded-md bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white text-right tabular-nums focus:outline-hidden focus:border-accent/70"
                           />
                         </td>
-                        <td className="p-2.5 text-right">
+                        <td className="p-2 text-right">
                           <input
                             type="number"
                             min="0"
                             step="0.01"
                             value={it.precio_unitario}
                             onChange={e => handleItemChange(it.id, 'precio_unitario', e.target.value)}
-                            className="w-24 px-2 py-1.5 rounded-lg bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white text-right focus:outline-hidden focus:border-[#ff5500]"
+                            className="w-24 px-2 py-1 rounded-md bg-surface dark:bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white text-right tabular-nums focus:outline-hidden focus:border-accent/70"
                           />
                         </td>
-                        <td className="p-2.5 text-right font-bold text-slate-900 dark:text-white">
+                        <td className="p-2 text-right font-semibold text-slate-900 dark:text-white tabular-nums">
                           {formatCurrency(it.total || it.cantidad * it.precio_unitario, moneda)}
                         </td>
-                        <td className="p-2.5 text-center">
+                        <td className="p-2 text-center">
                           {items.length > 1 && (
                             <button
                               type="button"
                               onClick={() => handleRemoveItem(it.id)}
                               disabled={!canWrite}
-                              className="text-slate-400 hover:text-red-500 transition-colors cursor-pointer p-1 disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="text-faint hover:text-rose-500 transition-colors cursor-pointer p-1 disabled:opacity-40 disabled:cursor-not-allowed"
                               title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Eliminar concepto'}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -565,27 +579,27 @@ function DocumentoModalContent({
                 </table>
 
                 {/* Subtotals & Totals Row */}
-                <div className="p-3 bg-raised dark:bg-inset border-t border-line flex flex-col sm:flex-row items-end sm:items-center justify-between gap-3">
+                <div className="p-2.5 bg-raised dark:bg-inset border-t border-line flex flex-col sm:flex-row items-end sm:items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="text-slate-600 dark:text-zinc-400 font-medium">Descuento aplicado:</span>
+                    <span className="text-muted font-medium">Descuento:</span>
                     <input
                       type="number"
                       min="0"
                       max="100"
                       value={descuentoPorcentaje}
                       onChange={e => setDescuentoPorcentaje(Number(e.target.value) || 0)}
-                      className="w-14 px-2 py-1 rounded bg-surface border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white text-center focus:outline-hidden focus:border-[#ff5500]"
+                      className="w-14 px-2 py-1 rounded-md bg-surface border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white text-center tabular-nums focus:outline-hidden focus:border-accent/70"
                     />
-                    <span className="text-slate-600 dark:text-zinc-400 font-bold">%</span>
+                    <span className="text-muted font-semibold">%</span>
                   </div>
 
-                  <div className="flex items-center gap-4 text-xs">
-                    <div className="text-slate-600 dark:text-zinc-400">
+                  <div className="flex items-center gap-3 text-xs tabular-nums">
+                    <div className="text-muted">
                       Subtotal: <span className="font-semibold text-slate-900 dark:text-white">{formatCurrency(subtotal, moneda)}</span>
                     </div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <span>Total:</span>
-                      <span className="text-[#ff5500] text-base bg-[#ff5500]/10 px-2.5 py-0.5 rounded-md border border-[#ff5500]/20">
+                      <span className="text-accent text-sm font-bold bg-surface px-2 py-0.5 rounded-md border border-line">
                         {formatCurrency(total, moneda)}
                       </span>
                     </div>
@@ -596,9 +610,9 @@ function DocumentoModalContent({
           )}
 
           {/* Commercial Notes & Payment Terms */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+              <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">
                 Notas y Alcance del Servicio
               </label>
               <textarea
@@ -606,12 +620,12 @@ function DocumentoModalContent({
                 value={notas}
                 onChange={e => setNotas(e.target.value)}
                 placeholder="Detalle de entregables, soporte incluido, garantía..."
-                className="w-full px-3 py-2 rounded-lg bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500] resize-y"
+                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white placeholder:text-faint focus:outline-hidden focus:border-accent/70 resize-y"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+              <label className="block text-2xs font-medium text-slate-600 dark:text-muted mb-1">
                 Condiciones & Formas de Pago
               </label>
               <textarea
@@ -619,17 +633,17 @@ function DocumentoModalContent({
                 value={terminosCondiciones}
                 onChange={e => setTerminosCondiciones(e.target.value)}
                 placeholder="Formas de pago (anticipo, entrega), tiempos de validez..."
-                className="w-full px-3 py-2 rounded-lg bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500] resize-y"
+                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-xs text-slate-900 dark:text-white placeholder:text-faint focus:outline-hidden focus:border-accent/70 resize-y"
               />
             </div>
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-3 border-t border-line flex items-center justify-end gap-2.5">
+          <div className="pt-3 border-t border-line flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-raised dark:bg-inset hover:bg-surface-hover text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-md bg-raised dark:bg-inset hover:bg-surface-hover border border-line text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors cursor-pointer"
             >
               Cancelar
             </button>
@@ -637,7 +651,7 @@ function DocumentoModalContent({
               type="submit"
               disabled={!canWrite || isSaving || !titulo.trim() || !numeroDocumento.trim()}
               title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-              className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition-all shadow-md shadow-[#ff5500]/20 flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               {isSaving ? 'Guardando...' : initialData ? 'Actualizar Cotización' : 'Crear Cotización & PDF'}
             </button>

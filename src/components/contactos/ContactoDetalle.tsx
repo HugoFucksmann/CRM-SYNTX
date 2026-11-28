@@ -259,19 +259,19 @@ export function ContactoDetalle() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="w-8 h-8 rounded-full border-2 border-[#ff5500] border-t-transparent animate-spin" />
+      <div className="flex items-center justify-center min-h-[360px]">
+        <div className="w-7 h-7 rounded-full border-2 border-accent border-t-transparent animate-spin" />
       </div>
     );
   }
 
   if (error || !contacto) {
     return (
-      <div className="p-4 text-center bg-surface rounded-xl border border-line shadow-xs">
-        <p className="text-sm text-rose-500 dark:text-rose-300 mb-4 ">No se pudo encontrar el contacto solicitado.</p>
+      <div className="p-4 text-center bg-surface rounded-lg border border-line shadow-2xs">
+        <p className="text-sm text-rose-500 dark:text-rose-300 mb-3">No se pudo encontrar el contacto solicitado.</p>
         <Link
           to="/contactos"
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-white bg-raised dark:bg-inset border border-line dark:border-line-strong rounded-lg hover:border-[#ff5500] transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-white bg-raised dark:bg-inset border border-line-strong rounded-md hover:bg-surface-hover transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Volver al directorio</span>
@@ -281,23 +281,23 @@ export function ContactoDetalle() {
   }
 
   return (
-    <div className="space-y-3 sm:space-y-3.5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-line">
+    <div className="space-y-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-line">
         <div className="flex items-center gap-2 min-w-0">
           <Link
             to="/contactos"
-            className="p-1 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover transition-colors shrink-0"
+            className="p-1 rounded-md text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover transition-colors shrink-0"
             title="Volver a contactos"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+              <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate">
                 {contacto.nombre}
               </h1>
               {contacto.empresa && (
-                <span className="text-xs text-slate-500 dark:text-zinc-400 font-medium truncate hidden md:inline">
+                <span className="text-xs text-slate-500 dark:text-muted font-normal truncate hidden md:inline">
                   ({contacto.empresa})
                 </span>
               )}
@@ -308,7 +308,7 @@ export function ContactoDetalle() {
         <div className="flex items-center gap-1.5 flex-wrap">
           <button
             onClick={handleGoToInbox}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-md transition-colors shadow-2xs cursor-pointer"
             title="Abrir conversación o redactar email en el Inbox"
           >
             <Mail className="w-3.5 h-3.5" />
@@ -318,57 +318,57 @@ export function ContactoDetalle() {
           <button
             onClick={() => handleQuickAction('nota')}
             disabled={!canWrite}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-zinc-200 bg-surface border border-line dark:border-line-strong hover:border-[#ff5500] rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Registrar una nueva nota, minuta o llamada'}
           >
-            <StickyNote className="w-3.5 h-3.5 text-amber-500" />
+            <StickyNote className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
             <span>Nota</span>
           </button>
 
           <button
             onClick={() => handleQuickAction('reunion')}
             disabled={!canWrite}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-zinc-200 bg-surface border border-line dark:border-line-strong hover:border-[#ff5500] rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Agendar nueva reunión'}
           >
-            <Calendar className="w-3.5 h-3.5 text-purple-500" />
+            <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
             <span>Reunión</span>
           </button>
 
           <button
             onClick={() => handleQuickAction('tarea')}
             disabled={!canWrite}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-zinc-200 bg-surface border border-line dark:border-line-strong hover:border-[#ff5500] rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Asignar tarea para este cliente'}
           >
-            <CheckSquare className="w-3.5 h-3.5 text-emerald-500" />
+            <CheckSquare className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
             <span>Tarea</span>
           </button>
 
           <button
             onClick={handleOpenNewDoc}
             disabled={!canWrite}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-zinc-200 bg-surface border border-line dark:border-line-strong hover:border-[#ff5500] rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Generar presupuesto o cotización'}
           >
-            <FileText className="w-3.5 h-3.5 text-blue-500" />
+            <FileText className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
             <span>Cotización</span>
           </button>
 
           <button
             onClick={() => handleQuickAction('proyecto')}
             disabled={!canWrite}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-zinc-200 bg-surface border border-line dark:border-line-strong hover:border-[#ff5500] rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Crear nuevo proyecto asociado'}
           >
-            <FolderKanban className="w-3.5 h-3.5 text-[#ff5500]" />
+            <FolderKanban className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
             <span>Proyecto</span>
           </button>
 
           <button
             onClick={() => canDeleteContact && setShowDeleteModal(true)}
             disabled={!canDeleteContact}
-            className="p-1 text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg border border-transparent hover:border-rose-200 dark:hover:border-rose-900/50 transition-colors cursor-pointer ml-auto sm:ml-0 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="p-1 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-md border border-transparent hover:border-rose-500/25 transition-colors cursor-pointer ml-auto sm:ml-0 disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canDeleteContact ? 'Solo el administrador o el creador puede eliminar este registro' : 'Eliminar contacto'}
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -379,58 +379,58 @@ export function ContactoDetalle() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         <div className="p-2.5 rounded-lg bg-surface border border-line flex items-center justify-between">
           <div className="min-w-0">
-            <span className="text-2xs text-slate-500 dark:text-zinc-400 block truncate">
+            <span className="text-2xs text-slate-500 dark:text-muted block truncate">
               Proyectos Asociados
             </span>
-            <span className="text-sm font-bold text-slate-900 dark:text-white ">
+            <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
               {proyectosContacto.length}
             </span>
           </div>
-          <FolderKanban className="w-4 h-4 text-[#ff5500] shrink-0 opacity-80" />
+          <FolderKanban className="w-4 h-4 text-slate-400 dark:text-faint shrink-0" />
         </div>
 
         <div className="p-2.5 rounded-lg bg-surface border border-line flex items-center justify-between">
           <div className="min-w-0">
-            <span className="text-2xs text-slate-500 dark:text-zinc-400 block truncate">
+            <span className="text-2xs text-slate-500 dark:text-muted block truncate">
               Valor Pipeline
             </span>
-            <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 truncate block" title={totalPipelineText}>
+            <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 truncate block tabular-nums" title={totalPipelineText}>
               {totalPipelineText}
             </span>
           </div>
-          <DollarSign className="w-4 h-4 text-emerald-500 shrink-0 opacity-80" />
+          <DollarSign className="w-4 h-4 text-emerald-500/80 shrink-0" />
         </div>
 
         <div className="p-2.5 rounded-lg bg-surface border border-line flex items-center justify-between">
           <div className="min-w-0">
-            <span className="text-2xs text-slate-500 dark:text-zinc-400 block truncate">
+            <span className="text-2xs text-slate-500 dark:text-muted block truncate">
               Cotizaciones Total
             </span>
             <span
-              className="text-sm font-bold text-blue-600 dark:text-blue-400 truncate block"
+              className="text-sm font-semibold text-slate-900 dark:text-white truncate block tabular-nums"
               title={`${docMetrics.cotizacionesCount} (${docMetrics.totalCotizadoText})`}
             >
               {docMetrics.cotizacionesCount} ({docMetrics.totalCotizadoText})
             </span>
           </div>
-          <FileText className="w-4 h-4 text-blue-500 shrink-0 opacity-80" />
+          <FileText className="w-4 h-4 text-slate-400 dark:text-faint shrink-0" />
         </div>
 
         <div className="p-2.5 rounded-lg bg-surface border border-line flex items-center justify-between">
           <div className="min-w-0">
-            <span className="text-2xs text-slate-500 dark:text-zinc-400 block truncate">
+            <span className="text-2xs text-slate-500 dark:text-muted block truncate">
               Pendientes & Citas
             </span>
-            <span className="text-sm font-bold text-slate-900 dark:text-white ">
+            <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
               {tareasPendientesCount} {tareasPendientesCount === 1 ? 'tarea' : 'tareas'} • {proximasReunionesCount}{' '}
               {proximasReunionesCount === 1 ? 'cita' : 'citas'}
             </span>
           </div>
-          <Clock className="w-4 h-4 text-purple-500 shrink-0 opacity-80" />
+          <Clock className="w-4 h-4 text-slate-400 dark:text-faint shrink-0" />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-3.5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
         <ContactoSidebar
           contacto={contacto}
           proyectosContacto={proyectosContacto}

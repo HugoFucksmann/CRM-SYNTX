@@ -66,11 +66,11 @@ export function InboxConversationList({
   return (
     <div className="w-full md:w-80 lg:w-88 border-r border-line flex flex-col bg-surface dark:bg-page shrink-0 h-full min-h-0">
       {/* Header & Search */}
-      <div className="p-3 border-b border-line space-y-2">
+      <div className="p-2.5 border-b border-line space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <span className="text-2xs font-bold text-[#ff5500]">Inbox</span>
-            <span className="font-bold text-xs text-slate-900 dark:text-white">({conversaciones.length})</span>
+            <span className="text-xs font-semibold text-slate-900 dark:text-white">Inbox</span>
+            <span className="text-2xs font-medium text-muted tabular-nums">({conversaciones.length})</span>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -78,7 +78,7 @@ export function InboxConversationList({
               type="button"
               onClick={onOpenContactPicker}
               id="inbox-redactar-btn"
-              className="text-2xs font-semibold text-white flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent hover:bg-accent-hover transition-colors shadow-xs cursor-pointer"
+              className="text-2xs font-semibold text-white flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent hover:bg-accent-hover transition-colors cursor-pointer"
               title="Seleccionar contacto y redactar nuevo mensaje o email"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -89,19 +89,19 @@ export function InboxConversationList({
 
         {/* Search bar */}
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-slate-400 dark:text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-faint absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={e => onSearchTermChange(e.target.value)}
             placeholder="Buscar chats, clientes o proyectos..."
-            className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-inset dark:bg-surface border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500] transition-colors"
+            className="w-full pl-8 pr-7 py-1.5 rounded-md bg-inset dark:bg-surface border border-line text-slate-900 dark:text-white text-xs placeholder:text-faint focus:outline-hidden focus:border-accent/70 transition-colors"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => onSearchTermChange('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 dark:text-muted hover:text-slate-700 dark:hover:text-white"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-slate-700 dark:hover:text-white cursor-pointer"
             >
               <X className="w-3 h-3" />
             </button>
@@ -109,15 +109,15 @@ export function InboxConversationList({
         </div>
 
         {/* Channel Filters */}
-        <div className="flex items-center gap-1 text-2xs ">
+        <div className="flex items-center gap-1 p-0.5 rounded-md bg-inset border border-line text-2xs">
           {(['todos', 'email'] as const).map(ch => (
             <button
               key={ch}
               onClick={() => onChannelFilterChange(ch)}
-              className={`flex-1 py-1 rounded font-bold capitalize text-center transition-colors cursor-pointer ${
+              className={`flex-1 py-1 rounded font-medium capitalize text-center transition-colors cursor-pointer ${
                 channelFilter === ch
-                  ? 'bg-accent text-white shadow-xs'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover'
+                  ? 'bg-surface border border-line-strong text-slate-900 dark:text-white shadow-2xs'
+                  : 'text-muted hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {ch}
@@ -138,14 +138,14 @@ export function InboxConversationList({
           </div>
         )}
         {filteredConversations.length === 0 && otherMatchingContacts.length === 0 ? (
-          <div className="p-4 text-center space-y-3">
-            <div className="text-slate-400 dark:text-muted text-xs ">Sin conversaciones</div>
+          <div className="p-4 text-center space-y-2.5">
+            <div className="text-muted text-xs">Sin conversaciones</div>
             <button
               type="button"
               onClick={onOpenContactPicker}
-              className="px-3 py-1.5 rounded-lg bg-orange-50 dark:bg-inset hover:bg-orange-100 dark:hover:bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/30 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 rounded-md bg-raised hover:bg-surface-hover text-slate-800 dark:text-zinc-200 border border-line text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <UserPlus className="w-3.5 h-3.5" />
+              <UserPlus className="w-3.5 h-3.5 text-accent" />
               <span>Elegir un cliente</span>
             </button>
           </div>
@@ -161,17 +161,17 @@ export function InboxConversationList({
                 <div
                   key={c.contactoId || '__no_contact__'}
                   onClick={() => onSelectConversation(c.contactoId, c.proyectoId)}
-                  className={`p-3 cursor-pointer transition-all relative ${
+                  className={`px-3 py-2.5 cursor-pointer transition-colors relative ${
                     isSelected
-                      ? 'bg-orange-50/90 dark:bg-inset border-l-[3px] border-[#ff5500] shadow-xs'
-                      : 'hover:bg-inset dark:hover:bg-surface-hover'
+                      ? 'bg-inset border-l-2 border-accent'
+                      : 'hover:bg-inset/60 dark:hover:bg-surface-hover'
                   }`}
                 >
                   <div className="flex items-start gap-2.5">
                     <div
-                      className={`w-8 h-8 rounded-lg bg-gradient-to-tr ${getAvatarColor(
+                      className={`w-7 h-7 rounded-md bg-gradient-to-tr ${getAvatarColor(
                         title
-                      )} flex items-center justify-center text-white text-2xs font-bold shrink-0 shadow-xs`}
+                      )} flex items-center justify-center text-white text-3xs font-bold shrink-0`}
                     >
                       {getInitials(title)}
                     </div>
@@ -179,20 +179,20 @@ export function InboxConversationList({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1 mb-0.5">
                         <span
-                          className={`font-bold text-xs truncate ${
-                            isSelected ? 'text-[#ff5500]' : 'text-slate-900 dark:text-white'
+                          className={`font-semibold text-xs truncate ${
+                            isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-zinc-200'
                           }`}
                         >
                           {title}
                         </span>
-                        <span className="text-2xs text-slate-400 dark:text-muted shrink-0">
+                        <span className="text-3xs text-muted shrink-0 tabular-nums">
                           {formatTimeAgo(c.ultimoMensaje.created_at)}
                         </span>
                       </div>
 
                       {proj && (
-                        <div className="flex items-center gap-1 text-2xs text-[#ff5500] dark:text-orange-400 mb-1 truncate">
-                          <Code2 className="w-3 h-3 shrink-0" />
+                        <div className="flex items-center gap-1 text-2xs text-muted mb-0.5 truncate">
+                          <Code2 className="w-3 h-3 shrink-0 text-accent" />
                           <span className="truncate">{proj.nombre_proyecto}</span>
                         </div>
                       )}
@@ -209,14 +209,14 @@ export function InboxConversationList({
                         c.ultimoMensaje.direccion === 'outbound' &&
                         c.ultimoMensaje.metadata?.envio_real === false ? (
                           <span
- className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-bold text-rose-600 dark:text-rose-400 border border-rose-500/30"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-3xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25"
                             title={c.ultimoMensaje.metadata?.error_entrega || 'Fallo de entrega de email'}
                           >
                             <AlertTriangle className="w-2.5 h-2.5" />
                             <span>No enviado</span>
                           </span>
                         ) : isPending ? (
- <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-2xs font-bold text-[#ff5500] border border-[#ff5500]/30">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-3xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                             <Clock className="w-2.5 h-2.5" />
                             <span>Pendiente</span>
                           </span>
@@ -230,8 +230,8 @@ export function InboxConversationList({
 
             {otherMatchingContacts.length > 0 && (
               <div className="bg-inset dark:bg-page p-2 border-t border-line">
-                <div className="text-2xs text-slate-500 dark:text-muted px-1 pb-1 flex items-center gap-1">
-                  <Users className="w-3 h-3 text-[#ff5500]" />
+                <div className="text-2xs text-muted px-1 pb-1 flex items-center gap-1 tabular-nums">
+                  <Users className="w-3 h-3 text-muted" />
                   <span>Contactos sin chat ({otherMatchingContacts.length})</span>
                 </div>
                 <div className="space-y-1">
@@ -239,15 +239,15 @@ export function InboxConversationList({
                     <div
                       key={contact.id}
                       onClick={() => onSelectContact(contact)}
-                      className="p-2 rounded-lg bg-surface dark:bg-page hover:bg-raised dark:hover:bg-surface-hover border border-line hover:border-[#ff5500]/40 transition-colors cursor-pointer flex items-center justify-between gap-2"
+                      className="p-2 rounded-md bg-surface dark:bg-page hover:bg-raised dark:hover:bg-surface-hover border border-line hover:border-line-strong transition-colors cursor-pointer flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{contact.nombre}</div>
-                        <div className="text-2xs text-slate-500 dark:text-muted truncate">
+                        <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">{contact.nombre}</div>
+                        <div className="text-2xs text-muted truncate">
                           {contact.email || contact.empresa || 'Sin email'}
                         </div>
                       </div>
-                      <span className="text-2xs text-[#ff5500] bg-[#ff5500]/10 px-1.5 py-0.5 rounded font-bold shrink-0">
+                      <span className="text-2xs text-accent bg-raised px-1.5 py-0.5 rounded border border-line font-medium shrink-0">
                         + Iniciar
                       </span>
                     </div>

@@ -64,7 +64,7 @@ export function NotificationCenter() {
       case 'presupuesto_pendiente':
         return <FileText className="w-4 h-4 text-blue-400 shrink-0" />;
       case 'automatizacion_trigger':
-        return <Zap className="w-4 h-4 text-[#ff5500] shrink-0" />;
+        return <Zap className="w-4 h-4 text-accent shrink-0" />;
       default:
         return <Bell className="w-4 h-4 text-zinc-400 shrink-0" />;
     }
@@ -92,12 +92,12 @@ export function NotificationCenter() {
         type="button"
         id="btn-notification-center"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-lg bg-raised dark:bg-surface hover:bg-surface-hover border border-line hover:border-line-strong text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center justify-center"
+        className="relative p-1.5 rounded-md bg-inset dark:bg-surface hover:bg-surface-hover border border-line hover:border-line-strong text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer flex items-center justify-center"
         title="Centro de notificaciones y recordatorios"
       >
-        <Bell className="w-4 h-4" />
+        <Bell className="w-3.5 h-3.5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-accent text-white text-2xs font-bold rounded-full flex items-center justify-center shadow-lg shadow-[#ff5500]/40 animate-pulse">
+          <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 bg-accent text-white text-3xs font-semibold rounded-full flex items-center justify-center tabular-nums">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -105,26 +105,26 @@ export function NotificationCenter() {
 
       {/* Notifications Dropdown Modal */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface dark:bg-page border border-line rounded-xl shadow-2xl z-50 overflow-hidden flex flex-col max-h-[85vh]">
+        <div className="absolute right-0 mt-1.5 w-80 sm:w-96 bg-surface dark:bg-page border border-line rounded-lg shadow-xl z-50 overflow-hidden flex flex-col max-h-[80vh]">
           {/* Header */}
-          <div className="p-3 bg-inset dark:bg-surface border-b border-line flex items-center justify-between">
+          <div className="px-3 py-2 bg-inset dark:bg-surface border-b border-line flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Bell className="w-4 h-4 text-[#ff5500]" />
-              <span className="text-xs font-bold text-slate-900 dark:text-white">
-                Notificaciones & Recordatorios
+              <Bell className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
+              <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                Notificaciones
               </span>
               {unreadCount > 0 && (
- <span className="px-1.5 py-0.5 rounded border border-[#ff5500]/40 text-[#ff5500] text-2xs font-bold">
+                <span className="px-1.5 py-0.5 rounded bg-raised dark:bg-inset border border-line text-slate-600 dark:text-zinc-300 text-3xs font-medium tabular-nums">
                   {unreadCount} pendientes
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               {unreadCount > 0 && (
                 <button
                   onClick={() => markAllAsRead(alertas.map(a => a.id))}
-                  className="text-2xs text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 px-2 py-1 rounded bg-raised dark:bg-inset hover:bg-surface-hover border border-line dark:border-line-strong transition-colors cursor-pointer"
+                  className="text-2xs text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 px-2 py-0.5 rounded bg-raised dark:bg-inset hover:bg-surface-hover border border-line transition-colors cursor-pointer"
                   title="Marcar todas como leídas"
                 >
                   <Check className="w-3 h-3 text-emerald-500 dark:text-emerald-400" />
@@ -135,21 +135,21 @@ export function NotificationCenter() {
                 onClick={() => setIsOpen(false)}
                 className="p-1 text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1 px-3 py-2 bg-inset/60 dark:bg-page border-b border-line overflow-x-auto text-2xs">
+          <div className="flex items-center gap-1 px-2.5 py-1.5 bg-inset/60 dark:bg-page border-b border-line overflow-x-auto text-2xs">
             {(['todas', 'urgentes', 'tareas', 'reuniones'] as const).map(f => (
               <button
                 key={f}
                 onClick={() => setFilter(f)}
-                className={`px-2.5 py-1 rounded  capitalize transition-all whitespace-nowrap cursor-pointer ${
+                className={`px-2 py-0.5 rounded capitalize transition-colors whitespace-nowrap cursor-pointer ${
                   filter === f
-                    ? 'bg-accent text-white font-bold shadow-sm'
-                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 bg-raised dark:bg-surface'
+                    ? 'bg-raised text-slate-900 dark:text-white border border-line-strong font-medium'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 border border-transparent'
                 }`}
               >
                 {f}
@@ -158,12 +158,12 @@ export function NotificationCenter() {
           </div>
 
           {/* List of Alerts */}
-          <div className="overflow-y-auto divide-y divide-line/60 dark:divide-line flex-1 max-h-[380px] p-1 custom-scrollbar">
+          <div className="overflow-y-auto divide-y divide-line/60 flex-1 max-h-[360px] p-1 custom-scrollbar">
             {filteredAlertas.length === 0 ? (
-              <div className="p-4 text-center space-y-2">
-                <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
-                <p className="text-xs text-slate-700 dark:text-zinc-300 font-semibold">¡Todo al día!</p>
-                <p className="text-2xs text-slate-400 dark:text-muted ">
+              <div className="p-4 text-center space-y-1.5">
+                <CheckCircle2 className="w-6 h-6 text-emerald-500 mx-auto" />
+                <p className="text-xs text-slate-700 dark:text-zinc-300 font-medium">Todo al día</p>
+                <p className="text-2xs text-slate-400 dark:text-muted">
                   No hay tareas vencidas ni reuniones inmediatas pendientes.
                 </p>
               </div>
@@ -172,9 +172,9 @@ export function NotificationCenter() {
                 <div
                   key={alerta.id}
                   onClick={() => handleAlertClick(alerta)}
-                  className={`p-3 rounded-lg flex items-start gap-2.5 text-xs transition-all cursor-pointer group ${
+                  className={`p-2.5 rounded-md flex items-start gap-2 text-xs transition-colors cursor-pointer group ${
                     !alerta.leida
-                      ? 'bg-orange-50/60 dark:bg-surface hover:bg-orange-100/60 dark:hover:bg-surface-hover border border-orange-200 dark:border-line-strong'
+                      ? 'bg-inset/80 dark:bg-surface hover:bg-raised dark:hover:bg-surface-hover'
                       : 'hover:bg-inset dark:hover:bg-surface-hover text-slate-500 dark:text-zinc-400 opacity-85'
                   }`}
                 >
@@ -183,14 +183,14 @@ export function NotificationCenter() {
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center justify-between gap-1">
                       <h4
-                        className={`text-xs font-semibold truncate ${
+                        className={`text-xs font-medium truncate ${
                           !alerta.leida ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-zinc-300'
                         }`}
                       >
                         {alerta.titulo}
                       </h4>
                       {!alerta.leida && (
-                        <span className="w-2 h-2 rounded-full bg-[#ff5500] shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
                       )}
                     </div>
 
@@ -198,10 +198,10 @@ export function NotificationCenter() {
                       {alerta.descripcion}
                     </p>
 
-                    <div className="flex items-center justify-between pt-1 text-2xs text-slate-400 dark:text-muted ">
+                    <div className="flex items-center justify-between pt-0.5 text-2xs text-slate-400 dark:text-muted tabular-nums">
                       <span>{formatDateTime(alerta.fecha)}</span>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         {/* Action: Quick Complete Task */}
                         {alerta.metadata?.tareaId && (
                           <button
@@ -211,7 +211,7 @@ export function NotificationCenter() {
                               const tareaId = alerta.metadata?.tareaId;
                               if (tareaId) handleQuickCompleteTask(e, tareaId, alerta.id);
                             }}
-                            className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:text-white hover:bg-emerald-600 dark:hover:bg-emerald-800 text-2xs flex items-center gap-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-emerald-50 dark:disabled:hover:bg-emerald-950/60 disabled:hover:text-emerald-700 dark:disabled:hover:text-emerald-300"
+                            className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:text-white hover:bg-emerald-600 dark:hover:bg-emerald-800 text-2xs flex items-center gap-1 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-emerald-50 dark:disabled:hover:bg-emerald-950/60 disabled:hover:text-emerald-700 dark:disabled:hover:text-emerald-300"
                             title={canWrite ? 'Marcar tarea como completada' : 'Solo lectura: tu rol no permite modificar datos'}
                           >
                             <Check className="w-2.5 h-2.5" />
@@ -224,7 +224,7 @@ export function NotificationCenter() {
                           <SafeExternalLink
                             href={alerta.metadata.linkVideollamada}
                             onClick={e => e.stopPropagation()}
-                            className="px-2 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:text-white hover:bg-purple-600 dark:hover:bg-purple-800 text-2xs flex items-center gap-1 transition-all"
+                            className="px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:text-white hover:bg-purple-600 dark:hover:bg-purple-800 text-2xs flex items-center gap-1 transition-colors"
                           >
                             <Video className="w-2.5 h-2.5" />
                             <span>Entrar</span>
@@ -243,11 +243,11 @@ export function NotificationCenter() {
           </div>
 
           {/* Footer */}
-          <div className="p-2.5 bg-inset dark:bg-surface border-t border-line flex items-center justify-between text-2xs ">
+          <div className="px-3 py-2 bg-inset dark:bg-surface border-t border-line flex items-center justify-between text-2xs">
             <Link
               to="/tareas"
               onClick={() => setIsOpen(false)}
-              className="text-[#ff5500] hover:underline font-semibold"
+              className="text-accent hover:underline font-medium"
             >
               Ver todas las tareas →
             </Link>

@@ -99,36 +99,36 @@ function PlantillaModalContent({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
       <div
         id="plantilla-modal-dialog"
-        className="w-full max-w-2xl bg-surface border border-line rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-2xl bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
       >
         {/* Header */}
-        <div className="p-4 border-b border-line flex items-center justify-between bg-inset dark:bg-page">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#ff5500]/15 flex items-center justify-center border border-[#ff5500]/30 text-[#ff5500]">
-              <Wand2 className="w-4 h-4" />
+        <div className="px-4 py-3 border-b border-line flex items-center justify-between bg-inset">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-md bg-accent/10 flex items-center justify-center border border-accent/25 text-accent">
+              <Wand2 className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {initialData ? 'Editar Plantilla de Respuesta' : 'Nueva Plantilla / Snippet'}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
+              <p className="text-2xs text-slate-500 dark:text-zinc-400">
                 Automatiza respuestas comerciales para Email y seguimiento de proyectos.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white rounded-lg hover:bg-raised dark:hover:bg-inset transition-colors cursor-pointer"
+            className="p-1 text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 space-y-4">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-3.5 space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
-              Título de la Plantilla <span className="text-[#ff5500]">*</span>
+            <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+              Título de la Plantilla <span className="text-accent">*</span>
             </label>
             <input
               type="text"
@@ -136,17 +136,17 @@ function PlantillaModalContent({
               value={titulo}
               onChange={e => setTitulo(e.target.value)}
               placeholder="Ej: Presentación Pitch Desarrollo Web o Link Cal.com"
-              className="w-full px-3 py-2 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-sm placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">Categoría</label>
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">Categoría</label>
               <select
                 value={categoria}
                 onChange={e => setCategoria(e.target.value as CategoriaPlantilla)}
-                className="w-full px-3 py-2 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
               >
                 {CATEGORIAS.map(c => (
                   <option key={c.id} value={c.id}>
@@ -157,11 +157,11 @@ function PlantillaModalContent({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">Canal de Uso</label>
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">Canal de Uso</label>
               <select
                 value={canal}
                 onChange={e => setCanal(e.target.value as CanalMensaje | 'general')}
-                className="w-full px-3 py-2 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
               >
                 {CANALES.map(ch => (
                   <option key={ch.id} value={ch.id}>
@@ -172,15 +172,15 @@ function PlantillaModalContent({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
-                Atajo rápido <span className="text-slate-400 dark:text-muted ">(opcional)</span>
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+                Atajo rápido <span className="text-slate-400 dark:text-muted">(opcional)</span>
               </label>
               <input
                 type="text"
                 value={atajo}
                 onChange={e => setAtajo(e.target.value)}
                 placeholder="/intro o /calcom"
-                className="w-full px-3 py-2 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-sm placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70 font-mono"
               />
             </div>
           </div>
@@ -188,32 +188,32 @@ function PlantillaModalContent({
           {/* Asunto (para correos) */}
           {(canal === 'email' || canal === 'general') && (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1">
-                Asunto del Correo <span className="text-slate-400 dark:text-muted ">(admite variables)</span>
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+                Asunto del Correo <span className="text-slate-400 dark:text-muted">(admite variables)</span>
               </label>
               <input
                 type="text"
                 value={asunto}
                 onChange={e => setAsunto(e.target.value)}
                 placeholder="Ej: Propuesta Técnica y Presupuesto: {{proyecto}} - SYNTX"
-                className="w-full px-3 py-2 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-sm placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
               />
             </div>
           )}
 
           {/* Variable quick insertion chips */}
-          <div className="py-1">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-zinc-400 mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-[#ff5500]" />
+          <div className="py-0.5">
+            <div className="flex items-center gap-1.5 text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1.5">
+              <Sparkles className="w-3 h-3 text-accent" />
               <span>Variables dinámicas disponibles (clic para insertar):</span>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1">
               {VARIABLES_DISPONIBLES.map(v => (
                 <button
                   key={v.tag}
                   type="button"
                   onClick={() => handleInsertVariable(v.tag)}
-                  className="px-2 py-1 bg-surface dark:bg-inset hover:bg-[#ff5500]/15 hover:text-[#ff5500] hover:border-[#ff5500]/40 border border-line dark:border-line-strong rounded text-2xs text-slate-700 dark:text-zinc-300 transition-all flex items-center gap-1 cursor-pointer"
+                  className="px-2 py-0.5 bg-inset hover:bg-accent/10 hover:text-accent hover:border-accent/40 border border-line rounded text-2xs font-mono text-slate-700 dark:text-zinc-300 transition-colors flex items-center gap-1 cursor-pointer"
                   title={v.desc}
                 >
                   <span>{v.tag}</span>
@@ -225,10 +225,10 @@ function PlantillaModalContent({
           {/* Contenido */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-300">
-                Cuerpo del Mensaje <span className="text-[#ff5500]">*</span>
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+                Cuerpo del Mensaje <span className="text-accent">*</span>
               </label>
-              <span className="text-2xs text-slate-400 dark:text-muted">
+              <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
                 {contenido.length} caracteres
               </span>
             </div>
@@ -238,19 +238,19 @@ function PlantillaModalContent({
               value={contenido}
               onChange={e => setContenido(e.target.value)}
               placeholder="Hola {{nombre}}, te escribo desde SYNTX para compartirte..."
-              className="w-full px-3 py-2.5 rounded-lg bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white text-sm placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500] resize-y font-sans leading-relaxed"
+              className="w-full px-2.5 py-2 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70 resize-y font-sans leading-relaxed"
             />
           </div>
 
           {/* Footer actions */}
-          <div className="pt-2 border-t border-line flex items-center justify-end gap-2">
+          <div className="pt-2.5 border-t border-line flex items-center justify-end gap-2">
             {onPreview && (
               <button
                 type="button"
                 onClick={() => onPreview({ titulo, asunto, cuerpo: contenido })}
                 disabled={!contenido.trim()}
                 title="Ver cómo queda este borrador en el mail"
-                className="mr-auto px-3 py-2 rounded-lg bg-[#ff5500]/10 hover:bg-accent text-[#ff5500] hover:text-white border border-[#ff5500]/30 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="mr-auto px-2.5 py-1.5 rounded-md bg-accent/10 hover:bg-accent text-accent hover:text-white border border-accent/25 hover:border-transparent disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>Vista previa del mail</span>
@@ -259,14 +259,14 @@ function PlantillaModalContent({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-raised dark:bg-inset hover:bg-surface-hover text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-md bg-inset hover:bg-surface-hover border border-line text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSaving || !titulo.trim() || !contenido.trim()}
-              className="px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-40 text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               {isSaving ? 'Guardando...' : initialData ? 'Actualizar Plantilla' : 'Crear Plantilla'}
             </button>

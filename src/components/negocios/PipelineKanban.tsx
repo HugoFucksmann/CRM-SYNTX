@@ -145,15 +145,15 @@ export function PipelineKanban({
   return (
     <div className="space-y-2 w-full">
       {/* Sub-header / Board controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 text-slate-600 dark:text-zinc-400">
-          <span className="text-2xs text-slate-600 dark:text-zinc-400">
-            Total en tablero: <strong className="text-slate-900 dark:text-white font-bold">{negocios.length}</strong> proyectos
+          <span className="text-2xs">
+            Total en tablero: <strong className="text-slate-900 dark:text-white font-semibold tabular-nums">{negocios.length}</strong> proyectos
           </span>
-          <span className="text-zinc-400">•</span>
+          <span className="text-line-strong">·</span>
           <span className="inline-flex items-center gap-1 text-2xs text-emerald-600 dark:text-emerald-400">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Validaciones Stage-Gates activas</span>
+            <span>Stage-Gates activos</span>
           </span>
         </div>
 
@@ -163,29 +163,29 @@ export function PipelineKanban({
             type="button"
             onClick={() => handleToggle(!isDoubleColumn)}
             id="kanban-double-column-toggle"
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all cursor-pointer select-none font-medium text-xs ${
+            className={`flex items-center gap-2 px-2.5 py-1 rounded-md border transition-colors cursor-pointer select-none font-medium text-xs ${
               isDoubleColumn
-                ? 'bg-[#ff5500]/15 border-[#ff5500]/40 text-[#ff5500] shadow-xs'
-                : 'bg-surface border-line text-slate-700 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-inset dark:hover:bg-surface-hover'
+                ? 'bg-raised dark:bg-inset border-line-strong text-slate-900 dark:text-white'
+                : 'bg-surface border-line text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-inset dark:hover:bg-surface-hover'
             }`}
             title="Optimiza el espacio vertical dividiendo cada columna en 2 sub-columnas de tarjetas"
           >
             {isDoubleColumn ? (
-              <Columns2 className="w-4 h-4 text-[#ff5500]" />
+              <Columns2 className="w-3.5 h-3.5 text-accent" />
             ) : (
-              <Columns className="w-4 h-4 text-slate-500 dark:text-zinc-400" />
+              <Columns className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
             )}
             <span>2 Columnas por etapa</span>
 
             {/* Switch pill */}
             <div
-              className={`w-7 h-4 rounded-full transition-colors relative flex items-center p-0.5 ml-1 ${
-                isDoubleColumn ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-raised'
+              className={`w-6 h-3.5 rounded-full transition-colors relative flex items-center p-0.5 ml-0.5 ${
+                isDoubleColumn ? 'bg-accent' : 'bg-line-strong'
               }`}
             >
               <div
-                className={`w-3 h-3 rounded-full bg-surface transition-transform shadow-xs ${
-                  isDoubleColumn ? 'translate-x-3' : 'translate-x-0'
+                className={`w-2.5 h-2.5 rounded-full bg-surface transition-transform ${
+                  isDoubleColumn ? 'translate-x-2.5' : 'translate-x-0'
                 }`}
               />
             </div>
@@ -202,7 +202,7 @@ export function PipelineKanban({
       )}
 
       <DragDropContext onDragEnd={onDragEnd}>
-        <div className="flex gap-3 overflow-x-auto pb-4 pt-1 custom-scrollbar min-h-[calc(100vh-170px)] items-start w-full">
+        <div className="flex gap-2.5 overflow-x-auto pb-3 pt-0.5 custom-scrollbar min-h-[calc(100vh-160px)] items-start w-full">
           {stages.map(stageId => {
             const config = getEtapaConfig(stageId);
             const stageNegocios = negocios.filter(n => n.etapa === stageId);
@@ -210,22 +210,22 @@ export function PipelineKanban({
             return (
               <div
                 key={stageId}
-                className={`bg-raised/70 dark:bg-page border border-line dark:border-line rounded-xl flex flex-col max-h-[calc(100vh-170px)] shadow-xs shrink-0 transition-all duration-200 ${
+                className={`bg-raised/70 dark:bg-page border border-line rounded-lg flex flex-col max-h-[calc(100vh-160px)] shrink-0 transition-all duration-200 ${
                   isDoubleColumn
-                    ? 'w-[420px] min-w-[390px] max-w-[490px]'
-                    : 'flex-1 min-w-[236px] max-w-[320px]'
+                    ? 'w-[410px] min-w-[380px] max-w-[470px]'
+                    : 'flex-1 min-w-[232px] max-w-[310px]'
                 }`}
               >
                 {/* Column Header */}
-                <div className="px-3 py-2.5 border-b border-line flex items-center justify-between bg-white/60 dark:bg-transparent rounded-t-xl">
-                  <div className="flex items-center gap-2 truncate">
+                <div className="px-2.5 py-2 border-b border-line flex items-center justify-between bg-surface/60 dark:bg-transparent rounded-t-lg">
+                  <div className="flex items-center gap-1.5 truncate">
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: config.color }} />
-                    <span className="font-bold text-xs text-slate-900 dark:text-white tracking-tight truncate">
+                    <span className="font-semibold text-xs text-slate-900 dark:text-white tracking-tight truncate">
                       {config.label}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="px-1.5 py-0.5 rounded text-2xs font-bold bg-surface dark:bg-inset text-slate-700 dark:text-zinc-300 border border-line dark:border-transparent">
+                    <span className="px-1.5 py-0.5 rounded text-3xs font-medium bg-surface dark:bg-inset text-slate-600 dark:text-zinc-300 border border-line tabular-nums">
                       {stageNegocios.length}
                     </span>
                   </div>
@@ -237,12 +237,12 @@ export function PipelineKanban({
                     <div
                       ref={provided.innerRef}
                       {...provided.droppableProps}
-                      className={`flex-1 p-2 overflow-y-auto custom-scrollbar min-h-[140px] transition-colors rounded-b-xl ${
+                      className={`flex-1 p-1.5 overflow-y-auto custom-scrollbar min-h-[120px] transition-colors rounded-b-lg ${
                         isDoubleColumn
-                          ? 'grid grid-cols-2 gap-2 content-start'
-                          : 'space-y-2'
+                          ? 'grid grid-cols-2 gap-1.5 content-start'
+                          : 'space-y-1.5'
                       } ${
-                        snapshot.isDraggingOver ? 'bg-[#ff5500]/5 border-[#ff5500]/30' : ''
+                        snapshot.isDraggingOver ? 'bg-accent/5 border-accent/30' : ''
                       }`}
                     >
                       {stageNegocios.map((negocio, index) => {
@@ -270,7 +270,7 @@ export function PipelineKanban({
 
                       {stageNegocios.length === 0 && !snapshot.isDraggingOver && (
                         <div
-                          className={`py-8 text-center text-2xs  text-slate-400 dark:text-faint border border-dashed border-line-strong dark:border-line rounded-lg ${
+                          className={`py-6 text-center text-2xs text-slate-400 dark:text-faint border border-dashed border-line rounded-md ${
                             isDoubleColumn ? 'col-span-2' : ''
                           }`}
                         >
@@ -282,14 +282,14 @@ export function PipelineKanban({
                 </Droppable>
 
                 {/* Column Footer / Quick Add */}
-                <div className="p-1.5 border-t border-line bg-white/40 dark:bg-transparent rounded-b-xl">
+                <div className="p-1 border-t border-line bg-surface/40 dark:bg-transparent rounded-b-lg">
                   <button
                     onClick={() => openQuickCreate('negocio')}
                     disabled={!canWrite}
                     title={canWrite ? 'Crear proyecto' : 'Solo lectura: tu rol no permite modificar datos'}
-                    className="w-full py-1.5 flex items-center justify-center gap-1 text-xs text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover/50 dark:hover:bg-surface-hover rounded-lg transition-colors font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                    className="w-full py-1 flex items-center justify-center gap-1 text-xs text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover/50 dark:hover:bg-surface-hover rounded-md transition-colors font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                   >
-                    <Plus className="w-3 h-3 text-[#ff5500]" />
+                    <Plus className="w-3 h-3 text-accent" />
                     <span>Proyecto</span>
                   </button>
                 </div>

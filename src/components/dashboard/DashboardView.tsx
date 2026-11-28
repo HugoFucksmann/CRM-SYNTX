@@ -31,7 +31,6 @@ import {
   Activity,
   FileText,
   Phone,
-  Zap,
   ShieldAlert,
 } from 'lucide-react';
 
@@ -132,29 +131,29 @@ export function DashboardView() {
   const getPriorityBadge = (prioridad: string) => {
     switch (prioridad) {
       case 'urgente':
- return <span className="px-1.5 py-0.5 rounded text-2xs font-bold text-rose-700 dark:text-rose-300 border border-rose-500/40">Urgente</span>;
+        return <span className="px-1.5 py-0.5 rounded text-3xs font-medium text-rose-700 dark:text-rose-300 border border-rose-500/30">Urgente</span>;
       case 'alta':
- return <span className="px-1.5 py-0.5 rounded text-2xs font-bold text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-500/30">Alta</span>;
+        return <span className="px-1.5 py-0.5 rounded text-3xs font-medium text-rose-700 dark:text-rose-300 border border-rose-400/25">Alta</span>;
       case 'media':
- return <span className="px-1.5 py-0.5 rounded text-2xs font-bold text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30">Media</span>;
+        return <span className="px-1.5 py-0.5 rounded text-3xs font-medium text-amber-700 dark:text-amber-300 border border-amber-400/25">Media</span>;
       default:
-        return <span className="px-1.5 py-0.5 rounded text-2xs font-bold bg-raised dark:bg-inset text-slate-700 dark:text-zinc-400 border border-line-strong">Baja</span>;
+        return <span className="px-1.5 py-0.5 rounded text-3xs font-medium bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400 border border-line">Baja</span>;
     }
   };
 
   return (
-    <div className="space-y-4">
-      {/* Top Banner / Actions Bar - SYNTX Style */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">Centro de trabajo</h2>
+    <div className="space-y-3">
+      {/* Top Banner / Actions Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Centro de trabajo</h2>
 
         {/* Quick Action buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             onClick={() => openQuickCreate('contacto')}
             disabled={!canWrite}
             title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg shadow-sm transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 disabled:hover:bg-accent"
+            className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-accent hover:bg-accent-hover rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Contacto</span>
@@ -163,16 +162,16 @@ export function DashboardView() {
             onClick={() => openQuickCreate('negocio')}
             disabled={!canWrite}
             title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 bg-raised dark:bg-inset hover:bg-surface-hover border border-line dark:border-line-strong rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface hover:bg-surface-hover border border-line rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Zap className="w-3.5 h-3.5 text-[#ff5500]" />
+            <Briefcase className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
             <span>Proyecto</span>
           </button>
           <button
             onClick={() => openQuickCreate('tarea')}
             disabled={!canWrite}
             title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-300 bg-raised dark:bg-inset hover:bg-surface-hover border border-line dark:border-line-strong rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 bg-surface hover:bg-surface-hover border border-line rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <CheckSquare className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
             <span>Tarea</span>
@@ -189,19 +188,19 @@ export function DashboardView() {
       )}
 
       {/* 4 Compact KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         {/* Total Contacts */}
         <Link
           to="/contactos"
-          className="p-3 rounded-xl bg-surface border border-line hover:border-[#ff5500]/40 transition-all group block shadow-xs"
+          className="p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong transition-colors group block"
         >
-          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-muted">Contactos</span>
-            <Users className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400 group-hover:text-[#ff5500] transition-colors" />
+          <div className="flex items-center justify-between text-slate-500 dark:text-muted text-xs">
+            <span className="text-2xs">Contactos</span>
+            <Users className="w-3.5 h-3.5 text-slate-400 dark:text-faint group-hover:text-slate-700 dark:group-hover:text-zinc-200 transition-colors" />
           </div>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-2xl font-black text-slate-900 dark:text-white ">{totalContactos}</span>
-            <span className="text-2xs text-[#ff5500] font-medium flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+            <span className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums tracking-tight">{totalContactos}</span>
+            <span className="text-2xs text-slate-500 dark:text-muted group-hover:text-slate-900 dark:group-hover:text-white font-medium flex items-center gap-0.5 transition-colors">
               <span>Directorio</span>
               <ArrowRight className="w-3 h-3" />
             </span>
@@ -211,18 +210,18 @@ export function DashboardView() {
         {/* Pipeline Ventas */}
         <Link
           to="/pipeline-ventas"
-          className="p-3 rounded-xl bg-surface border border-line hover:border-[#ff5500]/40 transition-all group block shadow-xs"
+          className="p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong transition-colors group block"
         >
-          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-muted">Ventas activas</span>
-            <Briefcase className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400 group-hover:text-[#ff5500] transition-colors" />
+          <div className="flex items-center justify-between text-slate-500 dark:text-muted text-xs">
+            <span className="text-2xs">Ventas activas</span>
+            <Briefcase className="w-3.5 h-3.5 text-slate-400 dark:text-faint group-hover:text-slate-700 dark:group-hover:text-zinc-200 transition-colors" />
           </div>
           <div className="flex items-baseline justify-between mt-1">
-            <div>
-              <span className="text-2xl font-black text-slate-900 dark:text-white ">{totalVentasActivas}</span>
-              <span className="text-2xs text-slate-400 dark:text-muted ml-1.5 ">({totalVentasGanadas} ganados)</span>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums tracking-tight">{totalVentasActivas}</span>
+              <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">({totalVentasGanadas} ganados)</span>
             </div>
-            <span className="text-2xs text-[#ff5500] font-medium flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+            <span className="text-2xs text-slate-500 dark:text-muted group-hover:text-slate-900 dark:group-hover:text-white font-medium flex items-center gap-0.5 transition-colors">
               <span>Kanban</span>
               <ArrowRight className="w-3 h-3" />
             </span>
@@ -232,15 +231,15 @@ export function DashboardView() {
         {/* Pipeline Desarrollo */}
         <Link
           to="/pipeline-desarrollo"
-          className="p-3 rounded-xl bg-surface border border-line hover:border-[#ff5500]/40 transition-all group block shadow-xs"
+          className="p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong transition-colors group block"
         >
-          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-muted">Dev activo</span>
-            <Layers className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400 group-hover:text-[#ff5500] transition-colors" />
+          <div className="flex items-center justify-between text-slate-500 dark:text-muted text-xs">
+            <span className="text-2xs">Dev activo</span>
+            <Layers className="w-3.5 h-3.5 text-slate-400 dark:text-faint group-hover:text-slate-700 dark:group-hover:text-zinc-200 transition-colors" />
           </div>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-2xl font-black text-slate-900 dark:text-white ">{totalDesarrolloActivo}</span>
-            <span className="text-2xs text-[#ff5500] font-medium flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+            <span className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums tracking-tight">{totalDesarrolloActivo}</span>
+            <span className="text-2xs text-slate-500 dark:text-muted group-hover:text-slate-900 dark:group-hover:text-white font-medium flex items-center gap-0.5 transition-colors">
               <span>Proyectos</span>
               <ArrowRight className="w-3 h-3" />
             </span>
@@ -250,22 +249,22 @@ export function DashboardView() {
         {/* Inbox Pending */}
         <Link
           to="/inbox"
-          className="p-3 rounded-xl bg-surface border border-line hover:border-[#ff5500]/40 transition-all group block shadow-xs"
+          className="p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong transition-colors group block"
         >
-          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-            <span className="text-2xs text-slate-400 dark:text-muted">Inbox pendiente</span>
-            <Inbox className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400 group-hover:text-[#ff5500] transition-colors" />
+          <div className="flex items-center justify-between text-slate-500 dark:text-muted text-xs">
+            <span className="text-2xs">Inbox pendiente</span>
+            <Inbox className="w-3.5 h-3.5 text-slate-400 dark:text-faint group-hover:text-slate-700 dark:group-hover:text-zinc-200 transition-colors" />
           </div>
           <div className="flex items-baseline justify-between mt-1">
             <div className="flex items-center gap-1.5">
-              <span className="text-2xl font-black text-slate-900 dark:text-white ">{totalPendientesInbox}</span>
+              <span className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums tracking-tight">{totalPendientesInbox}</span>
               {totalPendientesInbox > 0 && (
- <span className="px-1.5 py-0.5 rounded text-2xs font-bold text-[#ff5500] border border-[#ff5500]/30">
-                  Urgente
+                <span className="px-1.5 py-0.5 rounded text-3xs font-medium text-accent border border-accent/30">
+                  Pendiente
                 </span>
               )}
             </div>
-            <span className="text-2xs text-[#ff5500] font-medium flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+            <span className="text-2xs text-slate-500 dark:text-muted group-hover:text-slate-900 dark:group-hover:text-white font-medium flex items-center gap-0.5 transition-colors">
               <span>Mensajes</span>
               <ArrowRight className="w-3 h-3" />
             </span>
@@ -275,51 +274,48 @@ export function DashboardView() {
 
       {/* SLA Health Status Banner */}
       {overdueDeals.length > 0 && (
-        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-rose-500/20 text-rose-500 flex items-center justify-center shrink-0">
-              <ShieldAlert className="w-5 h-5" />
+        <div className="p-2.5 rounded-lg bg-rose-500/8 border border-rose-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-md bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-900 dark:text-white">
+                <span className="text-xs font-semibold text-slate-900 dark:text-white tabular-nums">
                   {overdueDeals.length} {overdueDeals.length === 1 ? 'proyecto ha superado' : 'proyectos han superado'} el tiempo límite de SLA
                 </span>
-                <span className="px-1.5 py-0.5 rounded text-2xs font-bold bg-rose-500 text-white">
-                  Atención Requerida
-                </span>
               </div>
-              <p className="text-2xs text-slate-600 dark:text-zinc-400 mt-0.5">
-                Hay oportunidades estancadas en etapas de ventas o desarrollo que requieren seguimiento o desbloqueo.
+              <p className="text-2xs text-slate-600 dark:text-zinc-400">
+                Hay oportunidades en ventas o desarrollo que requieren seguimiento.
               </p>
             </div>
           </div>
           <Link
             to="/analiticas?tab=sla"
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition-all shrink-0 cursor-pointer shadow-xs"
+            className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium transition-colors shrink-0 cursor-pointer"
           >
-            <span>Ver Panel SLA & Cuellos de Botella</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span>Revisar SLA</span>
+            <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
       )}
 
       {/* Main Operational 2-Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-3.5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
         {/* Left 7 Cols: Communications & Active Deals */}
-        <div className="lg:col-span-7 space-y-3 sm:space-y-3.5">
+        <div className="lg:col-span-7 space-y-3">
           {/* Inbox / Pending Leads to respond */}
-          <div className="bg-surface border border-line rounded-xl p-3 sm:p-3 space-y-2.5 shadow-xs">
-            <div className="flex items-center justify-between pb-1 border-b border-line/60 dark:border-line">
+          <div className="bg-surface border border-line rounded-lg p-3 space-y-2">
+            <div className="flex items-center justify-between pb-1.5 border-b border-line">
               <div className="flex items-center gap-1.5">
-                <MessageSquare className="w-3.5 h-3.5 text-[#ff5500]" />
-                <h3 className="text-2xs font-bold text-slate-900 dark:text-white tracking-tight">
-                  Mensajes Pendientes de Respuesta
+                <MessageSquare className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
+                <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                  Mensajes pendientes de respuesta
                 </h3>
               </div>
               <Link
                 to="/inbox"
-                className="text-2xs font-semibold text-[#ff5500] hover:underline flex items-center gap-1"
+                className="text-2xs font-medium text-accent hover:underline flex items-center gap-1"
               >
                 <span>Ver Inbox</span>
                 <ArrowRight className="w-3 h-3" />
@@ -327,50 +323,50 @@ export function DashboardView() {
             </div>
 
             {conversaciones.filter(c => c.pendienteRespuesta).length === 0 ? (
-              <div className="py-3 text-center text-xs text-slate-400 dark:text-muted ">
+              <div className="py-3 text-center text-xs text-slate-400 dark:text-muted">
                 Todo al día. No hay mensajes entrantes pendientes.
               </div>
             ) : (
-              <div className="space-y-1.5">
+              <div className="divide-y divide-line">
                 {conversaciones
                   .filter(c => c.pendienteRespuesta)
                   .slice(0, 3)
                   .map(c => (
                     <div
                       key={c.contactoId || '__no_id__'}
-                      className="p-2 sm:p-2.5 rounded-lg bg-inset dark:bg-page border border-amber-500/30 dark:border-amber-500/20 hover:border-[#ff5500] transition-colors"
+                      className="py-2 first:pt-1 last:pb-0.5 hover:bg-inset/50 rounded-md px-1.5 -mx-1.5 transition-colors"
                     >
                       {/* Line 1: Header (Avatar, Contact Name, Channel Badge, Action) */}
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <div
-                            className={`w-6 h-6 rounded-md bg-gradient-to-tr ${getAvatarColor(
+                            className={`w-5 h-5 rounded bg-gradient-to-tr ${getAvatarColor(
                               c.contacto?.nombre || 'IN'
-                            )} flex items-center justify-center text-white text-2xs font-bold shrink-0`}
+                            )} flex items-center justify-center text-white text-3xs font-semibold shrink-0`}
                           >
                             {getInitials(c.contacto?.nombre || 'IN')}
                           </div>
-                          <span className="font-bold text-xs text-slate-900 dark:text-white truncate">
+                          <span className="font-medium text-xs text-slate-900 dark:text-white truncate">
                             {c.contacto?.nombre || 'Contacto'}
                           </span>
                           {c.contacto?.empresa && (
                             <span className="text-2xs text-slate-500 dark:text-zinc-400 truncate hidden sm:inline">
-                              ({c.contacto.empresa})
+                              · {c.contacto.empresa}
                             </span>
                           )}
-                          <ChannelBadge canal={c.ultimoMensaje.canal} />
+                          <ChannelBadge canal={c.ultimoMensaje.canal} size="sm" />
                         </div>
 
                         <button
                           onClick={() => handleOpenConversation(c.contacto)}
-                          className="shrink-0 px-2 py-0.5 text-2xs font-semibold text-white bg-accent hover:bg-accent-hover rounded transition-colors shadow-xs cursor-pointer"
+                          className="shrink-0 px-2 py-0.5 text-2xs font-medium text-white bg-accent hover:bg-accent-hover rounded transition-colors cursor-pointer"
                         >
                           Responder
                         </button>
                       </div>
 
-                      {/* Line 2: Message preview with generous reading room */}
-                      <p className="text-2xs text-slate-600 dark:text-zinc-300 line-clamp-2 mt-1 pl-8 leading-relaxed">
+                      {/* Line 2: Message preview */}
+                      <p className="text-2xs text-slate-600 dark:text-zinc-400 line-clamp-1 mt-1 pl-7 leading-relaxed">
                         {c.ultimoMensaje.contenido}
                       </p>
                     </div>
@@ -379,18 +375,18 @@ export function DashboardView() {
             )}
           </div>
 
-          {/* Active Deals / Opportunities Widget - Optimized Two-Line UI */}
-          <div className="bg-surface border border-line rounded-xl p-3 sm:p-3 space-y-2.5 shadow-xs">
-            <div className="flex items-center justify-between pb-1 border-b border-line/60 dark:border-line">
+          {/* Active Deals / Opportunities Widget */}
+          <div className="bg-surface border border-line rounded-lg p-3 space-y-2">
+            <div className="flex items-center justify-between pb-1.5 border-b border-line">
               <div className="flex items-center gap-1.5">
-                <Briefcase className="w-3.5 h-3.5 text-[#ff5500]" />
-                <h3 className="text-2xs font-bold text-slate-900 dark:text-white tracking-tight">
-                  Proyectos en Curso
+                <Briefcase className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
+                <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                  Proyectos en curso
                 </h3>
               </div>
               <Link
                 to="/pipeline-ventas"
-                className="text-2xs font-semibold text-[#ff5500] hover:underline flex items-center gap-1"
+                className="text-2xs font-medium text-accent hover:underline flex items-center gap-1"
               >
                 <span>Ver Pipelines</span>
                 <ArrowRight className="w-3 h-3" />
@@ -398,11 +394,11 @@ export function DashboardView() {
             </div>
 
             {ultimosNegocios.length === 0 ? (
-              <div className="py-3 text-center text-xs text-slate-400 dark:text-muted ">
+              <div className="py-3 text-center text-xs text-slate-400 dark:text-muted">
                 No hay proyectos registrados aún.
               </div>
             ) : (
-              <div className="divide-y divide-line/60 dark:divide-line/70">
+              <div className="divide-y divide-line">
                 {ultimosNegocios.map(n => {
                   const projectName = cleanProjectName(n.nombre_proyecto, n.contacto || n.cliente);
                   const desc = n.descripcion || n.notas;
@@ -423,14 +419,13 @@ export function DashboardView() {
                   return (
                     <div
                       key={n.id}
-                      className="py-2 px-2 hover:bg-inset/80 dark:hover:bg-surface-hover rounded-lg transition-colors group"
+                      className="py-2 first:pt-1 last:pb-0.5 px-1.5 -mx-1.5 hover:bg-inset/60 rounded-md transition-colors group"
                     >
-                      {/* Line 1: Project Name + Contact + Stage Badge + Detail Link */}
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 min-w-0 flex-1">
                           <Link
                             to={`/negocios/${n.id}`}
-                            className="font-bold text-xs text-slate-900 dark:text-white group-hover:text-[#ff5500] transition-colors truncate"
+                            className="font-medium text-xs text-slate-900 dark:text-white group-hover:text-accent transition-colors truncate"
                             title={projectName}
                           >
                             {projectName}
@@ -438,7 +433,7 @@ export function DashboardView() {
 
                           {companyName && companyName.toLowerCase() !== projectName.toLowerCase() && (
                             <span className="text-2xs text-slate-400 dark:text-muted truncate hidden sm:inline">
-                              • {companyName}
+                              · {companyName}
                             </span>
                           )}
                         </div>
@@ -450,21 +445,20 @@ export function DashboardView() {
                             className="p-0.5 text-slate-400 dark:text-muted group-hover:text-slate-900 dark:group-hover:text-white transition-colors"
                             title="Ver detalle del proyecto"
                           >
-                            <ArrowRight className="w-3.5 h-3.5" />
+                            <ArrowRight className="w-3 h-3" />
                           </Link>
                         </div>
                       </div>
 
-                      {/* Line 2: Full-width generous description / Cal.com notes (up to 2 lines) */}
                       {subtitle ? (
                         <p
-                          className="text-2xs text-slate-600 dark:text-zinc-400 line-clamp-2 mt-1 leading-relaxed pl-0.5"
+                          className="text-2xs text-slate-500 dark:text-zinc-400 line-clamp-1 mt-0.5 leading-relaxed"
                           title={subtitle}
                         >
                           {subtitle}
                         </p>
                       ) : (
-                        <div className="text-2xs text-slate-400 dark:text-muted mt-0.5 pl-0.5">
+                        <div className="text-2xs text-slate-400 dark:text-muted mt-0.5 tabular-nums">
                           {contactName && contactName.toLowerCase() !== projectName.toLowerCase()
                             ? `Contacto: ${contactName}`
                             : n.fecha_inicio
@@ -481,14 +475,14 @@ export function DashboardView() {
         </div>
 
         {/* Right 5 Cols: Tasks, Agenda & Activity */}
-        <div className="lg:col-span-5 space-y-3 sm:space-y-3.5">
+        <div className="lg:col-span-5 space-y-3">
           {/* Pending Tasks Quick Action List */}
-          <div className="bg-surface border border-line rounded-xl p-3 sm:p-3 space-y-2.5 shadow-xs">
-            <div className="flex items-center justify-between pb-1 border-b border-line/60 dark:border-line">
+          <div className="bg-surface border border-line rounded-lg p-3 space-y-2">
+            <div className="flex items-center justify-between pb-1.5 border-b border-line">
               <div className="flex items-center gap-1.5">
-                <CheckSquare className="w-3.5 h-3.5 text-[#ff5500]" />
-                <h3 className="text-2xs font-bold text-slate-900 dark:text-white tracking-tight">
-                  Tareas Pendientes
+                <CheckSquare className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
+                <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                  Tareas pendientes
                 </h3>
               </div>
               <div className="flex items-center gap-2">
@@ -496,29 +490,28 @@ export function DashboardView() {
                   onClick={() => openQuickCreate('tarea')}
                   disabled={!canWrite}
                   title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
-                  className="text-2xs font-semibold text-[#ff5500] hover:underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline"
+                  className="text-2xs font-medium text-accent hover:underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline"
                 >
                   + Nueva
                 </button>
-                <span className="text-slate-300 dark:text-zinc-700">|</span>
-                <Link to="/tareas" className="text-2xs font-semibold text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">
+                <span className="text-line-strong">|</span>
+                <Link to="/tareas" className="text-2xs font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">
                   Ver todas
                 </Link>
               </div>
             </div>
 
             {tareasPendientes.length === 0 ? (
-              <div className="py-3 text-center text-xs text-slate-400 dark:text-muted ">
-                ✅ Todo al día. Sin tareas pendientes.
+              <div className="py-3 text-center text-xs text-slate-400 dark:text-muted">
+                Todo al día. Sin tareas pendientes.
               </div>
             ) : (
-              <div className="space-y-1.5">
+              <div className="divide-y divide-line">
                 {tareasPendientes.map(t => (
                   <div
                     key={t.id}
-                    className="p-2 rounded-lg bg-inset dark:bg-page border border-line hover:border-line-strong transition-colors"
+                    className="py-1.5 first:pt-1 last:pb-0.5 px-1.5 -mx-1.5 hover:bg-inset/60 rounded-md transition-colors"
                   >
-                    {/* Line 1: Checkbox + Title + Priority */}
                     <div className="flex items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1.5 min-w-0 flex-1">
                         <button
@@ -529,16 +522,15 @@ export function DashboardView() {
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                         </button>
-                        <span className="font-semibold text-xs text-slate-800 dark:text-zinc-200 truncate">
+                        <span className="font-medium text-xs text-slate-800 dark:text-zinc-200 truncate">
                           {t.titulo}
                         </span>
                       </div>
                       {getPriorityBadge(t.prioridad)}
                     </div>
 
-                    {/* Line 2: Due Date & Context */}
                     {t.fecha_vencimiento && (
-                      <div className="text-2xs text-slate-500 dark:text-muted flex items-center gap-1 mt-1 pl-5">
+                      <div className="text-2xs text-slate-500 dark:text-muted flex items-center gap-1 mt-0.5 pl-5 tabular-nums">
                         <Clock className="w-2.5 h-2.5 text-slate-400" />
                         <span>Vence: {formatDate(t.fecha_vencimiento)}</span>
                       </div>
@@ -550,52 +542,51 @@ export function DashboardView() {
           </div>
 
           {/* Upcoming Meetings Card */}
-          <div className="bg-surface border border-line rounded-xl p-3 sm:p-3 space-y-2.5 shadow-xs">
-            <div className="flex items-center justify-between pb-1 border-b border-line/60 dark:border-line">
+          <div className="bg-surface border border-line rounded-lg p-3 space-y-2">
+            <div className="flex items-center justify-between pb-1.5 border-b border-line">
               <div className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#ff5500]" />
-                <h3 className="text-2xs font-bold text-slate-900 dark:text-white tracking-tight">
-                  Próximas Reuniones
+                <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
+                <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                  Próximas reuniones
                 </h3>
               </div>
               <Link
                 to="/agenda"
-                className="text-2xs font-semibold text-[#ff5500] hover:underline"
+                className="text-2xs font-medium text-accent hover:underline"
               >
                 Ver Agenda
               </Link>
             </div>
 
             {proximasReuniones.length === 0 ? (
-              <div className="py-3 text-center text-xs text-slate-400 dark:text-muted ">
+              <div className="py-3 text-center text-xs text-slate-400 dark:text-muted">
                 No hay reuniones próximas agendadas.
               </div>
             ) : (
-              <div className="space-y-1.5">
+              <div className="divide-y divide-line">
                 {proximasReuniones.map(r => (
                   <div
                     key={r.id}
-                    className="p-2 rounded-lg bg-inset dark:bg-page border border-line hover:border-line-strong transition-colors"
+                    className="py-1.5 first:pt-1 last:pb-0.5 px-1.5 -mx-1.5 hover:bg-inset/60 rounded-md transition-colors"
                   >
-                    {/* Line 1: Title + Time pill */}
                     <div className="flex items-center justify-between gap-1.5">
-                      <span className="font-bold text-xs text-slate-900 dark:text-white truncate">
+                      <span className="font-medium text-xs text-slate-900 dark:text-white truncate">
                         {cleanMeetingTitle(r.titulo)}
                       </span>
-                      <span className="text-2xs font-semibold text-[#ff5500] shrink-0">
+                      <span className="text-2xs font-medium text-slate-500 dark:text-zinc-400 shrink-0 tabular-nums">
                         {formatDateTime(r.fecha_inicio)}
                       </span>
                     </div>
 
-                    {/* Line 2: Contact name + Meet Link */}
-                    <div className="flex items-center justify-between gap-2 mt-1 text-2xs">
-                      <span className="text-slate-600 dark:text-zinc-400 truncate">
-                        👤 {r.contacto?.nombre || 'Contacto agendado'}
+                    <div className="flex items-center justify-between gap-2 mt-0.5 text-2xs">
+                      <span className="text-slate-500 dark:text-zinc-400 truncate flex items-center gap-1">
+                        <Users className="w-2.5 h-2.5 shrink-0" />
+                        <span className="truncate">{r.contacto?.nombre || 'Contacto agendado'}</span>
                       </span>
                       {r.link && (
                         <SafeExternalLink
                           href={r.link}
-                          className="inline-flex items-center gap-1 text-2xs text-[#ff5500] hover:underline font-bold shrink-0"
+                          className="inline-flex items-center gap-1 text-2xs text-accent hover:underline font-medium shrink-0"
                         >
                           <Video className="w-3 h-3" />
                           <span>Entrar</span>
@@ -609,34 +600,34 @@ export function DashboardView() {
           </div>
 
           {/* Recent Activity Log */}
-          <div className="bg-surface border border-line rounded-xl p-3 sm:p-3 space-y-2.5 shadow-xs">
-            <div className="flex items-center justify-between pb-1 border-b border-line/60 dark:border-line">
+          <div className="bg-surface border border-line rounded-lg p-3 space-y-2">
+            <div className="flex items-center justify-between pb-1.5 border-b border-line">
               <div className="flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-[#ff5500]" />
-                <h3 className="text-2xs font-bold text-slate-900 dark:text-white tracking-tight">
-                  Actividad Reciente
+                <Activity className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
+                <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                  Actividad reciente
                 </h3>
               </div>
               <Link
                 to="/actividades"
-                className="text-2xs font-semibold text-[#ff5500] hover:underline"
+                className="text-2xs font-medium text-accent hover:underline"
               >
                 Historial
               </Link>
             </div>
 
             {ultimasActividades.length === 0 ? (
-              <div className="py-3 text-center text-xs text-slate-400 dark:text-muted ">
+              <div className="py-3 text-center text-xs text-slate-400 dark:text-muted">
                 Sin actividades recientes.
               </div>
             ) : (
-              <div className="space-y-1.5">
+              <div className="divide-y divide-line">
                 {ultimasActividades.map(act => (
                   <div
                     key={act.id}
-                    className="p-2 rounded-lg bg-inset dark:bg-page border border-line flex items-start gap-2"
+                    className="py-1.5 first:pt-1 last:pb-0.5 flex items-start gap-2"
                   >
-                    <div className="p-1 rounded bg-raised dark:bg-inset text-[#ff5500] shrink-0 mt-0.5">
+                    <div className="p-1 rounded bg-raised dark:bg-inset text-slate-500 dark:text-zinc-400 shrink-0 mt-0.5">
                       {act.tipo === 'nota' && <FileText className="w-3 h-3" />}
                       {act.tipo === 'llamada' && <Phone className="w-3 h-3" />}
                       {act.tipo === 'seguimiento' && <Activity className="w-3 h-3" />}
@@ -644,15 +635,15 @@ export function DashboardView() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1">
-                        <span className="font-semibold text-slate-800 dark:text-zinc-200 text-xs truncate">
+                        <span className="font-medium text-slate-800 dark:text-zinc-200 text-xs truncate">
                           {act.titulo || act.tipo}
                         </span>
-                        <span className="text-2xs text-slate-400 dark:text-muted shrink-0">
+                        <span className="text-2xs text-slate-400 dark:text-muted shrink-0 tabular-nums">
                           {formatDate(act.created_at)}
                         </span>
                       </div>
                       {act.descripcion && (
-                        <p className="text-slate-600 dark:text-zinc-400 text-2xs line-clamp-1 mt-0.5">{act.descripcion}</p>
+                        <p className="text-slate-500 dark:text-zinc-400 text-2xs line-clamp-1 mt-0.5">{act.descripcion}</p>
                       )}
                     </div>
                   </div>

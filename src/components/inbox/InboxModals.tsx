@@ -98,16 +98,16 @@ export function InboxModals({
   return (
     <>
       {isContactPickerOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface border border-line dark:border-line-strong rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-4 border-b border-line flex items-center justify-between bg-inset dark:bg-page">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#ff5500]/15 text-[#ff5500] flex items-center justify-center font-bold">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="bg-surface border border-line dark:border-line-strong rounded-lg shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="px-4 py-3 border-b border-line flex items-center justify-between bg-inset dark:bg-page">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-md bg-raised border border-line text-accent flex items-center justify-center">
                   <UserPlus className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">Seleccionar Destinatario</h3>
-                  <p className="text-2xs text-slate-500 dark:text-zinc-400">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Seleccionar Destinatario</h3>
+                  <p className="text-2xs text-muted">
                     Elige un cliente para redactar mensajes vinculados a sus proyectos
                   </p>
                 </div>
@@ -115,28 +115,28 @@ export function InboxModals({
               <button
                 type="button"
                 onClick={onCloseContactPicker}
-                className="text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg hover:bg-raised dark:hover:bg-surface-hover cursor-pointer"
+                className="text-faint hover:text-slate-900 dark:hover:text-white p-1.5 rounded-md hover:bg-raised cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3 border-b border-line bg-inset/70 dark:bg-page">
+            <div className="p-2.5 border-b border-line bg-inset/70 dark:bg-page">
               <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 dark:text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-faint absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   autoFocus
                   value={contactSearchQuery}
                   onChange={e => onChangeContactSearchQuery(e.target.value)}
                   placeholder="Buscar por nombre, email o empresa..."
-                  className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface dark:bg-page border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-hidden focus:border-[#ff5500]"
+                  className="w-full pl-8 pr-7 py-1.5 rounded-md bg-surface dark:bg-page border border-line dark:border-line-strong text-slate-900 dark:text-white text-xs placeholder:text-faint focus:outline-hidden focus:border-accent/70"
                 />
                 {contactSearchQuery && (
                   <button
                     type="button"
                     onClick={() => onChangeContactSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-muted hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-faint hover:text-slate-900 dark:hover:text-white cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -144,16 +144,16 @@ export function InboxModals({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-2 space-y-1.5 custom-scrollbar">
+            <div className="flex-1 overflow-y-auto p-2 space-y-1 custom-scrollbar">
               {filteredContactsForPicker.length === 0 ? (
-                <div className="p-4 text-center space-y-3">
-                  <p className="text-xs text-slate-400 dark:text-muted ">No se encontraron contactos</p>
+                <div className="p-4 text-center space-y-2.5">
+                  <p className="text-xs text-muted">No se encontraron contactos</p>
                   <button
                     type="button"
                     disabled={!canWrite}
                     title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
                     onClick={onCreateContactFromPicker}
-                    className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent"
+                    className="px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent"
                   >
                     + Crear Nuevo Contacto
                   </button>
@@ -167,18 +167,18 @@ export function InboxModals({
                   return (
                     <div
                       key={c.id}
-                      className={`p-2.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+                      className={`p-2 rounded-md border transition-colors flex items-center justify-between gap-2.5 ${
                         isCurrentlySelected
-                          ? 'bg-orange-50 dark:bg-inset border-[#ff5500] shadow-xs'
+                          ? 'bg-inset border-accent/60'
                           : 'bg-surface dark:bg-page border-line hover:border-line-strong hover:bg-inset dark:hover:bg-surface-hover'
                       }`}
                     >
                       <div
                         onClick={() => onSelectContact(c)}
-                        className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer"
+                        className="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer"
                       >
                         <div
-                          className={`w-9 h-9 rounded-lg bg-gradient-to-tr ${getAvatarColor(
+                          className={`w-8 h-8 rounded-md bg-gradient-to-tr ${getAvatarColor(
                             c.nombre
                           )} flex items-center justify-center text-white text-xs font-bold shrink-0`}
                         >
@@ -187,20 +187,20 @@ export function InboxModals({
 
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-bold text-xs text-slate-900 dark:text-white truncate">{c.nombre}</span>
+                            <span className="font-semibold text-xs text-slate-900 dark:text-white truncate">{c.nombre}</span>
                             {c.empresa && (
-                              <span className="text-2xs text-slate-500 dark:text-zinc-400 bg-raised dark:bg-inset px-1.5 py-0.5 rounded border border-line truncate">
+                              <span className="text-2xs text-muted bg-raised dark:bg-inset px-1.5 py-0.5 rounded border border-line truncate">
                                 {c.empresa}
                               </span>
                             )}
                             {cProyectos.length > 0 && (
-                              <span className="text-2xs text-[#ff5500] bg-[#ff5500]/10 px-1 py-0.5 rounded font-semibold flex items-center gap-0.5">
+                              <span className="text-2xs text-accent bg-inset px-1.5 py-0.5 rounded border border-line font-medium flex items-center gap-0.5 tabular-nums">
                                 <Code2 className="w-2.5 h-2.5" />
                                 <span>{cProyectos.length} {cProyectos.length === 1 ? 'proyecto' : 'proyectos'}</span>
                               </span>
                             )}
                           </div>
-                          <div className="text-2xs text-slate-500 dark:text-zinc-400 flex items-center gap-2 truncate mt-0.5 ">
+                          <div className="text-2xs text-muted flex items-center gap-2 truncate mt-0.5">
                             {c.email && <span className="truncate">{c.email}</span>}
                           </div>
                         </div>
@@ -211,7 +211,7 @@ export function InboxModals({
                           <button
                             type="button"
                             onClick={() => onSelectContact(c)}
-                            className="px-2.5 py-1.5 rounded-lg bg-[#ff5500]/15 hover:bg-accent text-[#ff5500] hover:text-white border border-[#ff5500]/30 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                            className="px-2 py-1 rounded-md bg-raised hover:bg-accent text-slate-700 dark:text-zinc-200 hover:text-white border border-line text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer"
                             title="Redactar correo a este contacto"
                           >
                             <Mail className="w-3 h-3" />
@@ -222,10 +222,10 @@ export function InboxModals({
                         <button
                           type="button"
                           onClick={() => onSelectContact(c)}
-                          className="p-1.5 rounded-lg bg-raised dark:bg-inset text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover transition-colors cursor-pointer"
+                          className="p-1.5 rounded-md bg-raised dark:bg-inset text-muted hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover transition-colors cursor-pointer"
                           title="Seleccionar contacto"
                         >
-                          <ChevronRight className="w-4 h-4" />
+                          <ChevronRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
@@ -234,8 +234,8 @@ export function InboxModals({
               )}
             </div>
 
-            <div className="p-3 border-t border-line bg-inset dark:bg-page flex items-center justify-between text-xs">
-              <span className="text-2xs text-slate-400 dark:text-muted">
+            <div className="px-3 py-2.5 border-t border-line bg-inset dark:bg-page flex items-center justify-between text-xs">
+              <span className="text-2xs text-muted tabular-nums">
                 {filteredContactsForPicker.length} contactos disponibles
               </span>
               <button
@@ -243,7 +243,7 @@ export function InboxModals({
                 disabled={!canWrite}
                 title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
                 onClick={onCreateContactFromPicker}
-                className="text-2xs font-bold text-[#ff5500] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline"
+                className="text-2xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline"
               >
                 <Plus className="w-3 h-3" />
                 <span>Crear nuevo contacto</span>
@@ -254,43 +254,43 @@ export function InboxModals({
       )}
 
       {taskModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-100">
-          <div className="bg-surface border border-line dark:border-line-strong rounded-xl max-w-md w-full p-4 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs">
+          <div className="bg-surface border border-line dark:border-line-strong rounded-lg max-w-md w-full p-3.5 shadow-xl space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-line">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-[#ff5500]/10 text-[#ff5500]">
-                  <CheckSquare className="w-4 h-4" />
+                <div className="p-1.5 rounded-md bg-raised border border-line text-accent">
+                  <CheckSquare className="w-3.5 h-3.5" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Crear Tarea desde Mensaje</h3>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Crear Tarea desde Mensaje</h3>
               </div>
               <button
                 type="button"
                 onClick={onCloseTaskModal}
-                className="text-slate-400 dark:text-muted hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                className="text-faint hover:text-slate-900 dark:hover:text-white p-1 rounded-md hover:bg-raised cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={onSaveTaskFromMessage} className="space-y-3">
+            <form onSubmit={onSaveTaskFromMessage} className="space-y-2.5">
               <div>
-                <label className="block text-xs text-slate-600 dark:text-zinc-400 mb-1">Título de la Tarea *</label>
+                <label className="block text-2xs font-medium text-muted mb-1">Título de la Tarea *</label>
                 <input
                   type="text"
                   required
                   value={taskModalData.titulo}
                   onChange={e => onChangeTaskModalData(prev => ({ ...prev, titulo: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-[#ff5500]"
+                  className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-accent/70"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs text-slate-600 dark:text-zinc-400 mb-1">Prioridad</label>
+                  <label className="block text-2xs font-medium text-muted mb-1">Prioridad</label>
                   <select
                     value={taskModalData.prioridad}
                     onChange={e => onChangeTaskModalData(prev => ({ ...prev, prioridad: e.target.value as PrioridadTarea }))}
-                    className="w-full px-3 py-2 rounded-lg bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-[#ff5500]"
+                    className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-accent/70"
                   >
                     <option value="baja">Baja</option>
                     <option value="media">Media</option>
@@ -299,30 +299,30 @@ export function InboxModals({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-600 dark:text-zinc-400 mb-1">Vencimiento</label>
+                  <label className="block text-2xs font-medium text-muted mb-1">Vencimiento</label>
                   <input
                     type="date"
                     value={taskModalData.fecha_vencimiento}
                     onChange={e => onChangeTaskModalData(prev => ({ ...prev, fecha_vencimiento: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-lg bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-[#ff5500]"
+                    className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line-strong text-slate-900 dark:text-white text-xs tabular-nums outline-none focus:border-accent/70"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs text-slate-600 dark:text-zinc-400 mb-1">Detalles / Contexto</label>
+                <label className="block text-2xs font-medium text-muted mb-1">Detalles / Contexto</label>
                 <textarea
                   rows={3}
                   value={taskModalData.descripcion}
                   onChange={e => onChangeTaskModalData(prev => ({ ...prev, descripcion: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-[#ff5500]"
+                  className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-accent/70"
                 />
               </div>
 
               {activeContact && (
-                <div className="p-2 rounded-lg bg-raised dark:bg-inset text-2xs text-slate-600 dark:text-zinc-400">
+                <div className="p-2 rounded-md bg-raised dark:bg-inset border border-line text-2xs text-muted">
                   <span>Asociada a: </span>
-                  <span className="font-bold text-slate-900 dark:text-white">{activeContact.nombre}</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{activeContact.nombre}</span>
                   {activeProyecto && <span> • Proyecto: {activeProyecto.nombre_proyecto}</span>}
                 </div>
               )}
@@ -331,14 +331,14 @@ export function InboxModals({
                 <button
                   type="button"
                   onClick={onCloseTaskModal}
-                  className="px-3 py-1.5 rounded-lg border border-line-strong text-xs text-slate-700 dark:text-zinc-300 cursor-pointer"
+                  className="px-3 py-1.5 rounded-md bg-raised hover:bg-surface-hover border border-line text-xs font-medium text-slate-700 dark:text-zinc-300 cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingTarea}
-                  className="px-4 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
                   {isSavingTarea ? 'Guardando...' : 'Crear Tarea'}
                 </button>
@@ -349,42 +349,42 @@ export function InboxModals({
       )}
 
       {noteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-100">
-          <div className="bg-surface border border-line dark:border-line-strong rounded-xl max-w-md w-full p-4 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs">
+          <div className="bg-surface border border-line dark:border-line-strong rounded-lg max-w-md w-full p-3.5 shadow-xl space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-line">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-500">
-                  <StickyNote className="w-4 h-4" />
+                <div className="p-1.5 rounded-md bg-amber-500/10 text-amber-500">
+                  <StickyNote className="w-3.5 h-3.5" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Guardar Nota de Actividad</h3>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Guardar Nota de Actividad</h3>
               </div>
               <button
                 type="button"
                 onClick={onCloseNoteModal}
-                className="text-slate-400 dark:text-muted hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                className="text-faint hover:text-slate-900 dark:hover:text-white p-1 rounded-md hover:bg-raised cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={onSaveNoteFromMessage} className="space-y-3">
+            <form onSubmit={onSaveNoteFromMessage} className="space-y-2.5">
               <div>
-                <label className="block text-xs text-slate-600 dark:text-zinc-400 mb-1">Título de la Nota *</label>
+                <label className="block text-2xs font-medium text-muted mb-1">Título de la Nota *</label>
                 <input
                   type="text"
                   required
                   value={noteModalData.titulo}
                   onChange={e => onChangeNoteModalData(prev => ({ ...prev, titulo: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-[#ff5500]"
+                  className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-accent/70"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-600 dark:text-zinc-400 mb-1">Tipo de Actividad</label>
+                <label className="block text-2xs font-medium text-muted mb-1">Tipo de Actividad</label>
                 <select
                   value={noteModalData.tipo}
                   onChange={e => onChangeNoteModalData(prev => ({ ...prev, tipo: e.target.value as TipoNota }))}
-                  className="w-full px-3 py-2 rounded-lg bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-[#ff5500]"
+                  className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-accent/70"
                 >
                   <option value="nota">Nota Interna</option>
                   <option value="llamada">Llamada telefónica</option>
@@ -393,20 +393,20 @@ export function InboxModals({
               </div>
 
               <div>
-                <label className="block text-xs text-slate-600 dark:text-zinc-400 mb-1">Contenido *</label>
+                <label className="block text-2xs font-medium text-muted mb-1">Contenido *</label>
                 <textarea
                   rows={4}
                   required
                   value={noteModalData.contenido}
                   onChange={e => onChangeNoteModalData(prev => ({ ...prev, contenido: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-lg bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-[#ff5500]"
+                  className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line-strong text-slate-900 dark:text-white text-xs outline-none focus:border-accent/70"
                 />
               </div>
 
               {activeContact && (
-                <div className="p-2 rounded-lg bg-raised dark:bg-inset text-2xs text-slate-600 dark:text-zinc-400">
+                <div className="p-2 rounded-md bg-raised dark:bg-inset border border-line text-2xs text-muted">
                   <span>Guardar en historial de: </span>
-                  <span className="font-bold text-slate-900 dark:text-white">{activeContact.nombre}</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{activeContact.nombre}</span>
                   {activeProyecto && <span> • {activeProyecto.nombre_proyecto}</span>}
                 </div>
               )}
@@ -415,14 +415,14 @@ export function InboxModals({
                 <button
                   type="button"
                   onClick={onCloseNoteModal}
-                  className="px-3 py-1.5 rounded-lg border border-line-strong text-xs text-slate-700 dark:text-zinc-300 cursor-pointer"
+                  className="px-3 py-1.5 rounded-md bg-raised hover:bg-surface-hover border border-line text-xs font-medium text-slate-700 dark:text-zinc-300 cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingNota}
-                  className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
                   {isSavingNota ? 'Guardando...' : 'Guardar Nota'}
                 </button>

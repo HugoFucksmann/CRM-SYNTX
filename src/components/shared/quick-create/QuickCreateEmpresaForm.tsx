@@ -36,64 +36,64 @@ export function QuickCreateEmpresaForm({ onClose }: QuickCreateEmpresaFormProps)
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-4 space-y-3.5 overflow-y-auto">
+    <form onSubmit={handleSubmit} className="p-3.5 space-y-2.5 overflow-y-auto">
       <div className="space-y-1">
-        <label className="text-2xs font-semibold text-slate-700 dark:text-zinc-300">
+        <label className="text-2xs font-medium text-slate-600 dark:text-zinc-400">
           Nombre de Empresa / Razón Social *
         </label>
         <div className="relative">
-          <Building2 className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
+          <Building2 className="w-3.5 h-3.5 absolute left-2.5 top-2 text-slate-400" />
           <input
             type="text"
             required
             placeholder="Ej. Acme Studios SL"
             value={nombre}
             onChange={e => setNombre(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line dark:border-line-strong rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+            className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-inset border border-line rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-accent/70"
           />
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
-          <label className="text-2xs font-semibold text-slate-700 dark:text-zinc-300">Industria</label>
+          <label className="text-2xs font-medium text-slate-600 dark:text-zinc-400">Industria</label>
           <div className="relative">
-            <Tag className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
+            <Tag className="w-3.5 h-3.5 absolute left-2.5 top-2 text-slate-400" />
             <input
               type="text"
               placeholder="Fintech, SaaS..."
               value={industria}
               onChange={e => setIndustria(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line dark:border-line-strong rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+              className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-inset border border-line rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-accent/70"
             />
           </div>
         </div>
 
         <div className="space-y-1">
-          <label className="text-2xs font-semibold text-slate-700 dark:text-zinc-300">Teléfono</label>
+          <label className="text-2xs font-medium text-slate-600 dark:text-zinc-400">Teléfono</label>
           <div className="relative">
-            <Phone className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
+            <Phone className="w-3.5 h-3.5 absolute left-2.5 top-2 text-slate-400" />
             <input
               type="tel"
               placeholder="+34 912 345 678"
               value={telefono}
               onChange={e => setTelefono(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line dark:border-line-strong rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+              className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-inset border border-line rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-accent/70"
             />
           </div>
         </div>
       </div>
 
       <div className="space-y-1">
-        <label className="text-2xs font-semibold text-slate-700 dark:text-zinc-300">Dominio / Sitio Web</label>
+        <label className="text-2xs font-medium text-slate-600 dark:text-zinc-400">Dominio / Sitio Web</label>
         <div className="relative">
-          <Globe className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
+          <Globe className="w-3.5 h-3.5 absolute left-2.5 top-2 text-slate-400" />
           <input
             type="text"
             placeholder="empresa.com"
             value={dominio}
             onChange={e => setDominio(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-inset border border-line dark:border-line-strong rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#ff5500]"
+            className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-inset border border-line rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-accent/70"
           />
         </div>
       </div>
@@ -102,14 +102,14 @@ export function QuickCreateEmpresaForm({ onClose }: QuickCreateEmpresaFormProps)
         <button
           type="button"
           onClick={handleClose}
-          className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover rounded-lg transition-colors cursor-pointer"
+          className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={isCreating}
-          className="px-4 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
+          className="px-3.5 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent-hover rounded-md transition-colors disabled:opacity-50 cursor-pointer"
         >
           {isCreating ? 'Creando...' : 'Crear Empresa'}
         </button>

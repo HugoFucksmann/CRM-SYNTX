@@ -66,12 +66,12 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-4 space-y-3.5">
-      <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
+    <form onSubmit={handleSubmit} className="p-3.5 space-y-2.5">
+      <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
         Nuevo Contacto
       </h3>
       <div>
-        <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
           Nombre completo *
         </label>
         <input
@@ -80,13 +80,13 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
           value={nombre}
           onChange={e => setNombre(e.target.value)}
           placeholder="Ej. Sofía Morales"
-          className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+          className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Email * (Único)
           </label>
           <input
@@ -95,40 +95,40 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
             value={email}
             onChange={e => setEmail(e.target.value)}
             placeholder="sofia@empresa.com"
-            className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Teléfono
           </label>
           <div className="relative">
-            <Phone className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
+            <Phone className="w-3.5 h-3.5 absolute left-2.5 top-2 text-slate-400" />
             <input
               type="tel"
               value={telefono}
               onChange={e => setTelefono(e.target.value)}
               placeholder="+34 600 000 000"
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
             />
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Empresa / Cuenta
           </label>
           <div className="relative">
-            <Building2 className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
+            <Building2 className="w-3.5 h-3.5 absolute left-2.5 top-2 text-slate-400" />
             <select
               value={empresaId}
               onChange={e => {
                 setEmpresaId(e.target.value);
                 if (e.target.value) setEmpresaCustom('');
               }}
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
             >
               <option value="">-- Sin empresa / Otra --</option>
               {allEmpresas.map(emp => (
@@ -144,31 +144,31 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
               value={empresaCustom}
               onChange={e => setEmpresaCustom(e.target.value)}
               placeholder="O escribe nombre de empresa..."
-              className="w-full mt-1 px-3 py-1 text-2xs rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full mt-1 px-2.5 py-1 text-2xs rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-accent/70"
             />
           )}
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Cargo / Rol
           </label>
           <div className="relative">
-            <Briefcase className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
+            <Briefcase className="w-3.5 h-3.5 absolute left-2.5 top-2 text-slate-400" />
             <input
               type="text"
               value={cargo}
               onChange={e => setCargo(e.target.value)}
               placeholder="Ej. CTO, Director..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+              className="w-full pl-8 pr-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
             />
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Fuente
           </label>
           <input
@@ -176,18 +176,18 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
             value={fuente}
             onChange={e => setFuente(e.target.value)}
             placeholder="Inbound Web / Referido"
-            className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-[#ff5500]"
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
+          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
             Responsable (Owner)
           </label>
           <select
             value={effectiveResponsableKey}
             onChange={e => setResponsableKey(e.target.value)}
             disabled={isLoadingPerfiles}
-            className="w-full px-3 py-1.5 rounded-lg bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-[#ff5500] disabled:opacity-60"
+            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70 disabled:opacity-60"
           >
             {isLoadingPerfiles ? (
               <option value="">Cargando responsables...</option>
@@ -228,29 +228,29 @@ export function QuickCreateContactForm({ onClose }: QuickCreateContactFormProps)
           type="button"
           onClick={() => setRecibirEmailsEtapas(!recibirEmailsEtapas)}
           className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-            recibirEmailsEtapas ? 'bg-[#ff5500]' : 'bg-slate-300 dark:bg-raised'
+            recibirEmailsEtapas ? 'bg-accent' : 'bg-slate-300 dark:bg-raised'
           }`}
         >
           <span
-            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
+            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface ring-0 transition duration-200 ease-in-out ${
               recibirEmailsEtapas ? 'translate-x-4' : 'translate-x-0'
             }`}
           />
         </button>
       </div>
 
-      <div className="flex justify-end gap-2 pt-2">
+      <div className="flex justify-end gap-2 pt-2 border-t border-line">
         <button
           type="button"
           onClick={onClose}
-          className="px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-lg hover:bg-surface-hover transition-colors cursor-pointer"
+          className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={isCreating}
-          className="px-3.5 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg shadow-sm disabled:opacity-50 transition-colors cursor-pointer"
+          className="px-3.5 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent-hover rounded-md disabled:opacity-50 transition-colors cursor-pointer"
         >
           {isCreating ? 'Guardando...' : 'Crear Contacto'}
         </button>

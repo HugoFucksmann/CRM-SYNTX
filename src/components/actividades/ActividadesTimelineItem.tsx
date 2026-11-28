@@ -32,8 +32,8 @@ function getTipoDetails(tipo: string, titulo: string) {
 
   if (isTrigger) {
     return {
-      icon: <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400" />,
-      bg: 'bg-amber-100 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-400',
+      icon: <Zap className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />,
+      bg: 'bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-400',
       badge: 'Trigger Pipeline',
       nodeBorder: 'border-amber-500/40',
       nodeBg: 'bg-amber-500',
@@ -43,48 +43,48 @@ function getTipoDetails(tipo: string, titulo: string) {
   switch (tipo) {
     case 'llamada':
       return {
-        icon: <Phone className="w-4 h-4 text-purple-700 dark:text-purple-400" />,
-        bg: 'bg-purple-100 dark:bg-purple-500/15 border-purple-300 dark:border-purple-500/30 text-purple-800 dark:text-purple-400',
+        icon: <Phone className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />,
+        bg: 'bg-purple-500/10 border-purple-500/25 text-purple-700 dark:text-purple-400',
         badge: 'Llamada',
         nodeBorder: 'border-purple-500/40',
         nodeBg: 'bg-purple-500',
       };
     case 'reunion':
       return {
-        icon: <Calendar className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />,
-        bg: 'bg-indigo-100 dark:bg-indigo-500/15 border-indigo-300 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-400',
+        icon: <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />,
+        bg: 'bg-indigo-500/10 border-indigo-500/25 text-indigo-700 dark:text-indigo-400',
         badge: 'Reunión',
         nodeBorder: 'border-indigo-500/40',
         nodeBg: 'bg-indigo-500',
       };
     case 'email':
       return {
-        icon: <Mail className="w-4 h-4 text-sky-700 dark:text-sky-400" />,
-        bg: 'bg-sky-100 dark:bg-sky-500/15 border-sky-300 dark:border-sky-500/30 text-sky-800 dark:text-sky-400',
+        icon: <Mail className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />,
+        bg: 'bg-sky-500/10 border-sky-500/25 text-sky-700 dark:text-sky-400',
         badge: 'Email',
         nodeBorder: 'border-sky-500/40',
         nodeBg: 'bg-sky-500',
       };
     case 'documento':
       return {
-        icon: <FileText className="w-4 h-4 text-teal-700 dark:text-teal-400" />,
-        bg: 'bg-teal-100 dark:bg-teal-500/15 border-teal-300 dark:border-teal-500/30 text-teal-800 dark:text-teal-400',
+        icon: <FileText className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />,
+        bg: 'bg-teal-500/10 border-teal-500/25 text-teal-700 dark:text-teal-400',
         badge: 'Presupuesto / Doc',
         nodeBorder: 'border-teal-500/40',
         nodeBg: 'bg-teal-500',
       };
     case 'tarea':
       return {
-        icon: <CheckCircle2 className="w-4 h-4 text-blue-700 dark:text-blue-400" />,
-        bg: 'bg-blue-100 dark:bg-blue-500/15 border-blue-300 dark:border-blue-500/30 text-blue-800 dark:text-blue-400',
+        icon: <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />,
+        bg: 'bg-blue-500/10 border-blue-500/25 text-blue-700 dark:text-blue-400',
         badge: 'Tarea',
         nodeBorder: 'border-blue-500/40',
         nodeBg: 'bg-blue-500',
       };
     case 'seguimiento':
       return {
-        icon: <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />,
-        bg: 'bg-emerald-100 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-400',
+        icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+        bg: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400',
         badge: 'Seguimiento',
         nodeBorder: 'border-emerald-500/40',
         nodeBg: 'bg-emerald-500',
@@ -92,11 +92,11 @@ function getTipoDetails(tipo: string, titulo: string) {
     case 'nota':
     default:
       return {
-        icon: <FileText className="w-4 h-4 text-[#ff5500]" />,
-        bg: 'bg-orange-100 dark:bg-[#ff5500]/15 border-orange-300 dark:border-[#ff5500]/30 text-orange-900 dark:text-[#ff7733]',
+        icon: <FileText className="w-3.5 h-3.5 text-accent" />,
+        bg: 'bg-accent/10 border-accent/25 text-accent',
         badge: 'Nota Interna',
-        nodeBorder: 'border-[#ff5500]/40',
-        nodeBg: 'bg-[#ff5500]',
+        nodeBorder: 'border-accent/40',
+        nodeBg: 'bg-accent',
       };
   }
 }
@@ -123,44 +123,44 @@ export function ActividadesTimelineItem({
   } | null;
 
   return (
-    <div className="relative group transition-all">
+    <div className="relative group transition-colors">
       <div
-        className={`absolute -left-6 sm:-left-8 top-3.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-surface dark:bg-page border-2 ${config.nodeBorder} flex items-center justify-center shadow-xs z-10`}
+        className={`absolute -left-5 sm:-left-7 top-3 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-surface dark:bg-page border ${config.nodeBorder} flex items-center justify-center z-10`}
       >
-        <div className={`w-2.5 h-2.5 rounded-full ${config.nodeBg}`} />
+        <div className={`w-2 h-2 rounded-full ${config.nodeBg}`} />
       </div>
 
-      <div className="p-4 rounded-2xl bg-surface border border-line/90 dark:border-line hover:border-line-strong shadow-xs space-y-2.5 transition-all">
+      <div className="p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <div className={`p-1.5 rounded-lg border flex items-center gap-1.5 text-xs font-semibold ${config.bg}`}>
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className={`px-2 py-0.5 rounded-md border flex items-center gap-1.5 text-2xs font-medium ${config.bg}`}>
               {config.icon}
               <span>{config.badge}</span>
             </div>
 
             {a.tipo === 'llamada' && rawRecord?.direccion && (
- <span className="px-2 py-0.5 rounded-md text-2xs font-semibold text-purple-600 dark:text-purple-300 border border-purple-500/30">
+              <span className="px-1.5 py-0.5 rounded text-2xs font-medium text-purple-600 dark:text-purple-300 bg-purple-500/10 border border-purple-500/25">
                 {rawRecord.direccion === 'entrante' || rawRecord.direccion === 'inbound' ? 'Entrante' : 'Saliente'}
               </span>
             )}
 
-            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white tracking-tight">
+            <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
               {a.titulo}
             </h3>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
-            <div className="flex items-center gap-1.5 text-2xs text-slate-400 dark:text-muted">
+            <div className="flex items-center gap-1 text-2xs text-faint tabular-nums">
               <Clock className="w-3 h-3" />
               <span>{timeAgo ? `${timeAgo} (${formattedDate})` : formattedDate}</span>
             </div>
 
             {a.editable && a.rawItem && a.source === 'nota' && (
-              <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-0.5 opacity-80 group-hover:opacity-100 transition-opacity">
                 <button
                   onClick={() => onEditNota(a.rawItem as Nota)}
                   disabled={!canWrite}
-                  className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-1 text-faint hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   title={canWrite ? 'Editar nota o llamada' : 'Solo lectura: tu rol no permite modificar datos'}
                 >
                   <Edit2 className="w-3.5 h-3.5" />
@@ -168,7 +168,7 @@ export function ActividadesTimelineItem({
                 <button
                   onClick={() => onDeleteNota(a.rawId)}
                   disabled={!canDeleteRecord(rawRecord?.created_by)}
-                  className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-1 text-faint hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   title={
                     canDeleteRecord(rawRecord?.created_by)
                       ? 'Eliminar nota'
@@ -183,23 +183,23 @@ export function ActividadesTimelineItem({
         </div>
 
         {a.descripcion && (
-          <div className="text-xs text-slate-700 dark:text-zinc-300 leading-relaxed font-sans py-1">
+          <div className="text-xs text-slate-700 dark:text-zinc-300 leading-relaxed font-sans">
             <p className="whitespace-pre-line break-words">{a.descripcion}</p>
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-2xs text-slate-500 dark:text-zinc-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-2xs text-muted">
           {(contact || deal) ? (
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               {contact && (
                 <Link
                   to={`/contactos/${contact.id}`}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-raised dark:bg-inset border border-line hover:text-[#ff5500] hover:border-[#ff5500]/40 transition-colors"
+                  className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-inset border border-line hover:text-accent hover:border-line-strong transition-colors"
                 >
-                  <User className="w-3 h-3 text-[#ff5500]" />
-                  <span className="font-semibold text-slate-800 dark:text-zinc-200">{contact.nombre}</span>
+                  <User className="w-3 h-3 text-faint" />
+                  <span className="font-medium text-slate-800 dark:text-zinc-200">{contact.nombre}</span>
                   {contact.empresa && (
-                    <span className="text-slate-400 dark:text-muted">({contact.empresa})</span>
+                    <span className="text-faint">({contact.empresa})</span>
                   )}
                 </Link>
               )}
@@ -207,11 +207,11 @@ export function ActividadesTimelineItem({
               {deal && (
                 <Link
                   to={`/negocios/${deal.id}`}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-raised dark:bg-inset border border-line hover:text-[#ff5500] hover:border-[#ff5500]/40 transition-colors"
+                  className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-inset border border-line hover:text-accent hover:border-line-strong transition-colors"
                 >
-                  <Target className="w-3 h-3 text-[#ff5500]" />
-                  <span className="font-semibold text-slate-800 dark:text-zinc-200">{deal.nombre_proyecto}</span>
-                  <span className="text-2xs text-slate-400 dark:text-muted">
+                  <Target className="w-3 h-3 text-faint" />
+                  <span className="font-medium text-slate-800 dark:text-zinc-200">{deal.nombre_proyecto}</span>
+                  <span className="text-2xs text-faint">
                     [{deal.pipeline === 'desarrollo' ? 'Dev' : 'Ventas'}]
                   </span>
                 </Link>
@@ -222,8 +222,8 @@ export function ActividadesTimelineItem({
           )}
 
           {(rawRecord?.responsable || rawRecord?.responsable_nombre) && (
-            <span className="text-2xs text-slate-400 dark:text-muted flex items-center gap-1">
-              <User className="w-3 h-3 text-slate-400" />
+            <span className="text-2xs text-faint flex items-center gap-1">
+              <User className="w-3 h-3" />
               {rawRecord.responsable || rawRecord.responsable_nombre}
             </span>
           )}
