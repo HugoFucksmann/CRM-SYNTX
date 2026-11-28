@@ -11,6 +11,7 @@ import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
+import { useCardHover } from '../../hooks/useCardHover';
 import { DEFAULT_CRM_LINKS } from '../../constants/links';
 import {
   Wand2,
@@ -42,6 +43,7 @@ const CATEGORIA_TABS: { id: CategoriaPlantilla | 'todas'; label: string }[] = [
 ];
 
 export function PlantillasView() {
+  const cardHover = useCardHover();
   const [activeSection, setActiveSection] = useState<'manuales' | 'automaticas'>('manuales');
   const [selectedCategoria, setSelectedCategoria] = useState<CategoriaPlantilla | 'todas'>('todas');
   const [selectedCanal, setSelectedCanal] = useState<CanalMensaje | 'general' | 'todos'>('todos');
@@ -399,7 +401,7 @@ export function PlantillasView() {
                     <div
                       key={p.id}
                       onClick={() => setSelectedPlantillaForPreview(p)}
-                      className={`p-3 rounded-lg border transition-colors cursor-pointer group ${
+                      className={`${cardHover} p-3 rounded-lg border transition-colors cursor-pointer group ${
                         isSelected
                           ? 'bg-inset border-accent/60'
                           : 'bg-surface border-line hover:border-line-strong hover:bg-surface-hover'

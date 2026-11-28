@@ -9,9 +9,11 @@ import { EmpresaDetalleModal } from './EmpresaDetalleModal';
 import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
+import { KpiGrid, KpiCard } from '../shared/KpiCard';
 import { useAuth } from '../../context/AuthContext';
+import { useCardHover } from '../../hooks/useCardHover';
 import { Empresa } from '../../types/crm';
-import { formatCurrencyTotals, formatDate, escapeCsvCell } from '../../lib/utils';
+import { formatCurrencyTotals, formatDate, escapeCsvCell, getEmpresaAvatarColor } from '../../lib/utils';
 import {
   Building2,
   Search,
@@ -37,6 +39,7 @@ type ViewMode = 'grid' | 'table';
 type SortField = 'nombre_asc' | 'nombre_desc' | 'pipeline_desc' | 'contactos_desc' | 'recientes';
 
 export function EmpresasList() {
+  const cardHover = useCardHover();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSector, setSelectedSector] = useState<string>('todos');
   const [selectedStatus, setSelectedStatus] = useState<string>('todos');
@@ -329,46 +332,39 @@ export function EmpresasList() {
       </div>
 
       {/* Corporate KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <div className="p-3 rounded-lg bg-surface border border-line shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-slate-500 dark:text-muted">Total Empresas</span>
-            <Building2 className="w-4 h-4 text-slate-400 dark:text-faint" />
-          </div>
-          <p className="text-xl font-semibold text-slate-900 dark:text-white mt-1 tabular-nums">{totalEmpresas}</p>
-          <span className="text-2xs text-slate-400 dark:text-faint">Cuentas registradas</span>
-        </div>
-
-        <div className="p-3 rounded-lg bg-surface border border-line shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-slate-500 dark:text-muted">Pipeline Comercial</span>
-            <Target className="w-4 h-4 text-accent/80" />
-          </div>
-          <p className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white mt-1 break-words tabular-nums">{totalPipelineFormatted}</p>
-          <span className="text-2xs text-slate-400 dark:text-faint">En oportunidades abiertas</span>
-        </div>
-
-        <div className="p-3 rounded-lg bg-surface border border-line shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-slate-500 dark:text-muted">Facturación Ganada</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-500/80" />
-          </div>
-          <p className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white mt-1 break-words tabular-nums">{totalWonFormatted}</p>
-          <span className="text-2xs text-slate-400 dark:text-faint">En tratos cerrados</span>
-        </div>
-
-        <div className="p-3 rounded-lg bg-surface border border-line shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-slate-500 dark:text-muted">Proyectos Técnicos</span>
-            <Code2 className="w-4 h-4 text-slate-400 dark:text-faint" />
-          </div>
-          <p className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white mt-1 break-words tabular-nums">{totalProjectsFormatted}</p>
-          <span className="text-2xs text-slate-400 dark:text-faint">En ejecución técnica</span>
-        </div>
-      </div>
+      <KpiGrid>
+        <KpiCard
+          label="Total Empresas"
+          value={totalEmpresas}
+          subtext="registradas"
+          tone="sky"
+          icon={<Building2 />}
+        />
+        <KpiCard
+          label="Pipeline Comercial"
+          value={totalPipelineFormatted}
+          subtext="abiertas"
+          tone="accent"
+          icon={<Target />}
+        />
+        <KpiCard
+          label="Facturación Ganada"
+          value={totalWonFormatted}
+          subtext="cerrados"
+          tone="emerald"
+          icon={<CheckCircle2 />}
+        />
+        <KpiCard
+          label="Proyectos Técnicos"
+          value={totalProjectsFormatted}
+          subtext="en curso"
+          tone="indigo"
+          icon={<Code2 />}
+        />
+      </KpiGrid>
 
       {/* Filter and View Control Bar */}
-      <div className="bg-surface p-2.5 rounded-lg border border-line shadow-2xs space-y-2.5">
+      <div className="bg-surface p-2.5 rounded-lg border border-line space-y-2.5">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2">
           {/* Search Input */}
           <div className="relative flex-1">
@@ -519,13 +515,13 @@ export function EmpresasList() {
               <div
                 key={empresa.id}
                 onClick={() => handleOpenDetail(empresa)}
-                className="group relative flex flex-col justify-between p-3 rounded-lg bg-surface border border-line hover:border-line-strong shadow-2xs transition-colors cursor-pointer"
+                className={`${cardHover} group relative flex flex-col justify-between p-3 rounded-lg bg-surface border border-line hover:border-line-strong cursor-pointer`}
               >
                 <div>
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-9 h-9 rounded-md bg-raised dark:bg-inset border border-line-strong flex items-center justify-center text-slate-700 dark:text-zinc-200 font-semibold text-xs shrink-0 uppercase">
+                      <div className={`w-9 h-9 rounded-md border flex items-center justify-center font-semibold text-xs shrink-0 uppercase ${getEmpresaAvatarColor(empresa.nombre)}`}>
                         {empresa.nombre.substring(0, 2)}
                       </div>
                       <div className="min-w-0">
@@ -534,7 +530,7 @@ export function EmpresasList() {
                         </h3>
                         <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                           {empresa.industria && (
-                            <span className="text-2xs font-medium text-slate-600 dark:text-zinc-300 bg-raised dark:bg-inset px-1.5 py-0.5 rounded border border-line">
+                            <span className="text-2xs font-medium text-sky-700 dark:text-sky-300 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/20">
                               {empresa.industria}
                             </span>
                           )}
@@ -574,17 +570,17 @@ export function EmpresasList() {
                   </div>
 
                   {/* Details and Contact Channels */}
-                  <div className="mt-3 space-y-1 text-xs text-slate-600 dark:text-muted">
+                  <div className="mt-3 flex flex-col items-start gap-1 text-xs text-slate-600 dark:text-muted">
                     {empresa.dominio && (
                       <SafeExternalLink
                         href={empresa.dominio}
                         assumeHttpsIfMissingProtocol
                         onClick={e => e.stopPropagation()}
-                        className="flex items-center gap-1.5 hover:text-accent truncate transition-colors"
+                        className="inline-flex items-center gap-1.5 max-w-full min-w-0 hover:text-accent hover:underline transition-colors"
                       >
-                        <Globe className="w-3 h-3 shrink-0 text-slate-400 dark:text-faint" />
-                        <span className="truncate">{empresa.dominio.replace(/^https?:\/\//, '')}</span>
-                        <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+                        <Globe className="w-3 h-3 shrink-0 text-sky-600/80 dark:text-sky-400/80" />
+                        <span className="truncate min-w-0">{empresa.dominio.replace(/^https?:\/\//, '')}</span>
+                        <ExternalLink className="w-2.5 h-2.5 shrink-0 opacity-60" />
                       </SafeExternalLink>
                     )}
                     {empresa.telefono && (
@@ -593,10 +589,10 @@ export function EmpresasList() {
                         allowTel
                         renderInvalidAsText
                         onClick={e => e.stopPropagation()}
-                        className="flex items-center gap-1.5 truncate hover:text-accent transition-colors tabular-nums"
+                        className="inline-flex items-center gap-1.5 max-w-full min-w-0 hover:text-accent hover:underline transition-colors tabular-nums"
                       >
-                        <Phone className="w-3 h-3 shrink-0 text-slate-400 dark:text-faint" />
-                        <span>{empresa.telefono}</span>
+                        <Phone className="w-3 h-3 shrink-0 text-emerald-600/80 dark:text-emerald-400/80" />
+                        <span className="truncate min-w-0">{empresa.telefono}</span>
                       </SafeExternalLink>
                     )}
                   </div>
@@ -609,22 +605,22 @@ export function EmpresasList() {
                       className="flex items-center gap-1 text-slate-500 dark:text-muted"
                       title="Contactos vinculados"
                     >
-                      <Users className="w-3 h-3 text-slate-400 dark:text-faint" />
-                      <strong className="text-slate-700 dark:text-zinc-300 font-semibold">{empresa.contacts.length}</strong>
+                      <Users className="w-3 h-3 text-sky-600 dark:text-sky-400" />
+                      <strong className="text-slate-800 dark:text-zinc-200 font-semibold">{empresa.contacts.length}</strong>
                     </span>
                     <span
                       className="flex items-center gap-1 text-slate-500 dark:text-muted"
                       title="Oportunidades comerciales"
                     >
-                      <Target className="w-3 h-3 text-slate-400 dark:text-faint" />
-                      <strong className="text-slate-700 dark:text-zinc-300 font-semibold">{empresa.deals.length}</strong>
+                      <Target className="w-3 h-3 text-accent" />
+                      <strong className="text-slate-800 dark:text-zinc-200 font-semibold">{empresa.deals.length}</strong>
                     </span>
                     <span
                       className="flex items-center gap-1 text-slate-500 dark:text-muted"
                       title="Proyectos técnicos"
                     >
-                      <Code2 className="w-3 h-3 text-slate-400 dark:text-faint" />
-                      <strong className="text-slate-700 dark:text-zinc-300 font-semibold">{empresa.projects.length}</strong>
+                      <Code2 className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                      <strong className="text-slate-800 dark:text-zinc-200 font-semibold">{empresa.projects.length}</strong>
                     </span>
                   </div>
 
@@ -646,7 +642,7 @@ export function EmpresasList() {
         </div>
       ) : (
         /* TABLE VIEW */
-        <div className="bg-surface rounded-lg border border-line shadow-2xs overflow-hidden">
+        <div className="bg-surface rounded-lg border border-line overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-inset dark:bg-page text-slate-500 dark:text-muted text-2xs font-medium border-b border-line">
@@ -670,7 +666,7 @@ export function EmpresasList() {
                     {/* Empresa & Dominio */}
                     <td className="py-2 px-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-md bg-raised dark:bg-inset border border-line-strong flex items-center justify-center text-slate-700 dark:text-zinc-200 font-semibold text-2xs shrink-0 uppercase">
+                        <div className={`w-7 h-7 rounded-md border flex items-center justify-center font-semibold text-2xs shrink-0 uppercase ${getEmpresaAvatarColor(empresa.nombre)}`}>
                           {empresa.nombre.substring(0, 2)}
                         </div>
                         <div>
@@ -695,8 +691,8 @@ export function EmpresasList() {
 
                     {/* Contactos */}
                     <td className="py-2 px-3 text-center tabular-nums">
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-slate-700 dark:text-zinc-300 border border-line font-medium">
-                        <Users className="w-3 h-3 text-slate-400 dark:text-faint" />
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-slate-800 dark:text-zinc-200 border border-line font-medium">
+                        <Users className="w-3 h-3 text-sky-600 dark:text-sky-400" />
                         {empresa.contacts.length}
                       </span>
                     </td>

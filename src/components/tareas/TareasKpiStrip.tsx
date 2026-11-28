@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckSquare, Clock, AlertTriangle, CheckCircle, Sun, Target, Code2, ListTodo } from 'lucide-react';
+import { KpiGrid, KpiCard } from '../shared/KpiCard';
 
 export type TaskCategoryFilter = 'todas' | 'hoy' | 'comercial' | 'desarrollo' | 'general' | 'vencidas';
 
@@ -27,63 +28,36 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
   return (
     <>
       {/* KPI Cards Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div className="p-2.5 rounded-lg bg-surface border border-line">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-muted">
-              Total Tareas
-            </span>
-            <CheckSquare className="w-3.5 h-3.5 text-faint" />
-          </div>
-          <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{stats.total}</span>
-            <span className="text-2xs text-faint">en sistema</span>
-          </div>
-        </div>
-
-        <div className="p-2.5 rounded-lg bg-surface border border-line">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-muted">
-              Pendientes
-            </span>
-            <Clock className="w-3.5 h-3.5 text-accent" />
-          </div>
-          <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-lg font-semibold text-accent tabular-nums">{stats.pendientes}</span>
-            <span className="text-2xs text-faint tabular-nums">
-              {stats.enProgreso > 0 ? `+${stats.enProgreso} en progreso` : 'por realizar'}
-            </span>
-          </div>
-        </div>
-
-        <div className="p-2.5 rounded-lg bg-surface border border-line">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-muted">
-              Alta Prioridad
-            </span>
-            <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
-          </div>
-          <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-lg font-semibold text-rose-600 dark:text-rose-400 tabular-nums">{stats.urgentes}</span>
-            <span className="text-2xs text-faint">urgentes/altas</span>
-          </div>
-        </div>
-
-        <div className="p-2.5 rounded-lg bg-surface border border-line">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-muted">
-              Completadas
-            </span>
-            <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
-          </div>
-          <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">{stats.completadas}</span>
-            <span className="text-2xs text-emerald-600/80 dark:text-emerald-400/80 tabular-nums">
-              ({stats.porcentajeCompletadas}%)
-            </span>
-          </div>
-        </div>
-      </div>
+      <KpiGrid>
+        <KpiCard
+          label="Total Tareas"
+          value={stats.total}
+          subtext="en sistema"
+          tone="sky"
+          icon={<CheckSquare />}
+        />
+        <KpiCard
+          label="Pendientes"
+          value={stats.pendientes}
+          subtext={stats.enProgreso > 0 ? `+${stats.enProgreso} en progreso` : 'por realizar'}
+          tone="amber"
+          icon={<Clock />}
+        />
+        <KpiCard
+          label="Alta Prioridad"
+          value={stats.urgentes}
+          subtext="urgentes/altas"
+          tone="rose"
+          icon={<AlertTriangle />}
+        />
+        <KpiCard
+          label="Completadas"
+          value={stats.completadas}
+          subtext={`(${stats.porcentajeCompletadas}%)`}
+          tone="emerald"
+          icon={<CheckCircle />}
+        />
+      </KpiGrid>
 
       {/* Quick Category Tabs Strip */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 custom-scrollbar">

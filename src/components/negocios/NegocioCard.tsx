@@ -4,6 +4,7 @@ import { Negocio, Proyecto } from '../../types/crm';
 import { formatDate, formatDateTime, formatCurrency, cleanProjectName } from '../../lib/utils';
 import { getStageSLAStatus, getStageReferenceDate } from '../../constants/pipelines';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
+import { useCardHover } from '../../hooks/useCardHover';
 import {
   Building,
   User,
@@ -26,6 +27,7 @@ interface NegocioCardProps {
 
 export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCardProps) {
   const navigate = useNavigate();
+  const cardHover = useCardHover({ disabled: Boolean(isDragging) });
   const stageTimestamp = getStageReferenceDate(negocio);
   const sla = getStageSLAStatus(negocio.etapa, stageTimestamp);
 
@@ -34,7 +36,7 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
   return (
     <div
       onClick={() => navigate(`/negocios/${negocio.id}`)}
-      className={`rounded-lg cursor-pointer bg-surface border text-slate-900 dark:text-zinc-100 transition-colors flex flex-col justify-between ${
+      className={`${cardHover} rounded-lg cursor-pointer bg-surface border text-slate-900 dark:text-zinc-100 transition-colors flex flex-col justify-between ${
         compact ? 'p-2 min-h-[80px]' : 'p-2.5'
       } ${
         isDragging

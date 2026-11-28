@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Empresa, Contacto, Negocio, Proyecto, Documento } from '../../types/crm';
-import { formatCurrency, formatCurrencyTotals, formatDate, openExternalUrl } from '../../lib/utils';
+import { formatCurrency, formatCurrencyTotals, formatDate, openExternalUrl, getEmpresaAvatarColor } from '../../lib/utils';
 import { getSignedStorageUrl } from '../../lib/supabaseStorage';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
 import { useAuth } from '../../context/AuthContext';
@@ -113,7 +113,7 @@ function EmpresaDetalleModalContent({
         {/* Header Corporativo */}
         <div className="px-4 py-3 border-b border-line bg-inset flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="w-11 h-11 rounded-lg bg-raised border border-line-strong flex items-center justify-center text-slate-800 dark:text-white font-semibold text-base shrink-0 uppercase">
+            <div className={`w-11 h-11 rounded-lg border flex items-center justify-center font-semibold text-base shrink-0 uppercase ${getEmpresaAvatarColor(empresa.nombre)}`}>
               {empresa.nombre.substring(0, 2)}
             </div>
             <div>
@@ -122,7 +122,7 @@ function EmpresaDetalleModalContent({
                   {empresa.nombre}
                 </h2>
                 {empresa.industria && (
-                  <span className="text-2xs font-medium px-2 py-0.5 rounded bg-raised text-slate-700 dark:text-zinc-200 border border-line">
+                  <span className="text-2xs font-medium px-2 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
                     {empresa.industria}
                   </span>
                 )}
@@ -190,7 +190,7 @@ function EmpresaDetalleModalContent({
           <div className="py-0.5">
             <span className="text-slate-400 dark:text-muted block text-2xs">Personas Clave</span>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <Users className="w-3.5 h-3.5 text-slate-400 dark:text-faint" />
+              <Users className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
               <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
                 {relatedContacts.length}
               </span>

@@ -13,6 +13,7 @@ import { StageBadge } from '../shared/StageBadge';
 import { ChannelBadge } from '../shared/ChannelBadge';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
+import { KpiGrid, KpiCard } from '../shared/KpiCard';
 import { getStageSLAStatus, getStageReferenceDate } from '../../constants/pipelines';
 import { formatDate, formatDateTime, getInitials, getAvatarColor, cleanMeetingTitle, cleanProjectName, isTaskOpen } from '../../lib/utils';
 import {
@@ -188,89 +189,71 @@ export function DashboardView() {
       )}
 
       {/* 4 Compact KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-        {/* Total Contacts */}
-        <Link
+      <KpiGrid>
+        <KpiCard
           to="/contactos"
-          className="p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong transition-colors group block"
-        >
-          <div className="flex items-center justify-between text-slate-500 dark:text-muted text-xs">
-            <span className="text-2xs">Contactos</span>
-            <Users className="w-3.5 h-3.5 text-slate-400 dark:text-faint group-hover:text-slate-700 dark:group-hover:text-zinc-200 transition-colors" />
-          </div>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums tracking-tight">{totalContactos}</span>
-            <span className="text-2xs text-slate-500 dark:text-muted group-hover:text-slate-900 dark:group-hover:text-white font-medium flex items-center gap-0.5 transition-colors">
+          label="Contactos"
+          value={totalContactos}
+          tone="sky"
+          icon={<Users />}
+          rightSlot={
+            <span className="text-2xs text-muted group-hover:text-slate-900 dark:group-hover:text-white font-medium flex items-center gap-0.5 transition-colors">
               <span>Directorio</span>
               <ArrowRight className="w-3 h-3" />
             </span>
-          </div>
-        </Link>
+          }
+        />
 
-        {/* Pipeline Ventas */}
-        <Link
+        <KpiCard
           to="/pipeline-ventas"
-          className="p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong transition-colors group block"
-        >
-          <div className="flex items-center justify-between text-slate-500 dark:text-muted text-xs">
-            <span className="text-2xs">Ventas activas</span>
-            <Briefcase className="w-3.5 h-3.5 text-slate-400 dark:text-faint group-hover:text-slate-700 dark:group-hover:text-zinc-200 transition-colors" />
-          </div>
-          <div className="flex items-baseline justify-between mt-1">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums tracking-tight">{totalVentasActivas}</span>
-              <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">({totalVentasGanadas} ganados)</span>
-            </div>
-            <span className="text-2xs text-slate-500 dark:text-muted group-hover:text-slate-900 dark:group-hover:text-white font-medium flex items-center gap-0.5 transition-colors">
+          label="Ventas activas"
+          value={totalVentasActivas}
+          subtext={`(${totalVentasGanadas} ganados)`}
+          tone="emerald"
+          icon={<Briefcase />}
+          rightSlot={
+            <span className="text-2xs text-muted group-hover:text-slate-900 dark:group-hover:text-white font-medium flex items-center gap-0.5 transition-colors">
               <span>Kanban</span>
               <ArrowRight className="w-3 h-3" />
             </span>
-          </div>
-        </Link>
+          }
+        />
 
-        {/* Pipeline Desarrollo */}
-        <Link
+        <KpiCard
           to="/pipeline-desarrollo"
-          className="p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong transition-colors group block"
-        >
-          <div className="flex items-center justify-between text-slate-500 dark:text-muted text-xs">
-            <span className="text-2xs">Dev activo</span>
-            <Layers className="w-3.5 h-3.5 text-slate-400 dark:text-faint group-hover:text-slate-700 dark:group-hover:text-zinc-200 transition-colors" />
-          </div>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums tracking-tight">{totalDesarrolloActivo}</span>
-            <span className="text-2xs text-slate-500 dark:text-muted group-hover:text-slate-900 dark:group-hover:text-white font-medium flex items-center gap-0.5 transition-colors">
+          label="Dev activo"
+          value={totalDesarrolloActivo}
+          tone="indigo"
+          icon={<Layers />}
+          rightSlot={
+            <span className="text-2xs text-muted group-hover:text-slate-900 dark:group-hover:text-white font-medium flex items-center gap-0.5 transition-colors">
               <span>Proyectos</span>
               <ArrowRight className="w-3 h-3" />
             </span>
-          </div>
-        </Link>
+          }
+        />
 
-        {/* Inbox Pending */}
-        <Link
+        <KpiCard
           to="/inbox"
-          className="p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong transition-colors group block"
-        >
-          <div className="flex items-center justify-between text-slate-500 dark:text-muted text-xs">
-            <span className="text-2xs">Inbox pendiente</span>
-            <Inbox className="w-3.5 h-3.5 text-slate-400 dark:text-faint group-hover:text-slate-700 dark:group-hover:text-zinc-200 transition-colors" />
-          </div>
-          <div className="flex items-baseline justify-between mt-1">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums tracking-tight">{totalPendientesInbox}</span>
-              {totalPendientesInbox > 0 && (
-                <span className="px-1.5 py-0.5 rounded text-3xs font-medium text-accent border border-accent/30">
-                  Pendiente
-                </span>
-              )}
-            </div>
-            <span className="text-2xs text-slate-500 dark:text-muted group-hover:text-slate-900 dark:group-hover:text-white font-medium flex items-center gap-0.5 transition-colors">
+          label="Inbox pendiente"
+          value={totalPendientesInbox}
+          tone="accent"
+          icon={<Inbox />}
+          badge={
+            totalPendientesInbox > 0 ? (
+              <span className="px-1.5 py-0.5 rounded text-3xs font-medium text-accent border border-accent/30">
+                Pendiente
+              </span>
+            ) : undefined
+          }
+          rightSlot={
+            <span className="text-2xs text-muted group-hover:text-slate-900 dark:group-hover:text-white font-medium flex items-center gap-0.5 transition-colors">
               <span>Mensajes</span>
               <ArrowRight className="w-3 h-3" />
             </span>
-          </div>
-        </Link>
-      </div>
+          }
+        />
+      </KpiGrid>
 
       {/* SLA Health Status Banner */}
       {overdueDeals.length > 0 && (

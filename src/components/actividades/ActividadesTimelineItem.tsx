@@ -16,6 +16,7 @@ import {
 import { Contacto, Nota } from '../../types/crm';
 import { formatDateTime, formatTimeAgo } from '../../lib/utils';
 import { TimelineEntity, UnifiedTimelineEvent } from './timelineBuilder';
+import { useCardHover } from '../../hooks/useCardHover';
 
 interface ActividadesTimelineItemProps {
   event: UnifiedTimelineEvent;
@@ -110,6 +111,7 @@ export function ActividadesTimelineItem({
   onEditNota,
   onDeleteNota,
 }: ActividadesTimelineItemProps) {
+  const cardHover = useCardHover();
   const config = getTipoDetails(a.tipo, a.titulo);
   const formattedDate = formatDateTime(a.fecha);
   const timeAgo = formatTimeAgo(a.fecha);
@@ -130,7 +132,7 @@ export function ActividadesTimelineItem({
         <div className={`w-2 h-2 rounded-full ${config.nodeBg}`} />
       </div>
 
-      <div className="p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 transition-colors">
+      <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 transition-colors`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
             <div className={`px-2 py-0.5 rounded-md border flex items-center gap-1.5 text-2xs font-medium ${config.bg}`}>

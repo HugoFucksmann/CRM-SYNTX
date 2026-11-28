@@ -33,6 +33,7 @@ import {
   filterActiveTasks,
 } from '../../lib/documentMetrics';
 import { useAuth } from '../../context/AuthContext';
+import { useCardHover } from '../../hooks/useCardHover';
 import {
   BarChart3,
   MessageCircle,
@@ -89,6 +90,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 }
 
 export function ChartsView() {
+  const cardHover = useCardHover();
   const { isAdmin } = useAuth();
   const proyectosHook = useProyectos();
   const negociosHook = useNegocios();
@@ -545,7 +547,7 @@ export function ChartsView() {
           {/* 2. Compact High-Signal Metric Cards (6 KPI Grid) */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
             {/* Total Cotizado */}
-            <div className="p-2.5 rounded-lg bg-surface border border-line space-y-0.5 tabular-nums">
+            <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
               <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
                 <span className="text-2xs text-slate-400 dark:text-muted">
                   Cotizado
@@ -561,7 +563,7 @@ export function ChartsView() {
             </div>
 
             {/* Total Aprobado */}
-            <div className="p-2.5 rounded-lg bg-surface border border-line space-y-0.5 tabular-nums">
+            <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
               <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
                 <span className="text-2xs text-slate-400 dark:text-muted">
                   Aprobado
@@ -577,7 +579,7 @@ export function ChartsView() {
             </div>
 
             {/* Win Rate */}
-            <div className="p-2.5 rounded-lg bg-surface border border-line space-y-0.5 tabular-nums">
+            <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
               <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
                 <span className="text-2xs text-slate-400 dark:text-muted">
                   Win rate
@@ -593,7 +595,7 @@ export function ChartsView() {
             </div>
 
             {/* Proyectos Activos */}
-            <div className="p-2.5 rounded-lg bg-surface border border-line space-y-0.5 tabular-nums">
+            <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
               <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
                 <span className="text-2xs text-slate-400 dark:text-muted">
                   Proyectos
@@ -609,7 +611,7 @@ export function ChartsView() {
             </div>
 
             {/* Tareas y Compromisos */}
-            <div className="p-2.5 rounded-lg bg-surface border border-line space-y-0.5 tabular-nums">
+            <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
               <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
                 <span className="text-2xs text-slate-400 dark:text-muted">
                   Tareas
@@ -625,7 +627,7 @@ export function ChartsView() {
             </div>
 
             {/* Comunicaciones Totales */}
-            <div className="p-2.5 rounded-lg bg-surface border border-line space-y-0.5 tabular-nums">
+            <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
               <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
                 <span className="text-2xs text-slate-400 dark:text-muted">
                   Mensajes
@@ -644,7 +646,7 @@ export function ChartsView() {
           {/* 3. Modular Bento Grid: Compact, High-Density 2 & 3 Column Charts */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {/* Widget 1: Embudo de Conversión de Ventas */}
-            <div className="p-3 rounded-lg bg-surface border border-line space-y-2 flex flex-col justify-between">
+            <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <BarChart3 className="w-3.5 h-3.5 text-accent" />
@@ -680,7 +682,7 @@ export function ChartsView() {
             </div>
 
             {/* Widget 2: Estado y Distribución de Cotizaciones */}
-            <div className="p-3 rounded-lg bg-surface border border-line space-y-2 flex flex-col justify-between">
+            <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <DollarSign className="w-3.5 h-3.5 text-blue-500" />
@@ -732,7 +734,7 @@ export function ChartsView() {
             </div>
 
             {/* Widget 3: Fuentes de Captación (Lead Source) */}
-            <div className="p-3 rounded-lg bg-surface border border-line space-y-2 flex flex-col justify-between">
+            <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5 text-emerald-500" />
@@ -784,7 +786,7 @@ export function ChartsView() {
             </div>
 
             {/* Widget 4: Pipeline de Desarrollo & Proyectos */}
-            <div className="p-3 rounded-lg bg-surface border border-line space-y-2 flex flex-col justify-between">
+            <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5 text-cyan-500" />
@@ -830,7 +832,7 @@ export function ChartsView() {
             </div>
 
             {/* Widget 5: Canales de Comunicación (Inbound vs Outbound) */}
-            <div className="p-3 rounded-lg bg-surface border border-line space-y-2 flex flex-col justify-between">
+            <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <MessageCircle className="w-3.5 h-3.5 text-emerald-500" />
@@ -872,7 +874,7 @@ export function ChartsView() {
             </div>
 
             {/* Widget 6: Tareas por Prioridad & Salud Operativa */}
-            <div className="p-3 rounded-lg bg-surface border border-line space-y-2 flex flex-col justify-between">
+            <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />

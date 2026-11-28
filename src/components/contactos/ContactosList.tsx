@@ -78,7 +78,7 @@ export function ContactosList() {
             onClick={() => canWrite && openQuickCreate('contacto')}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Crear nuevo contacto'}
-            className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-md shadow-2xs transition-colors cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-md transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Crear Contacto</span>
@@ -112,7 +112,7 @@ export function ContactosList() {
           onAction={() => (searchTerm ? setSearchTerm('') : canWrite && openQuickCreate('contacto'))}
         />
       ) : (
-        <div className="bg-surface border border-line rounded-lg overflow-hidden shadow-2xs">
+        <div className="bg-surface border border-line rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600 dark:text-zinc-300">
               <thead className="text-2xs bg-inset dark:bg-page border-b border-line text-slate-500 dark:text-muted">

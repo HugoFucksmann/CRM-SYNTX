@@ -123,6 +123,24 @@ export function getAvatarColor(str: string | null | undefined): string {
   return colors[index];
 }
 
+export function getEmpresaAvatarColor(str: string | null | undefined): string {
+  const tones = [
+    'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/25',
+    'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/25',
+    'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+    'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25',
+    'bg-purple-500/12 text-purple-700 dark:text-purple-300 border-purple-500/25',
+    'bg-accent/12 text-accent border-accent/25',
+  ];
+  if (!str) return tones[0];
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const index = Math.abs(hash) % tones.length;
+  return tones[index];
+}
+
 export function formatCurrency(amount: number | null | undefined, currency: string = 'USD'): string {
   if (amount === null || amount === undefined) return '$0.00';
   return new Intl.NumberFormat('es-AR', {

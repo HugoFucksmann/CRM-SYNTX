@@ -30,6 +30,7 @@ import { downloadDocumentoPDF } from '../../lib/pdfGenerator';
 import { calculateDocumentMetrics } from '../../lib/documentMetrics';
 import { formatCurrencyTotals, isTaskOpen } from '../../lib/utils';
 import { ConfirmationModal } from '../shared/ConfirmationModal';
+import { KpiGrid, KpiCard } from '../shared/KpiCard';
 import { ContactoSidebar, ContactoEditFormState } from './ContactoSidebar';
 import { ContactoHubTabs, ContactoTimelineItem } from './ContactoHubTabs';
 
@@ -267,7 +268,7 @@ export function ContactoDetalle() {
 
   if (error || !contacto) {
     return (
-      <div className="p-4 text-center bg-surface rounded-lg border border-line shadow-2xs">
+      <div className="p-4 text-center bg-surface rounded-lg border border-line">
         <p className="text-sm text-rose-500 dark:text-rose-300 mb-3">No se pudo encontrar el contacto solicitado.</p>
         <Link
           to="/contactos"
@@ -308,7 +309,7 @@ export function ContactoDetalle() {
         <div className="flex items-center gap-1.5 flex-wrap">
           <button
             onClick={handleGoToInbox}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-md transition-colors shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-md transition-colors cursor-pointer"
             title="Abrir conversación o redactar email en el Inbox"
           >
             <Mail className="w-3.5 h-3.5" />
@@ -318,7 +319,7 @@ export function ContactoDetalle() {
           <button
             onClick={() => handleQuickAction('nota')}
             disabled={!canWrite}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line hover:border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Registrar una nueva nota, minuta o llamada'}
           >
             <StickyNote className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
@@ -328,7 +329,7 @@ export function ContactoDetalle() {
           <button
             onClick={() => handleQuickAction('reunion')}
             disabled={!canWrite}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line hover:border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Agendar nueva reunión'}
           >
             <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
@@ -338,7 +339,7 @@ export function ContactoDetalle() {
           <button
             onClick={() => handleQuickAction('tarea')}
             disabled={!canWrite}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line hover:border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Asignar tarea para este cliente'}
           >
             <CheckSquare className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
@@ -348,7 +349,7 @@ export function ContactoDetalle() {
           <button
             onClick={handleOpenNewDoc}
             disabled={!canWrite}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line hover:border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Generar presupuesto o cotización'}
           >
             <FileText className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
@@ -358,7 +359,7 @@ export function ContactoDetalle() {
           <button
             onClick={() => handleQuickAction('proyecto')}
             disabled={!canWrite}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line hover:border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Crear nuevo proyecto asociado'}
           >
             <FolderKanban className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
@@ -376,59 +377,36 @@ export function ContactoDetalle() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <div className="p-2.5 rounded-lg bg-surface border border-line flex items-center justify-between">
-          <div className="min-w-0">
-            <span className="text-2xs text-slate-500 dark:text-muted block truncate">
-              Proyectos Asociados
-            </span>
-            <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
-              {proyectosContacto.length}
-            </span>
-          </div>
-          <FolderKanban className="w-4 h-4 text-slate-400 dark:text-faint shrink-0" />
-        </div>
-
-        <div className="p-2.5 rounded-lg bg-surface border border-line flex items-center justify-between">
-          <div className="min-w-0">
-            <span className="text-2xs text-slate-500 dark:text-muted block truncate">
-              Valor Pipeline
-            </span>
-            <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 truncate block tabular-nums" title={totalPipelineText}>
-              {totalPipelineText}
-            </span>
-          </div>
-          <DollarSign className="w-4 h-4 text-emerald-500/80 shrink-0" />
-        </div>
-
-        <div className="p-2.5 rounded-lg bg-surface border border-line flex items-center justify-between">
-          <div className="min-w-0">
-            <span className="text-2xs text-slate-500 dark:text-muted block truncate">
-              Cotizaciones Total
-            </span>
-            <span
-              className="text-sm font-semibold text-slate-900 dark:text-white truncate block tabular-nums"
-              title={`${docMetrics.cotizacionesCount} (${docMetrics.totalCotizadoText})`}
-            >
-              {docMetrics.cotizacionesCount} ({docMetrics.totalCotizadoText})
-            </span>
-          </div>
-          <FileText className="w-4 h-4 text-slate-400 dark:text-faint shrink-0" />
-        </div>
-
-        <div className="p-2.5 rounded-lg bg-surface border border-line flex items-center justify-between">
-          <div className="min-w-0">
-            <span className="text-2xs text-slate-500 dark:text-muted block truncate">
-              Pendientes & Citas
-            </span>
-            <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
-              {tareasPendientesCount} {tareasPendientesCount === 1 ? 'tarea' : 'tareas'} • {proximasReunionesCount}{' '}
-              {proximasReunionesCount === 1 ? 'cita' : 'citas'}
-            </span>
-          </div>
-          <Clock className="w-4 h-4 text-slate-400 dark:text-faint shrink-0" />
-        </div>
-      </div>
+      <KpiGrid>
+        <KpiCard
+          label="Proyectos Asociados"
+          value={proyectosContacto.length}
+          subtext="vinculados"
+          tone="indigo"
+          icon={<FolderKanban />}
+        />
+        <KpiCard
+          label="Valor Pipeline"
+          value={totalPipelineText}
+          subtext="acumulado"
+          tone="emerald"
+          icon={<DollarSign />}
+        />
+        <KpiCard
+          label="Cotizaciones Total"
+          value={docMetrics.cotizacionesCount}
+          subtext={docMetrics.totalCotizadoText}
+          tone="sky"
+          icon={<FileText />}
+        />
+        <KpiCard
+          label="Pendientes & Citas"
+          value={`${tareasPendientesCount} / ${proximasReunionesCount}`}
+          subtext="tareas / citas"
+          tone="amber"
+          icon={<Clock />}
+        />
+      </KpiGrid>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
         <ContactoSidebar

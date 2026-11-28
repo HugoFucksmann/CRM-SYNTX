@@ -237,7 +237,7 @@ export function PipelineKanban({
                     <div
                       ref={provided.innerRef}
                       {...provided.droppableProps}
-                      className={`flex-1 p-1.5 overflow-y-auto custom-scrollbar min-h-[120px] transition-colors rounded-b-lg ${
+                      className={`flex-1 p-2 overflow-y-auto custom-scrollbar min-h-[120px] transition-colors rounded-b-lg ${
                         isDoubleColumn
                           ? 'grid grid-cols-2 gap-1.5 content-start'
                           : 'space-y-1.5'

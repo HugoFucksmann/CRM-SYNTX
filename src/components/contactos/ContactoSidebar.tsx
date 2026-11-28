@@ -73,7 +73,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
   onDownloadPDF,
 }) => (
   <div className="lg:col-span-5 space-y-3">
-    <div className="bg-surface border border-line rounded-lg p-3 space-y-2.5 shadow-2xs">
+    <div className="bg-surface border border-line rounded-lg p-3 space-y-2.5">
       <div className="flex items-center justify-between pb-2 border-b border-line">
         <div className="flex items-center gap-2 min-w-0">
           <div
@@ -259,7 +259,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
       )}
     </div>
 
-    <div className="bg-surface border border-line rounded-lg p-3 space-y-2 shadow-2xs">
+    <div className="bg-surface border border-line rounded-lg p-3 space-y-2">
       <div className="flex items-center justify-between pb-1.5 border-b border-line">
         <div className="flex items-center gap-1.5">
           <Target className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
@@ -315,7 +315,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
       )}
     </div>
 
-    <div className="bg-surface border border-line rounded-lg p-3 space-y-2 shadow-2xs">
+    <div className="bg-surface border border-line rounded-lg p-3 space-y-2">
       <div className="flex items-center justify-between pb-1.5 border-b border-line">
         <div className="flex items-center gap-1.5">
           <FileText className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />

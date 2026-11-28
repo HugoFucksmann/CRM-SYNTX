@@ -8,6 +8,7 @@ import { StageBadge } from '../shared/StageBadge';
 import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
+import { useCardHover } from '../../hooks/useCardHover';
 import {
   Zap,
   Search,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react';
 
 export function PlantillasAutomaticasTab() {
+  const cardHover = useCardHover();
   const [selectedPipeline, setSelectedPipeline] = useState<PipelineTipo | 'todos'>('todos');
   const [searchTerm, setSearchTerm] = useState('');
   const [editingPlantilla, setEditingPlantilla] = useState<PlantillaAutomaticaEtapa | null>(null);
@@ -199,7 +201,7 @@ export function PlantillasAutomaticasTab() {
           return (
             <div
               key={p.id}
-              className={`p-3 rounded-lg border transition-colors flex flex-col justify-between ${
+              className={`${cardHover} p-3 rounded-lg border transition-colors flex flex-col justify-between ${
                 isEmailActivo || isTareaActiva
                   ? 'bg-surface border-line hover:border-line-strong'
                   : 'bg-inset/70 dark:bg-page border-line opacity-75'

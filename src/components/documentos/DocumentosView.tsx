@@ -9,6 +9,8 @@ import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
 import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { KpiGrid, KpiCard } from '../shared/KpiCard';
+import { useCardHover } from '../../hooks/useCardHover';
 import { downloadDocumentoPDF } from '../../lib/pdfGenerator';
 import { getSignedStorageUrl } from '../../lib/supabaseStorage';
 import { exportAllDocumentsAsZip } from '../../lib/localFileSystem';
@@ -89,6 +91,7 @@ const ESTADOS_CONFIG: Record<string, { label: string; color: string; bg: string;
 };
 
 export function DocumentosView() {
+  const cardHover = useCardHover();
   const { canWrite, canDeleteRecord } = useAuth();
   const { contactos } = useContactos();
   const { allProyectos, convertirPresupuestoEnGanado } = useProyectos();
@@ -291,75 +294,37 @@ export function DocumentosView() {
         />
       )}
 
-      {displayedDocumentos.length > 0 && (
-        <LoadMoreBar
-          loadedCount={displayedDocumentos.length}
-          totalCount={totalCount}
-          hasMore={hasMore}
-          isLoadingMore={isLoadingMore}
-          onLoadMore={loadMore}
-          itemLabel="documentos"
-        />
-      )}
-
       {/* Commercial Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <div className="bg-surface border border-line rounded-lg p-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-md bg-inset border border-line text-accent flex items-center justify-center shrink-0">
-            <DollarSign className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <span className="text-2xs font-medium text-slate-500 dark:text-muted block">
-              Total Presupuestado
-            </span>
-            <span className="text-sm font-semibold text-slate-900 dark:text-white break-words tabular-nums">
-              {totalCotizadoText}
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-surface border border-line rounded-lg p-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <span className="text-2xs font-medium text-slate-500 dark:text-muted block tabular-nums">
-              Aprobados ({aprobadosCount})
-            </span>
-            <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 break-words tabular-nums">
-              {totalAprobadoText}
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-surface border border-line rounded-lg p-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-            <Send className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <span className="text-2xs font-medium text-slate-500 dark:text-muted block tabular-nums">
-              En Negociación ({pendientesCount})
-            </span>
-            <span className="text-sm font-semibold text-sky-600 dark:text-sky-400 break-words tabular-nums">
-              {totalPendienteText}
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-surface border border-line rounded-lg p-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-md bg-inset border border-line text-muted flex items-center justify-center shrink-0">
-            <FileText className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <span className="text-2xs font-medium text-slate-500 dark:text-muted block">
-              Efectividad de Cierre
-            </span>
-            <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
-              {approvalRate}%
-            </span>
-          </div>
-        </div>
-      </div>
+      <KpiGrid>
+        <KpiCard
+          label="Total Presupuestado"
+          value={totalCotizadoText}
+          subtext="cotizado"
+          tone="sky"
+          icon={<DollarSign />}
+        />
+        <KpiCard
+          label="Aprobados"
+          value={totalAprobadoText}
+          subtext={`(${aprobadosCount})`}
+          tone="emerald"
+          icon={<CheckCircle2 />}
+        />
+        <KpiCard
+          label="En Negociación"
+          value={totalPendienteText}
+          subtext={`(${pendientesCount})`}
+          tone="amber"
+          icon={<Send />}
+        />
+        <KpiCard
+          label="Efectividad de Cierre"
+          value={`${approvalRate}%`}
+          subtext="aprobación"
+          tone="indigo"
+          icon={<FileText />}
+        />
+      </KpiGrid>
 
       {/* Filters Bar: Document Type + Client Selector + Search */}
       <div className="bg-surface border border-line rounded-lg p-2.5 space-y-2.5">
@@ -482,7 +447,7 @@ export function DocumentosView() {
             return (
               <div
                 key={doc.id}
-                className="bg-surface border border-line rounded-lg p-3 hover:border-line-strong transition-colors flex flex-col justify-between group"
+                className={`${cardHover} bg-surface border border-line rounded-lg p-3 hover:border-line-strong transition-colors flex flex-col justify-between group`}
               >
                 <div>
                   {/* Card Header: Doc Number + Status Pill */}
@@ -680,6 +645,17 @@ export function DocumentosView() {
             );
           })}
         </div>
+      )}
+
+      {displayedDocumentos.length > 0 && (
+        <LoadMoreBar
+          loadedCount={displayedDocumentos.length}
+          totalCount={totalCount}
+          hasMore={hasMore}
+          isLoadingMore={isLoadingMore}
+          onLoadMore={loadMore}
+          itemLabel="documentos"
+        />
       )}
 
       {/* Creation / Edit Modal */}

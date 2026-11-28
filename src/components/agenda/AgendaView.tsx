@@ -6,6 +6,7 @@ import { Reunion } from '../../types/crm';
 import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
+import { useCardHover } from '../../hooks/useCardHover';
 import { formatDateTime, cleanMeetingTitle } from '../../lib/utils';
 import {
   Calendar,
@@ -35,6 +36,7 @@ function toDateTimeLocal(iso?: string | null): string {
 }
 
 export function AgendaView() {
+  const cardHover = useCardHover();
   const { allReuniones, isError, error: reunionesError, refetch, saveReunion, deleteReunion, isSaving, isDeleting } = useReuniones();
   const { openQuickCreate } = useCRM();
   const { canWrite, canDeleteRecord } = useAuth();
@@ -275,7 +277,7 @@ export function AgendaView() {
                 {filteredProximas.map(r => (
                   <div
                     key={r.id}
-                    className="p-3 rounded-lg bg-surface border border-line hover:border-line-strong transition-colors space-y-2 relative"
+                    className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong transition-colors space-y-2 relative`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span

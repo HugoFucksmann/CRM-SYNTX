@@ -54,14 +54,14 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
   onNewReunion,
 }) => (
   <div className="lg:col-span-7 space-y-3">
-    <div className="bg-surface border border-line rounded-lg p-3 shadow-2xs space-y-2.5">
+    <div className="bg-surface border border-line rounded-lg p-3 space-y-2.5">
       <div className="flex items-center justify-between pb-2 border-b border-line gap-2 flex-wrap">
         <div className="flex items-center gap-0.5 bg-inset p-0.5 rounded-md border border-line text-xs">
           <button
             onClick={() => setActiveHubTab('timeline')}
             className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeHubTab === 'timeline'
-                ? 'bg-surface text-slate-900 dark:text-white border border-line shadow-2xs'
+                ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
                 : 'text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-white border border-transparent'
             }`}
           >
@@ -74,7 +74,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
             onClick={() => setActiveHubTab('tareas')}
             className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeHubTab === 'tareas'
-                ? 'bg-surface text-slate-900 dark:text-white border border-line shadow-2xs'
+                ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
                 : 'text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-white border border-transparent'
             }`}
           >
@@ -87,7 +87,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
             onClick={() => setActiveHubTab('reuniones')}
             className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeHubTab === 'reuniones'
-                ? 'bg-surface text-slate-900 dark:text-white border border-line shadow-2xs'
+                ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
                 : 'text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-white border border-transparent'
             }`}
           >

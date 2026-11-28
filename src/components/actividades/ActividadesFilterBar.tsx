@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { Activity, Calendar, FileText, Mail, Search } from 'lucide-react';
+import { KpiGrid, KpiCard } from '../shared/KpiCard';
 
 interface TimelineTabOption {
   id: string;
@@ -41,51 +42,36 @@ export const ActividadesFilterBar: React.FC<ActividadesFilterBarProps> = ({
 
   return (
     <>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div className="p-2.5 rounded-lg bg-surface border border-line">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-muted">Total Actividades 360°</span>
-            <Activity className="w-3.5 h-3.5 text-faint" />
-          </div>
-          <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white tabular-nums">{stats.total}</span>
-            <span className="text-2xs text-faint">eventos</span>
-          </div>
-        </div>
-
-        <div className="p-2.5 rounded-lg bg-surface border border-line">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-muted">Emails & Mensajes</span>
-            <Mail className="w-3.5 h-3.5 text-sky-500" />
-          </div>
-          <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-lg font-semibold text-sky-600 dark:text-sky-400 tabular-nums">{stats.emails}</span>
-            <span className="text-2xs text-faint">mensajes</span>
-          </div>
-        </div>
-
-        <div className="p-2.5 rounded-lg bg-surface border border-line">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-muted">Meetings & Documentos</span>
-            <Calendar className="w-3.5 h-3.5 text-indigo-400" />
-          </div>
-          <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-lg font-semibold text-indigo-500 dark:text-indigo-400 tabular-nums">{stats.reunionesDocs}</span>
-            <span className="text-2xs text-faint">hitos</span>
-          </div>
-        </div>
-
-        <div className="p-2.5 rounded-lg bg-surface border border-line">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-medium text-muted">Notas & Llamadas</span>
-            <FileText className="w-3.5 h-3.5 text-accent" />
-          </div>
-          <div className="mt-1.5 flex items-baseline gap-1.5">
-            <span className="text-lg font-semibold text-accent tabular-nums">{stats.notasLlamadas}</span>
-            <span className="text-2xs text-faint">registros</span>
-          </div>
-        </div>
-      </div>
+      <KpiGrid>
+        <KpiCard
+          label="Total Actividades 360°"
+          value={stats.total}
+          subtext="eventos"
+          tone="sky"
+          icon={<Activity />}
+        />
+        <KpiCard
+          label="Emails & Mensajes"
+          value={stats.emails}
+          subtext="mensajes"
+          tone="accent"
+          icon={<Mail />}
+        />
+        <KpiCard
+          label="Meetings & Documentos"
+          value={stats.reunionesDocs}
+          subtext="hitos"
+          tone="indigo"
+          icon={<Calendar />}
+        />
+        <KpiCard
+          label="Notas & Llamadas"
+          value={stats.notasLlamadas}
+          subtext="registros"
+          tone="purple"
+          icon={<FileText />}
+        />
+      </KpiGrid>
 
       <div className="flex flex-col gap-2.5 p-2.5 rounded-lg bg-surface border border-line">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">

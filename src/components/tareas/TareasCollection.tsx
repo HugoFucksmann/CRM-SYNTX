@@ -22,6 +22,7 @@ import {
   isOverdue,
 } from './tareasHelpers';
 import type { UnifiedProyectoNegocio } from '../../hooks/useUnifiedProyectos';
+import { useCardHover } from '../../hooks/useCardHover';
 
 export type TaskEntityLink = UnifiedProyectoNegocio | Negocio | Proyecto;
 
@@ -62,6 +63,7 @@ export function TareasCollection({
   onBulkComplete,
   onOpenBulkDelete,
 }: TareasCollectionProps) {
+  const cardHover = useCardHover();
   // Un click en cualquier parte de la tarea alterna completada/pendiente, salvo que
   // el click sea sobre un control propio (botón, link, etc.).
   // Ctrl/Cmd + click selecciona la tarea para las acciones masivas (sin checkbox visible).
@@ -294,7 +296,7 @@ export function TareasCollection({
           <div
             key={t.id}
             onClick={e => handleTaskClick(e, t)}
-            className={`p-3 rounded-lg border transition-colors flex flex-col justify-between ${
+            className={`${cardHover} p-3 rounded-lg border transition-colors flex flex-col justify-between ${
               canWrite ? 'cursor-pointer' : ''
             } ${
               isCompleted

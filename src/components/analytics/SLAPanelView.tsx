@@ -16,6 +16,7 @@ import {
 import { formatCurrency, formatCurrencyTotals, escapeCsvCell } from '../../lib/utils';
 import { StageBadge } from '../shared/StageBadge';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
+import { useCardHover } from '../../hooks/useCardHover';
 import {
   Clock,
   CheckCircle2,
@@ -40,6 +41,7 @@ import {
 import { CHART_FONT_SIZE } from '../../constants/typography';
 
 export function SLAPanelView() {
+  const cardHover = useCardHover();
   const proyectosHook = useProyectos();
   const negociosHook = useNegocios();
   const contactosHook = useContactos();
@@ -291,7 +293,7 @@ export function SLAPanelView() {
       {/* Top Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         {/* Metric 1: SLA Compliance */}
-        <div className="bg-surface p-3 rounded-lg border border-line flex items-center justify-between">
+        <div className={`${cardHover} bg-surface p-3 rounded-lg border border-line hover:border-line-strong flex items-center justify-between`}>
           <div>
             <span className="text-2xs font-medium text-muted">
               Cumplimiento SLA
@@ -318,7 +320,7 @@ export function SLAPanelView() {
         </div>
 
         {/* Metric 2: Overdue SLA */}
-        <div className="bg-surface p-3 rounded-lg border border-line flex items-center justify-between">
+        <div className={`${cardHover} bg-surface p-3 rounded-lg border border-line hover:border-line-strong flex items-center justify-between`}>
           <div>
             <span className="text-2xs font-medium text-muted">
               Estancados / Vencidos
@@ -341,7 +343,7 @@ export function SLAPanelView() {
         </div>
 
         {/* Metric 3: Pipeline Value at Risk */}
-        <div className="bg-surface p-3 rounded-lg border border-line flex items-center justify-between">
+        <div className={`${cardHover} bg-surface p-3 rounded-lg border border-line hover:border-line-strong flex items-center justify-between`}>
           <div>
             <span className="text-2xs font-medium text-muted">
               Valor en Riesgo
@@ -361,7 +363,7 @@ export function SLAPanelView() {
         </div>
 
         {/* Metric 4: Top Bottleneck */}
-        <div className="bg-surface p-3 rounded-lg border border-line flex items-center justify-between">
+        <div className={`${cardHover} bg-surface p-3 rounded-lg border border-line hover:border-line-strong flex items-center justify-between`}>
           <div className="min-w-0 flex-1 pr-2">
             <span className="text-2xs font-medium text-muted">
               Principal Cuello de Botella

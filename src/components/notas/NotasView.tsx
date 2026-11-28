@@ -7,6 +7,8 @@ import { Nota, TipoNota } from '../../types/crm';
 import { formatTimeAgo, normalizeString, sanitizeUUID } from '../../lib/utils';
 import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
+import { KpiGrid, KpiCard } from '../shared/KpiCard';
+import { useCardHover } from '../../hooks/useCardHover';
 import {
   FileText,
   Phone,
@@ -26,6 +28,7 @@ import {
 import { Link } from 'react-router-dom';
 
 export function NotasView() {
+  const cardHover = useCardHover();
   const { allNotas, isError, error: notasError, refetch, saveNota, deleteNota, isSaving, isDeleting } = useNotas();
   const { allContactos } = useContactos();
   const { allProyectosYNegocios } = useUnifiedProyectos();
@@ -248,83 +251,44 @@ export function NotasView() {
       )}
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div
+      <KpiGrid>
+        <KpiCard
+          label="Total Registros"
+          value={stats.total}
+          subtext="en bitácora"
+          tone="sky"
+          icon={<Pin />}
+          active={tipoFilter === 'todos'}
           onClick={() => setTipoFilter('todos')}
-          className={`p-2.5 rounded-lg border cursor-pointer transition-colors ${
-            tipoFilter === 'todos'
-              ? 'bg-raised border-line-strong'
-              : 'bg-surface border-line hover:border-line-strong'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-2xs text-muted">
-              Total Registros
-            </span>
-            <Pin className="w-3.5 h-3.5 text-faint" />
-          </div>
-          <p className="text-lg font-semibold text-slate-900 dark:text-white mt-1 tabular-nums">
-            {stats.total}
-          </p>
-        </div>
-
-        <div
+        />
+        <KpiCard
+          label="Notas Internas"
+          value={stats.notasCount}
+          subtext="notas"
+          tone="accent"
+          icon={<FileText />}
+          active={tipoFilter === 'nota'}
           onClick={() => setTipoFilter('nota')}
-          className={`p-2.5 rounded-lg border cursor-pointer transition-colors ${
-            tipoFilter === 'nota'
-              ? 'bg-accent/10 border-accent/40'
-              : 'bg-surface border-line hover:border-line-strong'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-2xs text-muted">
-              Notas Internas
-            </span>
-            <FileText className="w-3.5 h-3.5 text-accent" />
-          </div>
-          <p className="text-lg font-semibold text-slate-900 dark:text-white mt-1 tabular-nums">
-            {stats.notasCount}
-          </p>
-        </div>
-
-        <div
+        />
+        <KpiCard
+          label="Llamadas"
+          value={stats.llamadasCount}
+          subtext="minutas"
+          tone="purple"
+          icon={<Phone />}
+          active={tipoFilter === 'llamada'}
           onClick={() => setTipoFilter('llamada')}
-          className={`p-2.5 rounded-lg border cursor-pointer transition-colors ${
-            tipoFilter === 'llamada'
-              ? 'bg-purple-500/10 border-purple-500/40'
-              : 'bg-surface border-line hover:border-line-strong'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-2xs text-muted">
-              Llamadas
-            </span>
-            <Phone className="w-3.5 h-3.5 text-purple-500" />
-          </div>
-          <p className="text-lg font-semibold text-slate-900 dark:text-white mt-1 tabular-nums">
-            {stats.llamadasCount}
-          </p>
-        </div>
-
-        <div
+        />
+        <KpiCard
+          label="Seguimientos"
+          value={stats.seguimientoCount}
+          subtext="registros"
+          tone="emerald"
+          icon={<CheckCircle2 />}
+          active={tipoFilter === 'seguimiento'}
           onClick={() => setTipoFilter('seguimiento')}
-          className={`p-2.5 rounded-lg border cursor-pointer transition-colors ${
-            tipoFilter === 'seguimiento'
-              ? 'bg-emerald-500/10 border-emerald-500/40'
-              : 'bg-surface border-line hover:border-line-strong'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-2xs text-muted">
-              Seguimientos
-            </span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-          </div>
-          <p className="text-lg font-semibold text-slate-900 dark:text-white mt-1 tabular-nums">
-            {stats.seguimientoCount}
-          </p>
-        </div>
-      </div>
+        />
+      </KpiGrid>
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-2.5 items-center justify-between bg-surface p-2.5 rounded-lg border border-line">
@@ -355,7 +319,7 @@ export function NotasView() {
             onClick={() => setTipoFilter('nota')}
             className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
               tipoFilter === 'nota'
-                ? 'bg-accent/10 text-accent border-accent/30'
+                ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
                 : 'border-transparent text-muted hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -365,7 +329,7 @@ export function NotasView() {
             onClick={() => setTipoFilter('llamada')}
             className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
               tipoFilter === 'llamada'
-                ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30'
+                ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
                 : 'border-transparent text-muted hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -375,7 +339,7 @@ export function NotasView() {
             onClick={() => setTipoFilter('seguimiento')}
             className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
               tipoFilter === 'seguimiento'
-                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
                 : 'border-transparent text-muted hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -416,7 +380,7 @@ export function NotasView() {
             return (
               <div
                 key={nota.id}
-                className={`bg-surface border ${nota.is_pinned ? 'border-amber-500/40' : 'border-line'} hover:border-line-strong rounded-lg p-3 flex flex-col justify-between transition-colors group relative`}
+                className={`${cardHover} bg-surface border ${nota.is_pinned ? 'border-amber-500/40' : 'border-line'} hover:border-line-strong rounded-lg p-3 flex flex-col justify-between transition-colors group relative`}
               >
                 <div>
                   {/* Top line with badge and date */}
