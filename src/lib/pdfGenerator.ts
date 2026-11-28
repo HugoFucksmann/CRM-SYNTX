@@ -22,7 +22,7 @@ export function generateDocumentoPDF(doc: Documento): jsPDF {
   pdf.rect(0, 0, pageWidth, 38, 'F');
 
   // Orange accent strip
-  pdf.setFillColor(255, 85, 0); // #ff5500 (SYNTX Brand Orange)
+  pdf.setFillColor(249, 115, 22); // #f97316 (SYNTX Brand Orange)
   pdf.rect(0, 36, pageWidth, 2.5, 'F');
 
   // Brand Name
@@ -38,7 +38,7 @@ export function generateDocumentoPDF(doc: Documento): jsPDF {
   pdf.text('contacto@syntx.dev • www.syntx.dev', margin, 29);
 
   // Document Type & Number (Right aligned in header)
-  pdf.setTextColor(255, 85, 0);
+  pdf.setTextColor(249, 115, 22);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(13);
   const docTypeLabel =

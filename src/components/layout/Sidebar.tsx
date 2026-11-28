@@ -168,7 +168,7 @@ export function Sidebar() {
                   >
                     {({ isActive }) => (
                       <>
-                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-accent' : ''}`} />
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-accent-500 dark:text-accent-400' : ''}`} />
                         {!sidebarCollapsed && <span className="flex-1 truncate">{item.label}</span>}
                         {Boolean(item.badge && item.badge > 0) &&
                           (sidebarCollapsed ? (

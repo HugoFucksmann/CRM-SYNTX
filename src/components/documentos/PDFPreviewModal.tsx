@@ -167,7 +167,7 @@ function PDFPreviewModalContent({
             <div className="flex justify-between items-start border-b border-zinc-200 pb-5">
               <div>
                 <div className="text-2xl font-black tracking-tight text-zinc-900 flex items-center gap-2">
-                  <span className="text-[#ff5500]">SYNTX</span>
+                  <span className="text-accent-500">SYNTX</span>
                   <span className="text-xs px-2 py-0.5 rounded bg-zinc-900 text-white font-normal">
                     CRM Hub
                   </span>

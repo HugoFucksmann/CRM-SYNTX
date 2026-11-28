@@ -31,8 +31,8 @@ const TONE_STYLES: Record<KpiTone, { icon: string; subtext: string }> = {
     subtext: 'text-faint',
   },
   accent: {
-    icon: 'text-accent',
-    subtext: 'text-accent/85',
+    icon: 'text-accent-500 dark:text-accent-400',
+    subtext: 'text-accent-600/85 dark:text-accent-300/85',
   },
   sky: {
     icon: 'text-sky-600 dark:text-sky-400',

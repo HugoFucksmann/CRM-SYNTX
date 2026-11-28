@@ -105,9 +105,9 @@ export function getInitials(name: string | null | undefined): string {
 }
 
 export function getAvatarColor(str: string | null | undefined): string {
-  if (!str) return 'from-orange-500 to-amber-600';
+  if (!str) return 'from-accent-500 to-amber-600';
   const colors = [
-    'from-orange-500 to-amber-600',
+    'from-accent-500 to-amber-600',
     'from-blue-500 to-indigo-600',
     'from-emerald-500 to-teal-600',
     'from-purple-500 to-pink-600',

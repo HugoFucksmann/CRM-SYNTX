@@ -483,7 +483,7 @@ export function SLAPanelView() {
                 {stageStats.map((entry, index) => (
                   <Cell
                     key={`cell-${index}`}
-                    fill={entry.avgDays > entry.targetSLA ? '#f43f5e' : '#10b981'}
+                    fill={entry.avgDays > entry.targetSLA ? '#f43f5e' : '#e3a672'}
                   />
                 ))}
               </Bar>

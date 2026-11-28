@@ -32,7 +32,7 @@ function PageLoader() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center p-4">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-7 h-7 rounded-full border-2 border-[#ff5500] border-t-transparent animate-spin" />
+        <div className="w-7 h-7 rounded-full border-2 border-accent-500 border-t-transparent animate-spin" />
         <span className="text-xs text-slate-500 dark:text-zinc-400">Cargando módulo...</span>
       </div>
     </div>
@@ -69,7 +69,7 @@ function SupabaseConfigRequiredScreen() {
 
         <div className="p-3 rounded-xl bg-raised dark:bg-surface border border-line space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200">
-            <KeyRound className="w-3.5 h-3.5 text-[#ff5500]" />
+            <KeyRound className="w-3.5 h-3.5 text-accent-500 dark:text-accent-400" />
             <span>Variables faltantes o inválidas:</span>
           </div>
           <ul className="text-xs text-rose-600 dark:text-rose-400 space-y-1 pl-1">

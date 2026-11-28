@@ -41,9 +41,11 @@
   --c-line-strong: #474d5b;
   --c-muted: #8b8f9c;
   --c-faint: #6f7380;
-  /* Naranja de marca calmado para botones/pestañas con texto blanco */
-  --c-accent: rgb(234 88 12 / 0.86);
-  --c-accent-hover: rgb(234 88 12 / 0.96);
+  /* Naranja principal (accent) */
+  --c-accent: #f97316;
+  --c-accent-hover: #ea580c;
+  /* Naranja secundario / durazno desaturado (success) */
+  --c-success: #e3a672;
 }
 
 html.light {
@@ -58,9 +60,10 @@ html.light {
   --c-line-strong: #bcc4d0;
   --c-muted: #64748b;
   --c-faint: #94a3b8;
-  /* Más sobrio en modo claro para contraste limpio sin saturar. */
-  --c-accent: rgb(194 65 12 / 0.94);
-  --c-accent-hover: rgb(154 52 18);
+  /* Naranja principal (accent) y secundario (success) en modo claro */
+  --c-accent: #f97316;
+  --c-accent-hover: #ea580c;
+  --c-success: #c98650;
 }
 
 @theme inline {
@@ -75,10 +78,49 @@ html.light {
   --color-faint: var(--c-faint);
   --color-accent: var(--c-accent);
   --color-accent-hover: var(--c-accent-hover);
+  --color-success: var(--c-success);
 }
 
 @theme {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Naranja principal: accent (base #f97316, 400 #fb923c, 300 #fdba74) */
+  --color-accent-50: #fff7ed;
+  --color-accent-100: #ffedd5;
+  --color-accent-200: #fed7aa;
+  --color-accent-300: #fdba74;
+  --color-accent-400: #fb923c;
+  --color-accent-500: #f97316;
+  --color-accent-600: #ea580c;
+  --color-accent-700: #c2410c;
+  --color-accent-800: #9a3412;
+  --color-accent-900: #7c2d12;
+  --color-accent-950: #431407;
+
+  /* Naranja secundario / durazno desaturado: success y su alias emerald */
+  --color-success-50: #fdf8f3;
+  --color-success-100: #faf0e6;
+  --color-success-200: #f9dfc6;
+  --color-success-300: #f6d2b0;
+  --color-success-400: #efbe92;
+  --color-success-500: #e3a672;
+  --color-success-600: #c98650;
+  --color-success-700: #a6693a;
+  --color-success-800: #85522d;
+  --color-success-900: #6b4326;
+  --color-success-950: #3b2212;
+
+  --color-emerald-50: #fdf8f3;
+  --color-emerald-100: #faf0e6;
+  --color-emerald-200: #f9dfc6;
+  --color-emerald-300: #f6d2b0;
+  --color-emerald-400: #efbe92;
+  --color-emerald-500: #e3a672;
+  --color-emerald-600: #c98650;
+  --color-emerald-700: #a6693a;
+  --color-emerald-800: #85522d;
+  --color-emerald-900: #6b4326;
+  --color-emerald-950: #3b2212;
 
   --text-3xs: 0.6875rem;
   --text-3xs--line-height: 1rem;
@@ -127,8 +169,8 @@ html.light {
 }
 
 :root {
-  --syntx-orange: #ea580c;
-  --syntx-orange-glow: rgba(234, 88, 12, 0.12);
+  --syntx-orange: #f97316;
+  --syntx-orange-glow: rgba(249, 115, 22, 0.14);
 }
 
 body {
@@ -203,7 +245,7 @@ html.light .custom-scrollbar::-webkit-scrollbar-thumb:hover {
    POLISH: foco accesible, selección y transiciones suaves
    ------------------------------------------------------------- */
 :focus-visible {
-  outline: 2px solid rgba(234, 88, 12, 0.45);
+  outline: 2px solid rgba(249, 115, 22, 0.55);
   outline-offset: 2px;
   border-radius: 6px;
 }

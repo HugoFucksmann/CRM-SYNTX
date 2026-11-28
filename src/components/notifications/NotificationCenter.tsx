@@ -60,7 +60,7 @@ export function NotificationCenter() {
       case 'reunion_hoy':
         return <Video className="w-4 h-4 text-indigo-400 shrink-0" />;
       case 'negocio_estancado':
-        return <Clock className="w-4 h-4 text-orange-400 shrink-0" />;
+        return <Clock className="w-4 h-4 text-accent-400 shrink-0" />;
       case 'presupuesto_pendiente':
         return <FileText className="w-4 h-4 text-blue-400 shrink-0" />;
       case 'automatizacion_trigger':

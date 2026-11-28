@@ -290,7 +290,7 @@ export function ChartsView() {
   // 6. Quotation Status Breakdown
   const quotationStatusData = useMemo(() => {
     const statusCounts: Record<string, { count: number; entries: Array<{ amount: number; currency: string }>; color: string }> = {
-      aprobado: { count: 0, entries: [], color: '#10b981' },
+      aprobado: { count: 0, entries: [], color: '#e3a672' },
       enviado: { count: 0, entries: [], color: '#3b82f6' },
       borrador: { count: 0, entries: [], color: '#f59e0b' },
       rechazado: { count: 0, entries: [], color: '#ef4444' },
@@ -309,7 +309,7 @@ export function ChartsView() {
       entries.some(e => e.amount !== 0) ? formatCurrencyTotals(entries) : '';
 
     return [
-      { name: 'Aprobadas', value: statusCounts.aprobado.count, formattedTotal: formatEntries(statusCounts.aprobado.entries), color: '#10b981' },
+      { name: 'Aprobadas', value: statusCounts.aprobado.count, formattedTotal: formatEntries(statusCounts.aprobado.entries), color: '#e3a672' },
       { name: 'Enviadas', value: statusCounts.enviado.count, formattedTotal: formatEntries(statusCounts.enviado.entries), color: '#3b82f6' },
       { name: 'Borradores', value: statusCounts.borrador.count, formattedTotal: formatEntries(statusCounts.borrador.entries), color: '#f59e0b' },
       { name: 'Rechazadas', value: statusCounts.rechazado.count, formattedTotal: formatEntries(statusCounts.rechazado.entries), color: '#ef4444' },
@@ -329,7 +329,7 @@ export function ChartsView() {
       sources[src] = (sources[src] || 0) + 1;
     });
 
-    const palette = ['#ff5500', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#06b6d4'];
+    const palette = ['#f97316', '#e3a672', '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#06b6d4'];
     return Object.entries(sources)
       .map(([name, value], idx) => ({
         name,
@@ -351,7 +351,7 @@ export function ChartsView() {
         inbound: mail.filter(m => m.direccion === 'inbound').length,
         outbound: mail.filter(m => m.direccion === 'outbound').length,
         total: mail.length,
-        color: '#ff5500',
+        color: '#f97316',
       },
       {
         channel: 'Llamadas',
@@ -860,7 +860,7 @@ export function ChartsView() {
                       )}
                     />
                     <Bar dataKey="inbound" name="Entrante (In)" fill="#3b82f6" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="outbound" name="Saliente (Out)" fill="#ff5500" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="outbound" name="Saliente (Out)" fill="#f97316" radius={[2, 2, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -901,7 +901,7 @@ export function ChartsView() {
                         <span className="text-2xs text-slate-700 dark:text-zinc-300 capitalize">{value}</span>
                       )}
                     />
-                    <Bar dataKey="completadas" name="Completadas" fill="#10b981" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="completadas" name="Completadas" fill="#e3a672" radius={[2, 2, 0, 0]} />
                     <Bar dataKey="pendientes" name="Pendientes" fill="#f59e0b" radius={[2, 2, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
