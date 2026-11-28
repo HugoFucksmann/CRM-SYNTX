@@ -44,10 +44,10 @@ export function ConfirmationModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-surface border border-line rounded-xl max-w-md w-full p-3.5 shadow-xl">
+      <div className="bg-surface border border-line rounded-lg max-w-md w-full p-3.5 shadow-xl">
         <div className="flex items-start justify-between gap-3 mb-2.5">
-          <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-inset text-slate-600 dark:text-zinc-300 border border-line">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-md bg-inset text-slate-600 dark:text-zinc-300 border border-line">
               <AlertTriangle className="w-4 h-4" />
             </div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
@@ -60,14 +60,14 @@ export function ConfirmationModal({
           </button>
         </div>
 
-        <p className="text-xs text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">{displayMessage}</p>
+        <p className="text-xs text-slate-600 dark:text-slate-300 mb-3.5 leading-relaxed">{displayMessage}</p>
 
         <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-inset rounded-lg transition-colors cursor-pointer"
+            className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-inset rounded-md transition-colors cursor-pointer"
           >
             {cancelText}
           </button>
@@ -75,7 +75,7 @@ export function ConfirmationModal({
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${getButtonStyles()} disabled:opacity-50 cursor-pointer`}
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${getButtonStyles()} disabled:opacity-50 cursor-pointer`}
           >
             {isLoading ? 'Procesando...' : confirmText}
           </button>

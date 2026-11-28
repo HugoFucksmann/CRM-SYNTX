@@ -24,9 +24,9 @@ export function QueryErrorBanner({
   return (
     <div
       role="alert"
-      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-800/40 text-rose-800 dark:text-rose-200 ${className}`}
+      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-800/40 text-rose-800 dark:text-rose-200 ${className}`}
     >
-      <div className="flex items-start gap-2.5 min-w-0">
+      <div className="flex items-start gap-2 min-w-0">
         <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
         <div className="min-w-0">
           <p className="text-xs font-semibold">{title}</p>
@@ -42,7 +42,7 @@ export function QueryErrorBanner({
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shrink-0 transition-colors cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium shrink-0 transition-colors cursor-pointer self-start sm:self-auto"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Reintentar</span>
