@@ -19,28 +19,110 @@ import {
   X,
 } from 'lucide-react';
 
-function getAlertIcon(tipo: string) {
-  switch (tipo) {
-    case 'tarea_vencida':
-      return <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />;
-    case 'tarea_hoy':
-      return <Clock className="w-4 h-4 text-amber-400 shrink-0" />;
-    case 'reunion_hoy':
-      return <Video className="w-4 h-4 text-indigo-400 shrink-0" />;
-    case 'negocio_estancado':
-      return <Clock className="w-4 h-4 text-accent-400 shrink-0" />;
-    case 'presupuesto_pendiente':
-      return <FileText className="w-4 h-4 text-blue-400 shrink-0" />;
-    case 'automatizacion_trigger':
-      return <Zap className="w-4 h-4 text-accent shrink-0" />;
-    default:
-      return <Bell className="w-4 h-4 text-zinc-400 shrink-0" />;
-  }
-}
+const NOTIFICATION_FILTERS = ['todas', 'urgentes', 'tareas', 'reuniones'] as const;
+type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number];
 
-export function NotificationCenter() {
+const ALERT_ICON_CONFIG: Record<string, { Icon: React.ComponentType<{ className?: string }>; colorClass: string }> = {
+  tarea_vencida: { Icon: AlertTriangle, colorClass: 'text-rose-400' },
+  tarea_hoy: { Icon: Clock, colorClass: 'text-amber-400' },
+  reunion_hoy: { Icon: Video, colorClass: 'text-indigo-400' },
+  negocio_estancado: { Icon: Clock, colorClass: 'text-accent-400' },
+  presupuesto_pendiente: { Icon: FileText, colorClass: 'text-blue-400' },
+  automatizacion_trigger: { Icon: Zap, colorClass: 'text-accent' },
+};
+
+const DEFAULT_ALERT_ICON = { Icon: Bell, colorClass: 'text-zinc-400' };
+const EMPTY_ALERTS: AlertaNotificacion[] = [];
+
+const NotificationAlertRow = React.memo(function NotificationAlertRow({
+  alerta,
+  canWrite,
+  onClick,
+  onQuickCompleteTask,
+}: {
+  alerta: AlertaNotificacion;
+  canWrite: boolean;
+  onClick: (alerta: AlertaNotificacion) => void;
+  onQuickCompleteTask: (e: React.MouseEvent, tareaId: string, alertId: string) => void;
+}) {
+  const iconCfg = ALERT_ICON_CONFIG[alerta.tipo] ?? DEFAULT_ALERT_ICON;
+  const AlertIcon = iconCfg.Icon;
+
+  return (
+    <div
+      onClick={() => onClick(alerta)}
+      className={`p-2.5 rounded-md flex items-start gap-2 text-xs transition-colors cursor-pointer group ${
+        !alerta.leida
+          ? 'bg-inset/80 dark:bg-surface hover:bg-raised dark:hover:bg-surface-hover'
+          : 'hover:bg-inset dark:hover:bg-surface-hover text-slate-500 dark:text-zinc-400 opacity-85'
+      }`}
+    >
+      <div className="mt-0.5">
+        <AlertIcon className={`w-4 h-4 shrink-0 ${iconCfg.colorClass}`} />
+      </div>
+
+      <div className="flex-1 min-w-0 space-y-1">
+        <div className="flex items-center justify-between gap-1">
+          <h4
+            className={`text-xs font-medium truncate ${
+              !alerta.leida ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-zinc-300'
+            }`}
+          >
+            {alerta.titulo}
+          </h4>
+          {!alerta.leida && (
+            <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
+          )}
+        </div>
+
+        <p className="text-2xs text-slate-600 dark:text-zinc-400 leading-snug line-clamp-2">
+          {alerta.descripcion}
+        </p>
+
+        <div className="flex items-center justify-between pt-0.5 text-2xs text-slate-400 dark:text-muted tabular-nums">
+          <span>{formatDateTime(alerta.fecha)}</span>
+
+          <div className="flex items-center gap-1.5">
+            {alerta.metadata?.tareaId && (
+              <button
+                type="button"
+                disabled={!canWrite}
+                onClick={e => {
+                  const tareaId = alerta.metadata?.tareaId;
+                  if (tareaId) onQuickCompleteTask(e, tareaId, alerta.id);
+                }}
+                className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:text-white hover:bg-emerald-600 dark:hover:bg-emerald-800 text-2xs flex items-center gap-1 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-emerald-50 dark:disabled:hover:bg-emerald-950/60 disabled:hover:text-emerald-700 dark:disabled:hover:text-emerald-300"
+                title={canWrite ? 'Marcar tarea como completada' : 'Solo lectura: tu rol no permite modificar datos'}
+              >
+                <Check className="w-2.5 h-2.5" />
+                <span>Completar</span>
+              </button>
+            )}
+
+            {alerta.metadata?.linkVideollamada && (
+              <SafeExternalLink
+                href={alerta.metadata.linkVideollamada}
+                onClick={e => e.stopPropagation()}
+                className="px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:text-white hover:bg-purple-600 dark:hover:bg-purple-800 text-2xs flex items-center gap-1 transition-colors"
+              >
+                <Video className="w-2.5 h-2.5" />
+                <span>Entrar</span>
+              </SafeExternalLink>
+            )}
+
+            <span className="text-slate-400 dark:text-muted group-hover:text-slate-700 dark:group-hover:text-zinc-300 flex items-center gap-0.5">
+              Ver <ExternalLink className="w-2.5 h-2.5" />
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+export const NotificationCenter = React.memo(function NotificationCenter() {
   const [isOpen, setIsOpen] = useState(false);
-  const [filter, setFilter] = useState<'todas' | 'urgentes' | 'tareas' | 'reuniones'>('todas');
+  const [filter, setFilter] = useState<NotificationFilter>('todas');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
@@ -50,29 +132,35 @@ export function NotificationCenter() {
 
   // Close when clicking outside
   useEffect(() => {
+    if (!isOpen) return;
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     }
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
+    document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isOpen]);
 
-  const filteredAlertas = useMemo(
-    () =>
-      alertas.filter(a => {
-        if (filter === 'urgentes') return a.prioridad === 'urgente' || a.prioridad === 'alta';
-        if (filter === 'tareas') return a.tipo === 'tarea_vencida' || a.tipo === 'tarea_hoy';
-        if (filter === 'reuniones') return a.tipo === 'reunion_hoy';
-        return true;
-      }),
-    [alertas, filter]
-  );
+  const filteredAlertas = useMemo(() => {
+    if (!isOpen) return EMPTY_ALERTS;
+    if (filter === 'todas') return alertas;
+    return alertas.filter(a => {
+      if (filter === 'urgentes') return a.prioridad === 'urgente' || a.prioridad === 'alta';
+      if (filter === 'tareas') return a.tipo === 'tarea_vencida' || a.tipo === 'tarea_hoy';
+      return a.tipo === 'reunion_hoy';
+    });
+  }, [isOpen, alertas, filter]);
+
+  const handleToggleOpen = useCallback(() => {
+    setIsOpen(prev => !prev);
+  }, []);
+
+  const handleClose = useCallback(() => {
+    setIsOpen(false);
+  }, []);
 
   const handleAlertClick = useCallback(
     (alerta: AlertaNotificacion) => {
@@ -105,7 +193,7 @@ export function NotificationCenter() {
       <button
         type="button"
         id="btn-notification-center"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={handleToggleOpen}
         className="relative p-1.5 rounded-md bg-inset dark:bg-surface hover:bg-surface-hover border border-line hover:border-line-strong text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer flex items-center justify-center"
         title="Centro de notificaciones y recordatorios"
       >
@@ -146,7 +234,7 @@ export function NotificationCenter() {
                 </button>
               )}
               <button
-                onClick={() => setIsOpen(false)}
+                onClick={handleClose}
                 className="p-1 text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
@@ -156,7 +244,7 @@ export function NotificationCenter() {
 
           {/* Filter Pills */}
           <div className="flex items-center gap-1 px-2.5 py-1.5 bg-inset/60 dark:bg-page border-b border-line overflow-x-auto text-2xs">
-            {(['todas', 'urgentes', 'tareas', 'reuniones'] as const).map(f => (
+            {NOTIFICATION_FILTERS.map(f => (
               <button
                 key={f}
                 onClick={() => setFilter(f)}
@@ -183,75 +271,13 @@ export function NotificationCenter() {
               </div>
             ) : (
               filteredAlertas.map(alerta => (
-                <div
+                <NotificationAlertRow
                   key={alerta.id}
-                  onClick={() => handleAlertClick(alerta)}
-                  className={`p-2.5 rounded-md flex items-start gap-2 text-xs transition-colors cursor-pointer group ${
-                    !alerta.leida
-                      ? 'bg-inset/80 dark:bg-surface hover:bg-raised dark:hover:bg-surface-hover'
-                      : 'hover:bg-inset dark:hover:bg-surface-hover text-slate-500 dark:text-zinc-400 opacity-85'
-                  }`}
-                >
-                  <div className="mt-0.5">{getAlertIcon(alerta.tipo)}</div>
-
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-center justify-between gap-1">
-                      <h4
-                        className={`text-xs font-medium truncate ${
-                          !alerta.leida ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-zinc-300'
-                        }`}
-                      >
-                        {alerta.titulo}
-                      </h4>
-                      {!alerta.leida && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
-                      )}
-                    </div>
-
-                    <p className="text-2xs text-slate-600 dark:text-zinc-400 leading-snug line-clamp-2">
-                      {alerta.descripcion}
-                    </p>
-
-                    <div className="flex items-center justify-between pt-0.5 text-2xs text-slate-400 dark:text-muted tabular-nums">
-                      <span>{formatDateTime(alerta.fecha)}</span>
-
-                      <div className="flex items-center gap-1.5">
-                        {/* Action: Quick Complete Task */}
-                        {alerta.metadata?.tareaId && (
-                          <button
-                            type="button"
-                            disabled={!canWrite}
-                            onClick={e => {
-                              const tareaId = alerta.metadata?.tareaId;
-                              if (tareaId) handleQuickCompleteTask(e, tareaId, alerta.id);
-                            }}
-                            className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:text-white hover:bg-emerald-600 dark:hover:bg-emerald-800 text-2xs flex items-center gap-1 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-emerald-50 dark:disabled:hover:bg-emerald-950/60 disabled:hover:text-emerald-700 dark:disabled:hover:text-emerald-300"
-                            title={canWrite ? 'Marcar tarea como completada' : 'Solo lectura: tu rol no permite modificar datos'}
-                          >
-                            <Check className="w-2.5 h-2.5" />
-                            <span>Completar</span>
-                          </button>
-                        )}
-
-                        {/* Action: Join Meeting Link */}
-                        {alerta.metadata?.linkVideollamada && (
-                          <SafeExternalLink
-                            href={alerta.metadata.linkVideollamada}
-                            onClick={e => e.stopPropagation()}
-                            className="px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:text-white hover:bg-purple-600 dark:hover:bg-purple-800 text-2xs flex items-center gap-1 transition-colors"
-                          >
-                            <Video className="w-2.5 h-2.5" />
-                            <span>Entrar</span>
-                          </SafeExternalLink>
-                        )}
-
-                        <span className="text-slate-400 dark:text-muted group-hover:text-slate-700 dark:group-hover:text-zinc-300 flex items-center gap-0.5">
-                          Ver <ExternalLink className="w-2.5 h-2.5" />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                  alerta={alerta}
+                  canWrite={canWrite}
+                  onClick={handleAlertClick}
+                  onQuickCompleteTask={handleQuickCompleteTask}
+                />
               ))
             )}
           </div>
@@ -260,7 +286,7 @@ export function NotificationCenter() {
           <div className="px-3 py-2 bg-inset dark:bg-surface border-t border-line flex items-center justify-between text-2xs">
             <Link
               to="/tareas"
-              onClick={() => setIsOpen(false)}
+              onClick={handleClose}
               className="text-accent hover:underline font-medium"
             >
               Ver todas las tareas →
@@ -278,4 +304,4 @@ export function NotificationCenter() {
       )}
     </div>
   );
-}
+});

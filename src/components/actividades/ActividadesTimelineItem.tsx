@@ -28,78 +28,73 @@ interface ActividadesTimelineItemProps {
   onDeleteNota: (id: string) => void;
 }
 
+const TRIGGER_TIPO_CONFIG = {
+  Icon: Zap,
+  textColor: 'text-amber-600 dark:text-amber-400',
+  badge: 'Trigger Pipeline',
+  nodeBorder: 'border-amber-500/40',
+  nodeBg: 'bg-amber-500',
+} as const;
+
+const TIPO_CONFIG_MAP = {
+  llamada: {
+    Icon: Phone,
+    textColor: 'text-purple-600 dark:text-purple-400',
+    badge: 'Llamada',
+    nodeBorder: 'border-purple-500/40',
+    nodeBg: 'bg-purple-500',
+  },
+  reunion: {
+    Icon: Calendar,
+    textColor: 'text-indigo-600 dark:text-indigo-400',
+    badge: 'Reunión',
+    nodeBorder: 'border-indigo-500/40',
+    nodeBg: 'bg-indigo-500',
+  },
+  email: {
+    Icon: Mail,
+    textColor: 'text-sky-600 dark:text-sky-400',
+    badge: 'Email',
+    nodeBorder: 'border-sky-500/40',
+    nodeBg: 'bg-sky-500',
+  },
+  documento: {
+    Icon: FileText,
+    textColor: 'text-teal-600 dark:text-teal-400',
+    badge: 'Presupuesto / Doc',
+    nodeBorder: 'border-teal-500/40',
+    nodeBg: 'bg-teal-500',
+  },
+  tarea: {
+    Icon: CheckCircle2,
+    textColor: 'text-blue-600 dark:text-blue-400',
+    badge: 'Tarea',
+    nodeBorder: 'border-blue-500/40',
+    nodeBg: 'bg-blue-500',
+  },
+  seguimiento: {
+    Icon: CheckCircle2,
+    textColor: 'text-emerald-600 dark:text-emerald-400',
+    badge: 'Seguimiento',
+    nodeBorder: 'border-emerald-500/40',
+    nodeBg: 'bg-emerald-500',
+  },
+  nota: {
+    Icon: FileText,
+    textColor: 'text-accent',
+    badge: 'Nota Interna',
+    nodeBorder: 'border-accent/40',
+    nodeBg: 'bg-accent',
+  },
+} as const;
+
 function getTipoDetails(tipo: string, titulo: string) {
-  const isTrigger = tipo === 'cambio_etapa' || titulo.toLowerCase().includes('trigger') || titulo.toLowerCase().includes('automático');
-
-  if (isTrigger) {
-    return {
-      icon: <Zap className="w-3.5 h-3.5 shrink-0" />,
-      textColor: 'text-amber-600 dark:text-amber-400',
-      badge: 'Trigger Pipeline',
-      nodeBorder: 'border-amber-500/40',
-      nodeBg: 'bg-amber-500',
-    };
+  if (tipo === 'cambio_etapa') return TRIGGER_TIPO_CONFIG;
+  const lowerTitle = titulo.toLowerCase();
+  if (lowerTitle.includes('trigger') || lowerTitle.includes('automático')) {
+    return TRIGGER_TIPO_CONFIG;
   }
-
-  switch (tipo) {
-    case 'llamada':
-      return {
-        icon: <Phone className="w-3.5 h-3.5 shrink-0" />,
-        textColor: 'text-purple-600 dark:text-purple-400',
-        badge: 'Llamada',
-        nodeBorder: 'border-purple-500/40',
-        nodeBg: 'bg-purple-500',
-      };
-    case 'reunion':
-      return {
-        icon: <Calendar className="w-3.5 h-3.5 shrink-0" />,
-        textColor: 'text-indigo-600 dark:text-indigo-400',
-        badge: 'Reunión',
-        nodeBorder: 'border-indigo-500/40',
-        nodeBg: 'bg-indigo-500',
-      };
-    case 'email':
-      return {
-        icon: <Mail className="w-3.5 h-3.5 shrink-0" />,
-        textColor: 'text-sky-600 dark:text-sky-400',
-        badge: 'Email',
-        nodeBorder: 'border-sky-500/40',
-        nodeBg: 'bg-sky-500',
-      };
-    case 'documento':
-      return {
-        icon: <FileText className="w-3.5 h-3.5 shrink-0" />,
-        textColor: 'text-teal-600 dark:text-teal-400',
-        badge: 'Presupuesto / Doc',
-        nodeBorder: 'border-teal-500/40',
-        nodeBg: 'bg-teal-500',
-      };
-    case 'tarea':
-      return {
-        icon: <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />,
-        textColor: 'text-blue-600 dark:text-blue-400',
-        badge: 'Tarea',
-        nodeBorder: 'border-blue-500/40',
-        nodeBg: 'bg-blue-500',
-      };
-    case 'seguimiento':
-      return {
-        icon: <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />,
-        textColor: 'text-emerald-600 dark:text-emerald-400',
-        badge: 'Seguimiento',
-        nodeBorder: 'border-emerald-500/40',
-        nodeBg: 'bg-emerald-500',
-      };
-    case 'nota':
-    default:
-      return {
-        icon: <FileText className="w-3.5 h-3.5 shrink-0" />,
-        textColor: 'text-accent',
-        badge: 'Nota Interna',
-        nodeBorder: 'border-accent/40',
-        nodeBg: 'bg-accent',
-      };
-  }
+  return TIPO_CONFIG_MAP[tipo as keyof typeof TIPO_CONFIG_MAP] ?? TIPO_CONFIG_MAP.nota;
 }
 
 export const ActividadesTimelineItem = React.memo(function ActividadesTimelineItem({
@@ -113,6 +108,7 @@ export const ActividadesTimelineItem = React.memo(function ActividadesTimelineIt
 }: ActividadesTimelineItemProps) {
   const cardHover = useCardHover();
   const config = getTipoDetails(a.tipo, a.titulo);
+  const TipoIcon = config.Icon;
   const formattedDate = formatDateTime(a.fecha);
   const timeAgo = formatTimeAgo(a.fecha);
   const contact = a.contacto || (a.contacto_id ? contactosMap.get(a.contacto_id) : null);
@@ -136,7 +132,7 @@ export const ActividadesTimelineItem = React.memo(function ActividadesTimelineIt
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
             <div className={`flex items-center gap-1.5 text-2xs font-semibold ${config.textColor}`}>
-              {config.icon}
+              <TipoIcon className="w-3.5 h-3.5 shrink-0" />
               <span>{config.badge}</span>
             </div>
 

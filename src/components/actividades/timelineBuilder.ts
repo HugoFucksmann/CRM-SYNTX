@@ -16,6 +16,8 @@ import type { UnifiedProyectoNegocio } from '../../hooks/useUnifiedProyectos';
 
 export type TimelineEntity = UnifiedProyectoNegocio | Negocio | Proyecto;
 
+const EXCLUDED_NOTA_TIPOS = new Set(['email', 'reunion', 'tarea', 'documento', 'cambio_etapa']);
+
 export interface UnifiedTimelineEvent {
   id: string;
   source: 'nota' | 'mensaje' | 'reunion' | 'documento' | 'tarea' | 'etapa';
@@ -195,7 +197,7 @@ export function buildUnifiedTimelineEvents({
   // 6. Notas internas, minutas manuales y seguimientos
   allNotas.forEach(n => {
     const tipo = n.tipo || 'nota';
-    if (['email', 'reunion', 'tarea', 'documento', 'cambio_etapa'].includes(tipo)) {
+    if (EXCLUDED_NOTA_TIPOS.has(tipo)) {
       return;
     }
     const lowerTitle = (n.titulo || '').toLowerCase();
@@ -253,7 +255,7 @@ export function buildUnifiedTimelineEvents({
 
   const timestampById = new Map<string, number>();
   for (const evt of deduplicatedEvents) {
-    const ts = new Date(evt.fecha).getTime();
+    const ts = Date.parse(evt.fecha);
     timestampById.set(evt.id, isNaN(ts) ? 0 : ts);
   }
 
@@ -281,10 +283,11 @@ export function computeTimelineStats(unifiedEvents: UnifiedTimelineEvent[]) {
       tareas++;
     }
 
+    const lowerTitle = a.titulo.toLowerCase();
     if (
       a.tipo === 'cambio_etapa' ||
-      a.titulo.toLowerCase().includes('trigger') ||
-      a.titulo.toLowerCase().includes('automático')
+      lowerTitle.includes('trigger') ||
+      lowerTitle.includes('automático')
     ) {
       triggers++;
     }
@@ -350,15 +353,13 @@ export function filterTimelineEvents(
       if (toMs !== null && itemMs > toMs) return false;
     }
 
-    if (!searchTerm) return true;
-    const inTitle = normalizeString(a.titulo).includes(term);
-    const inDesc = normalizeString(a.descripcion || '').includes(term);
-    const inType = normalizeString(a.tipo).includes(term);
+    if (!term) return true;
+    if (normalizeString(a.titulo).includes(term)) return true;
+    if (a.descripcion && normalizeString(a.descripcion).includes(term)) return true;
+    if (normalizeString(a.tipo).includes(term)) return true;
     const contact = a.contacto || (a.contacto_id ? contactosMap.get(a.contacto_id) : null);
-    const inContact = contact ? normalizeString(contact.nombre).includes(term) : false;
+    if (contact && normalizeString(contact.nombre).includes(term)) return true;
     const deal = a.negocio || (a.negocio_id ? negociosMap.get(a.negocio_id) : null);
-    const inDeal = deal ? normalizeString(deal.nombre_proyecto).includes(term) : false;
-
-    return inTitle || inDesc || inType || inContact || inDeal;
+    return deal ? normalizeString(deal.nombre_proyecto).includes(term) : false;
   });
 }

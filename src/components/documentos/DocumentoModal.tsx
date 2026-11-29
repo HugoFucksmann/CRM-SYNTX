@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { Documento, DocumentoItem, TipoDocumento } from '../../types/crm';
 import { useContactos } from '../../hooks/useContactos';
 import { useUnifiedProyectos, resolveEntityLinkIds, UnifiedProyectoNegocio } from '../../hooks/useUnifiedProyectos';
@@ -68,7 +68,7 @@ function getDefaultDocNumber(tipo: TipoDocumento): string {
   return `${prefix}-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
 }
 
-export function DocumentoModal(props: DocumentoModalProps) {
+export const DocumentoModal = React.memo(function DocumentoModal(props: DocumentoModalProps) {
   if (!props.isOpen) return null;
   const key = `${props.initialData?.id ?? 'new'}:${props.initialData?.updated_at ?? ''}:${props.defaultTipo ?? 'presupuesto'}:${props.defaultContactoId ?? ''}:${props.defaultNegocioId ?? ''}`;
   return (
@@ -84,7 +84,7 @@ export function DocumentoModal(props: DocumentoModalProps) {
       canWrite={props.canWrite}
     />
   );
-}
+});
 
 function DocumentoModalContent({
   onClose,
@@ -180,32 +180,34 @@ function DocumentoModalContent({
   );
 
   // Calculation helpers
-  const handleItemChange = (id: string, field: 'descripcion' | 'cantidad' | 'precio_unitario', val: string | number) => {
-    setItems(prev =>
-      prev.map(it => {
-        if (it.id !== id) return it;
-        const updated = { ...it, [field]: val };
-        if (field === 'cantidad' || field === 'precio_unitario') {
-          const qty = field === 'cantidad' ? Number(val) || 0 : it.cantidad;
-          const price = field === 'precio_unitario' ? Number(val) || 0 : it.precio_unitario;
-          updated.total = qty * price;
-        }
-        return updated;
-      })
-    );
-  };
+  const handleItemChange = useCallback(
+    (id: string, field: 'descripcion' | 'cantidad' | 'precio_unitario', val: string | number) => {
+      setItems(prev =>
+        prev.map(it => {
+          if (it.id !== id) return it;
+          const updated = { ...it, [field]: val };
+          if (field === 'cantidad' || field === 'precio_unitario') {
+            const qty = field === 'cantidad' ? Number(val) || 0 : it.cantidad;
+            const price = field === 'precio_unitario' ? Number(val) || 0 : it.precio_unitario;
+            updated.total = qty * price;
+          }
+          return updated;
+        })
+      );
+    },
+    []
+  );
 
-  const handleAddItem = () => {
+  const handleAddItem = useCallback(() => {
     setItems(prev => [
       ...prev,
       { id: generateUUID(), descripcion: 'Nuevo concepto / módulo', cantidad: 1, precio_unitario: 500, total: 500 },
     ]);
-  };
+  }, []);
 
-  const handleRemoveItem = (id: string) => {
-    if (items.length <= 1) return;
-    setItems(prev => prev.filter(it => it.id !== id));
-  };
+  const handleRemoveItem = useCallback((id: string) => {
+    setItems(prev => (prev.length <= 1 ? prev : prev.filter(it => it.id !== id)));
+  }, []);
 
   const subtotal = useMemo(
     () => items.reduce((acc, it) => acc + (it.total || it.cantidad * it.precio_unitario || 0), 0),

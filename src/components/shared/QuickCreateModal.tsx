@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCRMModalState, useCRMActions } from '../../context/CRMContext';
 import { X, Building2, Users, Target, CheckSquare, FileText, CalendarDays } from 'lucide-react';
@@ -9,7 +9,7 @@ import { QuickCreateTaskForm } from './quick-create/QuickCreateTaskForm';
 import { QuickCreateNoteForm } from './quick-create/QuickCreateNoteForm';
 import { QuickCreateMeetingForm } from './quick-create/QuickCreateMeetingForm';
 
-export function QuickCreateModal() {
+export const QuickCreateModal = React.memo(function QuickCreateModal() {
   const navigate = useNavigate();
   const {
     quickCreateType,
@@ -18,6 +18,11 @@ export function QuickCreateModal() {
     selectedEmpresaForModal,
   } = useCRMModalState();
   const { closeQuickCreate, openQuickCreate } = useCRMActions();
+
+  const handleGoToDocumentos = useCallback(() => {
+    closeQuickCreate();
+    navigate('/documentos');
+  }, [closeQuickCreate, navigate]);
 
   if (!quickCreateType) return null;
 
@@ -162,10 +167,7 @@ export function QuickCreateModal() {
               </p>
               <button
                 type="button"
-                onClick={() => {
-                  closeQuickCreate();
-                  navigate('/documentos');
-                }}
+                onClick={handleGoToDocumentos}
                 className="px-4 py-2 rounded-md bg-accent hover:bg-accent-hover text-white text-sm font-medium transition-colors cursor-pointer"
               >
                 Ir a Documentos
@@ -176,4 +178,4 @@ export function QuickCreateModal() {
       </div>
     </div>
   );
-}
+});

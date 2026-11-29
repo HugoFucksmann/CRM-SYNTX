@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useDeferredValue, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useContactos } from '../../hooks/useContactos';
 import { useEmpresas } from '../../hooks/useEmpresas';
@@ -31,6 +31,8 @@ import {
   Send,
 } from 'lucide-react';
 
+const MAX_SEARCH_RESULTS = 18;
+
 interface SearchResultItem {
   id: string;
   category: 'pagina' | 'empresa' | 'contacto' | 'negocio' | 'documento' | 'tarea' | 'nota' | 'mensaje' | 'reunion' | 'plantilla';
@@ -39,11 +41,12 @@ interface SearchResultItem {
   subtitle?: string;
   badge?: string;
   link: string;
-  icon: React.ReactNode;
-  keywords?: string[];
+  Icon: React.ComponentType<{ className?: string }>;
+  iconColor: string;
+  keywords?: readonly string[];
 }
 
-const SYSTEM_PAGES: SearchResultItem[] = [
+const SYSTEM_PAGES: readonly SearchResultItem[] = [
   {
     id: 'page-dashboard',
     category: 'pagina',
@@ -52,7 +55,8 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Métricas clave, embudo comercial, SLAs y resumen operativo',
     badge: 'Inicio',
     link: '/',
-    icon: <LayoutDashboard className="w-4 h-4 text-accent" />,
+    Icon: LayoutDashboard,
+    iconColor: 'text-accent',
     keywords: ['dashboard', 'inicio', 'home', 'resumen', 'kpis', 'metricas', 'ingresos', 'panel'],
   },
   {
@@ -63,7 +67,8 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Embudo comercial, oportunidades, leads y cotizaciones',
     badge: 'Ventas',
     link: '/pipeline-ventas',
-    icon: <DollarSign className="w-4 h-4 text-emerald-500" />,
+    Icon: DollarSign,
+    iconColor: 'text-emerald-500',
     keywords: ['ventas', 'pipeline', 'deals', 'leads', 'prospectos', 'cotizaciones', 'comercial', 'oportunidades', 'etapas'],
   },
   {
@@ -74,7 +79,8 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Gestión técnica de proyectos, sprints, QA y entregas',
     badge: 'Desarrollo',
     link: '/pipeline-desarrollo',
-    icon: <Layers className="w-4 h-4 text-accent" />,
+    Icon: Layers,
+    iconColor: 'text-accent',
     keywords: ['desarrollo', 'dev', 'proyectos', 'sprints', 'entregas', 'qa', 'soporte', 'tech', 'software'],
   },
   {
@@ -85,7 +91,8 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Directorio corporativo B2B, cuentas y pipelines vinculados',
     badge: 'Empresas',
     link: '/empresas',
-    icon: <Building2 className="w-4 h-4 text-accent" />,
+    Icon: Building2,
+    iconColor: 'text-accent',
     keywords: ['empresas', 'cuentas', 'b2b', 'companias', 'organizaciones', 'industrias', 'clientes'],
   },
   {
@@ -96,7 +103,8 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Base unificada de clientes, prospectos, cargos y empresas',
     badge: 'Clientes',
     link: '/contactos',
-    icon: <User className="w-4 h-4 text-blue-500" />,
+    Icon: User,
+    iconColor: 'text-blue-500',
     keywords: ['contactos', 'clientes', 'empresas', 'directorio', 'agenda', 'personas', 'emails'],
   },
   {
@@ -107,7 +115,8 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Email (Resend) y registro de llamadas',
     badge: 'Inbox',
     link: '/inbox',
-    icon: <Mail className="w-4 h-4 text-purple-500" />,
+    Icon: Mail,
+    iconColor: 'text-purple-500',
     keywords: ['inbox', 'mensajes', 'chat', 'email', 'correo', 'resend', 'llamadas', 'conversaciones', 'buzon'],
   },
   {
@@ -118,7 +127,8 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Generador de presupuestos, cotizaciones, descargas e historial',
     badge: 'Documentos',
     link: '/documentos',
-    icon: <FileText className="w-4 h-4 text-amber-500" />,
+    Icon: FileText,
+    iconColor: 'text-amber-500',
     keywords: ['documentos', 'presupuestos', 'cotizaciones', 'pdf', 'propuestas', 'facturas', 'descargas'],
   },
   {
@@ -129,7 +139,8 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Calendario, Google Meet, Cal.com y llamadas programadas',
     badge: 'Agenda',
     link: '/agenda',
-    icon: <Calendar className="w-4 h-4 text-indigo-500" />,
+    Icon: Calendar,
+    iconColor: 'text-indigo-500',
     keywords: ['agenda', 'calendario', 'reuniones', 'meet', 'google meet', 'cal.com', 'citas', 'eventos', 'llamadas'],
   },
   {
@@ -140,7 +151,8 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Tareas de hoy, comerciales, técnicas, prioridades y plazos',
     badge: 'Tareas',
     link: '/tareas',
-    icon: <CheckCircle2 className="w-4 h-4 text-emerald-500" />,
+    Icon: CheckCircle2,
+    iconColor: 'text-emerald-500',
     keywords: ['tareas', 'pendientes', 'todos', 'actividades', 'compromisos', 'entregables', 'hoy', 'vencidas'],
   },
   {
@@ -151,7 +163,8 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Bitácora interna, notas de reuniones y acuerdos telefónicos',
     badge: 'Bitácora',
     link: '/notas',
-    icon: <Phone className="w-4 h-4 text-accent" />,
+    Icon: Phone,
+    iconColor: 'text-accent',
     keywords: ['notas', 'llamadas', 'bitacora', 'acuerdos', 'minutas', 'apuntes', 'registro'],
   },
   {
@@ -162,7 +175,8 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Línea de tiempo consolidada y auditoría de eventos del CRM',
     badge: 'Timeline',
     link: '/actividades',
-    icon: <Clock className="w-4 h-4 text-sky-500" />,
+    Icon: Clock,
+    iconColor: 'text-sky-500',
     keywords: ['actividades', 'timeline', 'historial', 'auditoria', 'feed', 'eventos', 'cambios'],
   },
   {
@@ -173,7 +187,8 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Respuestas predefinidas, atajos "/" y variables dinámicas',
     badge: 'Plantillas',
     link: '/plantillas',
-    icon: <Zap className="w-4 h-4 text-accent" />,
+    Icon: Zap,
+    iconColor: 'text-accent',
     keywords: ['plantillas', 'templates', 'atajos', 'respuestas', 'mensajes rapidos', 'variables'],
   },
   {
@@ -184,13 +199,18 @@ const SYSTEM_PAGES: SearchResultItem[] = [
     subtitle: 'Rendimiento de embudos, distribución de ingresos y SLA operativo',
     badge: 'Métricas',
     link: '/analiticas',
-    icon: <BarChart3 className="w-4 h-4 text-cyan-500" />,
+    Icon: BarChart3,
+    iconColor: 'text-cyan-500',
     keywords: ['analiticas', 'metricas', 'sla', 'reportes', 'graficos', 'conversion', 'estadisticas', 'rendimiento'],
   },
 ];
 
-export function GlobalSearch() {
+const DEFAULT_PAGES = SYSTEM_PAGES.slice(0, 6);
+const EMPTY_RESULTS: SearchResultItem[] = [];
+
+export const GlobalSearch = React.memo(function GlobalSearch() {
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -202,7 +222,7 @@ export function GlobalSearch() {
   const { allEmpresas } = useEmpresas('', { enabled: isOpen });
   const { negocios } = useNegocios({ enabled: isOpen });
   const { proyectos } = useProyectos({ enabled: isOpen });
-  const { documentos } = useDocumentos({ enabled: isOpen });
+  const { documentos } = useDocumentos({ enabled: isOpen, includeRelations: false });
   const { tareas } = useTareas({ enabled: isOpen });
   const { allNotas } = useNotas({ enabled: isOpen });
   const { allMensajes } = useMensajes(undefined, { enabled: isOpen });
@@ -240,47 +260,50 @@ export function GlobalSearch() {
 
   // Close on outside click
   useEffect(() => {
+    if (!isOpen) return;
     function handleClickOutside(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     }
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
+    document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isOpen]);
 
-  // Compute Search Results across both App Sections and Live Data
-  const searchResults: SearchResultItem[] = useMemo(() => {
-    const q = query.trim().toLowerCase();
+  // Compute Search Results across both App Sections and Live Data (capped early at MAX_SEARCH_RESULTS)
+  const searchResults: readonly SearchResultItem[] = useMemo(() => {
+    if (!isOpen) return EMPTY_RESULTS;
+
+    const q = deferredQuery.trim().toLowerCase();
     if (!q) {
-      // Default: show main navigation pages
-      return SYSTEM_PAGES.slice(0, 6);
+      return DEFAULT_PAGES;
     }
 
     const items: SearchResultItem[] = [];
 
     // 1. Pages matching (title, subtitle or keywords)
-    SYSTEM_PAGES.forEach(page => {
-      const matchTitle = page.title.toLowerCase().includes(q);
-      const matchSubtitle = page.subtitle && page.subtitle.toLowerCase().includes(q);
-      const matchKeyword = page.keywords && page.keywords.some(k => k.toLowerCase().includes(q));
-      if (matchTitle || matchSubtitle || matchKeyword) {
+    for (const page of SYSTEM_PAGES) {
+      if (items.length >= MAX_SEARCH_RESULTS) return items;
+      if (
+        page.title.toLowerCase().includes(q) ||
+        (page.subtitle && page.subtitle.toLowerCase().includes(q)) ||
+        (page.keywords && page.keywords.some(k => k.includes(q)))
+      ) {
         items.push(page);
       }
-    });
+    }
 
     // 2. Empresas (by name, industry, domain, phone)
-    allEmpresas.forEach(emp => {
-      const matchName = emp.nombre.toLowerCase().includes(q);
-      const matchInd = emp.industria && emp.industria.toLowerCase().includes(q);
-      const matchDom = emp.dominio && emp.dominio.toLowerCase().includes(q);
-      const matchTel = emp.telefono && emp.telefono.toLowerCase().includes(q);
-
-      if (matchName || matchInd || matchDom || matchTel) {
+    for (const emp of allEmpresas) {
+      if (items.length >= MAX_SEARCH_RESULTS) return items;
+      if (
+        emp.nombre.toLowerCase().includes(q) ||
+        (emp.industria && emp.industria.toLowerCase().includes(q)) ||
+        (emp.dominio && emp.dominio.toLowerCase().includes(q)) ||
+        (emp.telefono && emp.telefono.toLowerCase().includes(q))
+      ) {
         items.push({
           id: `empresa-${emp.id}`,
           category: 'empresa',
@@ -289,19 +312,22 @@ export function GlobalSearch() {
           subtitle: [emp.industria, emp.dominio, emp.telefono].filter(Boolean).join(' • ') || 'Cuenta B2B en CRM',
           badge: emp.industria || 'Empresa',
           link: `/empresas?empresaId=${encodeURIComponent(emp.id)}`,
-          icon: <Building2 className="w-4 h-4 text-accent" />,
+          Icon: Building2,
+          iconColor: 'text-accent',
         });
       }
-    });
+    }
 
     // 3. Contactos (by name, company, email, role)
-    contactos.filter(c => !c.archivado).forEach(c => {
-      const matchName = c.nombre.toLowerCase().includes(q);
-      const matchEmpresa = c.empresa && c.empresa.toLowerCase().includes(q);
-      const matchEmail = c.email && c.email.toLowerCase().includes(q);
-      const matchCargo = c.cargo && c.cargo.toLowerCase().includes(q);
-
-      if (matchName || matchEmpresa || matchEmail || matchCargo) {
+    for (const c of contactos) {
+      if (items.length >= MAX_SEARCH_RESULTS) return items;
+      if (c.archivado) continue;
+      if (
+        c.nombre.toLowerCase().includes(q) ||
+        (c.empresa && c.empresa.toLowerCase().includes(q)) ||
+        (c.email && c.email.toLowerCase().includes(q)) ||
+        (c.cargo && c.cargo.toLowerCase().includes(q))
+      ) {
         items.push({
           id: `contact-${c.id}`,
           category: 'contacto',
@@ -312,20 +338,22 @@ export function GlobalSearch() {
             : c.email || 'Contacto en CRM',
           badge: c.fuente || 'Contacto',
           link: `/contactos/${c.id}`,
-          icon: <User className="w-4 h-4 text-blue-500" />,
+          Icon: User,
+          iconColor: 'text-blue-500',
         });
       }
-    });
+    }
 
     // 4. Negocios Comerciales (Ventas activos)
-    negocios.forEach(n => {
-      const matchTitle = n.nombre_proyecto.toLowerCase().includes(q);
-      const matchContact = n.contacto?.nombre && n.contacto.nombre.toLowerCase().includes(q);
-      const matchStage = n.etapa.toLowerCase().includes(q);
-      const matchPipeline =
-        q.length >= 3 && Boolean(n.pipeline && n.pipeline.toLowerCase().includes(q));
-
-      if (matchTitle || matchContact || matchStage || matchPipeline) {
+    const canMatchPipeline = q.length >= 3;
+    for (const n of negocios) {
+      if (items.length >= MAX_SEARCH_RESULTS) return items;
+      if (
+        n.nombre_proyecto.toLowerCase().includes(q) ||
+        (n.contacto?.nombre && n.contacto.nombre.toLowerCase().includes(q)) ||
+        n.etapa.toLowerCase().includes(q) ||
+        (canMatchPipeline && n.pipeline && n.pipeline.toLowerCase().includes(q))
+      ) {
         items.push({
           id: `deal-${n.id}`,
           category: 'negocio',
@@ -334,20 +362,23 @@ export function GlobalSearch() {
           subtitle: `Cliente: ${n.contacto?.nombre || 'General'} • Etapa: ${n.etapa} • ${formatCurrency(n.valor_estimado || n.valor || 0, n.moneda || 'USD')}`,
           badge: 'Ventas',
           link: `/negocios/${n.id}`,
-          icon: <DollarSign className="w-4 h-4 text-emerald-500" />,
+          Icon: DollarSign,
+          iconColor: 'text-emerald-500',
         });
       }
-    });
+    }
 
     // 4b. Proyectos de Desarrollo (activos)
-    proyectos.forEach(p => {
+    const matchDevPipeline = canMatchPipeline && 'desarrollo'.includes(q);
+    for (const p of proyectos) {
+      if (items.length >= MAX_SEARCH_RESULTS) return items;
       const title = p.nombre || p.nombre_proyecto || 'Proyecto';
-      const matchTitle = title.toLowerCase().includes(q);
-      const matchContact = p.contacto?.nombre && p.contacto.nombre.toLowerCase().includes(q);
-      const matchStage = p.etapa.toLowerCase().includes(q);
-      const matchPipeline = q.length >= 3 && 'desarrollo'.includes(q);
-
-      if (matchTitle || matchContact || matchStage || matchPipeline) {
+      if (
+        title.toLowerCase().includes(q) ||
+        (p.contacto?.nombre && p.contacto.nombre.toLowerCase().includes(q)) ||
+        p.etapa.toLowerCase().includes(q) ||
+        matchDevPipeline
+      ) {
         items.push({
           id: `project-${p.id}`,
           category: 'negocio',
@@ -356,18 +387,20 @@ export function GlobalSearch() {
           subtitle: `Cliente: ${p.contacto?.nombre || 'General'} • Etapa: ${p.etapa} • ${formatCurrency(p.presupuesto_total || p.valor_estimado || 0, p.moneda || 'USD')}`,
           badge: 'Desarrollo',
           link: `/proyectos/${p.id}`,
-          icon: <Layers className="w-4 h-4 text-accent" />,
+          Icon: Layers,
+          iconColor: 'text-accent',
         });
       }
-    });
+    }
 
-    // 4. Documentos & Presupuestos PDF
-    documentos.forEach(d => {
-      const matchTitle = d.titulo.toLowerCase().includes(q);
-      const matchNum = d.numero_documento.toLowerCase().includes(q);
-      const matchNotes = d.notas && d.notas.toLowerCase().includes(q);
-
-      if (matchTitle || matchNum || matchNotes) {
+    // 5. Documentos & Presupuestos PDF
+    for (const d of documentos) {
+      if (items.length >= MAX_SEARCH_RESULTS) return items;
+      if (
+        d.titulo.toLowerCase().includes(q) ||
+        d.numero_documento.toLowerCase().includes(q) ||
+        (d.notas && d.notas.toLowerCase().includes(q))
+      ) {
         items.push({
           id: `doc-${d.id}`,
           category: 'documento',
@@ -375,18 +408,20 @@ export function GlobalSearch() {
           title: `${d.numero_documento}: ${d.titulo}`,
           subtitle: `Total: ${formatCurrency(d.total || 0, d.moneda)} • Estado: ${d.estado || 'borrador'}`,
           badge: d.tipo.toUpperCase(),
-          link: `/documentos`,
-          icon: <FileText className="w-4 h-4 text-amber-500" />,
+          link: '/documentos',
+          Icon: FileText,
+          iconColor: 'text-amber-500',
         });
       }
-    });
+    }
 
-    // 5. Tareas
-    tareas.forEach(t => {
-      const matchTitle = t.titulo.toLowerCase().includes(q);
-      const matchDesc = t.descripcion && t.descripcion.toLowerCase().includes(q);
-
-      if (matchTitle || matchDesc) {
+    // 6. Tareas
+    for (const t of tareas) {
+      if (items.length >= MAX_SEARCH_RESULTS) return items;
+      if (
+        t.titulo.toLowerCase().includes(q) ||
+        (t.descripcion && t.descripcion.toLowerCase().includes(q))
+      ) {
         items.push({
           id: `task-${t.id}`,
           category: 'tarea',
@@ -394,18 +429,20 @@ export function GlobalSearch() {
           title: t.titulo,
           subtitle: `Prioridad: ${t.prioridad} • Estado: ${t.estado.replace('_', ' ')} ${t.tipo_tarea ? `• [${t.tipo_tarea}]` : ''}`,
           badge: t.estado === 'completada' ? 'Completada' : 'Pendiente',
-          link: `/tareas`,
-          icon: <CheckCircle2 className="w-4 h-4 text-emerald-500" />,
+          link: '/tareas',
+          Icon: CheckCircle2,
+          iconColor: 'text-emerald-500',
         });
       }
-    });
+    }
 
-    // 6. Notas & Llamadas
-    allNotas.forEach(nota => {
-      const matchTitle = nota.titulo.toLowerCase().includes(q);
-      const matchDesc = nota.descripcion && nota.descripcion.toLowerCase().includes(q);
-
-      if (matchTitle || matchDesc) {
+    // 7. Notas & Llamadas
+    for (const nota of allNotas) {
+      if (items.length >= MAX_SEARCH_RESULTS) return items;
+      if (
+        nota.titulo.toLowerCase().includes(q) ||
+        (nota.descripcion && nota.descripcion.toLowerCase().includes(q))
+      ) {
         items.push({
           id: `nota-${nota.id}`,
           category: 'nota',
@@ -413,18 +450,20 @@ export function GlobalSearch() {
           title: nota.titulo,
           subtitle: nota.descripcion ? nota.descripcion.slice(0, 70) + (nota.descripcion.length > 70 ? '...' : '') : 'Sin descripción',
           badge: nota.tipo.toUpperCase(),
-          link: `/notas`,
-          icon: <Phone className="w-4 h-4 text-accent" />,
+          link: '/notas',
+          Icon: Phone,
+          iconColor: 'text-accent',
         });
       }
-    });
+    }
 
-    // 7. Reuniones / Agenda
-    reuniones.forEach(r => {
-      const matchTitle = r.titulo.toLowerCase().includes(q);
-      const matchNotes = r.notas && r.notas.toLowerCase().includes(q);
-
-      if (matchTitle || matchNotes) {
+    // 8. Reuniones / Agenda
+    for (const r of reuniones) {
+      if (items.length >= MAX_SEARCH_RESULTS) return items;
+      if (
+        r.titulo.toLowerCase().includes(q) ||
+        (r.notas && r.notas.toLowerCase().includes(q))
+      ) {
         items.push({
           id: `meet-${r.id}`,
           category: 'reunion',
@@ -432,18 +471,20 @@ export function GlobalSearch() {
           title: r.titulo,
           subtitle: `Fecha: ${formatDate(r.fecha_inicio)} ${r.link ? `• ${r.link}` : ''}`,
           badge: 'Agenda',
-          link: `/agenda`,
-          icon: <Calendar className="w-4 h-4 text-indigo-500" />,
+          link: '/agenda',
+          Icon: Calendar,
+          iconColor: 'text-indigo-500',
         });
       }
-    });
+    }
 
-    // 8. Mensajes de Inbox (Chat / Emails)
-    allMensajes.forEach(msg => {
-      const matchContent = msg.contenido && msg.contenido.toLowerCase().includes(q);
-      const matchContact = msg.contacto?.nombre && msg.contacto.nombre.toLowerCase().includes(q);
-
-      if (matchContent || matchContact) {
+    // 9. Mensajes de Inbox (Chat / Emails)
+    for (const msg of allMensajes) {
+      if (items.length >= MAX_SEARCH_RESULTS) return items;
+      if (
+        (msg.contenido && msg.contenido.toLowerCase().includes(q)) ||
+        (msg.contacto?.nombre && msg.contacto.nombre.toLowerCase().includes(q))
+      ) {
         items.push({
           id: `msg-${msg.id}`,
           category: 'mensaje',
@@ -451,19 +492,21 @@ export function GlobalSearch() {
           title: msg.contacto?.nombre ? `${msg.contacto.nombre}: ${msg.canal}` : `Mensaje ${msg.canal}`,
           subtitle: msg.contenido ? msg.contenido.slice(0, 80) + (msg.contenido.length > 80 ? '...' : '') : '',
           badge: msg.canal.toUpperCase(),
-          link: msg.contacto_id ? `/inbox?contactoId=${msg.contacto_id}` : `/inbox`,
-          icon: <Send className="w-4 h-4 text-purple-500" />,
+          link: msg.contacto_id ? `/inbox?contactoId=${msg.contacto_id}` : '/inbox',
+          Icon: Send,
+          iconColor: 'text-purple-500',
         });
       }
-    });
+    }
 
-    // 9. Plantillas
-    plantillas.forEach(p => {
-      const matchTitle = p.titulo.toLowerCase().includes(q);
-      const matchAtajo = p.atajo && p.atajo.toLowerCase().includes(q);
-      const matchContent = p.contenido && p.contenido.toLowerCase().includes(q);
-
-      if (matchTitle || matchAtajo || matchContent) {
+    // 10. Plantillas
+    for (const p of plantillas) {
+      if (items.length >= MAX_SEARCH_RESULTS) return items;
+      if (
+        p.titulo.toLowerCase().includes(q) ||
+        (p.atajo && p.atajo.toLowerCase().includes(q)) ||
+        (p.contenido && p.contenido.toLowerCase().includes(q))
+      ) {
         items.push({
           id: `template-${p.id}`,
           category: 'plantilla',
@@ -471,37 +514,49 @@ export function GlobalSearch() {
           title: p.titulo,
           subtitle: p.atajo ? `Atajo: /${p.atajo.replace(/^\//, '')} • Canal: ${p.canal}` : `Canal: ${p.canal}`,
           badge: 'Plantilla',
-          link: `/plantillas`,
-          icon: <Zap className="w-4 h-4 text-accent" />,
+          link: '/plantillas',
+          Icon: Zap,
+          iconColor: 'text-accent',
         });
       }
-    });
+    }
 
-    return items.slice(0, 18);
-  }, [query, allEmpresas, contactos, negocios, proyectos, documentos, tareas, allNotas, allMensajes, reuniones, plantillas]);
+    return items;
+  }, [isOpen, deferredQuery, allEmpresas, contactos, negocios, proyectos, documentos, tareas, allNotas, allMensajes, reuniones, plantillas]);
 
   const safeSelectedIndex = searchResults.length > 0 ? Math.min(selectedIndex, searchResults.length - 1) : 0;
 
-  // Handle arrow navigation
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setSelectedIndex(prev => (prev < searchResults.length - 1 ? prev + 1 : prev));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setSelectedIndex(prev => (prev > 0 ? prev - 1 : 0));
-    } else if (e.key === 'Enter' && searchResults[safeSelectedIndex]) {
-      e.preventDefault();
-      handleSelectResult(searchResults[safeSelectedIndex]);
-    }
-  };
+  const handleSelectResult = useCallback(
+    (item: SearchResultItem) => {
+      navigate(item.link);
+      setIsOpen(false);
+      setQuery('');
+      setSelectedIndex(0);
+    },
+    [navigate]
+  );
 
-  const handleSelectResult = (item: SearchResultItem) => {
-    navigate(item.link);
-    setIsOpen(false);
+  // Handle arrow navigation
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedIndex(prev => (prev < searchResults.length - 1 ? prev + 1 : prev));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelectedIndex(prev => (prev > 0 ? prev - 1 : 0));
+      } else if (e.key === 'Enter' && searchResults[safeSelectedIndex]) {
+        e.preventDefault();
+        handleSelectResult(searchResults[safeSelectedIndex]);
+      }
+    },
+    [searchResults, safeSelectedIndex, handleSelectResult]
+  );
+
+  const handleClearQuery = useCallback(() => {
     setQuery('');
     setSelectedIndex(0);
-  };
+  }, []);
 
   return (
     <div className="relative flex-1 max-w-xs sm:max-w-md lg:max-w-lg" ref={containerRef}>
@@ -532,10 +587,7 @@ export function GlobalSearch() {
 
         {query && (
           <button
-            onClick={() => {
-              setQuery('');
-              setSelectedIndex(0);
-            }}
+            onClick={handleClearQuery}
             className="absolute right-8 text-slate-400 dark:text-muted hover:text-slate-900 dark:hover:text-white p-0.5 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
@@ -569,6 +621,7 @@ export function GlobalSearch() {
             ) : (
               searchResults.map((item, idx) => {
                 const isSelected = idx === safeSelectedIndex;
+                const ResultIcon = item.Icon;
                 return (
                   <div
                     key={item.id}
@@ -586,7 +639,7 @@ export function GlobalSearch() {
                           isSelected ? 'bg-surface dark:bg-raised' : 'bg-raised dark:bg-inset'
                         }`}
                       >
-                        {item.icon}
+                        <ResultIcon className={`w-4 h-4 ${item.iconColor}`} />
                       </div>
 
                       <div className="min-w-0">
@@ -636,5 +689,5 @@ export function GlobalSearch() {
       )}
     </div>
   );
-}
+});
 

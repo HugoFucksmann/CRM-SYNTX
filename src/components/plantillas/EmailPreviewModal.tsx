@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Monitor, Smartphone, Mail, FileText } from 'lucide-react';
 import { buildEmailPreviewHtml } from '../../lib/emailPreview';
 
@@ -22,15 +22,22 @@ type Mode = 'html' | 'texto';
 export const EmailPreviewModal = React.memo(function EmailPreviewModal({ data, onClose }: EmailPreviewModalProps) {
   const [device, setDevice] = useState<Device>('desktop');
   const [mode, setMode] = useState<Mode>('html');
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    if (!data) return;
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const isOpen = Boolean(data);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [data, onClose]);
+  }, [isOpen]);
 
   const html = useMemo(
     () =>

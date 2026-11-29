@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useDeferredValue } from 'react';
 import { useNotas } from '../../hooks/useNotas';
 import { useContactos } from '../../hooks/useContactos';
 import { useUnifiedProyectos, resolveEntityLinkIds } from '../../hooks/useUnifiedProyectos';
@@ -7,6 +7,7 @@ import { useReuniones } from '../../hooks/useReuniones';
 import { useDocumentos } from '../../hooks/useDocumentos';
 import { useTareas } from '../../hooks/useTareas';
 import { useHistorial } from '../../hooks/useHistorial';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useAuth } from '../../context/AuthContext';
 import { Nota, TipoNota } from '../../types/crm';
 import { sanitizeUUID } from '../../lib/utils';
@@ -20,7 +21,7 @@ import {
   TimelineEntity,
 } from './timelineBuilder';
 import { ActividadesTimelineItem } from './ActividadesTimelineItem';
-import { ActividadesNotaModal } from './ActividadesNotaModal';
+import { ActividadesNotaModal, ActividadesNotaFormValues } from './ActividadesNotaModal';
 import { ActividadesFilterBar } from './ActividadesFilterBar';
 import { Activity, Plus, StickyNote } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -41,6 +42,8 @@ const TIMELINE_TABS = [
 export function ActividadesView() {
   const { user, canWrite, canDeleteRecord } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [tipoFilter, setTipoFilter] = useState<string>('todos');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -58,7 +61,7 @@ export function ActividadesView() {
     deleteNota,
     isSaving,
     isDeleting,
-  } = useNotas({ searchTerm, paginated: true, pageSize: 50 });
+  } = useNotas({ searchTerm: debouncedSearchTerm, paginated: true, pageSize: 50 });
 
   const { allContactos } = useContactos();
   const { allProyectosYNegocios } = useUnifiedProyectos();
@@ -72,7 +75,7 @@ export function ActividadesView() {
     isError: mensajesError,
     error: mensajesErrObj,
     refetch: refetchMensajes,
-  } = useMensajes(undefined, { paginated: true, pageSize: 50, searchTerm });
+  } = useMensajes(undefined, { paginated: true, pageSize: 50, searchTerm: debouncedSearchTerm });
 
   const { reuniones, isError: reunionesError, error: reunionesErrObj, refetch: refetchReuniones } = useReuniones();
 
@@ -85,7 +88,12 @@ export function ActividadesView() {
     isError: docsError,
     error: docsErrObj,
     refetch: refetchDocs,
-  } = useDocumentos({ searchTerm, paginated: true, pageSize: 50 });
+  } = useDocumentos({
+    searchTerm: debouncedSearchTerm,
+    paginated: true,
+    pageSize: 50,
+    includeRelations: false,
+  });
 
   const {
     tareas,
@@ -96,7 +104,7 @@ export function ActividadesView() {
     isError: tareasError,
     error: tareasErrObj,
     refetch: refetchTareas,
-  } = useTareas({ searchTerm, paginated: true, pageSize: 50 });
+  } = useTareas({ searchTerm: debouncedSearchTerm, paginated: true, pageSize: 50 });
 
   const { data: historialEtapas = [], isError: histError, error: histErrObj, refetch: refetchHist } = useHistorial();
 
@@ -123,15 +131,9 @@ export function ActividadesView() {
   }, [notasHasMore, loadMoreNotas, mensajesHasMore, loadMoreMensajes, docsHasMore, loadMoreDocs, tareasHasMore, loadMoreTareas]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalInitialTipo, setModalInitialTipo] = useState<TipoNota>('nota');
   const [editingNota, setEditingNota] = useState<Nota | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
-
-  const [formTipo, setFormTipo] = useState<TipoNota>('nota');
-  const [formDireccion, setFormDireccion] = useState<'entrante' | 'saliente'>('saliente');
-  const [formTitulo, setFormTitulo] = useState('');
-  const [formDescripcion, setFormDescripcion] = useState('');
-  const [formContactoId, setFormContactoId] = useState('');
-  const [formNegocioId, setFormNegocioId] = useState('');
 
   const activeContactos = useMemo(() => allContactos.filter(c => !c.archivado), [allContactos]);
 
@@ -168,13 +170,13 @@ export function ActividadesView() {
     () =>
       filterTimelineEvents(unifiedEvents, {
         tipoFilter,
-        searchTerm,
+        searchTerm: deferredSearchTerm,
         dateFrom,
         dateTo,
         contactosMap,
         negociosMap,
       }),
-    [unifiedEvents, tipoFilter, searchTerm, dateFrom, dateTo, contactosMap, negociosMap]
+    [unifiedEvents, tipoFilter, deferredSearchTerm, dateFrom, dateTo, contactosMap, negociosMap]
   );
 
   const estimatedTotalEvents = useMemo(() => {
@@ -200,72 +202,70 @@ export function ActividadesView() {
     filtered.length,
   ]);
 
-  const handleOpenCreate = (initialTipo: TipoNota = 'nota') => {
-    if (!canWrite) return;
-    setEditingNota(null);
-    setFormTipo(initialTipo);
-    setFormDireccion('saliente');
-    setFormTitulo('');
-    setFormDescripcion('');
-    setFormContactoId('');
-    setFormNegocioId('');
-    setIsModalOpen(true);
-  };
+  const handleOpenCreate = useCallback(
+    (initialTipo: TipoNota = 'nota') => {
+      if (!canWrite) return;
+      setEditingNota(null);
+      setModalInitialTipo(initialTipo);
+      setIsModalOpen(true);
+    },
+    [canWrite]
+  );
+
+  const handleOpenCreateNota = useCallback(() => {
+    handleOpenCreate('nota');
+  }, [handleOpenCreate]);
+
+  const handleCloseModal = useCallback(() => {
+    setIsModalOpen(false);
+  }, []);
+
+  const handleCloseDeleteModal = useCallback(() => {
+    setDeleteTargetId(null);
+  }, []);
 
   const handleOpenEdit = useCallback(
     (n: Nota) => {
       if (!canWrite) return;
       setEditingNota(n);
-      setFormTipo((n.tipo as TipoNota) || 'nota');
-      setFormDireccion(n.direccion === 'entrante' || n.direccion === 'inbound' ? 'entrante' : 'saliente');
-      setFormTitulo(n.titulo || '');
-      setFormDescripcion(n.descripcion || '');
-      setFormContactoId(n.contacto_id || '');
-      const projId = n.proyecto_id;
-      const negId = n.negocio_id;
-      const matchedId =
-        (projId && allProyectosYNegocios.some(e => e.id === projId) ? projId : null) ||
-        (negId && allProyectosYNegocios.some(e => e.id === negId) ? negId : null) ||
-        projId ||
-        negId ||
-        '';
-      setFormNegocioId(matchedId);
       setIsModalOpen(true);
     },
-    [canWrite, allProyectosYNegocios]
+    [canWrite]
   );
 
-  const handleSaveNotaForm = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formTitulo.trim()) return;
+  const handleSaveNotaForm = useCallback(
+    async (values: ActividadesNotaFormValues) => {
+      if (!values.titulo.trim()) return;
 
-    const linkIds = resolveEntityLinkIds(
-      formNegocioId,
-      allProyectosYNegocios,
-      editingNota ? { negocio_id: editingNota.negocio_id, proyecto_id: editingNota.proyecto_id } : undefined
-    );
+      const linkIds = resolveEntityLinkIds(
+        values.negocioId,
+        allProyectosYNegocios,
+        editingNota ? { negocio_id: editingNota.negocio_id, proyecto_id: editingNota.proyecto_id } : undefined
+      );
 
-    try {
-      await saveNota({
-        ...(editingNota?.id ? { id: editingNota.id } : {}),
-        tipo: formTipo,
-        direccion: formTipo === 'llamada' ? formDireccion : null,
-        titulo: formTitulo.trim(),
-        descripcion: formDescripcion.trim() || null,
-        contacto_id: formContactoId || null,
-        ...linkIds,
-        responsable: editingNota?.responsable || user?.email || null,
-        responsable_id: sanitizeUUID(editingNota?.responsable_id ?? user?.id),
-        fecha: editingNota?.fecha || new Date().toISOString(),
-        completada: true,
-      });
-      setIsModalOpen(false);
-    } catch {
-      // Error toast handled in useNotas
-    }
-  };
+      try {
+        await saveNota({
+          ...(editingNota?.id ? { id: editingNota.id } : {}),
+          tipo: values.tipo,
+          direccion: values.tipo === 'llamada' ? values.direccion : null,
+          titulo: values.titulo.trim(),
+          descripcion: values.descripcion.trim() || null,
+          contacto_id: values.contactoId || null,
+          ...linkIds,
+          responsable: editingNota?.responsable || user?.email || null,
+          responsable_id: sanitizeUUID(editingNota?.responsable_id ?? user?.id),
+          fecha: editingNota?.fecha || new Date().toISOString(),
+          completada: true,
+        });
+        setIsModalOpen(false);
+      } catch {
+        // Error toast handled in useNotas
+      }
+    },
+    [allProyectosYNegocios, editingNota, saveNota, user]
+  );
 
-  const handleConfirmDelete = async () => {
+  const handleConfirmDelete = useCallback(async () => {
     if (!deleteTargetId) return;
     try {
       await deleteNota(deleteTargetId);
@@ -273,7 +273,7 @@ export function ActividadesView() {
     } catch {
       // Error toast handled in useNotas
     }
-  };
+  }, [deleteTargetId, deleteNota]);
 
   return (
     <div className="space-y-3">
@@ -297,7 +297,7 @@ export function ActividadesView() {
             <span>Ver Vista de Notas</span>
           </Link>
           <button
-            onClick={() => handleOpenCreate('nota')}
+            onClick={handleOpenCreateNota}
             disabled={!canWrite}
             title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent"
@@ -345,7 +345,7 @@ export function ActividadesView() {
             </p>
           </div>
           <button
-            onClick={() => handleOpenCreate('nota')}
+            onClick={handleOpenCreateNota}
             disabled={!canWrite}
             title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
             className="px-3 py-1.5 rounded-md bg-accent text-white text-xs font-semibold hover:bg-accent-hover transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent"
@@ -382,31 +382,23 @@ export function ActividadesView() {
         />
       )}
 
-      <ActividadesNotaModal
-        isOpen={isModalOpen}
-        editingNota={editingNota}
-        formTipo={formTipo}
-        formDireccion={formDireccion}
-        formTitulo={formTitulo}
-        formDescripcion={formDescripcion}
-        formContactoId={formContactoId}
-        formNegocioId={formNegocioId}
-        activeContactos={activeContactos}
-        allProyectosYNegocios={allProyectosYNegocios}
-        isSaving={isSaving}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={handleSaveNotaForm}
-        onChangeTipo={setFormTipo}
-        onChangeDireccion={setFormDireccion}
-        onChangeTitulo={setFormTitulo}
-        onChangeDescripcion={setFormDescripcion}
-        onChangeContactoId={setFormContactoId}
-        onChangeNegocioId={setFormNegocioId}
-      />
+      {isModalOpen && (
+        <ActividadesNotaModal
+          key={editingNota?.id ?? `new-${modalInitialTipo}`}
+          isOpen={isModalOpen}
+          editingNota={editingNota}
+          initialTipo={modalInitialTipo}
+          activeContactos={activeContactos}
+          allProyectosYNegocios={allProyectosYNegocios}
+          isSaving={isSaving}
+          onClose={handleCloseModal}
+          onSubmit={handleSaveNotaForm}
+        />
+      )}
 
       <ConfirmationModal
         isOpen={Boolean(deleteTargetId)}
-        onClose={() => setDeleteTargetId(null)}
+        onClose={handleCloseDeleteModal}
         onConfirm={handleConfirmDelete}
         title="¿Eliminar Registro de Nota o Llamada?"
         message="Esta acción no se puede deshacer. El registro se eliminará permanentemente de la bitácora y la línea de tiempo."

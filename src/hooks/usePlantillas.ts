@@ -21,7 +21,11 @@ export interface TemplateContextVars {
 }
 
 export function renderTemplateText(templateText: string, vars: TemplateContextVars): string {
-  const defaultVars: Record<string, string> = {
+  if (!templateText || !templateText.includes('{{')) {
+    return templateText;
+  }
+
+  const normalizedMap: Record<string, string> = {
     nombre: vars.nombre || 'Estimado/a',
     empresa: vars.empresa || 'su empresa',
     email: vars.email || '',
@@ -30,26 +34,34 @@ export function renderTemplateText(templateText: string, vars: TemplateContextVa
     calcom_link: vars.calcom_link || DEFAULT_CRM_LINKS.calcom_link,
     link_reunion: vars.link_reunion || DEFAULT_CRM_LINKS.link_reunion,
     drive_link: vars.drive_link || DEFAULT_CRM_LINKS.drive_link,
-    fecha: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }),
   };
 
-  const normalizedMap: Record<string, string> = {};
-  Object.entries(defaultVars).forEach(([key, val]) => {
-    normalizedMap[key.toLowerCase()] = val;
-  });
-  Object.entries(vars).forEach(([key, val]) => {
+  for (const [key, val] of Object.entries(vars)) {
     if (val !== undefined && val !== null) {
       normalizedMap[key.toLowerCase()] = String(val);
     }
-  });
+  }
+
+  let formattedFecha: string | null = null;
 
   // Single-pass lookup prevents chain re-interpolation, RegExp injection from key names,
   // and special String.replace patterns ($&, $$, $', $`) in variable values.
   return templateText.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (full, rawKey: string) => {
     const normalizedKey = rawKey.toLowerCase();
-    return Object.prototype.hasOwnProperty.call(normalizedMap, normalizedKey)
-      ? normalizedMap[normalizedKey]
-      : full;
+    if (Object.prototype.hasOwnProperty.call(normalizedMap, normalizedKey)) {
+      return normalizedMap[normalizedKey];
+    }
+    if (normalizedKey === 'fecha') {
+      if (formattedFecha === null) {
+        formattedFecha = new Date().toLocaleDateString('es-ES', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        });
+      }
+      return formattedFecha;
+    }
+    return full;
   });
 }
 

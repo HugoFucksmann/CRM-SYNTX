@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useDeferredValue } from 'react';
+import React, { useState, useMemo, useCallback, useDeferredValue, useRef, useEffect } from 'react';
 import { useProyectos } from '../../hooks/useProyectos';
 import { useNegocios } from '../../hooks/useNegocios';
 import { useTareas } from '../../hooks/useTareas';
@@ -59,6 +59,14 @@ function MantenimientoArchivadosContent({
     deleteMultipleTareas,
     isDeletingMultiple: isDeletingMultipleTareas,
   } = useTareas({ archivado: 'todas' });
+
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const [activeTab, setActiveTab] = useState<'proyectos' | 'tareas' | 'purga'>(defaultTab);
 
@@ -147,21 +155,23 @@ function MantenimientoArchivadosContent({
     return d;
   }, [purgaDias]);
 
+  const cutoffMs = cutoffDate.getTime();
+
   const proyectosParaPurgar = useMemo(() => {
     return proyectosArchivados.filter(p => {
       const rawDate = p.archived_at || p.created_at;
-      const refDate = rawDate ? new Date(rawDate) : null;
-      return refDate !== null && !isNaN(refDate.getTime()) && refDate.getTime() <= cutoffDate.getTime();
+      const refMs = rawDate ? Date.parse(rawDate) : NaN;
+      return !isNaN(refMs) && refMs <= cutoffMs;
     });
-  }, [proyectosArchivados, cutoffDate]);
+  }, [proyectosArchivados, cutoffMs]);
 
   const tareasParaPurgar = useMemo(() => {
     return tareasArchivadas.filter(t => {
       const rawDate = t.archived_at || t.created_at;
-      const refDate = rawDate ? new Date(rawDate) : null;
-      return refDate !== null && !isNaN(refDate.getTime()) && refDate.getTime() <= cutoffDate.getTime();
+      const refMs = rawDate ? Date.parse(rawDate) : NaN;
+      return !isNaN(refMs) && refMs <= cutoffMs;
     });
-  }, [tareasArchivadas, cutoffDate]);
+  }, [tareasArchivadas, cutoffMs]);
 
   // Selection handlers
   const handleToggleSelectProyecto = useCallback((id: string) => {
@@ -231,11 +241,15 @@ function MantenimientoArchivadosContent({
         onConfirm: async () => {
           try {
             await deleteMultipleProyectos({ ids: targetIds, eliminarTareas: true });
-            setSelectedProyectosIds(prev => prev.filter(id => !targetIds.includes(id)));
+            if (isMountedRef.current) {
+              setSelectedProyectosIds(prev => prev.filter(id => !targetIds.includes(id)));
+            }
           } catch {
             // Toast error already handled by mutation onError
           } finally {
-            setConfirmModal(prev => ({ ...prev, isOpen: false }));
+            if (isMountedRef.current) {
+              setConfirmModal(prev => ({ ...prev, isOpen: false }));
+            }
           }
         },
       });
@@ -289,11 +303,15 @@ function MantenimientoArchivadosContent({
         onConfirm: async () => {
           try {
             await deleteMultipleTareas(targetIds);
-            setSelectedTareasIds(prev => prev.filter(id => !targetIds.includes(id)));
+            if (isMountedRef.current) {
+              setSelectedTareasIds(prev => prev.filter(id => !targetIds.includes(id)));
+            }
           } catch {
             // Toast error already handled by mutation onError
           } finally {
-            setConfirmModal(prev => ({ ...prev, isOpen: false }));
+            if (isMountedRef.current) {
+              setConfirmModal(prev => ({ ...prev, isOpen: false }));
+            }
           }
         },
       });
@@ -323,7 +341,9 @@ function MantenimientoArchivadosContent({
         } catch {
           // Toast error already handled by mutation onError
         } finally {
-          setConfirmModal(prev => ({ ...prev, isOpen: false }));
+          if (isMountedRef.current) {
+            setConfirmModal(prev => ({ ...prev, isOpen: false }));
+          }
         }
       },
     });
@@ -774,6 +794,7 @@ function MantenimientoArchivadosContent({
           description={confirmModal.description}
           confirmText={confirmModal.confirmText}
           variant={confirmModal.variant}
+          isLoading={isPurgando || isDeletingMultiple || isDeletingMultipleTareas}
         />
       )}
     </div>

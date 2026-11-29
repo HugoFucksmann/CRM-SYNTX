@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useRealtimeStatus } from '../../hooks/useRealtime';
 import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../../context/ToastContext';
@@ -8,12 +8,25 @@ import {
   RefreshCw,
 } from 'lucide-react';
 
+const TRACKED_TABLES = [
+  'mensajes',
+  'contactos',
+  'negocios',
+  'reuniones',
+  'actividades',
+  'tareas',
+  'crm_documentos',
+] as const;
+
 interface RealtimeIndicatorProps {
   placement?: 'top' | 'sidebar';
   collapsed?: boolean;
 }
 
-export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: RealtimeIndicatorProps) {
+export const RealtimeIndicator = React.memo(function RealtimeIndicator({
+  placement = 'sidebar',
+  collapsed = false,
+}: RealtimeIndicatorProps) {
   const { status, lastEventTime, lastEventTable, eventsCount } = useRealtimeStatus();
   const queryClient = useQueryClient();
   const { success } = useToast();
@@ -21,6 +34,7 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
   const [isSyncing, setIsSyncing] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -36,7 +50,9 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
   }, [isOpen]);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       if (syncTimerRef.current) {
         clearTimeout(syncTimerRef.current);
         syncTimerRef.current = null;
@@ -44,18 +60,31 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
     };
   }, []);
 
-  const handleSync = async () => {
+  const handleToggleOpen = useCallback(() => {
+    setIsOpen(prev => !prev);
+  }, []);
+
+  const handleSync = useCallback(async () => {
     setIsSyncing(true);
-    await queryClient.invalidateQueries();
+    try {
+      await queryClient.invalidateQueries();
+    } catch {
+      if (isMountedRef.current) {
+        setIsSyncing(false);
+      }
+      return;
+    }
+    if (!isMountedRef.current) return;
     if (syncTimerRef.current) {
       clearTimeout(syncTimerRef.current);
     }
     syncTimerRef.current = setTimeout(() => {
       syncTimerRef.current = null;
+      if (!isMountedRef.current) return;
       setIsSyncing(false);
       success('Base de datos sincronizada', 'Sincronizado');
     }, 500);
-  };
+  }, [queryClient, success]);
 
   const isConnected = status === 'SUBSCRIBED';
   const isConnecting = status === 'CONNECTING';
@@ -65,7 +94,7 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
       {/* Badge Button */}
       <button
         id="realtime-status-badge"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={handleToggleOpen}
         title={isConnected ? 'Base de datos Supabase: Online (Realtime)' : isConnecting ? 'Conectando con Supabase' : 'Sincronizado'}
         className={`flex items-center gap-1.5 rounded-md border text-2xs transition-colors cursor-pointer ${
           collapsed ? 'p-1.5 justify-center' : 'px-2 py-1'
@@ -146,16 +175,14 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
           <div className="space-y-1 pt-1.5 border-t border-line">
             <span className="text-3xs text-slate-400 dark:text-muted">Tablas activas</span>
             <div className="flex flex-wrap gap-1">
-              {['mensajes', 'contactos', 'negocios', 'reuniones', 'actividades', 'tareas', 'crm_documentos'].map(
-                tab => (
-                  <span
-                    key={tab}
-                    className="text-3xs px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-slate-600 dark:text-zinc-300 border border-line"
-                  >
-                    {tab}
-                  </span>
-                )
-              )}
+              {TRACKED_TABLES.map(tab => (
+                <span
+                  key={tab}
+                  className="text-3xs px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-slate-600 dark:text-zinc-300 border border-line"
+                >
+                  {tab}
+                </span>
+              ))}
             </div>
           </div>
 
@@ -174,4 +201,4 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
       )}
     </div>
   );
-}
+});

@@ -15,9 +15,10 @@ import { useNegocios } from './useNegocios';
 import { useProyectos } from './useProyectos';
 import { useToast } from '../context/ToastContext';
 import { normalizeString } from '../lib/utils';
-import { calculateDocumentMetrics } from '../lib/documentMetrics';
 
 const EMPTY_DOCUMENTOS: Documento[] = [];
+const COMMERCIAL_DOC_TYPES = new Set(['presupuesto', 'propuesta', 'brief', 'contrato', 'factura']);
+const CLOUD_LINK_DOC_TYPES = new Set(['adjunto_supabase', 'adjunto_drive', 'enlace']);
 
 export function useDocumentos(filters?: {
   tipo?: TipoDocumento | 'todos' | 'documentos_comerciales' | 'cloud_links' | 'supabase_storage';
@@ -172,19 +173,21 @@ export function useDocumentos(filters?: {
     const term = !isPaginated && filterSearchTerm && filterSearchTerm.trim() !== ''
       ? normalizeString(filterSearchTerm)
       : '';
+    const scopedEntityIdSet = hasScopedEntities ? new Set(scopedEntityIds) : null;
+
     return allDocumentos.filter(doc => {
       if (filterContactoId && doc.contacto_id !== filterContactoId) return false;
-      if (hasScopedEntities) {
-        const matchesProj = Boolean(doc.proyecto_id && scopedEntityIds.includes(doc.proyecto_id));
-        const matchesNeg = Boolean(doc.negocio_id && scopedEntityIds.includes(doc.negocio_id));
+      if (scopedEntityIdSet) {
+        const matchesProj = Boolean(doc.proyecto_id && scopedEntityIdSet.has(doc.proyecto_id));
+        const matchesNeg = Boolean(doc.negocio_id && scopedEntityIdSet.has(doc.negocio_id));
         if (!matchesProj && !matchesNeg) return false;
       }
 
       if (filterTipo && filterTipo !== 'todos') {
         if (filterTipo === 'documentos_comerciales') {
-          if (!['presupuesto', 'propuesta', 'brief', 'contrato', 'factura'].includes(doc.tipo)) return false;
+          if (!COMMERCIAL_DOC_TYPES.has(doc.tipo)) return false;
         } else if (filterTipo === 'cloud_links') {
-          if (!['adjunto_supabase', 'adjunto_drive', 'enlace'].includes(doc.tipo)) return false;
+          if (!CLOUD_LINK_DOC_TYPES.has(doc.tipo)) return false;
         } else if (filterTipo === 'supabase_storage') {
           if (!doc.storage_path && doc.tipo !== 'adjunto_supabase') return false;
         } else if (doc.tipo !== filterTipo) {
@@ -197,13 +200,14 @@ export function useDocumentos(filters?: {
       }
 
       if (term) {
-        const inTitle = normalizeString(doc.titulo).includes(term);
-        const inNumber = normalizeString(doc.numero_documento).includes(term);
-        const inContact = doc.contacto?.nombre ? normalizeString(doc.contacto.nombre).includes(term) : false;
-        const inCompany = doc.contacto?.empresa ? normalizeString(doc.contacto.empresa).includes(term) : false;
-        const inDeal = doc.negocio?.nombre_proyecto ? normalizeString(doc.negocio.nombre_proyecto).includes(term) : false;
-        const inStorage = doc.storage_path ? normalizeString(doc.storage_path).includes(term) : false;
-        return inTitle || inNumber || inContact || inCompany || inDeal || inStorage;
+        return (
+          normalizeString(doc.titulo).includes(term) ||
+          normalizeString(doc.numero_documento).includes(term) ||
+          (doc.contacto?.nombre ? normalizeString(doc.contacto.nombre).includes(term) : false) ||
+          (doc.contacto?.empresa ? normalizeString(doc.contacto.empresa).includes(term) : false) ||
+          (doc.negocio?.nombre_proyecto ? normalizeString(doc.negocio.nombre_proyecto).includes(term) : false) ||
+          (doc.storage_path ? normalizeString(doc.storage_path).includes(term) : false)
+        );
       }
 
       return true;
@@ -262,26 +266,6 @@ export function useDocumentos(filters?: {
     },
   });
 
-  // Estadísticas rápidas unificadas (D-04.2: presupuesto + propuesta)
-  const docMetrics = useMemo(() => calculateDocumentMetrics(allDocumentos), [allDocumentos]);
-
-  const stats = useMemo(
-    () => ({
-      totalCotizado: docMetrics.totalCotizado,
-      totalAprobado: docMetrics.totalAprobado,
-      totalCotizadoText: docMetrics.totalCotizadoText,
-      totalAprobadoText: docMetrics.totalAprobadoText,
-      totalPendienteText: docMetrics.totalPendienteText,
-      cotizacionesCount: docMetrics.cotizacionesCount,
-      aprobadosCount: docMetrics.aprobadosCount,
-      pendientesCount: docMetrics.pendientesCount,
-      approvalRate: docMetrics.approvalRate,
-      totalDocumentos: docMetrics.totalDocumentos,
-      totalCloudLinks: docMetrics.cloudLinksCount,
-    }),
-    [docMetrics]
-  );
-
   return useMemo(
     () => ({
       documentos: filteredDocumentos,
@@ -299,7 +283,6 @@ export function useDocumentos(filters?: {
       updateEstado: updateEstadoMutation.mutateAsync,
       isSaving: saveMutation.isPending,
       isDeleting: deleteMutation.isPending,
-      stats,
     }),
     [
       filteredDocumentos,
@@ -322,7 +305,6 @@ export function useDocumentos(filters?: {
       updateEstadoMutation.mutateAsync,
       saveMutation.isPending,
       deleteMutation.isPending,
-      stats,
     ]
   );
 }

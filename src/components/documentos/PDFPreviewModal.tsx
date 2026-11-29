@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Documento, DocumentoItem } from '../../types/crm';
 import { downloadDocumentoPDF, printDocumento } from '../../lib/pdfGenerator';
 import { getSignedStorageUrl } from '../../lib/supabaseStorage';
@@ -15,7 +15,13 @@ interface PDFPreviewModalProps {
   canWrite?: boolean;
 }
 
-export function PDFPreviewModal({ isOpen, onClose, documento, onConvertToWon, canWrite = true }: PDFPreviewModalProps) {
+export const PDFPreviewModal = React.memo(function PDFPreviewModal({
+  isOpen,
+  onClose,
+  documento,
+  onConvertToWon,
+  canWrite = true,
+}: PDFPreviewModalProps) {
   if (!isOpen || !documento) return null;
   return (
     <PDFPreviewModalContent
@@ -26,7 +32,7 @@ export function PDFPreviewModal({ isOpen, onClose, documento, onConvertToWon, ca
       canWrite={canWrite}
     />
   );
-}
+});
 
 function PDFPreviewModalContent({
   onClose,
@@ -37,34 +43,46 @@ function PDFPreviewModalContent({
   const [isDownloading, setIsDownloading] = useState(false);
   const [isOpeningStorage, setIsOpeningStorage] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const isMountedRef = useRef(true);
   const docCurrency = documento.moneda || 'USD';
 
-  const handleDownload = async () => {
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const handleDownload = useCallback(async () => {
     if (isDownloading) return;
     setActionError(null);
     setIsDownloading(true);
     try {
       const result = await downloadDocumentoPDF(documento);
-      if (result?.localResult && !result.localResult.savedLocally && result.localResult.error) {
+      if (isMountedRef.current && result?.localResult && !result.localResult.savedLocally && result.localResult.error) {
         setActionError(result.localResult.error);
       }
     } catch (err: unknown) {
-      setActionError(err instanceof Error ? err.message : 'No se pudo generar el PDF para descarga.');
+      if (isMountedRef.current) {
+        setActionError(err instanceof Error ? err.message : 'No se pudo generar el PDF para descarga.');
+      }
     } finally {
-      setIsDownloading(false);
+      if (isMountedRef.current) {
+        setIsDownloading(false);
+      }
     }
-  };
+  }, [documento, isDownloading]);
 
-  const handlePrint = () => {
+  const handlePrint = useCallback(() => {
     setActionError(null);
     try {
       printDocumento(documento);
     } catch (err: unknown) {
       setActionError(err instanceof Error ? err.message : 'No se pudo abrir la vista de impresión.');
     }
-  };
+  }, [documento]);
 
-  const handleOpenStorageFile = async () => {
+  const handleOpenStorageFile = useCallback(async () => {
     if (!documento.storage_path || isOpeningStorage) return;
     setActionError(null);
     setIsOpeningStorage(true);
@@ -73,17 +91,22 @@ function PDFPreviewModalContent({
         documento.storage_path,
         documento.storage_bucket || 'documentos'
       );
+      if (!isMountedRef.current) return;
       if (!signed) {
         setActionError('No se pudo obtener el enlace seguro del archivo adjunto.');
         return;
       }
       openExternalUrl(signed);
     } catch (err: unknown) {
-      setActionError(err instanceof Error ? err.message : 'No se pudo abrir el archivo adjunto.');
+      if (isMountedRef.current) {
+        setActionError(err instanceof Error ? err.message : 'No se pudo abrir el archivo adjunto.');
+      }
     } finally {
-      setIsOpeningStorage(false);
+      if (isMountedRef.current) {
+        setIsOpeningStorage(false);
+      }
     }
-  };
+  }, [documento.storage_path, documento.storage_bucket, isOpeningStorage]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/75 dark:bg-black/85 backdrop-blur-xs">

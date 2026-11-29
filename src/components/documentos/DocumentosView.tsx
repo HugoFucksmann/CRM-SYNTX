@@ -1,7 +1,8 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useDocumentos } from '../../hooks/useDocumentos';
 import { useContactos } from '../../hooks/useContactos';
 import { useProyectos } from '../../hooks/useProyectos';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { Documento, TipoDocumento } from '../../types/crm';
 import { DocumentoModal } from './DocumentoModal';
 import { PDFPreviewModal } from './PDFPreviewModal';
@@ -111,6 +112,250 @@ function getTipoDocVisual(tipo?: TipoDocumento | string | null): {
   }
 }
 
+interface DocumentoCardProps {
+  doc: Documento;
+  cardHover: string;
+  canWrite: boolean;
+  canDeleteDoc: boolean;
+  canConvert: boolean;
+  isProcessing: boolean;
+  onUpdateEstado: (id: string, estado: DocumentoEstadoCanonical) => void;
+  onOpenStorageFile: (path: string, bucket: string) => void;
+  onOpenPreview: (doc: Documento) => void;
+  onOpenEdit: (doc: Documento) => void;
+  onDelete: (id: string, titulo: string) => void;
+  onConvertirPresupuesto: (doc: Documento) => void;
+  onDownloadPDF: (doc: Documento) => void;
+}
+
+const DocumentoCard = React.memo(function DocumentoCard({
+  doc,
+  cardHover,
+  canWrite,
+  canDeleteDoc,
+  canConvert,
+  isProcessing,
+  onUpdateEstado,
+  onOpenStorageFile,
+  onOpenPreview,
+  onOpenEdit,
+  onDelete,
+  onConvertirPresupuesto,
+  onDownloadPDF,
+}: DocumentoCardProps) {
+  const normalizedEstado = normalizeDocumentoEstado(doc.estado);
+  const estadoCfg = ESTADOS_CONFIG[normalizedEstado] || ESTADOS_CONFIG.borrador;
+  const tipoVisual = getTipoDocVisual(doc.tipo);
+  const TipoIcon = tipoVisual.Icon;
+  const hasItems = doc.items && doc.items.length > 0;
+
+  return (
+    <div
+      className={`${cardHover} bg-surface border border-line rounded-lg p-3 hover:border-line-strong transition-colors flex flex-col justify-between group`}
+    >
+      <div>
+        {/* Card Header: Doc Type Tile + Number/Type + Neutral Status Selector */}
+        <div className="flex items-start justify-between gap-2 mb-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <ToneIconTile tone={tipoVisual.tone}>
+              <TipoIcon className="w-4 h-4" />
+            </ToneIconTile>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <ColorBadge tone={tipoVisual.tone}>
+                  {tipoVisual.label}
+                </ColorBadge>
+                <span className="text-faint text-2xs">·</span>
+                <ColorBadge tone={estadoCfg.tone} dot size="xs">
+                  {estadoCfg.label}
+                </ColorBadge>
+              </div>
+              <span className="text-2xs font-medium text-muted tabular-nums block truncate">
+                {doc.numero_documento}
+              </span>
+            </div>
+          </div>
+
+          {/* Interactive Status Selector (neutral control, no colorful fill) */}
+          <div className="relative shrink-0">
+            <select
+              value={normalizedEstado}
+              disabled={!canWrite}
+              title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Cambiar estado'}
+              onChange={e => onUpdateEstado(doc.id, e.target.value as DocumentoEstadoCanonical)}
+              className="text-2xs font-medium px-2 py-0.5 rounded-md bg-inset border border-line-strong text-slate-700 dark:text-zinc-200 hover:border-slate-400 dark:hover:border-zinc-500 cursor-pointer focus:outline-hidden focus:border-accent/70 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <option value="borrador">Borrador</option>
+              <option value="enviado">Enviado</option>
+              <option value="aprobado">Aprobado</option>
+              <option value="rechazado">Rechazado</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Title */}
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-snug mb-2 group-hover:text-accent transition-colors line-clamp-2">
+          {doc.titulo}
+        </h3>
+
+        {/* Client & Project Relation */}
+        <div className="bg-inset p-2 rounded-md border border-line space-y-1.5 mb-2.5 text-xs">
+          {/* Contact Link */}
+          {doc.contacto ? (
+            <Link
+              to={`/contactos/${doc.contacto.id}`}
+              className="flex items-center gap-2 hover:text-accent transition-colors"
+            >
+              <div className={`w-6 h-6 rounded-md border flex items-center justify-center text-3xs font-semibold shrink-0 uppercase ${getEmpresaAvatarColor(doc.contacto.nombre)}`}>
+                {getInitials(doc.contacto.nombre)}
+              </div>
+              <div className="min-w-0 flex-1 truncate">
+                <span className="font-medium text-slate-900 dark:text-zinc-200 truncate block">
+                  {doc.contacto.nombre}
+                </span>
+                {doc.contacto.empresa && (
+                  <span className="text-2xs text-muted truncate block">
+                    {doc.contacto.empresa}
+                  </span>
+                )}
+              </div>
+            </Link>
+          ) : (
+            <div className="flex items-center gap-1.5 text-muted text-2xs">
+              <User className="w-3.5 h-3.5 text-sky-600/80 dark:text-sky-400/80" />
+              <span>Sin cliente específico</span>
+            </div>
+          )}
+
+          {/* Linked Project */}
+          {doc.negocio && (
+            <div className="flex items-center gap-1.5 text-2xs text-slate-600 dark:text-zinc-400 pt-1 border-t border-line">
+              <Building className="w-3 h-3 text-indigo-600/80 dark:text-indigo-400/80 shrink-0" />
+              <span className="truncate">{doc.negocio.nombre_proyecto}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Total & Line items summary */}
+        {doc.tipo !== 'enlace' && (
+          <div className="flex items-baseline justify-between mb-2 pt-1.5 border-t border-line">
+            <span className="text-2xs font-medium text-muted tabular-nums">
+              {hasItems ? `${doc.items?.length} conceptos` : 'Sin desglose'}
+            </span>
+            <div className="text-right">
+              <span
+                className={`text-sm font-semibold tabular-nums ${
+                  normalizedEstado === 'aprobado'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-slate-900 dark:text-white'
+                }`}
+              >
+                {formatCurrency(doc.total, doc.moneda || 'USD')}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Private Storage file or External link info */}
+        {doc.storage_path ? (
+          <button
+            type="button"
+            onClick={() => onOpenStorageFile(doc.storage_path!, doc.storage_bucket || 'documentos')}
+            className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-medium mb-2 cursor-pointer"
+          >
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate max-w-[210px]">
+              {doc.archivo_nombre || doc.storage_path}
+            </span>
+          </button>
+        ) : (
+          ['enlace', 'adjunto_drive', 'adjunto_supabase'].includes(doc.tipo) &&
+          doc.url_externa && (
+            <SafeExternalLink
+              href={doc.url_externa}
+              className="inline-flex items-center gap-1 text-xs text-sky-600 dark:text-sky-400 hover:underline font-medium mb-2"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span className="truncate max-w-[200px]">{doc.url_externa}</span>
+            </SafeExternalLink>
+          )
+        )}
+
+        {/* Date info */}
+        <div className="flex items-center justify-between text-2xs text-muted mb-2.5 tabular-nums">
+          <span>Emisión: {doc.fecha_emision ? formatDate(doc.fecha_emision) : '—'}</span>
+          {doc.fecha_vencimiento && (
+            <span>Vence: {formatDate(doc.fecha_vencimiento)}</span>
+          )}
+        </div>
+      </div>
+
+      {/* Card Footer Actions */}
+      <div className="pt-2.5 border-t border-line flex items-center justify-between gap-1.5">
+        <div className="flex items-center gap-1">
+          {/* Preview Button */}
+          <button
+            onClick={() => onOpenPreview(doc)}
+            className="p-1.5 rounded-md text-muted hover:text-slate-900 dark:hover:text-white hover:bg-raised transition-colors cursor-pointer"
+            title="Vista Previa & Imprimir"
+          >
+            <Eye className="w-3.5 h-3.5" />
+          </button>
+
+          {/* Edit Button */}
+          <button
+            onClick={() => onOpenEdit(doc)}
+            disabled={!canWrite}
+            className="p-1.5 rounded-md text-muted hover:text-slate-900 dark:hover:text-white hover:bg-raised transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            title={canWrite ? 'Editar' : 'Solo lectura: tu rol no permite modificar datos'}
+          >
+            <Edit2 className="w-3.5 h-3.5" />
+          </button>
+
+          {/* Delete Button */}
+          <button
+            onClick={() => onDelete(doc.id, doc.titulo)}
+            disabled={!canDeleteDoc}
+            className="p-1.5 rounded-md text-faint hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            title={canDeleteDoc ? 'Eliminar' : 'Solo el administrador o el creador puede eliminar este registro'}
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Actions right side */}
+        <div className="flex items-center gap-1.5">
+          {/* Convert to Won button */}
+          {canConvert && (
+            <button
+              onClick={() => onConvertirPresupuesto(doc)}
+              disabled={!canWrite || isProcessing}
+              className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Convertir presupuesto en Negocio Ganado y generar proyecto de desarrollo'}
+            >
+              <Trophy className="w-3.5 h-3.5" />
+              <span>{isProcessing ? '...' : 'Ganar'}</span>
+            </button>
+          )}
+
+          {/* Download PDF Button */}
+          {doc.tipo !== 'enlace' && (
+            <button
+              onClick={() => onDownloadPDF(doc)}
+              disabled={isProcessing}
+              className="px-2.5 py-1 rounded-md bg-raised hover:bg-surface-hover border border-line-strong text-slate-900 dark:text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Descargar archivo PDF"
+            >
+              <Download className="w-3.5 h-3.5 text-muted" />
+              <span>{isProcessing ? 'Generando...' : 'PDF'}</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});
+
 export function DocumentosView() {
   const cardHover = useCardHover();
   const { canWrite, canDeleteRecord } = useAuth();
@@ -120,6 +365,7 @@ export function DocumentosView() {
   const [selectedContactoFilter, setSelectedContactoFilter] = useState<string>('todos');
   const [selectedEstadoFilter, setSelectedEstadoFilter] = useState<string>('todos');
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 250);
 
   const { allDocumentos: summaryDocumentos } = useDocumentos();
   const {
@@ -140,7 +386,7 @@ export function DocumentosView() {
     tipo: selectedTab,
     estado: selectedEstadoFilter,
     contactoId: selectedContactoFilter !== 'todos' ? selectedContactoFilter : undefined,
-    searchTerm,
+    searchTerm: debouncedSearchTerm,
     paginated: true,
     pageSize: 50,
   });
@@ -149,6 +395,14 @@ export function DocumentosView() {
 
   const [isExportingZip, setIsExportingZip] = useState(false);
   const [processingDocId, setProcessingDocId] = useState<string | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   // Modals state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -196,26 +450,35 @@ export function DocumentosView() {
     [projectIdSet]
   );
 
-  const handleConvertirPresupuesto = async (doc: Documento) => {
-    if (!doc.negocio_id) {
-      toastError('El presupuesto debe estar asociado a un proyecto para convertirlo en Ganado.');
-      return;
-    }
-    setProcessingDocId(doc.id);
-    try {
-      await convertirPresupuestoEnGanado({
-        negocioId: doc.negocio_id,
-        documentoId: doc.id,
-        montoTotal: doc.total ?? undefined,
-        moneda: doc.moneda,
-      });
-      success(`¡Presupuesto "${doc.titulo}" convertido en Ganado con éxito!`);
-    } catch (err: unknown) {
-      toastError(err instanceof Error ? err.message : 'No se pudo convertir el presupuesto');
-    } finally {
-      setProcessingDocId(null);
-    }
-  };
+  const handleConvertirPresupuesto = useCallback(
+    async (doc: Documento) => {
+      if (!doc.negocio_id) {
+        toastError('El presupuesto debe estar asociado a un proyecto para convertirlo en Ganado.');
+        return;
+      }
+      setProcessingDocId(doc.id);
+      try {
+        await convertirPresupuestoEnGanado({
+          negocioId: doc.negocio_id,
+          documentoId: doc.id,
+          montoTotal: doc.total ?? undefined,
+          moneda: doc.moneda,
+        });
+        if (isMountedRef.current) {
+          success(`¡Presupuesto "${doc.titulo}" convertido en Ganado con éxito!`);
+        }
+      } catch (err: unknown) {
+        if (isMountedRef.current) {
+          toastError(err instanceof Error ? err.message : 'No se pudo convertir el presupuesto');
+        }
+      } finally {
+        if (isMountedRef.current) {
+          setProcessingDocId(null);
+        }
+      }
+    },
+    [convertirPresupuestoEnGanado, success, toastError]
+  );
 
   // Filter documents by Contact & Estado
   const displayedDocumentos = useMemo(
@@ -257,38 +520,81 @@ export function DocumentosView() {
     return counts;
   }, [summaryDocumentos]);
 
-  const handleOpenCreate = (tipo: TipoDocumento = 'presupuesto', contactoId?: string) => {
-    setEditingDoc(null);
-    setModalDefaultTipo(tipo);
-    setModalDefaultContactoId(contactoId || (selectedContactoFilter !== 'todos' ? selectedContactoFilter : undefined));
-    setIsModalOpen(true);
-  };
+  const handleOpenCreate = useCallback(
+    (tipo: TipoDocumento = 'presupuesto', contactoId?: string) => {
+      setEditingDoc(null);
+      setModalDefaultTipo(tipo);
+      setModalDefaultContactoId(contactoId || (selectedContactoFilter !== 'todos' ? selectedContactoFilter : undefined));
+      setIsModalOpen(true);
+    },
+    [selectedContactoFilter]
+  );
 
-  const handleOpenEdit = (doc: Documento) => {
+  const handleOpenEdit = useCallback((doc: Documento) => {
     setEditingDoc(doc);
     setIsModalOpen(true);
-  };
+  }, []);
 
-  const handleOpenPreview = (doc: Documento) => {
+  const handleOpenPreview = useCallback((doc: Documento) => {
     setPreviewDoc(doc);
     setIsPreviewOpen(true);
-  };
+  }, []);
+
+  const handleCloseModal = useCallback(() => setIsModalOpen(false), []);
+  const handleClosePreview = useCallback(() => setIsPreviewOpen(false), []);
+  const handleCloseDelete = useCallback(() => setDeleteTarget(null), []);
+
+  const handleUpdateEstado = useCallback(
+    (id: string, estado: DocumentoEstadoCanonical) => {
+      void updateEstado({ id, estado });
+    },
+    [updateEstado]
+  );
+
+  const handleOpenStorageFile = useCallback(
+    async (storagePath: string, storageBucket: string) => {
+      try {
+        const signed = await getSignedStorageUrl(storagePath, storageBucket);
+        if (!isMountedRef.current) return;
+        if (!signed) {
+          toastError('No se pudo obtener el enlace seguro del archivo adjunto.');
+          return;
+        }
+        openExternalUrl(signed);
+      } catch (err) {
+        console.error('Error opening signed storage URL:', err);
+        if (isMountedRef.current) {
+          toastError('No se pudo abrir el archivo adjunto.');
+        }
+      }
+    },
+    [toastError]
+  );
 
   // On-demand dynamic PDF download
-  const handleDownloadPDF = async (doc: Documento) => {
-    setProcessingDocId(doc.id);
-    try {
-      const { fileName } = await downloadDocumentoPDF(doc);
-      success(`PDF "${fileName}" descargado exitosamente.`);
-    } catch (err) {
-      console.error('Error downloading PDF:', err);
-      toastError('No se pudo generar el PDF del documento');
-    } finally {
-      setProcessingDocId(null);
-    }
-  };
+  const handleDownloadPDF = useCallback(
+    async (doc: Documento) => {
+      setProcessingDocId(doc.id);
+      try {
+        const { fileName } = await downloadDocumentoPDF(doc);
+        if (isMountedRef.current) {
+          success(`PDF "${fileName}" descargado exitosamente.`);
+        }
+      } catch (err) {
+        console.error('Error downloading PDF:', err);
+        if (isMountedRef.current) {
+          toastError('No se pudo generar el PDF del documento');
+        }
+      } finally {
+        if (isMountedRef.current) {
+          setProcessingDocId(null);
+        }
+      }
+    },
+    [success, toastError]
+  );
 
-  const handleExportZip = async () => {
+  const handleExportZip = useCallback(async () => {
     const exportList = summaryDocumentos.length > 0 ? summaryDocumentos : allDocumentos;
     if (exportList.length === 0) {
       info('No hay documentos para exportar');
@@ -299,29 +605,41 @@ export function DocumentosView() {
       await exportAllDocumentsAsZip({
         documentos: exportList,
       });
-      success('Archivo ZIP generado con todos los PDFs organizados por cliente.');
+      if (isMountedRef.current) {
+        success('Archivo ZIP generado con todos los PDFs organizados por cliente.');
+      }
     } catch (err) {
       console.error('Error exporting zip:', err);
-      toastError('Error al generar el archivo ZIP');
+      if (isMountedRef.current) {
+        toastError('Error al generar el archivo ZIP');
+      }
     } finally {
-      setIsExportingZip(false);
+      if (isMountedRef.current) {
+        setIsExportingZip(false);
+      }
     }
-  };
+  }, [summaryDocumentos, allDocumentos, info, success, toastError]);
 
-  const handleDelete = (id: string, titulo: string) => {
+  const handleDelete = useCallback((id: string, titulo: string) => {
     setDeleteTarget({ id, titulo });
-  };
+  }, []);
 
-  const handleConfirmDelete = async () => {
+  const handleConfirmDelete = useCallback(async () => {
     if (!deleteTarget) return;
     setIsDeletingDoc(true);
     try {
       await deleteDocumento(deleteTarget.id);
-      setDeleteTarget(null);
+      if (isMountedRef.current) {
+        setDeleteTarget(null);
+      }
     } finally {
-      setIsDeletingDoc(false);
+      if (isMountedRef.current) {
+        setIsDeletingDoc(false);
+      }
     }
-  };
+  }, [deleteTarget, deleteDocumento]);
+
+  const previewConvertHandler = canConvertDocToWon(activePreviewDoc) ? handleConvertirPresupuesto : undefined;
 
   return (
     <div className="space-y-3">
@@ -510,230 +828,24 @@ export function DocumentosView() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {displayedDocumentos.map(doc => {
-            const normalizedEstado = normalizeDocumentoEstado(doc.estado);
-            const estadoCfg = ESTADOS_CONFIG[normalizedEstado] || ESTADOS_CONFIG.borrador;
-            const tipoVisual = getTipoDocVisual(doc.tipo);
-            const TipoIcon = tipoVisual.Icon;
-            const isDownloading = processingDocId === doc.id;
-            const hasItems = doc.items && doc.items.length > 0;
-            const canDeleteDoc = canDeleteRecord(doc.created_by);
-
-            return (
-              <div
-                key={doc.id}
-                className={`${cardHover} bg-surface border border-line rounded-lg p-3 hover:border-line-strong transition-colors flex flex-col justify-between group`}
-              >
-                <div>
-                  {/* Card Header: Doc Type Tile + Number/Type + Neutral Status Selector */}
-                  <div className="flex items-start justify-between gap-2 mb-2.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <ToneIconTile tone={tipoVisual.tone}>
-                        <TipoIcon className="w-4 h-4" />
-                      </ToneIconTile>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <ColorBadge tone={tipoVisual.tone}>
-                            {tipoVisual.label}
-                          </ColorBadge>
-                          <span className="text-faint text-2xs">·</span>
-                          <ColorBadge tone={estadoCfg.tone} dot size="xs">
-                            {estadoCfg.label}
-                          </ColorBadge>
-                        </div>
-                        <span className="text-2xs font-medium text-muted tabular-nums block truncate">
-                          {doc.numero_documento}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Interactive Status Selector (neutral control, no colorful fill) */}
-                    <div className="relative shrink-0">
-                      <select
-                        value={normalizedEstado}
-                        disabled={!canWrite}
-                        title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Cambiar estado'}
-                        onChange={e => updateEstado({ id: doc.id, estado: e.target.value as DocumentoEstadoCanonical })}
-                        className="text-2xs font-medium px-2 py-0.5 rounded-md bg-inset border border-line-strong text-slate-700 dark:text-zinc-200 hover:border-slate-400 dark:hover:border-zinc-500 cursor-pointer focus:outline-hidden focus:border-accent/70 disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        <option value="borrador">Borrador</option>
-                        <option value="enviado">Enviado</option>
-                        <option value="aprobado">Aprobado</option>
-                        <option value="rechazado">Rechazado</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Title */}
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-snug mb-2 group-hover:text-accent transition-colors line-clamp-2">
-                    {doc.titulo}
-                  </h3>
-
-                  {/* Client & Project Relation */}
-                  <div className="bg-inset p-2 rounded-md border border-line space-y-1.5 mb-2.5 text-xs">
-                    {/* Contact Link */}
-                    {doc.contacto ? (
-                      <Link
-                        to={`/contactos/${doc.contacto.id}`}
-                        className="flex items-center gap-2 hover:text-accent transition-colors"
-                      >
-                        <div className={`w-6 h-6 rounded-md border flex items-center justify-center text-3xs font-semibold shrink-0 uppercase ${getEmpresaAvatarColor(doc.contacto.nombre)}`}>
-                          {getInitials(doc.contacto.nombre)}
-                        </div>
-                        <div className="min-w-0 flex-1 truncate">
-                          <span className="font-medium text-slate-900 dark:text-zinc-200 truncate block">
-                            {doc.contacto.nombre}
-                          </span>
-                          {doc.contacto.empresa && (
-                            <span className="text-2xs text-muted truncate block">
-                              {doc.contacto.empresa}
-                            </span>
-                          )}
-                        </div>
-                      </Link>
-                    ) : (
-                      <div className="flex items-center gap-1.5 text-muted text-2xs">
-                        <User className="w-3.5 h-3.5 text-sky-600/80 dark:text-sky-400/80" />
-                        <span>Sin cliente específico</span>
-                      </div>
-                    )}
-
-                    {/* Linked Project */}
-                    {doc.negocio && (
-                      <div className="flex items-center gap-1.5 text-2xs text-slate-600 dark:text-zinc-400 pt-1 border-t border-line">
-                        <Building className="w-3 h-3 text-indigo-600/80 dark:text-indigo-400/80 shrink-0" />
-                        <span className="truncate">{doc.negocio.nombre_proyecto}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Total & Line items summary */}
-                  {doc.tipo !== 'enlace' && (
-                    <div className="flex items-baseline justify-between mb-2 pt-1.5 border-t border-line">
-                      <span className="text-2xs font-medium text-muted tabular-nums">
-                        {hasItems ? `${doc.items?.length} conceptos` : 'Sin desglose'}
-                      </span>
-                      <div className="text-right">
-                        <span
-                          className={`text-sm font-semibold tabular-nums ${
-                            normalizedEstado === 'aprobado'
-                              ? 'text-emerald-600 dark:text-emerald-400'
-                              : 'text-slate-900 dark:text-white'
-                          }`}
-                        >
-                          {formatCurrency(doc.total, doc.moneda || 'USD')}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Private Storage file or External link info */}
-                  {doc.storage_path ? (
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const signed = await getSignedStorageUrl(
-                          doc.storage_path!,
-                          doc.storage_bucket || 'documentos'
-                        );
-                        if (signed) {
-                          openExternalUrl(signed);
-                        }
-                      }}
-                      className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-medium mb-2 cursor-pointer"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate max-w-[210px]">
-                        {doc.archivo_nombre || doc.storage_path}
-                      </span>
-                    </button>
-                  ) : (
-                    ['enlace', 'adjunto_drive', 'adjunto_supabase'].includes(doc.tipo) &&
-                    doc.url_externa && (
-                      <SafeExternalLink
-                        href={doc.url_externa}
-                        className="inline-flex items-center gap-1 text-xs text-sky-600 dark:text-sky-400 hover:underline font-medium mb-2"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span className="truncate max-w-[200px]">{doc.url_externa}</span>
-                      </SafeExternalLink>
-                    )
-                  )}
-
-                  {/* Date info */}
-                  <div className="flex items-center justify-between text-2xs text-muted mb-2.5 tabular-nums">
-                    <span>Emisión: {doc.fecha_emision ? formatDate(doc.fecha_emision) : '—'}</span>
-                    {doc.fecha_vencimiento && (
-                      <span>Vence: {formatDate(doc.fecha_vencimiento)}</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Card Footer Actions */}
-                <div className="pt-2.5 border-t border-line flex items-center justify-between gap-1.5">
-                  <div className="flex items-center gap-1">
-                    {/* Preview Button */}
-                    <button
-                      onClick={() => handleOpenPreview(doc)}
-                      className="p-1.5 rounded-md text-muted hover:text-slate-900 dark:hover:text-white hover:bg-raised transition-colors cursor-pointer"
-                      title="Vista Previa & Imprimir"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                    </button>
-
-                    {/* Edit Button */}
-                    <button
-                      onClick={() => handleOpenEdit(doc)}
-                      disabled={!canWrite}
-                      className="p-1.5 rounded-md text-muted hover:text-slate-900 dark:hover:text-white hover:bg-raised transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                      title={canWrite ? 'Editar' : 'Solo lectura: tu rol no permite modificar datos'}
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-
-                    {/* Delete Button */}
-                    <button
-                      onClick={() => handleDelete(doc.id, doc.titulo)}
-                      disabled={!canDeleteDoc}
-                      className="p-1.5 rounded-md text-faint hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                      title={canDeleteDoc ? 'Eliminar' : 'Solo el administrador o el creador puede eliminar este registro'}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {/* Actions right side */}
-                  <div className="flex items-center gap-1.5">
-                    {/* Convert to Won button */}
-                    {canConvertDocToWon(doc) && (
-                      <button
-                        onClick={() => handleConvertirPresupuesto(doc)}
-                        disabled={!canWrite || processingDocId === doc.id}
-                        className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                        title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Convertir presupuesto en Negocio Ganado y generar proyecto de desarrollo'}
-                      >
-                        <Trophy className="w-3.5 h-3.5" />
-                        <span>{processingDocId === doc.id ? '...' : 'Ganar'}</span>
-                      </button>
-                    )}
-
-                    {/* Download PDF Button */}
-                    {doc.tipo !== 'enlace' && (
-                      <button
-                        onClick={() => handleDownloadPDF(doc)}
-                        disabled={isDownloading}
-                        className="px-2.5 py-1 rounded-md bg-raised hover:bg-surface-hover border border-line-strong text-slate-900 dark:text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
-                        title="Descargar archivo PDF"
-                      >
-                        <Download className="w-3.5 h-3.5 text-muted" />
-                        <span>{isDownloading ? 'Generando...' : 'PDF'}</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {displayedDocumentos.map(doc => (
+            <DocumentoCard
+              key={doc.id}
+              doc={doc}
+              cardHover={cardHover}
+              canWrite={canWrite}
+              canDeleteDoc={canDeleteRecord(doc.created_by)}
+              canConvert={canConvertDocToWon(doc)}
+              isProcessing={processingDocId === doc.id}
+              onUpdateEstado={handleUpdateEstado}
+              onOpenStorageFile={handleOpenStorageFile}
+              onOpenPreview={handleOpenPreview}
+              onOpenEdit={handleOpenEdit}
+              onDelete={handleDelete}
+              onConvertirPresupuesto={handleConvertirPresupuesto}
+              onDownloadPDF={handleDownloadPDF}
+            />
+          ))}
         </div>
       )}
 
@@ -751,7 +863,7 @@ export function DocumentosView() {
       {/* Creation / Edit Modal */}
       <DocumentoModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={handleCloseModal}
         onSave={saveDocumento}
         initialData={editingDoc}
         defaultTipo={modalDefaultTipo}
@@ -763,15 +875,15 @@ export function DocumentosView() {
       {/* Interactive PDF Preview Modal */}
       <PDFPreviewModal
         isOpen={isPreviewOpen}
-        onClose={() => setIsPreviewOpen(false)}
+        onClose={handleClosePreview}
         documento={activePreviewDoc}
         canWrite={canWrite}
-        onConvertToWon={canConvertDocToWon(activePreviewDoc) ? handleConvertirPresupuesto : undefined}
+        onConvertToWon={previewConvertHandler}
       />
 
       <ConfirmationModal
         isOpen={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
+        onClose={handleCloseDelete}
         onConfirm={handleConfirmDelete}
         title="¿Eliminar documento?"
         message={`¿Estás seguro de eliminar el documento "${deleteTarget?.titulo || ''}"? Esta acción no se puede deshacer.`}
@@ -782,3 +894,4 @@ export function DocumentosView() {
     </div>
   );
 }
+

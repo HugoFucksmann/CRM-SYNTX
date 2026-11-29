@@ -4,6 +4,7 @@ import { usePlantillasAutomaticas } from '../../hooks/usePlantillasAutomaticas';
 import { useContactos } from '../../hooks/useContactos';
 import { useNegocios } from '../../hooks/useNegocios';
 import { useProyectos } from '../../hooks/useProyectos';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { Plantilla, CategoriaPlantilla, CanalMensaje } from '../../types/crm';
 import { PlantillaModal } from './PlantillaModal';
 import { PlantillasAutomaticasTab } from './PlantillasAutomaticasTab';
@@ -43,6 +44,8 @@ const CATEGORIA_TABS: { id: CategoriaPlantilla | 'todas'; label: string }[] = [
   { id: 'soporte', label: 'Briefs & Soporte' },
 ];
 
+const CANAL_FILTERS = ['todos', 'email', 'general'] as const;
+
 function getCategoriaTone(categoria?: string | null): BadgeTone {
   switch (categoria) {
     case 'propuesta':
@@ -62,12 +65,163 @@ function getCategoriaTone(categoria?: string | null): BadgeTone {
   }
 }
 
+interface PlantillaCardProps {
+  plantilla: Plantilla;
+  cardHover: string;
+  isSelected: boolean;
+  isCopied: boolean;
+  canWrite: boolean;
+  canDelete: boolean;
+  onSelect: (p: Plantilla) => void;
+  onPreview: (p: Plantilla) => void;
+  onCopy: (text: string, id: string) => void;
+  onEdit: (p: Plantilla) => void;
+  onDelete: (id: string, titulo: string, createdBy?: string | null) => void;
+}
+
+const PlantillaCard = React.memo(function PlantillaCard({
+  plantilla: p,
+  cardHover,
+  isSelected,
+  isCopied,
+  canWrite,
+  canDelete,
+  onSelect,
+  onPreview,
+  onCopy,
+  onEdit,
+  onDelete,
+}: PlantillaCardProps) {
+  const hasShortcut = Boolean(p.atajo);
+  const categoriaTone = getCategoriaTone(p.categoria);
+
+  return (
+    <div
+      onClick={() => onSelect(p)}
+      className={`${cardHover} p-3 rounded-lg border transition-colors cursor-pointer group ${
+        isSelected
+          ? 'bg-inset border-accent/60'
+          : 'bg-surface border-line hover:border-line-strong hover:bg-surface-hover'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2.5 mb-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <ToneIconTile tone={categoriaTone}>
+            {p.canal === 'email' ? (
+              <Mail className="w-3.5 h-3.5" />
+            ) : (
+              <MessageSquare className="w-3.5 h-3.5" />
+            )}
+          </ToneIconTile>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span
+                className={`text-xs font-semibold transition-colors ${
+                  isSelected
+                    ? 'text-accent'
+                    : 'text-slate-900 dark:text-white group-hover:text-accent'
+                }`}
+              >
+                {p.titulo}
+              </span>
+              {hasShortcut && (
+                <ColorBadge tone="accent" mono>
+                  {p.atajo}
+                </ColorBadge>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <ColorBadge tone={categoriaTone} className="capitalize">
+                {p.categoria}
+              </ColorBadge>
+              <span className="text-faint text-2xs">·</span>
+              <ColorBadge tone={p.canal === 'email' ? 'blue' : 'muted'}>
+                {p.canal === 'email' ? 'Email' : 'General'}
+              </ColorBadge>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {p.asunto && (
+        <div className="text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1 flex items-center gap-1.5">
+          <Mail className="w-3 h-3 text-sky-600/80 dark:text-sky-400/80 shrink-0" />
+          <span className="truncate">Asunto: {p.asunto}</span>
+        </div>
+      )}
+
+      <p className="text-xs text-slate-600 dark:text-zinc-400 line-clamp-3 leading-relaxed whitespace-pre-wrap font-sans">
+        {p.contenido}
+      </p>
+
+      <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-line">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation();
+              onPreview(p);
+            }}
+            className="px-2 py-1 rounded-md bg-accent/10 hover:bg-accent hover:text-white border border-accent/25 hover:border-transparent text-2xs font-medium text-accent transition-colors flex items-center gap-1 cursor-pointer"
+            title="Ver cómo queda esta plantilla en el mail"
+          >
+            <Eye className="w-3 h-3" />
+            <span>Ver mail</span>
+          </button>
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation();
+              onCopy(p.contenido || '', p.id);
+            }}
+            className="px-2 py-1 rounded-md bg-inset hover:bg-surface-hover border border-line text-2xs font-medium text-slate-700 dark:text-zinc-300 transition-colors flex items-center gap-1 cursor-pointer"
+          >
+            {isCopied ? (
+              <>
+                <Check className="w-3 h-3 text-emerald-500" />
+                <span>Copiado</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3 h-3" />
+                <span>Copiar</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
+          <button
+            type="button"
+            onClick={() => onEdit(p)}
+            disabled={!canWrite}
+            className="p-1.5 rounded-md hover:bg-raised text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar plantilla'}
+          >
+            <Edit2 className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(p.id, p.titulo, p.created_by)}
+            disabled={!canDelete}
+            className="p-1.5 rounded-md hover:bg-rose-500/10 text-slate-400 dark:text-zinc-400 hover:text-rose-500 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            title={!canDelete ? 'Solo el administrador o el creador puede eliminar este registro' : 'Eliminar plantilla'}
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
+
 export function PlantillasView() {
   const cardHover = useCardHover();
   const [activeSection, setActiveSection] = useState<'manuales' | 'automaticas'>('manuales');
   const [selectedCategoria, setSelectedCategoria] = useState<CategoriaPlantilla | 'todas'>('todas');
   const [selectedCanal, setSelectedCanal] = useState<CanalMensaje | 'general' | 'todos'>('todos');
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 200);
 
   const {
     plantillas,
@@ -81,7 +235,7 @@ export function PlantillasView() {
   } = usePlantillas({
     categoria: selectedCategoria,
     canal: selectedCanal,
-    searchTerm,
+    searchTerm: debouncedSearchTerm,
   });
 
   const {
@@ -91,9 +245,10 @@ export function PlantillasView() {
     refetch: refetchAuto,
   } = usePlantillasAutomaticas();
 
-  const { contactos } = useContactos();
-  const { negocios } = useNegocios();
-  const { proyectos } = useProyectos();
+  const isManualesSection = activeSection === 'manuales';
+  const { contactos } = useContactos('', { enabled: isManualesSection });
+  const { negocios } = useNegocios({ enabled: isManualesSection });
+  const { proyectos } = useProyectos({ enabled: isManualesSection });
   const { success, error: toastError } = useToast();
   const { canWrite, canDeleteRecord } = useAuth();
 
@@ -117,20 +272,21 @@ export function PlantillasView() {
     () => contactos.find(c => c.id === selectedContactoId) || contactos[0],
     [contactos, selectedContactoId]
   );
-  const allDealsAndProjects = useMemo(
-    () => [...negocios, ...proyectos],
-    [negocios, proyectos]
-  );
   const previewDeal = useMemo(
     () =>
-      allDealsAndProjects.find(
+      negocios.find(
+        item =>
+          item.contacto_id === previewContact?.id ||
+          item.cliente_id === previewContact?.id
+      ) ||
+      proyectos.find(
         item =>
           item.contacto_id === previewContact?.id ||
           item.cliente_id === previewContact?.id
       ) ||
       negocios[0] ||
       proyectos[0],
-    [allDealsAndProjects, previewContact?.id, negocios, proyectos]
+    [negocios, proyectos, previewContact?.id]
   );
 
   const activePlantilla = selectedPlantillaForPreview || plantillas[0] || allPlantillas[0];
@@ -156,14 +312,7 @@ export function PlantillasView() {
   );
 
   const renderedSubject = useMemo(
-    () =>
-      activePlantilla?.asunto
-        ? renderTemplateText(activePlantilla.asunto, {
-            nombre: previewTemplateVars.nombre,
-            empresa: previewTemplateVars.empresa,
-            proyecto: previewTemplateVars.proyecto,
-          })
-        : '',
+    () => (activePlantilla?.asunto ? renderTemplateText(activePlantilla.asunto, previewTemplateVars) : ''),
     [activePlantilla, previewTemplateVars]
   );
 
@@ -194,67 +343,112 @@ export function PlantillasView() {
     [previewTemplateVars, previewDeal?.nombre_proyecto]
   );
 
+  const handlePreviewPlantilla = useCallback(
+    (p: Plantilla) => {
+      setSelectedPlantillaForPreview(p);
+      openEmailPreview({ titulo: p.titulo, asunto: p.asunto, cuerpo: p.contenido });
+    },
+    [openEmailPreview]
+  );
+
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       if (copyTimerRef.current) {
         clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
       }
     };
   }, []);
 
-  const handleCopy = async (text: string, id: string) => {
-    try {
-      if (!navigator.clipboard?.writeText) {
-        throw new Error('Clipboard unavailable');
+  const handleCopy = useCallback(
+    async (text: string, id: string) => {
+      try {
+        if (!navigator.clipboard?.writeText) {
+          throw new Error('Clipboard unavailable');
+        }
+        await navigator.clipboard.writeText(text);
+        if (!isMountedRef.current) return;
+        setCopiedId(id);
+        success('Plantilla copiada al portapapeles');
+        if (copyTimerRef.current) {
+          clearTimeout(copyTimerRef.current);
+        }
+        copyTimerRef.current = setTimeout(() => {
+          copyTimerRef.current = null;
+          if (isMountedRef.current) {
+            setCopiedId(null);
+          }
+        }, 2000);
+      } catch {
+        if (isMountedRef.current) {
+          toastError('No se pudo copiar al portapapeles');
+        }
       }
-      await navigator.clipboard.writeText(text);
-      setCopiedId(id);
-      success('Plantilla copiada al portapapeles');
-      if (copyTimerRef.current) {
-        clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = setTimeout(() => {
-        copyTimerRef.current = null;
-        setCopiedId(null);
-      }, 2000);
-    } catch {
-      toastError('No se pudo copiar al portapapeles');
-    }
-  };
+    },
+    [success, toastError]
+  );
 
-  const handleOpenEdit = (p: Plantilla) => {
-    if (!canWrite) return;
-    setEditingPlantilla(p);
-    setModalOpen(true);
-  };
+  const handleOpenEdit = useCallback(
+    (p: Plantilla) => {
+      if (!canWrite) return;
+      setEditingPlantilla(p);
+      setModalOpen(true);
+    },
+    [canWrite]
+  );
 
-  const handleOpenCreate = () => {
+  const handleOpenCreate = useCallback(() => {
     if (!canWrite) return;
     setEditingPlantilla(null);
     setModalOpen(true);
-  };
+  }, [canWrite]);
 
-  const handleDelete = (id: string, titulo: string, createdBy?: string | null) => {
-    const ownerId = createdBy !== undefined ? createdBy : allPlantillas.find(p => p.id === id)?.created_by;
-    if (!canDeleteRecord(ownerId)) return;
-    setDeleteTarget({ id, titulo });
-  };
+  const handleDelete = useCallback(
+    (id: string, titulo: string, createdBy?: string | null) => {
+      const ownerId = createdBy !== undefined ? createdBy : allPlantillas.find(p => p.id === id)?.created_by;
+      if (!canDeleteRecord(ownerId)) return;
+      setDeleteTarget({ id, titulo });
+    },
+    [allPlantillas, canDeleteRecord]
+  );
 
-  const handleConfirmDelete = async () => {
+  const handleConfirmDelete = useCallback(async () => {
     if (!deleteTarget) return;
     setIsDeletingPlantilla(true);
     try {
       await deletePlantilla(deleteTarget.id);
-      if (selectedPlantillaForPreview?.id === deleteTarget.id) {
-        setSelectedPlantillaForPreview(null);
+      if (isMountedRef.current) {
+        if (selectedPlantillaForPreview?.id === deleteTarget.id) {
+          setSelectedPlantillaForPreview(null);
+        }
+        setDeleteTarget(null);
       }
-      setDeleteTarget(null);
     } finally {
-      setIsDeletingPlantilla(false);
+      if (isMountedRef.current) {
+        setIsDeletingPlantilla(false);
+      }
     }
-  };
+  }, [deleteTarget, deletePlantilla, selectedPlantillaForPreview?.id]);
+
+  const handleCloseModal = useCallback(() => {
+    setModalOpen(false);
+    setEditingPlantilla(null);
+  }, []);
+
+  const handleSavePlantilla = useCallback(
+    async (p: Partial<Plantilla>) => {
+      await savePlantilla(p);
+    },
+    [savePlantilla]
+  );
+
+  const handleCloseEmailPreview = useCallback(() => setEmailPreview(null), []);
+  const handleCloseDelete = useCallback(() => setDeleteTarget(null), []);
 
   return (
     <div className="space-y-3">
@@ -390,7 +584,7 @@ export function PlantillasView() {
 
               <div className="flex items-center gap-1 w-full sm:w-auto justify-end">
                 <span className="text-2xs text-slate-500 dark:text-muted font-medium mr-1">Canal:</span>
-                {(['todos', 'email', 'general'] as const).map(ch => (
+                {CANAL_FILTERS.map(ch => (
                   <button
                     key={ch}
                     onClick={() => setSelectedCanal(ch)}
@@ -433,132 +627,22 @@ export function PlantillasView() {
                   </button>
                 </div>
               ) : (
-                plantillas.map(p => {
-                  const isSelected = activePlantilla?.id === p.id;
-                  const hasShortcut = Boolean(p.atajo);
-                  const categoriaTone = getCategoriaTone(p.categoria);
-
-                  return (
-                    <div
-                      key={p.id}
-                      onClick={() => setSelectedPlantillaForPreview(p)}
-                      className={`${cardHover} p-3 rounded-lg border transition-colors cursor-pointer group ${
-                        isSelected
-                          ? 'bg-inset border-accent/60'
-                          : 'bg-surface border-line hover:border-line-strong hover:bg-surface-hover'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2.5 mb-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <ToneIconTile tone={categoriaTone}>
-                            {p.canal === 'email' ? (
-                              <Mail className="w-3.5 h-3.5" />
-                            ) : (
-                              <MessageSquare className="w-3.5 h-3.5" />
-                            )}
-                          </ToneIconTile>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span
-                                className={`text-xs font-semibold transition-colors ${
-                                  isSelected
-                                    ? 'text-accent'
-                                    : 'text-slate-900 dark:text-white group-hover:text-accent'
-                                }`}
-                              >
-                                {p.titulo}
-                              </span>
-                              {hasShortcut && (
-                                <ColorBadge tone="accent" mono>
-                                  {p.atajo}
-                                </ColorBadge>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                              <ColorBadge tone={categoriaTone} className="capitalize">
-                                {p.categoria}
-                              </ColorBadge>
-                              <span className="text-faint text-2xs">·</span>
-                              <ColorBadge tone={p.canal === 'email' ? 'blue' : 'muted'}>
-                                {p.canal === 'email' ? 'Email' : 'General'}
-                              </ColorBadge>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {p.asunto && (
-                        <div className="text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1 flex items-center gap-1.5">
-                          <Mail className="w-3 h-3 text-sky-600/80 dark:text-sky-400/80 shrink-0" />
-                          <span className="truncate">Asunto: {p.asunto}</span>
-                        </div>
-                      )}
-
-                      <p className="text-xs text-slate-600 dark:text-zinc-400 line-clamp-3 leading-relaxed whitespace-pre-wrap font-sans">
-                        {p.contenido}
-                      </p>
-
-                      <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-line">
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={e => {
-                              e.stopPropagation();
-                              setSelectedPlantillaForPreview(p);
-                              openEmailPreview({ titulo: p.titulo, asunto: p.asunto, cuerpo: p.contenido });
-                            }}
-                            className="px-2 py-1 rounded-md bg-accent/10 hover:bg-accent hover:text-white border border-accent/25 hover:border-transparent text-2xs font-medium text-accent transition-colors flex items-center gap-1 cursor-pointer"
-                            title="Ver cómo queda esta plantilla en el mail"
-                          >
-                            <Eye className="w-3 h-3" />
-                            <span>Ver mail</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={e => {
-                              e.stopPropagation();
-                              handleCopy(p.contenido || '', p.id);
-                            }}
-                            className="px-2 py-1 rounded-md bg-inset hover:bg-surface-hover border border-line text-2xs font-medium text-slate-700 dark:text-zinc-300 transition-colors flex items-center gap-1 cursor-pointer"
-                          >
-                            {copiedId === p.id ? (
-                              <>
-                                <Check className="w-3 h-3 text-emerald-500" />
-                                <span>Copiado</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3 h-3" />
-                                <span>Copiar</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-
-                        <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEdit(p)}
-                            disabled={!canWrite}
-                            className="p-1.5 rounded-md hover:bg-raised text-slate-400 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                            title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar plantilla'}
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(p.id, p.titulo, p.created_by)}
-                            disabled={!canDeleteRecord(p.created_by)}
-                            className="p-1.5 rounded-md hover:bg-rose-500/10 text-slate-400 dark:text-zinc-400 hover:text-rose-500 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                            title={!canDeleteRecord(p.created_by) ? 'Solo el administrador o el creador puede eliminar este registro' : 'Eliminar plantilla'}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
+                plantillas.map(p => (
+                  <PlantillaCard
+                    key={p.id}
+                    plantilla={p}
+                    cardHover={cardHover}
+                    isSelected={activePlantilla?.id === p.id}
+                    isCopied={copiedId === p.id}
+                    canWrite={canWrite}
+                    canDelete={canDeleteRecord(p.created_by)}
+                    onSelect={setSelectedPlantillaForPreview}
+                    onPreview={handlePreviewPlantilla}
+                    onCopy={handleCopy}
+                    onEdit={handleOpenEdit}
+                    onDelete={handleDelete}
+                  />
+                ))
               )}
             </div>
 
@@ -698,23 +782,18 @@ export function PlantillasView() {
       {/* Manual Template Create/Edit Modal */}
       <PlantillaModal
         isOpen={modalOpen}
-        onClose={() => {
-          setModalOpen(false);
-          setEditingPlantilla(null);
-        }}
+        onClose={handleCloseModal}
         initialData={editingPlantilla}
-        onSave={async p => {
-          await savePlantilla(p);
-        }}
-        onPreview={draft => openEmailPreview(draft)}
+        onSave={handleSavePlantilla}
+        onPreview={openEmailPreview}
         isSaving={isSaving}
       />
 
-      <EmailPreviewModal data={emailPreview} onClose={() => setEmailPreview(null)} />
+      <EmailPreviewModal data={emailPreview} onClose={handleCloseEmailPreview} />
 
       <ConfirmationModal
         isOpen={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
+        onClose={handleCloseDelete}
         onConfirm={handleConfirmDelete}
         title="¿Eliminar plantilla?"
         message={`¿Estás seguro de eliminar la plantilla "${deleteTarget?.titulo || ''}"? Esta acción no se puede deshacer.`}

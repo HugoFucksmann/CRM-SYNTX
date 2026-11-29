@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { KickoffTareaPlantilla, PlantillaAutomaticaEtapa, PrioridadTarea } from '../../types/crm';
 import { useContactos } from '../../hooks/useContactos';
 import { useNegocios } from '../../hooks/useNegocios';
@@ -34,7 +34,7 @@ const AVAILABLE_TAGS = [
   { tag: '{{fecha}}', label: 'Fecha Actual', example: new Date().toLocaleDateString('es-ES') },
 ];
 
-export function PlantillaAutomaticaModal({
+export const PlantillaAutomaticaModal = React.memo(function PlantillaAutomaticaModal({
   isOpen,
   onClose,
   plantilla,
@@ -54,7 +54,7 @@ export function PlantillaAutomaticaModal({
       defaultTab={defaultTab}
     />
   );
-}
+});
 
 function PlantillaAutomaticaModalContent({
   onClose,
@@ -63,9 +63,11 @@ function PlantillaAutomaticaModalContent({
   isSaving,
   defaultTab = 'email',
 }: Omit<PlantillaAutomaticaModalProps, 'isOpen'> & { plantilla: PlantillaAutomaticaEtapa }) {
-  const { contactos } = useContactos();
-  const { negocios } = useNegocios();
-  const { allProyectos } = useProyectos();
+  const [activeTab, setActiveTab] = useState<'email' | 'tarea' | 'preview'>(defaultTab);
+  const isPreviewTab = activeTab === 'preview';
+  const { contactos } = useContactos('', { enabled: isPreviewTab });
+  const { negocios } = useNegocios({ enabled: isPreviewTab });
+  const { allProyectos } = useProyectos({ enabled: isPreviewTab });
 
   const [asunto, setAsunto] = useState(plantilla.asunto || '');
   const [contenido, setContenido] = useState(plantilla.contenido || '');
@@ -83,7 +85,6 @@ function PlantillaAutomaticaModalContent({
     Array.isArray(plantilla.tareas_kickoff) ? plantilla.tareas_kickoff.map(t => ({ ...t })) : []
   );
 
-  const [activeTab, setActiveTab] = useState<'email' | 'tarea' | 'preview'>(defaultTab);
   const [selectedContactId, setSelectedContactId] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -137,7 +138,7 @@ function PlantillaAutomaticaModalContent({
     tareaDescripcion,
   ]);
 
-  const handleInsertTag = (tag: string, target: 'asunto' | 'contenido' | 'tareaTitulo' | 'tareaDesc') => {
+  const handleInsertTag = useCallback((tag: string, target: 'asunto' | 'contenido' | 'tareaTitulo' | 'tareaDesc') => {
     if (target === 'asunto') {
       setAsunto(prev => prev + ' ' + tag);
     } else if (target === 'contenido') {
@@ -147,7 +148,7 @@ function PlantillaAutomaticaModalContent({
     } else if (target === 'tareaDesc') {
       setTareaDescripcion(prev => prev + ' ' + tag);
     }
-  };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

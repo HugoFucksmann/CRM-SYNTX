@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Plantilla, CategoriaPlantilla, CanalMensaje } from '../../types/crm';
 import { X, Sparkles, Wand2, Eye } from 'lucide-react';
 
@@ -37,7 +37,14 @@ const VARIABLES_DISPONIBLES = [
   { tag: '{{fecha}}', desc: 'Fecha actual' },
 ];
 
-export function PlantillaModal({ isOpen, onClose, onSave, initialData, isSaving, onPreview }: PlantillaModalProps) {
+export const PlantillaModal = React.memo(function PlantillaModal({
+  isOpen,
+  onClose,
+  onSave,
+  initialData,
+  isSaving,
+  onPreview,
+}: PlantillaModalProps) {
   if (!isOpen) return null;
   const key = `${initialData?.id ?? 'new'}:${initialData?.updated_at ?? ''}`;
   return (
@@ -50,7 +57,7 @@ export function PlantillaModal({ isOpen, onClose, onSave, initialData, isSaving,
       onPreview={onPreview}
     />
   );
-}
+});
 
 function PlantillaModalContent({
   onClose,
@@ -70,9 +77,9 @@ function PlantillaModalContent({
   const [asunto, setAsunto] = useState(initialData?.asunto || '');
   const [contenido, setContenido] = useState(initialData?.contenido || '');
 
-  const handleInsertVariable = (variableTag: string) => {
+  const handleInsertVariable = useCallback((variableTag: string) => {
     setContenido(prev => prev + ' ' + variableTag);
-  };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

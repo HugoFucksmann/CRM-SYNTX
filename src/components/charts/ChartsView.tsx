@@ -22,7 +22,6 @@ import { useContactos } from '../../hooks/useContactos';
 import { useMensajes } from '../../hooks/useMensajes';
 import { useTareas } from '../../hooks/useTareas';
 import { useDocumentos } from '../../hooks/useDocumentos';
-import { useReuniones } from '../../hooks/useReuniones';
 import { ETAPAS_VENTAS_ORDEN, ETAPAS_DESARROLLO_ORDEN, getEtapaConfig } from '../../constants/pipelines';
 import { formatCurrencyTotals, isTaskOpen } from '../../lib/utils';
 import {
@@ -51,6 +50,26 @@ import { CHART_FONT_SIZE } from '../../constants/typography';
 
 type PeriodFilter = '7d' | '30d' | '90d' | 'todo';
 type PipelineFilter = 'todos' | 'ventas' | 'desarrollo';
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const LEAD_SOURCE_PALETTE = ['#d97736', '#e3a672', '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#06b6d4'] as const;
+const TOOLTIP_CURSOR = { fill: 'transparent' } as const;
+const FUNNEL_CHART_MARGIN = { top: 5, right: 10, left: 15, bottom: 5 } as const;
+const DEV_CHART_MARGIN = { top: 10, right: 5, left: -25, bottom: 15 } as const;
+const COMPACT_CHART_MARGIN = { top: 10, right: 5, left: -25, bottom: 5 } as const;
+const BAR_RADIUS_RIGHT: [number, number, number, number] = [0, 4, 4, 0];
+const BAR_RADIUS_TOP: [number, number, number, number] = [3, 3, 0, 0];
+const BAR_RADIUS_SMALL: [number, number, number, number] = [2, 2, 0, 0];
+
+const formatLegendLabel = (value: string) => (
+  <span className="text-2xs text-slate-700 dark:text-zinc-300">{value}</span>
+);
+const formatLegendLabelTruncated = (value: string) => (
+  <span className="text-2xs text-slate-700 dark:text-zinc-300 truncate">{value}</span>
+);
+const formatLegendLabelCapitalized = (value: string) => (
+  <span className="text-2xs text-slate-700 dark:text-zinc-300 capitalize">{value}</span>
+);
 
 interface ChartTooltipPayloadItem {
   name?: string;
@@ -89,13 +108,24 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   return null;
 }
 
-export function ChartsView() {
+const TOOLTIP_ELEMENT = <CustomTooltip />;
+
+const ChartsMetricsPanel = React.memo(function ChartsMetricsPanel() {
   const cardHover = useCardHover();
-  const { isAdmin } = useAuth();
   const proyectosHook = useProyectos();
   const negociosHook = useNegocios();
+  const contactosHook = useContactos();
+  const mensajesHook = useMensajes();
+  const tareasHook = useTareas();
+  const documentosHook = useDocumentos({ includeRelations: false });
+
   const { allProyectos } = proyectosHook;
   const { allNegocios: rawNegocios } = negociosHook;
+  const { contactos } = contactosHook;
+  const { allMensajes } = mensajesHook;
+  const { tareas } = tareasHook;
+  const { allDocumentos } = documentosHook;
+
   const activeNegociosRaw = useMemo(
     () => rawNegocios.filter(n => !n.archivado),
     [rawNegocios]
@@ -114,21 +144,11 @@ export function ChartsView() {
     );
     return [...uniqueVentas, ...activeProyectos];
   }, [activeNegociosRaw, activeProyectos]);
-  const contactosHook = useContactos();
-  const mensajesHook = useMensajes();
-  const tareasHook = useTareas();
-  const documentosHook = useDocumentos();
-  const reunionesHook = useReuniones();
-  const { contactos } = contactosHook;
+
   const activeContactos = useMemo(
     () => contactos.filter(c => !c.archivado),
     [contactos]
   );
-  const { allMensajes } = mensajesHook;
-  const { tareas } = tareasHook;
-  const { allDocumentos } = documentosHook;
-  const [searchParams] = useSearchParams();
-  const [isMantenimientoOpen, setIsMantenimientoOpen] = useState(false);
 
   const failedChartsHooks = useMemo(
     () =>
@@ -139,7 +159,6 @@ export function ChartsView() {
         mensajesHook,
         tareasHook,
         documentosHook,
-        reunionesHook,
       ].filter(h => h.isError),
     [
       proyectosHook,
@@ -148,7 +167,6 @@ export function ChartsView() {
       mensajesHook,
       tareasHook,
       documentosHook,
-      reunionesHook,
     ]
   );
   const hasChartsError = failedChartsHooks.length > 0;
@@ -157,40 +175,26 @@ export function ChartsView() {
     failedChartsHooks.forEach(h => h.refetch());
   }, [failedChartsHooks]);
 
-  // Top Tab State: 'metricas' | 'sla'
-  const tabParam = searchParams.get('tab');
-  const [prevTabParam, setPrevTabParam] = useState<string | null>(tabParam);
-  const [activeTab, setActiveTab] = useState<'metricas' | 'sla'>(
-    tabParam === 'sla' ? 'sla' : 'metricas'
-  );
-
-  if (prevTabParam !== tabParam) {
-    setPrevTabParam(tabParam);
-    if (tabParam === 'sla' || tabParam === 'metricas') {
-      setActiveTab(tabParam);
-    }
-  }
-
   // Filters State
   const [periodo, setPeriodo] = useState<PeriodFilter>('30d');
+  const [nowMs] = useState(() => Date.now());
   const [pipelineFilter, setPipelineFilter] = useState<PipelineFilter>('todos');
   const [selectedContactoId, setSelectedContactoId] = useState<string>('todos');
 
-  // Filter Date Calculation
-  const filterDateLimit = useMemo(() => {
+  // Filter Date Calculation (numeric timestamp avoids allocating Date per item)
+  const filterDateLimitMs = useMemo(() => {
     if (periodo === 'todo') return null;
-    const now = new Date();
     const days = periodo === '7d' ? 7 : periodo === '30d' ? 30 : 90;
-    return new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
-  }, [periodo]);
+    return nowMs - days * MS_PER_DAY;
+  }, [periodo, nowMs]);
 
   const isWithinPeriod = useCallback(
     (dateStr?: string | null) => {
-      if (!filterDateLimit || !dateStr) return true;
-      const d = new Date(dateStr);
-      return !isNaN(d.getTime()) && d >= filterDateLimit;
+      if (filterDateLimitMs === null || !dateStr) return true;
+      const ms = Date.parse(dateStr);
+      return !isNaN(ms) && ms >= filterDateLimitMs;
     },
-    [filterDateLimit]
+    [filterDateLimitMs]
   );
 
   // Filtered Datasets based on Period and Selected Contact
@@ -246,6 +250,7 @@ export function ChartsView() {
     if (pipelineFilter === 'desarrollo') return [];
     return filteredNegocios.filter(n => (n.pipeline || 'ventas') === 'ventas');
   }, [filteredNegocios, pipelineFilter]);
+
   const ventasOutcomesFiltered = useMemo(() => {
     if (pipelineFilter === 'desarrollo') return [];
     return activeNegociosRaw.filter(n => {
@@ -253,6 +258,7 @@ export function ChartsView() {
       return isWithinPeriod(n.created_at || n.fecha_inicio);
     });
   }, [activeNegociosRaw, pipelineFilter, selectedContactoId, isWithinPeriod]);
+
   const ventasUnicasCount = ventasFunnelFiltered.length;
   const { devUnicosCount, devActiveCount } = useMemo(() => {
     let total = 0;
@@ -291,7 +297,7 @@ export function ChartsView() {
       if (t.estado === 'completada') {
         completed += 1;
       } else if (isTaskOpen(t) && t.fecha_vencimiento) {
-        const dueMs = new Date(t.fecha_vencimiento).getTime();
+        const dueMs = Date.parse(t.fecha_vencimiento);
         if (!isNaN(dueMs) && dueMs < nowTime) {
           overdue += 1;
         }
@@ -315,30 +321,37 @@ export function ChartsView() {
     return { inboundMensajesCount: inbound, outboundMensajesCount: outbound };
   }, [filteredMensajes]);
 
-  // 4. Funnel Data for Sales Pipeline (matches ventasUnicasCount)
+  // 4. Funnel Data for Sales Pipeline (single-pass Map count)
   const funnelData = useMemo(() => {
+    const countsByStage = new Map<string, number>();
+    for (const n of ventasFunnelFiltered) {
+      countsByStage.set(n.etapa, (countsByStage.get(n.etapa) || 0) + 1);
+    }
     return ETAPAS_VENTAS_ORDEN.map(stage => {
       const config = getEtapaConfig(stage);
-      const itemsInStage = ventasFunnelFiltered.filter(n => n.etapa === stage);
       return {
         name: config.label,
         stage,
-        count: itemsInStage.length,
+        count: countsByStage.get(stage) || 0,
         color: config.color,
       };
     });
   }, [ventasFunnelFiltered]);
 
-  // 5. Development Pipeline Stages Data
+  // 5. Development Pipeline Stages Data (single-pass Map count)
   const devData = useMemo(() => {
-    const devFiltered = filteredNegocios.filter(n => n.pipeline === 'desarrollo');
+    const countsByStage = new Map<string, number>();
+    for (const n of filteredNegocios) {
+      if (n.pipeline === 'desarrollo') {
+        countsByStage.set(n.etapa, (countsByStage.get(n.etapa) || 0) + 1);
+      }
+    }
     return ETAPAS_DESARROLLO_ORDEN.map(stage => {
       const config = getEtapaConfig(stage);
-      const count = devFiltered.filter(n => n.etapa === stage).length;
       return {
         name: config.label,
         stage,
-        count,
+        count: countsByStage.get(stage) || 0,
         color: config.color,
       };
     });
@@ -353,14 +366,15 @@ export function ChartsView() {
       rechazado: { count: 0, entries: [], color: '#ef4444' },
     };
 
-    filteredDocumentos.filter(isCotizacionDocument).forEach(doc => {
+    for (const doc of filteredDocumentos) {
+      if (!isCotizacionDocument(doc)) continue;
       const st = normalizeDocumentoEstado(doc.estado);
       if (!statusCounts[st]) {
         statusCounts[st] = { count: 0, entries: [], color: '#6b7280' };
       }
       statusCounts[st].count += 1;
       statusCounts[st].entries.push({ amount: doc.total || 0, currency: doc.moneda || 'USD' });
-    });
+    }
 
     const formatEntries = (entries: Array<{ amount: number; currency: string }>) =>
       entries.some(e => e.amount !== 0) ? formatCurrencyTotals(entries) : '';
@@ -376,64 +390,594 @@ export function ChartsView() {
   // 7. Lead Sources Data (Fuentes de adquisición)
   const leadSourceData = useMemo(() => {
     const sources: Record<string, number> = {};
-    const scopedContactos =
-      selectedContactoId === 'todos'
-        ? filteredContactos
-        : filteredContactos.filter(c => c.id === selectedContactoId);
-
-    scopedContactos.forEach(c => {
+    for (const c of filteredContactos) {
+      if (selectedContactoId !== 'todos' && c.id !== selectedContactoId) continue;
       const src = c.fuente?.trim() || 'Directo / No especificado';
       sources[src] = (sources[src] || 0) + 1;
-    });
+    }
 
-    const palette = ['#d97736', '#e3a672', '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#06b6d4'];
     return Object.entries(sources)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
       .map(([name, value], idx) => ({
         name,
         value,
-        color: palette[idx % palette.length],
-      }))
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 6);
+        color: LEAD_SOURCE_PALETTE[idx % LEAD_SOURCE_PALETTE.length],
+      }));
   }, [filteredContactos, selectedContactoId]);
 
-  // 8. Communication Channel & Direction Data
+  // 8. Communication Channel & Direction Data (single-pass O(N))
   const channelData = useMemo(() => {
-    const mail = filteredMensajes.filter(m => m.canal === 'email');
-    const call = filteredMensajes.filter(m => m.canal === 'llamada');
+    let emailIn = 0;
+    let emailOut = 0;
+    let emailTotal = 0;
+    let callIn = 0;
+    let callOut = 0;
+    let callTotal = 0;
+
+    for (const m of filteredMensajes) {
+      if (m.canal === 'email') {
+        emailTotal += 1;
+        if (m.direccion === 'inbound') emailIn += 1;
+        else if (m.direccion === 'outbound') emailOut += 1;
+      } else if (m.canal === 'llamada') {
+        callTotal += 1;
+        const dir = m.direccion as string | undefined;
+        if (dir === 'inbound' || dir === 'entrante') callIn += 1;
+        else if (dir === 'outbound' || dir === 'saliente' || !dir) callOut += 1;
+      }
+    }
 
     return [
       {
         channel: 'Email',
-        inbound: mail.filter(m => m.direccion === 'inbound').length,
-        outbound: mail.filter(m => m.direccion === 'outbound').length,
-        total: mail.length,
+        inbound: emailIn,
+        outbound: emailOut,
+        total: emailTotal,
         color: '#d97736',
       },
       {
         channel: 'Llamadas',
-        inbound: call.filter(m => m.direccion === 'inbound' || (m.direccion as string) === 'entrante').length,
-        outbound: call.filter(m => m.direccion === 'outbound' || (m.direccion as string) === 'saliente' || !m.direccion).length,
-        total: call.length,
+        inbound: callIn,
+        outbound: callOut,
+        total: callTotal,
         color: '#8b5cf6',
       },
     ];
   }, [filteredMensajes]);
 
-  // 9. Task Priority Breakdown (excluye tareas 'cancelada')
+  // 9. Task Priority Breakdown (single-pass O(N), excluye tareas 'cancelada')
   const taskPriorityData = useMemo(() => {
-    const urgentes = activeTasks.filter(t => t.prioridad === 'urgente');
-    const altas = activeTasks.filter(t => t.prioridad === 'alta');
-    const medias = activeTasks.filter(t => t.prioridad === 'media');
-    const bajas = activeTasks.filter(t => t.prioridad === 'baja');
+    const counts = {
+      urgente: { completadas: 0, pendientes: 0 },
+      alta: { completadas: 0, pendientes: 0 },
+      media: { completadas: 0, pendientes: 0 },
+      baja: { completadas: 0, pendientes: 0 },
+    };
+
+    for (const t of activeTasks) {
+      const bucket = counts[t.prioridad as keyof typeof counts];
+      if (!bucket) continue;
+      if (t.estado === 'completada') bucket.completadas += 1;
+      else if (isTaskOpen(t)) bucket.pendientes += 1;
+    }
 
     return [
-      { name: 'Urgente', completadas: urgentes.filter(t => t.estado === 'completada').length, pendientes: urgentes.filter(t => isTaskOpen(t)).length },
-      { name: 'Alta', completadas: altas.filter(t => t.estado === 'completada').length, pendientes: altas.filter(t => isTaskOpen(t)).length },
-      { name: 'Media', completadas: medias.filter(t => t.estado === 'completada').length, pendientes: medias.filter(t => isTaskOpen(t)).length },
-      { name: 'Baja', completadas: bajas.filter(t => t.estado === 'completada').length, pendientes: bajas.filter(t => isTaskOpen(t)).length },
+      { name: 'Urgente', completadas: counts.urgente.completadas, pendientes: counts.urgente.pendientes },
+      { name: 'Alta', completadas: counts.alta.completadas, pendientes: counts.alta.pendientes },
+      { name: 'Media', completadas: counts.media.completadas, pendientes: counts.media.pendientes },
+      { name: 'Baja', completadas: counts.baja.completadas, pendientes: counts.baja.pendientes },
     ];
   }, [activeTasks]);
+
+  return (
+    <>
+      {hasChartsError && (
+        <QueryErrorBanner
+          title="No se pudieron cargar algunos datos de analíticas desde Supabase."
+          error={firstChartsError}
+          onRetry={handleRetryCharts}
+        />
+      )}
+
+      {/* 1. Header with Compact Control Ribbon & Filters */}
+      <div className="bg-surface border border-line rounded-lg p-2.5 space-y-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {/* Controls Bar */}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Contact Filter */}
+            <div className="relative">
+              <select
+                id="analytics-contact-filter"
+                value={selectedContactoId}
+                onChange={e => setSelectedContactoId(e.target.value)}
+                className="text-xs bg-inset border border-line rounded-md px-2.5 py-1 text-slate-700 dark:text-zinc-300 font-medium focus:outline-none focus:border-accent/70"
+              >
+                <option value="todos">Todos los Clientes ({activeContactos.length})</option>
+                {activeContactos.map(c => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre} {c.empresa ? `(${c.empresa})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Pipeline Filter */}
+            <div className="flex items-center p-0.5 bg-inset border border-line rounded-md text-xs font-medium">
+              <button
+                id="pipeline-filter-todos"
+                onClick={() => setPipelineFilter('todos')}
+                className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                  pipelineFilter === 'todos'
+                    ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
+                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                }`}
+              >
+                Todos
+              </button>
+              <button
+                id="pipeline-filter-ventas"
+                onClick={() => setPipelineFilter('ventas')}
+                className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                  pipelineFilter === 'ventas'
+                    ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
+                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                }`}
+              >
+                Ventas
+              </button>
+              <button
+                id="pipeline-filter-desarrollo"
+                onClick={() => setPipelineFilter('desarrollo')}
+                className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                  pipelineFilter === 'desarrollo'
+                    ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
+                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                }`}
+              >
+                Desarrollo
+              </button>
+            </div>
+
+            {/* Time Period Filter */}
+            <div className="flex items-center p-0.5 bg-inset border border-line rounded-md text-xs font-medium tabular-nums">
+              <button
+                id="period-filter-7d"
+                onClick={() => setPeriodo('7d')}
+                className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                  periodo === '7d'
+                    ? 'bg-surface text-slate-900 dark:text-white border border-line-strong font-semibold'
+                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                }`}
+              >
+                7D
+              </button>
+              <button
+                id="period-filter-30d"
+                onClick={() => setPeriodo('30d')}
+                className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                  periodo === '30d'
+                    ? 'bg-surface text-slate-900 dark:text-white border border-line-strong font-semibold'
+                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                }`}
+              >
+                30D
+              </button>
+              <button
+                id="period-filter-90d"
+                onClick={() => setPeriodo('90d')}
+                className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                  periodo === '90d'
+                    ? 'bg-surface text-slate-900 dark:text-white border border-line-strong font-semibold'
+                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                }`}
+              >
+                90D
+              </button>
+              <button
+                id="period-filter-todo"
+                onClick={() => setPeriodo('todo')}
+                className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                  periodo === 'todo'
+                    ? 'bg-surface text-slate-900 dark:text-white border border-line-strong font-semibold'
+                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                }`}
+              >
+                Todo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Compact High-Signal Metric Cards (6 KPI Grid) */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        {/* Total Cotizado */}
+        <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
+            <span className="text-2xs text-slate-400 dark:text-muted">
+              Cotizado
+            </span>
+            <DollarSign className="w-3.5 h-3.5 text-blue-500" />
+          </div>
+          <div className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate" title={totalCotizadoText}>
+            {totalCotizadoText}
+          </div>
+          <div className="text-2xs text-blue-600 dark:text-blue-400 font-medium truncate">
+            {cotizacionesCount} cotiz. ({approvalRate}% aprob)
+          </div>
+        </div>
+
+        {/* Total Aprobado */}
+        <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
+            <span className="text-2xs text-slate-400 dark:text-muted">
+              Aprobado
+            </span>
+            <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
+          </div>
+          <div className="text-sm sm:text-base font-semibold text-emerald-600 dark:text-emerald-400 truncate" title={totalAprobadoText}>
+            {totalAprobadoText}
+          </div>
+          <div className="text-2xs text-slate-500 dark:text-zinc-400 truncate">
+            {aprobadosCount} cotizaciones
+          </div>
+        </div>
+
+        {/* Win Rate */}
+        <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
+            <span className="text-2xs text-slate-400 dark:text-muted">
+              Win rate
+            </span>
+            <Award className="w-3.5 h-3.5 text-accent" />
+          </div>
+          <div className="text-base font-semibold text-slate-900 dark:text-white">
+            {winRate}%
+          </div>
+          <div className="text-2xs text-emerald-600 dark:text-emerald-400 font-medium truncate">
+            {ganados} ganados / {perdidos} perdidos
+          </div>
+        </div>
+
+        {/* Proyectos Activos */}
+        <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
+            <span className="text-2xs text-slate-400 dark:text-muted">
+              Proyectos
+            </span>
+            <Briefcase className="w-3.5 h-3.5 text-purple-500" />
+          </div>
+          <div className="text-base font-semibold text-slate-900 dark:text-white">
+            {filteredNegocios.length}
+          </div>
+          <div className="text-2xs text-slate-500 dark:text-zinc-400 truncate">
+            {ventasUnicasCount} ventas / {devUnicosCount} dev
+          </div>
+        </div>
+
+        {/* Tareas y Compromisos */}
+        <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
+            <span className="text-2xs text-slate-400 dark:text-muted">
+              Tareas
+            </span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />
+          </div>
+          <div className="text-base font-semibold text-slate-900 dark:text-white">
+            {taskRate}%
+          </div>
+          <div className={`text-2xs font-medium truncate ${tareasVencidas > 0 ? 'text-rose-500 font-semibold' : 'text-slate-500 dark:text-zinc-400'}`}>
+            {tareasCompletadas}/{activeTasks.length} ({tareasVencidas} vencidas)
+          </div>
+        </div>
+
+        {/* Comunicaciones Totales */}
+        <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
+          <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
+            <span className="text-2xs text-slate-400 dark:text-muted">
+              Mensajes
+            </span>
+            <MessageCircle className="w-3.5 h-3.5 text-cyan-500" />
+          </div>
+          <div className="text-base font-semibold text-slate-900 dark:text-white">
+            {filteredMensajes.length}
+          </div>
+          <div className="text-2xs text-cyan-600 dark:text-cyan-400 font-medium truncate">
+            {inboundMensajesCount} in / {outboundMensajesCount} out
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Modular Bento Grid: Compact, High-Density 2 & 3 Column Charts */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        {/* Widget 1: Embudo de Conversión de Ventas */}
+        <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <BarChart3 className="w-3.5 h-3.5 text-accent" />
+              <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                Embudo Comercial
+              </h3>
+            </div>
+            <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+              {ventasFunnelFiltered.length} oportunidades
+            </span>
+          </div>
+
+          <div className="h-44 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={funnelData} layout="vertical" margin={FUNNEL_CHART_MARGIN}>
+                <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" horizontal={false} />
+                <XAxis type="number" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
+                <YAxis dataKey="name" type="category" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} width={75} tickLine={false} />
+                <Tooltip cursor={TOOLTIP_CURSOR} content={TOOLTIP_ELEMENT} />
+                <Bar dataKey="count" radius={BAR_RADIUS_RIGHT}>
+                  {funnelData.map((entry, index) => (
+                    <Cell key={`funnel-${index}`} fill={entry.color} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
+            <span>Conversión Cierre:</span>
+            <span className="font-semibold text-emerald-600 dark:text-emerald-400">{winRate}%</span>
+          </div>
+        </div>
+
+        {/* Widget 2: Estado y Distribución de Cotizaciones */}
+        <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <DollarSign className="w-3.5 h-3.5 text-blue-500" />
+              <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                Estado Cotizaciones
+              </h3>
+            </div>
+            <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+              {filteredDocumentos.length} emitidas
+            </span>
+          </div>
+
+          <div className="h-44 w-full flex items-center justify-center">
+            {quotationStatusData.length === 0 ? (
+              <div className="text-xs text-slate-400 dark:text-muted py-4">Sin cotizaciones en período</div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={quotationStatusData}
+                    cx="50%"
+                    cy="46%"
+                    innerRadius={42}
+                    outerRadius={65}
+                    paddingAngle={3}
+                    dataKey="value"
+                  >
+                    {quotationStatusData.map((entry, index) => (
+                      <Cell key={`quota-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip cursor={TOOLTIP_CURSOR} content={TOOLTIP_ELEMENT} />
+                  <Legend
+                    verticalAlign="bottom"
+                    height={26}
+                    formatter={formatLegendLabel}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
+            <span>En Negociación:</span>
+            <span className="font-semibold text-blue-600 dark:text-blue-400">{totalEnNegociacionText}</span>
+          </div>
+        </div>
+
+        {/* Widget 3: Fuentes de Captación (Lead Source) */}
+        <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-emerald-500" />
+              <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                Fuentes de Clientes
+              </h3>
+            </div>
+            <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+              {activeContactos.length} contactos
+            </span>
+          </div>
+
+          <div className="h-44 w-full flex items-center justify-center">
+            {leadSourceData.length === 0 ? (
+              <div className="text-xs text-slate-400 dark:text-muted py-4">Sin datos de fuente</div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={leadSourceData}
+                    cx="50%"
+                    cy="46%"
+                    innerRadius={42}
+                    outerRadius={65}
+                    paddingAngle={3}
+                    dataKey="value"
+                  >
+                    {leadSourceData.map((entry, index) => (
+                      <Cell key={`src-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip cursor={TOOLTIP_CURSOR} content={TOOLTIP_ELEMENT} />
+                  <Legend
+                    verticalAlign="bottom"
+                    height={26}
+                    formatter={formatLegendLabelTruncated}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400">
+            <span>Principal canal:</span>
+            <span className="font-semibold text-accent truncate max-w-[140px]">{leadSourceData[0]?.name || 'N/A'}</span>
+          </div>
+        </div>
+
+        {/* Widget 4: Pipeline de Desarrollo & Proyectos */}
+        <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-cyan-500" />
+              <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                Fases de Desarrollo
+              </h3>
+            </div>
+            <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+              {devUnicosCount} proyectos
+            </span>
+          </div>
+
+          <div className="h-44 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={devData} margin={DEV_CHART_MARGIN}>
+                <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
+                <XAxis
+                  dataKey="name"
+                  stroke="#94a3b8"
+                  fontSize={CHART_FONT_SIZE}
+                  tickLine={false}
+                  interval={0}
+                  angle={-20}
+                  textAnchor="end"
+                />
+                <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
+                <Tooltip cursor={TOOLTIP_CURSOR} content={TOOLTIP_ELEMENT} />
+                <Bar dataKey="count" radius={BAR_RADIUS_TOP}>
+                  {devData.map((entry, index) => (
+                    <Cell key={`dev-${index}`} fill={entry.color} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
+            <span>En ejecución activa:</span>
+            <span className="font-semibold text-cyan-600 dark:text-cyan-400">
+              {devActiveCount}
+            </span>
+          </div>
+        </div>
+
+        {/* Widget 5: Canales de Comunicación (Inbound vs Outbound) */}
+        <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <MessageCircle className="w-3.5 h-3.5 text-emerald-500" />
+              <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                Canales & Dirección
+              </h3>
+            </div>
+            <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+              {filteredMensajes.length} mensajes
+            </span>
+          </div>
+
+          <div className="h-44 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={channelData} margin={COMPACT_CHART_MARGIN}>
+                <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
+                <XAxis dataKey="channel" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} tickLine={false} />
+                <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
+                <Tooltip cursor={TOOLTIP_CURSOR} content={TOOLTIP_ELEMENT} />
+                <Legend
+                  verticalAlign="top"
+                  height={22}
+                  formatter={formatLegendLabelCapitalized}
+                />
+                <Bar dataKey="inbound" name="Entrante (In)" fill="#3b82f6" radius={BAR_RADIUS_SMALL} />
+                <Bar dataKey="outbound" name="Saliente (Out)" fill="#d97736" radius={BAR_RADIUS_SMALL} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
+            <span>Volumen Total Registrado:</span>
+            <span className="font-semibold text-accent">
+              {channelData[0]?.total || 0} Emails / {channelData[1]?.total || 0} Llamadas
+            </span>
+          </div>
+        </div>
+
+        {/* Widget 6: Tareas por Prioridad & Salud Operativa */}
+        <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />
+              <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
+                Resolución de Tareas
+              </h3>
+            </div>
+            <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+              {activeTasks.length} tareas
+            </span>
+          </div>
+
+          <div className="h-44 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={taskPriorityData} margin={COMPACT_CHART_MARGIN}>
+                <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
+                <XAxis dataKey="name" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} tickLine={false} />
+                <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
+                <Tooltip cursor={TOOLTIP_CURSOR} content={TOOLTIP_ELEMENT} />
+                <Legend
+                  verticalAlign="top"
+                  height={22}
+                  formatter={formatLegendLabelCapitalized}
+                />
+                <Bar dataKey="completadas" name="Completadas" fill="#e3a672" radius={BAR_RADIUS_SMALL} />
+                <Bar dataKey="pendientes" name="Pendientes" fill="#f59e0b" radius={BAR_RADIUS_SMALL} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-line text-2xs tabular-nums">
+            <span className="text-slate-500 dark:text-zinc-400">Tareas Vencidas:</span>
+            <span className={`font-semibold ${tareasVencidas > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+              {tareasVencidas} {tareasVencidas > 0 ? 'requieren atención' : 'al día'}
+            </span>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+});
+
+export function ChartsView() {
+  const { isAdmin } = useAuth();
+  const [searchParams] = useSearchParams();
+  const [isMantenimientoOpen, setIsMantenimientoOpen] = useState(false);
+
+  // Top Tab State: 'metricas' | 'sla'
+  const tabParam = searchParams.get('tab');
+  const [prevTabParam, setPrevTabParam] = useState<string | null>(tabParam);
+  const [activeTab, setActiveTab] = useState<'metricas' | 'sla'>(
+    tabParam === 'sla' ? 'sla' : 'metricas'
+  );
+
+  if (prevTabParam !== tabParam) {
+    setPrevTabParam(tabParam);
+    if (tabParam === 'sla' || tabParam === 'metricas') {
+      setActiveTab(tabParam);
+    }
+  }
+
+  const handleOpenMantenimiento = useCallback(() => setIsMantenimientoOpen(true), []);
+  const handleCloseMantenimiento = useCallback(() => setIsMantenimientoOpen(false), []);
 
   return (
     <div className="space-y-3">
@@ -469,7 +1013,7 @@ export function ChartsView() {
         {isAdmin && (
           <button
             type="button"
-            onClick={() => setIsMantenimientoOpen(true)}
+            onClick={handleOpenMantenimiento}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-amber-500/10 hover:bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 transition-colors cursor-pointer"
             title="Gestión de archivados y purga de base de datos"
           >
@@ -479,507 +1023,13 @@ export function ChartsView() {
         )}
       </div>
 
-      {activeTab === 'sla' ? (
-        <SLAPanelView />
-      ) : (
-        <>
-          {hasChartsError && (
-            <QueryErrorBanner
-              title="No se pudieron cargar algunos datos de analíticas desde Supabase."
-              error={firstChartsError}
-              onRetry={handleRetryCharts}
-            />
-          )}
-
-          {/* 1. Header with Compact Control Ribbon & Filters */}
-          <div className="bg-surface border border-line rounded-lg p-2.5 space-y-2">
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              {/* Controls Bar */}
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Contact Filter */}
-                <div className="relative">
-                  <select
-                    id="analytics-contact-filter"
-                    value={selectedContactoId}
-                    onChange={e => setSelectedContactoId(e.target.value)}
-                    className="text-xs bg-inset border border-line rounded-md px-2.5 py-1 text-slate-700 dark:text-zinc-300 font-medium focus:outline-none focus:border-accent/70"
-                  >
-                    <option value="todos">Todos los Clientes ({activeContactos.length})</option>
-                    {activeContactos.map(c => (
-                      <option key={c.id} value={c.id}>
-                        {c.nombre} {c.empresa ? `(${c.empresa})` : ''}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Pipeline Filter */}
-                <div className="flex items-center p-0.5 bg-inset border border-line rounded-md text-xs font-medium">
-                  <button
-                    id="pipeline-filter-todos"
-                    onClick={() => setPipelineFilter('todos')}
-                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
-                      pipelineFilter === 'todos'
-                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
-                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
-                    }`}
-                  >
-                    Todos
-                  </button>
-                  <button
-                    id="pipeline-filter-ventas"
-                    onClick={() => setPipelineFilter('ventas')}
-                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
-                      pipelineFilter === 'ventas'
-                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
-                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
-                    }`}
-                  >
-                    Ventas
-                  </button>
-                  <button
-                    id="pipeline-filter-desarrollo"
-                    onClick={() => setPipelineFilter('desarrollo')}
-                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
-                      pipelineFilter === 'desarrollo'
-                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong'
-                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
-                    }`}
-                  >
-                    Desarrollo
-                  </button>
-                </div>
-
-                {/* Time Period Filter */}
-                <div className="flex items-center p-0.5 bg-inset border border-line rounded-md text-xs font-medium tabular-nums">
-                  <button
-                    id="period-filter-7d"
-                    onClick={() => setPeriodo('7d')}
-                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
-                      periodo === '7d'
-                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong font-semibold'
-                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
-                    }`}
-                  >
-                    7D
-                  </button>
-                  <button
-                    id="period-filter-30d"
-                    onClick={() => setPeriodo('30d')}
-                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
-                      periodo === '30d'
-                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong font-semibold'
-                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
-                    }`}
-                  >
-                    30D
-                  </button>
-                  <button
-                    id="period-filter-90d"
-                    onClick={() => setPeriodo('90d')}
-                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
-                      periodo === '90d'
-                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong font-semibold'
-                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
-                    }`}
-                  >
-                    90D
-                  </button>
-                  <button
-                    id="period-filter-todo"
-                    onClick={() => setPeriodo('todo')}
-                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
-                      periodo === 'todo'
-                        ? 'bg-surface text-slate-900 dark:text-white border border-line-strong font-semibold'
-                        : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
-                    }`}
-                  >
-                    Todo
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 2. Compact High-Signal Metric Cards (6 KPI Grid) */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
-            {/* Total Cotizado */}
-            <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
-              <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-                <span className="text-2xs text-slate-400 dark:text-muted">
-                  Cotizado
-                </span>
-                <DollarSign className="w-3.5 h-3.5 text-blue-500" />
-              </div>
-              <div className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate" title={totalCotizadoText}>
-                {totalCotizadoText}
-              </div>
-              <div className="text-2xs text-blue-600 dark:text-blue-400 font-medium truncate">
-                {cotizacionesCount} cotiz. ({approvalRate}% aprob)
-              </div>
-            </div>
-
-            {/* Total Aprobado */}
-            <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
-              <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-                <span className="text-2xs text-slate-400 dark:text-muted">
-                  Aprobado
-                </span>
-                <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
-              </div>
-              <div className="text-sm sm:text-base font-semibold text-emerald-600 dark:text-emerald-400 truncate" title={totalAprobadoText}>
-                {totalAprobadoText}
-              </div>
-              <div className="text-2xs text-slate-500 dark:text-zinc-400 truncate">
-                {aprobadosCount} cotizaciones
-              </div>
-            </div>
-
-            {/* Win Rate */}
-            <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
-              <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-                <span className="text-2xs text-slate-400 dark:text-muted">
-                  Win rate
-                </span>
-                <Award className="w-3.5 h-3.5 text-accent" />
-              </div>
-              <div className="text-base font-semibold text-slate-900 dark:text-white">
-                {winRate}%
-              </div>
-              <div className="text-2xs text-emerald-600 dark:text-emerald-400 font-medium truncate">
-                {ganados} ganados / {perdidos} perdidos
-              </div>
-            </div>
-
-            {/* Proyectos Activos */}
-            <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
-              <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-                <span className="text-2xs text-slate-400 dark:text-muted">
-                  Proyectos
-                </span>
-                <Briefcase className="w-3.5 h-3.5 text-purple-500" />
-              </div>
-              <div className="text-base font-semibold text-slate-900 dark:text-white">
-                {filteredNegocios.length}
-              </div>
-              <div className="text-2xs text-slate-500 dark:text-zinc-400 truncate">
-                {ventasUnicasCount} ventas / {devUnicosCount} dev
-              </div>
-            </div>
-
-            {/* Tareas y Compromisos */}
-            <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
-              <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-                <span className="text-2xs text-slate-400 dark:text-muted">
-                  Tareas
-                </span>
-                <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />
-              </div>
-              <div className="text-base font-semibold text-slate-900 dark:text-white">
-                {taskRate}%
-              </div>
-              <div className={`text-2xs font-medium truncate ${tareasVencidas > 0 ? 'text-rose-500 font-semibold' : 'text-slate-500 dark:text-zinc-400'}`}>
-                {tareasCompletadas}/{activeTasks.length} ({tareasVencidas} vencidas)
-              </div>
-            </div>
-
-            {/* Comunicaciones Totales */}
-            <div className={`${cardHover} p-2.5 rounded-lg bg-surface border border-line hover:border-line-strong space-y-0.5 tabular-nums`}>
-              <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400 text-xs">
-                <span className="text-2xs text-slate-400 dark:text-muted">
-                  Mensajes
-                </span>
-                <MessageCircle className="w-3.5 h-3.5 text-cyan-500" />
-              </div>
-              <div className="text-base font-semibold text-slate-900 dark:text-white">
-                {filteredMensajes.length}
-              </div>
-              <div className="text-2xs text-cyan-600 dark:text-cyan-400 font-medium truncate">
-                {inboundMensajesCount} in / {outboundMensajesCount} out
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Modular Bento Grid: Compact, High-Density 2 & 3 Column Charts */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {/* Widget 1: Embudo de Conversión de Ventas */}
-            <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <BarChart3 className="w-3.5 h-3.5 text-accent" />
-                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
-                    Embudo Comercial
-                  </h3>
-                </div>
-                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
-                  {ventasFunnelFiltered.length} oportunidades
-                </span>
-              </div>
-
-              <div className="h-44 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={funnelData} layout="vertical" margin={{ top: 5, right: 10, left: 15, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" horizontal={false} />
-                    <XAxis type="number" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
-                    <YAxis dataKey="name" type="category" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} width={75} tickLine={false} />
-                    <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
-                    <Bar dataKey="count" radius={[0, 4, 4, 0]}>
-                      {funnelData.map((entry, index) => (
-                        <Cell key={`funnel-${index}`} fill={entry.color} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
-                <span>Conversión Cierre:</span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">{winRate}%</span>
-              </div>
-            </div>
-
-            {/* Widget 2: Estado y Distribución de Cotizaciones */}
-            <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <DollarSign className="w-3.5 h-3.5 text-blue-500" />
-                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
-                    Estado Cotizaciones
-                  </h3>
-                </div>
-                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
-                  {filteredDocumentos.length} emitidas
-                </span>
-              </div>
-
-              <div className="h-44 w-full flex items-center justify-center">
-                {quotationStatusData.length === 0 ? (
-                  <div className="text-xs text-slate-400 dark:text-muted py-4">Sin cotizaciones en período</div>
-                ) : (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={quotationStatusData}
-                        cx="50%"
-                        cy="46%"
-                        innerRadius={42}
-                        outerRadius={65}
-                        paddingAngle={3}
-                        dataKey="value"
-                      >
-                        {quotationStatusData.map((entry, index) => (
-                          <Cell key={`quota-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
-                      <Legend
-                        verticalAlign="bottom"
-                        height={26}
-                        formatter={value => (
-                          <span className="text-2xs text-slate-700 dark:text-zinc-300">{value}</span>
-                        )}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                )}
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
-                <span>En Negociación:</span>
-                <span className="font-semibold text-blue-600 dark:text-blue-400">{totalEnNegociacionText}</span>
-              </div>
-            </div>
-
-            {/* Widget 3: Fuentes de Captación (Lead Source) */}
-            <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-emerald-500" />
-                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
-                    Fuentes de Clientes
-                  </h3>
-                </div>
-                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
-                  {activeContactos.length} contactos
-                </span>
-              </div>
-
-              <div className="h-44 w-full flex items-center justify-center">
-                {leadSourceData.length === 0 ? (
-                  <div className="text-xs text-slate-400 dark:text-muted py-4">Sin datos de fuente</div>
-                ) : (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={leadSourceData}
-                        cx="50%"
-                        cy="46%"
-                        innerRadius={42}
-                        outerRadius={65}
-                        paddingAngle={3}
-                        dataKey="value"
-                      >
-                        {leadSourceData.map((entry, index) => (
-                          <Cell key={`src-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
-                      <Legend
-                        verticalAlign="bottom"
-                        height={26}
-                        formatter={value => (
-                          <span className="text-2xs text-slate-700 dark:text-zinc-300 truncate">{value}</span>
-                        )}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                )}
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400">
-                <span>Principal canal:</span>
-                <span className="font-semibold text-accent truncate max-w-[140px]">{leadSourceData[0]?.name || 'N/A'}</span>
-              </div>
-            </div>
-
-            {/* Widget 4: Pipeline de Desarrollo & Proyectos */}
-            <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-cyan-500" />
-                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
-                    Fases de Desarrollo
-                  </h3>
-                </div>
-                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
-                  {devUnicosCount} proyectos
-                </span>
-              </div>
-
-              <div className="h-44 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={devData} margin={{ top: 10, right: 5, left: -25, bottom: 15 }}>
-                    <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
-                    <XAxis
-                      dataKey="name"
-                      stroke="#94a3b8"
-                      fontSize={CHART_FONT_SIZE}
-                      tickLine={false}
-                      interval={0}
-                      angle={-20}
-                      textAnchor="end"
-                    />
-                    <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
-                    <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
-                    <Bar dataKey="count" radius={[3, 3, 0, 0]}>
-                      {devData.map((entry, index) => (
-                        <Cell key={`dev-${index}`} fill={entry.color} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
-                <span>En ejecución activa:</span>
-                <span className="font-semibold text-cyan-600 dark:text-cyan-400">
-                  {devActiveCount}
-                </span>
-              </div>
-            </div>
-
-            {/* Widget 5: Canales de Comunicación (Inbound vs Outbound) */}
-            <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <MessageCircle className="w-3.5 h-3.5 text-emerald-500" />
-                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
-                    Canales & Dirección
-                  </h3>
-                </div>
-                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
-                  {filteredMensajes.length} mensajes
-                </span>
-              </div>
-
-              <div className="h-44 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={channelData} margin={{ top: 10, right: 5, left: -25, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
-                    <XAxis dataKey="channel" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} tickLine={false} />
-                    <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
-                    <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
-                    <Legend
-                      verticalAlign="top"
-                      height={22}
-                      formatter={value => (
-                        <span className="text-2xs text-slate-700 dark:text-zinc-300 capitalize">{value}</span>
-                      )}
-                    />
-                    <Bar dataKey="inbound" name="Entrante (In)" fill="#3b82f6" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="outbound" name="Saliente (Out)" fill="#d97736" radius={[2, 2, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
-                <span>Volumen Total Registrado:</span>
-                <span className="font-semibold text-accent">
-                  {channelData[0]?.total || 0} Emails / {channelData[1]?.total || 0} Llamadas
-                </span>
-              </div>
-            </div>
-
-            {/* Widget 6: Tareas por Prioridad & Salud Operativa */}
-            <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 flex flex-col justify-between`}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />
-                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
-                    Resolución de Tareas
-                  </h3>
-                </div>
-                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
-                  {activeTasks.length} tareas
-                </span>
-              </div>
-
-              <div className="h-44 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={taskPriorityData} margin={{ top: 10, right: 5, left: -25, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="2 2" stroke="#e2e8f0" className="dark:stroke-[#191b22]" vertical={false} />
-                    <XAxis dataKey="name" stroke="#94a3b8" fontSize={CHART_FONT_SIZE} tickLine={false} />
-                    <YAxis stroke="#94a3b8" fontSize={CHART_FONT_SIZE} allowDecimals={false} />
-                    <Tooltip cursor={{ fill: 'transparent' }} content={<CustomTooltip />} />
-                    <Legend
-                      verticalAlign="top"
-                      height={22}
-                      formatter={value => (
-                        <span className="text-2xs text-slate-700 dark:text-zinc-300 capitalize">{value}</span>
-                      )}
-                    />
-                    <Bar dataKey="completadas" name="Completadas" fill="#e3a672" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="pendientes" name="Pendientes" fill="#f59e0b" radius={[2, 2, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-line text-2xs tabular-nums">
-                <span className="text-slate-500 dark:text-zinc-400">Tareas Vencidas:</span>
-                <span className={`font-semibold ${tareasVencidas > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-                  {tareasVencidas} {tareasVencidas > 0 ? 'requieren atención' : 'al día'}
-                </span>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
+      {activeTab === 'sla' ? <SLAPanelView /> : <ChartsMetricsPanel />}
 
       {/* Maintenance and Archiving Modal */}
-      {isAdmin && (
+      {isAdmin && isMantenimientoOpen && (
         <MantenimientoArchivadosModal
           isOpen={isMantenimientoOpen}
-          onClose={() => setIsMantenimientoOpen(false)}
+          onClose={handleCloseMantenimiento}
           defaultTab="purga"
         />
       )}

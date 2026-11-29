@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useCRMSidebar, useCRMTheme, useCRMActions } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
@@ -32,10 +32,48 @@ type NavItem = {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   exact?: boolean;
-  badge?: number;
 };
 
-export function Sidebar() {
+const STATIC_NAV_SECTIONS: ReadonlyArray<{ label: string | null; items: ReadonlyArray<NavItem> }> = [
+  {
+    label: null,
+    items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, exact: true }],
+  },
+  {
+    label: 'Clientes',
+    items: [
+      { to: '/empresas', label: 'Empresas', icon: Building2 },
+      { to: '/contactos', label: 'Contactos', icon: Users },
+    ],
+  },
+  {
+    label: 'Pipelines',
+    items: [
+      { to: '/pipeline-ventas', label: 'Ventas', icon: Target },
+      { to: '/pipeline-desarrollo', label: 'Desarrollo', icon: Code2 },
+    ],
+  },
+  {
+    label: 'Trabajo',
+    items: [
+      { to: '/inbox', label: 'Inbox', icon: Inbox },
+      { to: '/agenda', label: 'Agenda', icon: CalendarDays },
+      { to: '/tareas', label: 'Tareas', icon: CheckSquare },
+      { to: '/notas', label: 'Notas y llamadas', icon: StickyNote },
+    ],
+  },
+  {
+    label: 'Más',
+    items: [
+      { to: '/plantillas', label: 'Plantillas', icon: Wand2 },
+      { to: '/documentos', label: 'Cotizaciones', icon: FileText },
+      { to: '/actividades', label: 'Timeline', icon: Activity },
+      { to: '/analiticas', label: 'Analíticas', icon: BarChart3 },
+    ],
+  },
+];
+
+export const Sidebar = React.memo(function Sidebar() {
   const { sidebarCollapsed, toggleSidebar } = useCRMSidebar();
   const { theme, toggleTheme } = useCRMTheme();
   const { openQuickCreate } = useCRMActions();
@@ -52,58 +90,9 @@ export function Sidebar() {
     [tareas]
   );
 
-  const sections: { label: string | null; items: NavItem[] }[] = useMemo(
-    () => [
-      {
-        label: null,
-        items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, exact: true }],
-      },
-      {
-        label: 'Clientes',
-        items: [
-          { to: '/empresas', label: 'Empresas', icon: Building2 },
-          { to: '/contactos', label: 'Contactos', icon: Users },
-        ],
-      },
-      {
-        label: 'Pipelines',
-        items: [
-          { to: '/pipeline-ventas', label: 'Ventas', icon: Target },
-          { to: '/pipeline-desarrollo', label: 'Desarrollo', icon: Code2 },
-        ],
-      },
-      {
-        label: 'Trabajo',
-        items: [
-          { to: '/inbox', label: 'Inbox', icon: Inbox, badge: unreadCount },
-          { to: '/agenda', label: 'Agenda', icon: CalendarDays },
-          { to: '/tareas', label: 'Tareas', icon: CheckSquare, badge: pendingTasksCount },
-          { to: '/notas', label: 'Notas y llamadas', icon: StickyNote },
-        ],
-      },
-      {
-        label: 'Más',
-        items: [
-          { to: '/plantillas', label: 'Plantillas', icon: Wand2 },
-          { to: '/documentos', label: 'Cotizaciones', icon: FileText },
-          { to: '/actividades', label: 'Timeline', icon: Activity },
-          { to: '/analiticas', label: 'Analíticas', icon: BarChart3 },
-        ],
-      },
-    ],
-    [unreadCount, pendingTasksCount]
-  );
-
-  const themeButton = (
-    <button
-      onClick={toggleTheme}
-      aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-      title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
-      className="p-1.5 rounded-md text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover cursor-pointer flex items-center justify-center shrink-0"
-    >
-      {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-    </button>
-  );
+  const handleQuickCreateContacto = useCallback(() => {
+    openQuickCreate('contacto');
+  }, [openQuickCreate]);
 
   return (
     <aside
@@ -138,7 +127,7 @@ export function Sidebar() {
       {/* Quick action */}
       <div className="px-2.5 pb-1.5">
         <button
-          onClick={() => openQuickCreate('contacto')}
+          onClick={handleQuickCreateContacto}
           disabled={!canWrite}
           className="w-full flex items-center justify-center gap-1.5 h-7 rounded-md bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-slate-800 dark:hover:bg-white font-medium text-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           title={canWrite ? 'Crear nuevo registro' : 'Solo lectura: tu rol no permite modificar datos'}
@@ -150,7 +139,7 @@ export function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-2.5 pb-2 custom-scrollbar">
-        {sections.map((section, i) => (
+        {STATIC_NAV_SECTIONS.map((section, i) => (
           <div key={section.label ?? 'root'} className={i === 0 ? 'mt-1' : 'mt-3'}>
             {section.label && !sidebarCollapsed && (
               <div className="px-2 pb-1 text-2xs font-medium text-slate-400 dark:text-faint">
@@ -163,6 +152,12 @@ export function Sidebar() {
             <div className="space-y-0.5">
               {section.items.map(item => {
                 const Icon = item.icon;
+                const badge =
+                  item.to === '/inbox'
+                    ? unreadCount
+                    : item.to === '/tareas'
+                    ? pendingTasksCount
+                    : 0;
                 return (
                   <NavLink
                     key={item.to}
@@ -181,12 +176,12 @@ export function Sidebar() {
                       <>
                         <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-accent-500 dark:text-accent-400' : ''}`} />
                         {!sidebarCollapsed && <span className="flex-1 truncate">{item.label}</span>}
-                        {Boolean(item.badge && item.badge > 0) &&
+                        {badge > 0 &&
                           (sidebarCollapsed ? (
                             <span className="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-accent" />
                           ) : (
                             <span className="min-w-[18px] px-1 text-center text-2xs font-medium rounded bg-raised dark:bg-inset border border-line text-slate-600 dark:text-zinc-300 tabular-nums">
-                              {item.badge}
+                              {badge}
                             </span>
                           ))}
                       </>
@@ -199,22 +194,28 @@ export function Sidebar() {
         ))}
       </nav>
 
-      {/* Footer */}
+      {/* Footer: keep RealtimeIndicator mounted across collapse transitions */}
       <div className="px-2.5 py-2 border-t border-line">
-        {sidebarCollapsed ? (
-          <div className="flex flex-col items-center gap-1.5">
-            <RealtimeIndicator placement="sidebar" collapsed={true} />
-            {themeButton}
+        <div
+          className={
+            sidebarCollapsed
+              ? 'flex flex-col items-center gap-1.5'
+              : 'flex items-center justify-between gap-1.5'
+          }
+        >
+          <div className={sidebarCollapsed ? '' : 'min-w-0 flex-1'}>
+            <RealtimeIndicator placement="sidebar" collapsed={sidebarCollapsed} />
           </div>
-        ) : (
-          <div className="flex items-center justify-between gap-1.5">
-            <div className="min-w-0 flex-1">
-              <RealtimeIndicator placement="sidebar" collapsed={false} />
-            </div>
-            {themeButton}
-          </div>
-        )}
+          <button
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+            className="p-1.5 rounded-md text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover cursor-pointer flex items-center justify-center shrink-0"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+        </div>
       </div>
     </aside>
   );
-}
+});

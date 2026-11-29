@@ -24,6 +24,8 @@ export function pruneReadNotificationIds(
 }
 
 const PRIORITY_WEIGHT: Record<string, number> = { urgente: 4, alta: 3, media: 2, baja: 1 };
+const STAGNANT_DEAL_STAGES = new Set(['propuesta_presupuesto', 'en_negociacion', 'revision_cliente']);
+const PENDING_DOC_TYPES = new Set(['presupuesto', 'propuesta']);
 
 export function useNotifications() {
   const { tareas, toggleComplete } = useTareas();
@@ -81,31 +83,34 @@ export function useNotifications() {
     reuniones.forEach(r => {
       if (r.fecha_inicio) {
         const meetingDate = toDateInputValue(r.fecha_inicio);
-        const parsedStart = new Date(r.fecha_inicio);
-        if (meetingDate && meetingDate === todayStr && !isNaN(parsedStart.getTime())) {
-          const time = parsedStart.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          const cleanedTitle = cleanMeetingTitle(r.titulo);
-          alerts.push({
-            id: `today-meeting-${r.id}`,
-            tipo: 'reunion_hoy',
-            titulo: `${cleanedTitle} (${time}hs)`,
-            descripcion: r.notas ? r.notas.substring(0, 80) : 'Sesión programada en la agenda.',
-            fecha: r.fecha_inicio,
-            prioridad: 'alta',
-            link: '/agenda',
-            metadata: { reunionId: r.id, linkVideollamada: r.link },
-          });
+        if (meetingDate && meetingDate === todayStr) {
+          const parsedStart = new Date(r.fecha_inicio);
+          if (!isNaN(parsedStart.getTime())) {
+            const time = parsedStart.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const cleanedTitle = cleanMeetingTitle(r.titulo);
+            alerts.push({
+              id: `today-meeting-${r.id}`,
+              tipo: 'reunion_hoy',
+              titulo: `${cleanedTitle} (${time}hs)`,
+              descripcion: r.notas ? r.notas.substring(0, 80) : 'Sesión programada en la agenda.',
+              fecha: r.fecha_inicio,
+              prioridad: 'alta',
+              link: '/agenda',
+              metadata: { reunionId: r.id, linkVideollamada: r.link },
+            });
+          }
         }
       }
     });
 
     // 3. Negocios Estancados (> 7 días sin avanzar en negociación o propuesta)
+    const nowMs = now.getTime();
     negocios.forEach(n => {
-      if (['propuesta_presupuesto', 'en_negociacion', 'revision_cliente'].includes(n.etapa)) {
+      if (STAGNANT_DEAL_STAGES.has(n.etapa)) {
         const refDateStr = getStageReferenceDate(n);
-        const refTime = refDateStr ? new Date(refDateStr).getTime() : NaN;
+        const refTime = refDateStr ? Date.parse(refDateStr) : NaN;
         if (isNaN(refTime)) return;
-        const diffDays = Math.floor((now.getTime() - refTime) / (1000 * 60 * 60 * 24));
+        const diffDays = Math.floor((nowMs - refTime) / (1000 * 60 * 60 * 24));
         if (diffDays >= 7) {
           alerts.push({
             id: `stagnant-deal-${n.id}`,
@@ -123,7 +128,7 @@ export function useNotifications() {
 
     // 4. Presupuestos Pendientes
     documentos.forEach(d => {
-      if (['presupuesto', 'propuesta'].includes(d.tipo) && d.estado === 'enviado') {
+      if (PENDING_DOC_TYPES.has(d.tipo) && d.estado === 'enviado') {
         alerts.push({
           id: `pending-doc-${d.id}`,
           tipo: 'presupuesto_pendiente',
@@ -158,19 +163,21 @@ export function useNotifications() {
   const activeAlertIds = useMemo(() => new Set(rawAlertas.map(a => a.id)), [rawAlertas]);
 
   const allAlertas: AlertaNotificacion[] = useMemo(() => {
-    return rawAlertas
-      .map(alert => ({
+    const tsById = new Map<string, number>();
+    const mapped = rawAlertas.map(alert => {
+      const ts = Date.parse(alert.fecha);
+      tsById.set(alert.id, isNaN(ts) ? 0 : ts);
+      return {
         ...alert,
         leida: readIdsSet.has(alert.id),
-      }))
-      .sort((a, b) => {
-        if (a.leida !== b.leida) return a.leida ? 1 : -1;
-        const weightDiff = (PRIORITY_WEIGHT[b.prioridad] || 0) - (PRIORITY_WEIGHT[a.prioridad] || 0);
-        if (weightDiff !== 0) return weightDiff;
-        const tb = new Date(b.fecha).getTime();
-        const ta = new Date(a.fecha).getTime();
-        return (isNaN(tb) ? 0 : tb) - (isNaN(ta) ? 0 : ta);
-      });
+      };
+    });
+    return mapped.sort((a, b) => {
+      if (a.leida !== b.leida) return a.leida ? 1 : -1;
+      const weightDiff = (PRIORITY_WEIGHT[b.prioridad] || 0) - (PRIORITY_WEIGHT[a.prioridad] || 0);
+      if (weightDiff !== 0) return weightDiff;
+      return (tsById.get(b.id) ?? 0) - (tsById.get(a.id) ?? 0);
+    });
   }, [rawAlertas, readIdsSet]);
 
   const markAsRead = useCallback(

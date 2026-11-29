@@ -820,18 +820,36 @@ export function usePlantillasAutomaticas(filters?: {
     [allPlantillas, saveMutateAsync]
   );
 
-  return {
-    plantillas: filteredPlantillas,
-    allPlantillas,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    error: query.error,
-    refetch: query.refetch,
-    savePlantillaAutomatica,
-    isSaving: saveMutation.isPending,
-    resetPlantillasAutomaticas: resetMutation.mutateAsync,
-    isResetting: resetMutation.isPending,
-    toggleActiva,
-    toggleTareaActiva,
-  };
+  const resetPlantillasAutomaticas = resetMutation.mutateAsync;
+
+  return useMemo(
+    () => ({
+      plantillas: filteredPlantillas,
+      allPlantillas,
+      isLoading: query.isLoading,
+      isError: query.isError,
+      error: query.error,
+      refetch: query.refetch,
+      savePlantillaAutomatica,
+      isSaving: saveMutation.isPending,
+      resetPlantillasAutomaticas,
+      isResetting: resetMutation.isPending,
+      toggleActiva,
+      toggleTareaActiva,
+    }),
+    [
+      filteredPlantillas,
+      allPlantillas,
+      query.isLoading,
+      query.isError,
+      query.error,
+      query.refetch,
+      savePlantillaAutomatica,
+      saveMutation.isPending,
+      resetPlantillasAutomaticas,
+      resetMutation.isPending,
+      toggleActiva,
+      toggleTareaActiva,
+    ]
+  );
 }
