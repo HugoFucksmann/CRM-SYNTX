@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useNegocios } from '../../../hooks/useNegocios';
 import { useProyectos } from '../../../hooks/useProyectos';
 import { useContactos } from '../../../hooks/useContactos';
@@ -45,6 +45,14 @@ export function QuickCreateDealForm({
   const [fechaFin, setFechaFin] = useState('');
   const [linkReunion, setLinkReunion] = useState('');
   const [notas, setNotas] = useState('');
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const defaultResponsableKey =
     perfiles.find(p => p.id === user?.id)?.id ||
@@ -102,7 +110,9 @@ export function QuickCreateDealForm({
           descripcion: notas.trim() || null,
         });
       }
-      onClose();
+      if (isMountedRef.current) {
+        onClose();
+      }
     } catch {
       // Toast manejado por el hook; mantenemos el modal abierto para reintentar
     }

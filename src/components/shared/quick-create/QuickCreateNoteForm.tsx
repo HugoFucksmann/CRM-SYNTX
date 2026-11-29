@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNotas } from '../../../hooks/useNotas';
 import { useContactos } from '../../../hooks/useContactos';
 import { useUnifiedProyectos, resolveEntityLinkIds } from '../../../hooks/useUnifiedProyectos';
@@ -31,6 +31,14 @@ export function QuickCreateNoteForm({
   const [descripcion, setDescripcion] = useState('');
   const [contactoId, setContactoId] = useState(defaultContactId || '');
   const [negocioId, setNegocioId] = useState(defaultDealId || '');
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,19 +46,25 @@ export function QuickCreateNoteForm({
 
     const linkIds = resolveEntityLinkIds(negocioId, allProyectosYNegocios);
 
-    await saveNota({
-      tipo,
-      direccion: tipo === 'llamada' ? direccion : null,
-      titulo: titulo.trim(),
-      descripcion: descripcion.trim() || null,
-      contacto_id: contactoId || null,
-      ...linkIds,
-      responsable: user?.email || null,
-      responsable_id: sanitizeUUID(user?.id),
-      fecha: new Date().toISOString(),
-      completada: true,
-    });
-    onClose();
+    try {
+      await saveNota({
+        tipo,
+        direccion: tipo === 'llamada' ? direccion : null,
+        titulo: titulo.trim(),
+        descripcion: descripcion.trim() || null,
+        contacto_id: contactoId || null,
+        ...linkIds,
+        responsable: user?.email || null,
+        responsable_id: sanitizeUUID(user?.id),
+        fecha: new Date().toISOString(),
+        completada: true,
+      });
+      if (isMountedRef.current) {
+        onClose();
+      }
+    } catch {
+      // Toast manejado por el hook; mantenemos el modal abierto para reintentar
+    }
   };
 
   return (

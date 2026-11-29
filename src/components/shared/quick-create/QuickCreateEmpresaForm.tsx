@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useEmpresas } from '../../../hooks/useEmpresas';
 import { useCRMActions } from '../../../context/CRMContext';
 import { Building2, Tag, Globe, Phone } from 'lucide-react';
@@ -16,6 +16,14 @@ export function QuickCreateEmpresaForm({ onClose }: QuickCreateEmpresaFormProps)
   const [industria, setIndustria] = useState('');
   const [dominio, setDominio] = useState('');
   const [telefono, setTelefono] = useState('');
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +41,9 @@ export function QuickCreateEmpresaForm({ onClose }: QuickCreateEmpresaFormProps)
         telefono: telefono.trim() || undefined,
       });
 
-      handleClose();
+      if (isMountedRef.current) {
+        handleClose();
+      }
     } catch {
       // Toast manejado por el hook; mantenemos el modal abierto para reintentar
     }

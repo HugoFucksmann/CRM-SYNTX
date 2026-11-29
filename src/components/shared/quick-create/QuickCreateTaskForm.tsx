@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useTareas } from '../../../hooks/useTareas';
 import { useContactos } from '../../../hooks/useContactos';
 import { useUnifiedProyectos, resolveEntityLinkIds } from '../../../hooks/useUnifiedProyectos';
@@ -32,6 +32,14 @@ export function QuickCreateTaskForm({
   const [prioridad, setPrioridad] = useState<PrioridadTarea>('media');
   const [responsableKey, setResponsableKey] = useState('');
   const [vencimiento, setVencimiento] = useState('');
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const defaultResponsableKey =
     perfiles.find(p => p.id === user?.id)?.id ||
@@ -58,19 +66,25 @@ export function QuickCreateTaskForm({
     if (parsedDue) {
       parsedDue.setHours(12, 0, 0, 0);
     }
-    await saveTarea({
-      titulo: titulo.trim(),
-      descripcion: descripcion.trim() || null,
-      contacto_id: contactoId || null,
-      ...linkIds,
-      estado,
-      prioridad,
-      responsable: resolvedRespNombre,
-      responsable_id: resolvedRespId,
-      responsable_nombre: resolvedRespNombre,
-      fecha_vencimiento: parsedDue ? parsedDue.toISOString() : null,
-    });
-    onClose();
+    try {
+      await saveTarea({
+        titulo: titulo.trim(),
+        descripcion: descripcion.trim() || null,
+        contacto_id: contactoId || null,
+        ...linkIds,
+        estado,
+        prioridad,
+        responsable: resolvedRespNombre,
+        responsable_id: resolvedRespId,
+        responsable_nombre: resolvedRespNombre,
+        fecha_vencimiento: parsedDue ? parsedDue.toISOString() : null,
+      });
+      if (isMountedRef.current) {
+        onClose();
+      }
+    } catch {
+      // Toast manejado por el hook; mantenemos el modal abierto para reintentar
+    }
   };
 
   return (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useContactos } from '../../../hooks/useContactos';
 import { useEmpresas } from '../../../hooks/useEmpresas';
 import { usePerfiles } from '../../../hooks/usePerfiles';
@@ -26,6 +26,14 @@ export function QuickCreateContactForm({ onClose, defaultEmpresaId }: QuickCreat
   const [fuente, setFuente] = useState('Manual CRM');
   const [responsableKey, setResponsableKey] = useState('');
   const [recibirEmailsEtapas, setRecibirEmailsEtapas] = useState(true);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const defaultResponsableKey =
     perfiles.find(p => p.id === user?.id)?.id ||
@@ -64,7 +72,9 @@ export function QuickCreateContactForm({ onClose, defaultEmpresaId }: QuickCreat
         responsable_nombre: resolvedRespNombre,
         recibir_emails_etapas: recibirEmailsEtapas,
       });
-      onClose();
+      if (isMountedRef.current) {
+        onClose();
+      }
     } catch {
       // Toast manejado por el hook; mantenemos el modal abierto para reintentar
     }

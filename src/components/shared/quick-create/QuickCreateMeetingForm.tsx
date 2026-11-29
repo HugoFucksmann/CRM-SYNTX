@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useReuniones } from '../../../hooks/useReuniones';
 import { useContactos } from '../../../hooks/useContactos';
 import { useUnifiedProyectos, resolveEntityLinkIds } from '../../../hooks/useUnifiedProyectos';
@@ -27,6 +27,14 @@ export function QuickCreateMeetingForm({
   const [fechaInicio, setFechaInicio] = useState('');
   const [link, setLink] = useState('');
   const [notas, setNotas] = useState('');
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,18 +42,24 @@ export function QuickCreateMeetingForm({
     const linkIds = resolveEntityLinkIds(negocioId, allProyectosYNegocios);
     const parsedStart = new Date(fechaInicio);
     const fechaInicioISO = !isNaN(parsedStart.getTime()) ? parsedStart.toISOString() : fechaInicio;
-    await saveReunion({
-      titulo: titulo.trim(),
-      contacto_id: contactoId || null,
-      ...linkIds,
-      fecha_inicio: fechaInicioISO,
-      link: link.trim() || null,
-      notas: notas.trim() || null,
-      organizador: user?.email || 'Equipo SYNTX',
-      responsable_id: sanitizeUUID(user?.id),
-      tipo: 'manual',
-    });
-    onClose();
+    try {
+      await saveReunion({
+        titulo: titulo.trim(),
+        contacto_id: contactoId || null,
+        ...linkIds,
+        fecha_inicio: fechaInicioISO,
+        link: link.trim() || null,
+        notas: notas.trim() || null,
+        organizador: user?.email || 'Equipo SYNTX',
+        responsable_id: sanitizeUUID(user?.id),
+        tipo: 'manual',
+      });
+      if (isMountedRef.current) {
+        onClose();
+      }
+    } catch {
+      // Toast manejado por el hook; mantenemos el modal abierto para reintentar
+    }
   };
 
   return (
