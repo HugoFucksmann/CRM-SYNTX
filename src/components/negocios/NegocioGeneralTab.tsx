@@ -197,12 +197,12 @@ export const NegocioGeneralTab: React.FC<NegocioGeneralTabProps> = ({
                   <div key={a.id} className="py-2 first:pt-0.5 last:pb-0.5 text-xs space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="px-1.5 py-0.5 rounded text-3xs bg-raised dark:bg-inset text-slate-600 dark:text-zinc-300 font-medium border border-line capitalize">
+                        <span className="text-3xs font-semibold uppercase tracking-wide text-accent">
                           {a.tipo}
                         </span>
                         {a.tipo === 'llamada' && a.direccion && (
-                          <span className="px-1.5 py-0.5 rounded text-3xs text-purple-600 dark:text-purple-300 border border-purple-500/25 font-medium">
-                            {a.direccion === 'entrante' || a.direccion === 'inbound' ? 'Entrante' : 'Saliente'}
+                          <span className="text-3xs text-muted font-medium">
+                            · {a.direccion === 'entrante' || a.direccion === 'inbound' ? 'Entrante' : 'Saliente'}
                           </span>
                         )}
                         <span className="font-medium text-slate-900 dark:text-white">{a.titulo}</span>

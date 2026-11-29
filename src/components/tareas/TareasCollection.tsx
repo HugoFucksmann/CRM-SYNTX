@@ -125,17 +125,21 @@ export function TareasCollection({
                 {t.titulo}
               </span>
 
-              <div className="flex items-center gap-1 flex-wrap">
-                <span className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${getStatusBadge(t.estado)}`}>
+              <div className="flex items-center gap-1.5 flex-wrap text-2xs font-medium capitalize">
+                <span className={getStatusBadge(t.estado)}>
                   {t.estado.replace('_', ' ')}
                 </span>
-                <span className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${getPriorityBadge(t.prioridad)}`}>
+                <span className="text-faint">·</span>
+                <span className={getPriorityBadge(t.prioridad)}>
                   {t.prioridad}
                 </span>
                 {t.tipo_tarea && (
-                  <span className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${getTipoBadge(t.tipo_tarea).style}`}>
-                    {getTipoBadge(t.tipo_tarea).label}
-                  </span>
+                  <>
+                    <span className="text-faint">·</span>
+                    <span className={getTipoBadge(t.tipo_tarea).style}>
+                      {getTipoBadge(t.tipo_tarea).label}
+                    </span>
+                  </>
                 )}
               </div>
             </div>
@@ -148,13 +152,13 @@ export function TareasCollection({
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs">
               {t.origen_tipo === 'email' && (
-                <div className="flex items-center gap-1 text-sky-600 dark:text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded">
+                <div className="flex items-center gap-1 text-sky-600 dark:text-sky-400 font-medium">
                   <Sparkles className="w-3 h-3" />
                   <span>Generado desde Mail</span>
                 </div>
               )}
               {t.origen_tipo === 'mensaje' && (
-                <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
                   <Sparkles className="w-3 h-3" />
                   <span>Generado desde WPP</span>
                 </div>
@@ -306,14 +310,16 @@ export function TareasCollection({
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
-                <div className="flex items-center gap-1 flex-wrap">
-                  <span className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${getPriorityBadge(t.prioridad)}`}>
+                <div className="flex items-center gap-1.5 flex-wrap text-2xs font-medium capitalize">
+                  <span className={getPriorityBadge(t.prioridad)}>
                     {t.prioridad}
                   </span>
-                  <span className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${getStatusBadge(t.estado)}`}>
+                  <span className="text-faint">·</span>
+                  <span className={getStatusBadge(t.estado)}>
                     {t.estado.replace('_', ' ')}
                   </span>
-                  <span className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${getTipoBadge(t.tipo_tarea).style}`}>
+                  <span className="text-faint">·</span>
+                  <span className={getTipoBadge(t.tipo_tarea).style}>
                     {getTipoBadge(t.tipo_tarea).label}
                   </span>
                 </div>

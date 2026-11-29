@@ -9,6 +9,7 @@ import { PlantillaModal } from './PlantillaModal';
 import { PlantillasAutomaticasTab } from './PlantillasAutomaticasTab';
 import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
+import { ColorBadge, ToneIconTile, type BadgeTone } from '../shared/ColorBadge';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCardHover } from '../../hooks/useCardHover';
@@ -41,6 +42,25 @@ const CATEGORIA_TABS: { id: CategoriaPlantilla | 'todas'; label: string }[] = [
   { id: 'email', label: 'Email' },
   { id: 'soporte', label: 'Briefs & Soporte' },
 ];
+
+function getCategoriaTone(categoria?: string | null): BadgeTone {
+  switch (categoria) {
+    case 'propuesta':
+      return 'accent';
+    case 'reunion':
+      return 'purple';
+    case 'seguimiento':
+      return 'emerald';
+    case 'cierre':
+      return 'sky';
+    case 'email':
+      return 'blue';
+    case 'soporte':
+      return 'indigo';
+    default:
+      return 'muted';
+  }
+}
 
 export function PlantillasView() {
   const cardHover = useCardHover();
@@ -217,9 +237,9 @@ export function PlantillasView() {
           <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
             Plantillas & Mensajes
           </h1>
-          <span className="px-2 py-0.5 rounded-md bg-inset border border-line text-slate-600 dark:text-zinc-400 text-2xs font-medium tabular-nums">
+          <ColorBadge tone="muted" className="tabular-nums">
             {activeSection === 'manuales' ? `${allPlantillas.length} manuales` : `${autoTemplates.length} automáticas`}
-          </span>
+          </ColorBadge>
         </div>
 
         <div className="flex items-center gap-2">
@@ -257,9 +277,7 @@ export function PlantillasView() {
         >
           <MessageSquare className="w-3.5 h-3.5 text-accent" />
           <span>Plantillas Manuales & Snippets</span>
-          <span className="px-1.5 py-0.5 rounded bg-inset border border-line text-2xs text-slate-600 dark:text-zinc-400">
-            {allPlantillas.length}
-          </span>
+          <ColorBadge tone="muted">{allPlantillas.length}</ColorBadge>
         </button>
 
         <button
@@ -273,9 +291,7 @@ export function PlantillasView() {
         >
           <Zap className="w-3.5 h-3.5 text-accent" />
           <span>Automatizaciones por Etapa</span>
-          <span className="px-1.5 py-0.5 rounded bg-accent/10 border border-accent/25 text-accent text-2xs font-medium">
-            {autoTemplates.length} etapas
-          </span>
+          <ColorBadge tone="accent">{autoTemplates.length} etapas</ColorBadge>
         </button>
       </div>
 
@@ -322,10 +338,10 @@ export function PlantillasView() {
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`text-2xs px-1.5 py-0.5 rounded ${
+                      className={`text-2xs tabular-nums ${
                         isSelected
-                          ? 'bg-surface border border-line text-slate-700 dark:text-zinc-300'
-                          : 'bg-surface-hover text-slate-500 dark:text-zinc-400'
+                          ? 'text-accent font-semibold'
+                          : 'text-slate-500 dark:text-zinc-400'
                       }`}
                     >
                       {count}
@@ -396,6 +412,7 @@ export function PlantillasView() {
                 plantillas.map(p => {
                   const isSelected = activePlantilla?.id === p.id;
                   const hasShortcut = Boolean(p.atajo);
+                  const categoriaTone = getCategoriaTone(p.categoria);
 
                   return (
                     <div
@@ -407,37 +424,48 @@ export function PlantillasView() {
                           : 'bg-surface border-line hover:border-line-strong hover:bg-surface-hover'
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span
-                            className={`text-xs font-semibold transition-colors ${
-                              isSelected
-                                ? 'text-accent'
-                                : 'text-slate-900 dark:text-white group-hover:text-accent'
-                            }`}
-                          >
-                            {p.titulo}
-                          </span>
-                          {hasShortcut && (
-                            <span className="px-1.5 py-0.5 rounded bg-inset border border-line text-2xs text-accent font-mono font-medium">
-                              {p.atajo}
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-1.5">
-                          <span className="px-1.5 py-0.5 rounded bg-inset border border-line text-2xs text-slate-600 dark:text-zinc-400 capitalize">
-                            {p.categoria}
-                          </span>
-                          <span className="text-2xs text-slate-500 dark:text-muted">
-                            {p.canal === 'email' ? 'Email' : 'General'}
-                          </span>
+                      <div className="flex items-start justify-between gap-2.5 mb-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <ToneIconTile tone={categoriaTone}>
+                            {p.canal === 'email' ? (
+                              <Mail className="w-3.5 h-3.5" />
+                            ) : (
+                              <MessageSquare className="w-3.5 h-3.5" />
+                            )}
+                          </ToneIconTile>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`text-xs font-semibold transition-colors ${
+                                  isSelected
+                                    ? 'text-accent'
+                                    : 'text-slate-900 dark:text-white group-hover:text-accent'
+                                }`}
+                              >
+                                {p.titulo}
+                              </span>
+                              {hasShortcut && (
+                                <ColorBadge tone="accent" mono>
+                                  {p.atajo}
+                                </ColorBadge>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                              <ColorBadge tone={categoriaTone} className="capitalize">
+                                {p.categoria}
+                              </ColorBadge>
+                              <span className="text-faint text-2xs">·</span>
+                              <ColorBadge tone={p.canal === 'email' ? 'blue' : 'muted'}>
+                                {p.canal === 'email' ? 'Email' : 'General'}
+                              </ColorBadge>
+                            </div>
+                          </div>
                         </div>
                       </div>
 
                       {p.asunto && (
                         <div className="text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1 flex items-center gap-1.5">
-                          <Mail className="w-3 h-3 text-slate-400 dark:text-muted shrink-0" />
+                          <Mail className="w-3 h-3 text-sky-600/80 dark:text-sky-400/80 shrink-0" />
                           <span className="truncate">Asunto: {p.asunto}</span>
                         </div>
                       )}

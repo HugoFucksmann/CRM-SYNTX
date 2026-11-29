@@ -281,10 +281,10 @@ export function AgendaView() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
-                        className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${
+                        className={`text-2xs font-semibold ${
                           r.tipo === 'calcom'
-                            ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25'
-                            : 'bg-accent/10 text-accent border-accent/25'
+                            ? 'text-purple-600 dark:text-purple-400'
+                            : 'text-accent'
                         }`}
                       >
                         {r.tipo === 'calcom' ? 'Cal.com' : 'Manual'}
@@ -455,10 +455,10 @@ export function AgendaView() {
             <div className="p-3.5 space-y-3">
               <div className="flex justify-between items-center gap-2">
                 <span
-                  className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${
+                  className={`text-2xs font-semibold ${
                     selectedMeeting.tipo === 'calcom'
-                      ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25'
-                      : 'bg-accent/10 text-accent border-accent/25'
+                      ? 'text-purple-600 dark:text-purple-400'
+                      : 'text-accent'
                   }`}
                 >
                   {selectedMeeting.tipo === 'calcom' ? 'Cal.com' : 'Manual'}

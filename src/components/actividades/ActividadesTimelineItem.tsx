@@ -33,8 +33,8 @@ function getTipoDetails(tipo: string, titulo: string) {
 
   if (isTrigger) {
     return {
-      icon: <Zap className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />,
-      bg: 'bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-400',
+      icon: <Zap className="w-3.5 h-3.5 shrink-0" />,
+      textColor: 'text-amber-600 dark:text-amber-400',
       badge: 'Trigger Pipeline',
       nodeBorder: 'border-amber-500/40',
       nodeBg: 'bg-amber-500',
@@ -44,48 +44,48 @@ function getTipoDetails(tipo: string, titulo: string) {
   switch (tipo) {
     case 'llamada':
       return {
-        icon: <Phone className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />,
-        bg: 'bg-purple-500/10 border-purple-500/25 text-purple-700 dark:text-purple-400',
+        icon: <Phone className="w-3.5 h-3.5 shrink-0" />,
+        textColor: 'text-purple-600 dark:text-purple-400',
         badge: 'Llamada',
         nodeBorder: 'border-purple-500/40',
         nodeBg: 'bg-purple-500',
       };
     case 'reunion':
       return {
-        icon: <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />,
-        bg: 'bg-indigo-500/10 border-indigo-500/25 text-indigo-700 dark:text-indigo-400',
+        icon: <Calendar className="w-3.5 h-3.5 shrink-0" />,
+        textColor: 'text-indigo-600 dark:text-indigo-400',
         badge: 'Reunión',
         nodeBorder: 'border-indigo-500/40',
         nodeBg: 'bg-indigo-500',
       };
     case 'email':
       return {
-        icon: <Mail className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />,
-        bg: 'bg-sky-500/10 border-sky-500/25 text-sky-700 dark:text-sky-400',
+        icon: <Mail className="w-3.5 h-3.5 shrink-0" />,
+        textColor: 'text-sky-600 dark:text-sky-400',
         badge: 'Email',
         nodeBorder: 'border-sky-500/40',
         nodeBg: 'bg-sky-500',
       };
     case 'documento':
       return {
-        icon: <FileText className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />,
-        bg: 'bg-teal-500/10 border-teal-500/25 text-teal-700 dark:text-teal-400',
+        icon: <FileText className="w-3.5 h-3.5 shrink-0" />,
+        textColor: 'text-teal-600 dark:text-teal-400',
         badge: 'Presupuesto / Doc',
         nodeBorder: 'border-teal-500/40',
         nodeBg: 'bg-teal-500',
       };
     case 'tarea':
       return {
-        icon: <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />,
-        bg: 'bg-blue-500/10 border-blue-500/25 text-blue-700 dark:text-blue-400',
+        icon: <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />,
+        textColor: 'text-blue-600 dark:text-blue-400',
         badge: 'Tarea',
         nodeBorder: 'border-blue-500/40',
         nodeBg: 'bg-blue-500',
       };
     case 'seguimiento':
       return {
-        icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
-        bg: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400',
+        icon: <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />,
+        textColor: 'text-emerald-600 dark:text-emerald-400',
         badge: 'Seguimiento',
         nodeBorder: 'border-emerald-500/40',
         nodeBg: 'bg-emerald-500',
@@ -93,8 +93,8 @@ function getTipoDetails(tipo: string, titulo: string) {
     case 'nota':
     default:
       return {
-        icon: <FileText className="w-3.5 h-3.5 text-accent" />,
-        bg: 'bg-accent/10 border-accent/25 text-accent',
+        icon: <FileText className="w-3.5 h-3.5 shrink-0" />,
+        textColor: 'text-accent',
         badge: 'Nota Interna',
         nodeBorder: 'border-accent/40',
         nodeBg: 'bg-accent',
@@ -135,14 +135,14 @@ export function ActividadesTimelineItem({
       <div className={`${cardHover} p-3 rounded-lg bg-surface border border-line hover:border-line-strong space-y-2 transition-colors`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className={`px-2 py-0.5 rounded-md border flex items-center gap-1.5 text-2xs font-medium ${config.bg}`}>
+            <div className={`flex items-center gap-1.5 text-2xs font-semibold ${config.textColor}`}>
               {config.icon}
               <span>{config.badge}</span>
             </div>
 
             {a.tipo === 'llamada' && rawRecord?.direccion && (
-              <span className="px-1.5 py-0.5 rounded text-2xs font-medium text-purple-600 dark:text-purple-300 bg-purple-500/10 border border-purple-500/25">
-                {rawRecord.direccion === 'entrante' || rawRecord.direccion === 'inbound' ? 'Entrante' : 'Saliente'}
+              <span className="text-2xs font-medium text-muted">
+                · {rawRecord.direccion === 'entrante' || rawRecord.direccion === 'inbound' ? 'Entrante' : 'Saliente'}
               </span>
             )}
 

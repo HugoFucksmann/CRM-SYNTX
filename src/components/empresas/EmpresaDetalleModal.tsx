@@ -3,6 +3,7 @@ import { Empresa, Contacto, Negocio, Proyecto, Documento } from '../../types/crm
 import { formatCurrency, formatCurrencyTotals, formatDate, openExternalUrl, getEmpresaAvatarColor } from '../../lib/utils';
 import { getSignedStorageUrl } from '../../lib/supabaseStorage';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
+import { ColorBadge } from '../shared/ColorBadge';
 import { useAuth } from '../../context/AuthContext';
 import {
   X,
@@ -122,14 +123,14 @@ function EmpresaDetalleModalContent({
                   {empresa.nombre}
                 </h2>
                 {empresa.industria && (
-                  <span className="text-2xs font-medium px-2 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+                  <ColorBadge tone="sky">
                     {empresa.industria}
-                  </span>
+                  </ColorBadge>
                 )}
                 {empresa.sector && (
-                  <span className="text-2xs font-medium px-2 py-0.5 rounded bg-surface-hover/70 dark:bg-raised text-slate-600 dark:text-zinc-300 border border-line">
+                  <ColorBadge tone="muted">
                     {empresa.sector}
-                  </span>
+                  </ColorBadge>
                 )}
               </div>
 

@@ -8,6 +8,7 @@ import { formatTimeAgo, normalizeString, sanitizeUUID } from '../../lib/utils';
 import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { KpiGrid, KpiCard } from '../shared/KpiCard';
+import { ColorBadge, type BadgeTone } from '../shared/ColorBadge';
 import { useCardHover } from '../../hooks/useCardHover';
 import {
   FileText,
@@ -198,25 +199,25 @@ export function NotasView() {
     return { total, notasCount, llamadasCount, seguimientoCount };
   }, [userNotesOnly]);
 
-  const getTipoStyle = (tipo: string) => {
+  const getTipoStyle = (tipo: string): { icon: React.ReactNode; badge: string; tone: BadgeTone } => {
     if (tipo === 'llamada') {
       return {
-        icon: <Phone className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />,
+        icon: <Phone className="w-3.5 h-3.5 shrink-0" />,
         badge: 'Llamada',
-        bg: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25',
+        tone: 'purple',
       };
     }
     if (tipo === 'seguimiento') {
       return {
-        icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+        icon: <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />,
         badge: 'Seguimiento',
-        bg: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+        tone: 'emerald',
       };
     }
     return {
-      icon: <FileText className="w-3.5 h-3.5 text-accent" />,
+      icon: <FileText className="w-3.5 h-3.5 shrink-0" />,
       badge: 'Nota Interna',
-      bg: 'bg-accent/10 text-accent border-accent/25',
+      tone: 'accent',
     };
   };
 
@@ -380,21 +381,18 @@ export function NotasView() {
             return (
               <div
                 key={nota.id}
-                className={`${cardHover} bg-surface border ${nota.is_pinned ? 'border-amber-500/40' : 'border-line'} hover:border-line-strong rounded-lg p-3 flex flex-col justify-between transition-colors group relative`}
+                className={`${cardHover} bg-surface border border-line hover:border-line-strong rounded-lg p-3 flex flex-col justify-between transition-colors group relative`}
               >
                 <div>
                   {/* Top line with badge and date */}
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span
-                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-medium border ${style.bg}`}
-                      >
-                        {style.icon}
-                        <span>{style.badge}</span>
-                      </span>
+                      <ColorBadge tone={style.tone} icon={style.icon}>
+                        {style.badge}
+                      </ColorBadge>
                       {nota.tipo === 'llamada' && nota.direccion && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-medium text-purple-600 dark:text-purple-300 bg-purple-500/10 border border-purple-500/25">
-                          {nota.direccion === 'entrante' || nota.direccion === 'inbound' ? 'Entrante' : 'Saliente'}
+                        <span className="text-2xs font-medium text-muted">
+                          · {nota.direccion === 'entrante' || nota.direccion === 'inbound' ? 'Entrante' : 'Saliente'}
                         </span>
                       )}
                     </div>
@@ -443,7 +441,7 @@ export function NotasView() {
                           className="flex items-center gap-1 text-muted hover:text-accent truncate"
                           title={contact.nombre}
                         >
-                          <User className="w-3 h-3 shrink-0 text-faint" />
+                          <User className="w-3 h-3 shrink-0 text-sky-600/80 dark:text-sky-400/80" />
                           <span className="truncate max-w-[100px]">{contact.nombre}</span>
                         </Link>
                       )}
@@ -454,7 +452,7 @@ export function NotasView() {
                           className="flex items-center gap-1 text-muted hover:text-accent truncate"
                           title={deal.nombre_proyecto}
                         >
-                          <Target className="w-3 h-3 shrink-0 text-faint" />
+                          <Target className="w-3 h-3 shrink-0 text-accent/80" />
                           <span className="truncate max-w-[100px]">{deal.nombre_proyecto}</span>
                         </Link>
                       )}

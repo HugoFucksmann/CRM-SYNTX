@@ -10,13 +10,14 @@ import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
 import { LoadMoreBar } from '../shared/LoadMoreBar';
 import { KpiGrid, KpiCard } from '../shared/KpiCard';
+import { ColorBadge, ToneIconTile, type BadgeTone } from '../shared/ColorBadge';
 import { useCardHover } from '../../hooks/useCardHover';
 import { downloadDocumentoPDF } from '../../lib/pdfGenerator';
 import { getSignedStorageUrl } from '../../lib/supabaseStorage';
 import { exportAllDocumentsAsZip } from '../../lib/localFileSystem';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
-import { formatDate, formatCurrency, getInitials, getAvatarColor, openExternalUrl } from '../../lib/utils';
+import { formatDate, formatCurrency, getInitials, getEmpresaAvatarColor, openExternalUrl } from '../../lib/utils';
 import {
   normalizeDocumentoEstado,
   calculateDocumentMetrics,
@@ -63,32 +64,52 @@ const TABS: {
   { id: 'cloud_links', label: 'Enlaces', icon: Link2 },
 ];
 
-const ESTADOS_CONFIG: Record<string, { label: string; color: string; bg: string; icon: React.ComponentType<{ className?: string }> }> = {
+const ESTADOS_CONFIG: Record<
+  string,
+  { label: string; tone: BadgeTone; icon: React.ComponentType<{ className?: string }> }
+> = {
   borrador: {
     label: 'Borrador',
-    color: 'text-slate-600 dark:text-zinc-400',
-    bg: 'bg-raised dark:bg-inset/80 border-line-strong',
+    tone: 'muted',
     icon: Clock,
   },
   enviado: {
     label: 'Enviado',
-    color: 'text-sky-600 dark:text-sky-400',
-    bg: 'bg-sky-500/10 border-sky-500/25',
+    tone: 'sky',
     icon: Send,
   },
   aprobado: {
     label: 'Aprobado',
-    color: 'text-emerald-600 dark:text-emerald-400',
-    bg: 'bg-emerald-500/10 border-emerald-500/25',
+    tone: 'emerald',
     icon: CheckCircle2,
   },
   rechazado: {
     label: 'Rechazado',
-    color: 'text-rose-600 dark:text-rose-400',
-    bg: 'bg-rose-500/10 border-rose-500/25',
+    tone: 'rose',
     icon: XCircle,
   },
 };
+
+function getTipoDocVisual(tipo?: TipoDocumento | string | null): {
+  label: string;
+  tone: BadgeTone;
+  Icon: React.ComponentType<{ className?: string }>;
+} {
+  switch (tipo) {
+    case 'presupuesto':
+      return { label: 'Presupuesto', tone: 'accent', Icon: DollarSign };
+    case 'propuesta':
+      return { label: 'Propuesta', tone: 'indigo', Icon: FileCode };
+    case 'contrato':
+      return { label: 'Contrato', tone: 'emerald', Icon: ScrollText };
+    case 'brief':
+      return { label: 'Brief', tone: 'purple', Icon: ClipboardList };
+    case 'factura':
+      return { label: 'Factura', tone: 'sky', Icon: Receipt };
+    default:
+      return { label: 'Enlace', tone: 'sky', Icon: Link2 };
+  }
+}
 
 export function DocumentosView() {
   const cardHover = useCardHover();
@@ -254,9 +275,9 @@ export function DocumentosView() {
             <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
               Cotizaciones & Documentos
             </h1>
-            <span className="px-2 py-0.5 rounded-md bg-raised text-muted border border-line text-2xs font-medium tabular-nums">
+            <ColorBadge tone="muted" className="tabular-nums">
               {totalCount ?? allDocumentos.length} docs
-            </span>
+            </ColorBadge>
           </div>
         </div>
 
@@ -440,6 +461,8 @@ export function DocumentosView() {
           {displayedDocumentos.map(doc => {
             const normalizedEstado = normalizeDocumentoEstado(doc.estado);
             const estadoCfg = ESTADOS_CONFIG[normalizedEstado] || ESTADOS_CONFIG.borrador;
+            const tipoVisual = getTipoDocVisual(doc.tipo);
+            const TipoIcon = tipoVisual.Icon;
             const isDownloading = processingDocId === doc.id;
             const hasItems = doc.items && doc.items.length > 0;
             const canDeleteDoc = canDeleteRecord(doc.created_by);
@@ -450,20 +473,36 @@ export function DocumentosView() {
                 className={`${cardHover} bg-surface border border-line rounded-lg p-3 hover:border-line-strong transition-colors flex flex-col justify-between group`}
               >
                 <div>
-                  {/* Card Header: Doc Number + Status Pill */}
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="text-2xs font-medium text-muted bg-raised dark:bg-inset px-2 py-0.5 rounded border border-line tabular-nums">
-                      {doc.numero_documento}
-                    </span>
+                  {/* Card Header: Doc Type Tile + Number/Type + Neutral Status Selector */}
+                  <div className="flex items-start justify-between gap-2 mb-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <ToneIconTile tone={tipoVisual.tone}>
+                        <TipoIcon className="w-4 h-4" />
+                      </ToneIconTile>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <ColorBadge tone={tipoVisual.tone}>
+                            {tipoVisual.label}
+                          </ColorBadge>
+                          <span className="text-faint text-2xs">·</span>
+                          <ColorBadge tone={estadoCfg.tone} dot size="xs">
+                            {estadoCfg.label}
+                          </ColorBadge>
+                        </div>
+                        <span className="text-2xs font-medium text-muted tabular-nums block truncate">
+                          {doc.numero_documento}
+                        </span>
+                      </div>
+                    </div>
 
-                    {/* Interactive Status Selector */}
-                    <div className="relative">
+                    {/* Interactive Status Selector (neutral control, no colorful fill) */}
+                    <div className="relative shrink-0">
                       <select
                         value={normalizedEstado}
                         disabled={!canWrite}
-                        title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
+                        title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Cambiar estado'}
                         onChange={e => updateEstado({ id: doc.id, estado: e.target.value as DocumentoEstadoCanonical })}
-                        className={`text-2xs font-semibold px-2 py-0.5 rounded-md border cursor-pointer focus:outline-hidden disabled:opacity-60 disabled:cursor-not-allowed ${estadoCfg.bg} ${estadoCfg.color}`}
+                        className="text-2xs font-medium px-2 py-0.5 rounded-md bg-inset border border-line-strong text-slate-700 dark:text-zinc-200 hover:border-slate-400 dark:hover:border-zinc-500 cursor-pointer focus:outline-hidden focus:border-accent/70 disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         <option value="borrador">Borrador</option>
                         <option value="enviado">Enviado</option>
@@ -486,7 +525,7 @@ export function DocumentosView() {
                         to={`/contactos/${doc.contacto.id}`}
                         className="flex items-center gap-2 hover:text-accent transition-colors"
                       >
-                        <div className={`w-5 h-5 rounded flex items-center justify-center text-3xs font-bold text-white shrink-0 ${getAvatarColor(doc.contacto.nombre)}`}>
+                        <div className={`w-6 h-6 rounded-md border flex items-center justify-center text-3xs font-semibold shrink-0 uppercase ${getEmpresaAvatarColor(doc.contacto.nombre)}`}>
                           {getInitials(doc.contacto.nombre)}
                         </div>
                         <div className="min-w-0 flex-1 truncate">
@@ -502,7 +541,7 @@ export function DocumentosView() {
                       </Link>
                     ) : (
                       <div className="flex items-center gap-1.5 text-muted text-2xs">
-                        <User className="w-3.5 h-3.5" />
+                        <User className="w-3.5 h-3.5 text-sky-600/80 dark:text-sky-400/80" />
                         <span>Sin cliente específico</span>
                       </div>
                     )}
@@ -510,7 +549,7 @@ export function DocumentosView() {
                     {/* Linked Project */}
                     {doc.negocio && (
                       <div className="flex items-center gap-1.5 text-2xs text-slate-600 dark:text-zinc-400 pt-1 border-t border-line">
-                        <Building className="w-3 h-3 text-muted shrink-0" />
+                        <Building className="w-3 h-3 text-indigo-600/80 dark:text-indigo-400/80 shrink-0" />
                         <span className="truncate">{doc.negocio.nombre_proyecto}</span>
                       </div>
                     )}
@@ -523,7 +562,13 @@ export function DocumentosView() {
                         {hasItems ? `${doc.items?.length} conceptos` : 'Sin desglose'}
                       </span>
                       <div className="text-right">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
+                        <span
+                          className={`text-sm font-semibold tabular-nums ${
+                            normalizedEstado === 'aprobado'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-slate-900 dark:text-white'
+                          }`}
+                        >
                           {formatCurrency(doc.total, doc.moneda || 'USD')}
                         </span>
                       </div>

@@ -11,7 +11,7 @@ import {
   StickyNote,
 } from 'lucide-react';
 import { Contacto, Negocio, PrioridadTarea, Proyecto, TipoNota } from '../../types/crm';
-import { getAvatarColor, getInitials } from '../../lib/utils';
+import { ColorBadge } from '../shared/ColorBadge';
 import type { UnifiedProyectoNegocio } from '../../hooks/useUnifiedProyectos';
 
 type InboxEntity = UnifiedProyectoNegocio | Negocio | Proyecto;
@@ -177,27 +177,22 @@ export function InboxModals({
                         onClick={() => onSelectContact(c)}
                         className="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer"
                       >
-                        <div
-                          className={`w-8 h-8 rounded-md bg-gradient-to-tr ${getAvatarColor(
-                            c.nombre
-                          )} flex items-center justify-center text-white text-xs font-bold shrink-0`}
-                        >
-                          {getInitials(c.nombre)}
-                        </div>
-
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-semibold text-xs text-slate-900 dark:text-white truncate">{c.nombre}</span>
                             {c.empresa && (
-                              <span className="text-2xs text-muted bg-raised dark:bg-inset px-1.5 py-0.5 rounded border border-line truncate">
+                              <ColorBadge tone="sky" className="truncate">
                                 {c.empresa}
-                              </span>
+                              </ColorBadge>
                             )}
                             {cProyectos.length > 0 && (
-                              <span className="text-2xs text-accent bg-inset px-1.5 py-0.5 rounded border border-line font-medium flex items-center gap-0.5 tabular-nums">
-                                <Code2 className="w-2.5 h-2.5" />
-                                <span>{cProyectos.length} {cProyectos.length === 1 ? 'proyecto' : 'proyectos'}</span>
-                              </span>
+                              <ColorBadge
+                                tone="accent"
+                                icon={<Code2 className="w-2.5 h-2.5" />}
+                                className="tabular-nums"
+                              >
+                                {cProyectos.length} {cProyectos.length === 1 ? 'proyecto' : 'proyectos'}
+                              </ColorBadge>
                             )}
                           </div>
                           <div className="text-2xs text-muted flex items-center gap-2 truncate mt-0.5">

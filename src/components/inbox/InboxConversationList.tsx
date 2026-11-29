@@ -10,8 +10,9 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { CanalMensaje, Contacto, ConversacionInbox, Negocio, Proyecto } from '../../types/crm';
-import { formatTimeAgo, getAvatarColor, getInitials } from '../../lib/utils';
+import { formatTimeAgo } from '../../lib/utils';
 import { ChannelBadge } from '../shared/ChannelBadge';
+import { ColorBadge } from '../shared/ColorBadge';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { LoadMoreBar } from '../shared/LoadMoreBar';
 import type { UnifiedProyectoNegocio } from '../../hooks/useUnifiedProyectos';
@@ -167,61 +168,55 @@ export function InboxConversationList({
                       : 'hover:bg-inset/60 dark:hover:bg-surface-hover'
                   }`}
                 >
-                  <div className="flex items-start gap-2.5">
-                    <div
-                      className={`w-7 h-7 rounded-md bg-gradient-to-tr ${getAvatarColor(
-                        title
-                      )} flex items-center justify-center text-white text-3xs font-bold shrink-0`}
-                    >
-                      {getInitials(title)}
+                  <div className="min-w-0">
+                    <div className="flex items-center justify-between gap-1 mb-0.5">
+                      <span
+                        className={`font-semibold text-xs truncate ${
+                          isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-zinc-200'
+                        }`}
+                      >
+                        {title}
+                      </span>
+                      <span className="text-3xs text-muted shrink-0 tabular-nums">
+                        {formatTimeAgo(c.ultimoMensaje.created_at)}
+                      </span>
                     </div>
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <span
-                          className={`font-semibold text-xs truncate ${
-                            isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-zinc-200'
-                          }`}
+                    {proj && (
+                      <div className="flex items-center gap-1 text-2xs text-muted mb-0.5 truncate">
+                        <Code2 className="w-3 h-3 shrink-0 text-accent" />
+                        <span className="truncate">{proj.nombre_proyecto}</span>
+                      </div>
+                    )}
+
+                    <p className="text-2xs text-slate-600 dark:text-zinc-400 truncate mb-1.5 leading-tight font-normal">
+                      {c.ultimoMensaje.metadata?.asunto ? `[${c.ultimoMensaje.metadata.asunto}] ` : ''}
+                      {c.ultimoMensaje.contenido}
+                    </p>
+
+                    <div className="flex items-center justify-between gap-1.5">
+                      <ChannelBadge canal={c.ultimoMensaje.canal} direccion={c.ultimoMensaje.direccion} size="sm" />
+
+                      {c.ultimoMensaje.canal === 'email' &&
+                      c.ultimoMensaje.direccion === 'outbound' &&
+                      c.ultimoMensaje.metadata?.envio_real === false ? (
+                        <ColorBadge
+                          tone="rose"
+                          size="xs"
+                          icon={<AlertTriangle className="w-2.5 h-2.5" />}
+                          title={c.ultimoMensaje.metadata?.error_entrega || 'Fallo de entrega de email'}
                         >
-                          {title}
-                        </span>
-                        <span className="text-3xs text-muted shrink-0 tabular-nums">
-                          {formatTimeAgo(c.ultimoMensaje.created_at)}
-                        </span>
-                      </div>
-
-                      {proj && (
-                        <div className="flex items-center gap-1 text-2xs text-muted mb-0.5 truncate">
-                          <Code2 className="w-3 h-3 shrink-0 text-accent" />
-                          <span className="truncate">{proj.nombre_proyecto}</span>
-                        </div>
-                      )}
-
-                      <p className="text-2xs text-slate-600 dark:text-zinc-400 truncate mb-1.5 leading-tight font-normal">
-                        {c.ultimoMensaje.metadata?.asunto ? `[${c.ultimoMensaje.metadata.asunto}] ` : ''}
-                        {c.ultimoMensaje.contenido}
-                      </p>
-
-                      <div className="flex items-center justify-between gap-1.5">
-                        <ChannelBadge canal={c.ultimoMensaje.canal} direccion={c.ultimoMensaje.direccion} size="sm" />
-
-                        {c.ultimoMensaje.canal === 'email' &&
-                        c.ultimoMensaje.direccion === 'outbound' &&
-                        c.ultimoMensaje.metadata?.envio_real === false ? (
-                          <span
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-3xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25"
-                            title={c.ultimoMensaje.metadata?.error_entrega || 'Fallo de entrega de email'}
-                          >
-                            <AlertTriangle className="w-2.5 h-2.5" />
-                            <span>No enviado</span>
-                          </span>
-                        ) : isPending ? (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-3xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
-                            <Clock className="w-2.5 h-2.5" />
-                            <span>Pendiente</span>
-                          </span>
-                        ) : null}
-                      </div>
+                          No enviado
+                        </ColorBadge>
+                      ) : isPending ? (
+                        <ColorBadge
+                          tone="amber"
+                          size="xs"
+                          icon={<Clock className="w-2.5 h-2.5" />}
+                        >
+                          Pendiente
+                        </ColorBadge>
+                      ) : null}
                     </div>
                   </div>
                 </div>
@@ -247,9 +242,9 @@ export function InboxConversationList({
                           {contact.email || contact.empresa || 'Sin email'}
                         </div>
                       </div>
-                      <span className="text-2xs text-accent bg-raised px-1.5 py-0.5 rounded border border-line font-medium shrink-0">
+                      <ColorBadge tone="accent" className="shrink-0">
                         + Iniciar
-                      </span>
+                      </ColorBadge>
                     </div>
                   ))}
                 </div>

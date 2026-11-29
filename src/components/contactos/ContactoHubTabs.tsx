@@ -200,7 +200,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
                     >
                       <div className="flex items-center justify-between gap-1.5">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 text-3xs font-semibold uppercase">
+                          <span className="text-3xs font-semibold uppercase tracking-wide text-accent">
                             {a.tipo || 'NOTA'}
                           </span>
                           <span className="font-semibold text-xs text-slate-900 dark:text-white truncate">

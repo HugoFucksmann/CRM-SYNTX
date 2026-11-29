@@ -103,10 +103,10 @@ export function PlantillasAutomaticasTab() {
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Automatizaciones & Tareas por Etapa
               </h2>
-              <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-2xs font-medium flex items-center gap-1">
+              <span className="text-emerald-600 dark:text-emerald-400 text-2xs font-semibold flex items-center gap-1">
                 <Mail className="w-3 h-3" /> {emailActivasCount} emails activos
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/25 text-2xs font-medium flex items-center gap-1">
+              <span className="text-blue-600 dark:text-blue-400 text-2xs font-semibold flex items-center gap-1">
                 <CheckSquare className="w-3 h-3" /> {tareasActivasCount} tareas activas
               </span>
             </div>
@@ -157,7 +157,7 @@ export function PlantillasAutomaticasTab() {
               }`}
             >
               <span>Pipeline Ventas</span>
-              <span className="text-2xs px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 font-medium">
+              <span className="text-2xs text-amber-600 dark:text-amber-400 font-semibold">
                 {ventasCount}
               </span>
             </button>
@@ -171,7 +171,7 @@ export function PlantillasAutomaticasTab() {
               }`}
             >
               <span>Pipeline Desarrollo</span>
-              <span className="text-2xs px-1.5 py-0.5 rounded bg-blue-500/10 border border-blue-500/25 text-blue-600 dark:text-blue-400 font-medium">
+              <span className="text-2xs text-blue-600 dark:text-blue-400 font-semibold">
                 {desarrolloCount}
               </span>
             </button>
@@ -213,10 +213,10 @@ export function PlantillasAutomaticasTab() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span
-                        className={`text-2xs font-medium px-2 py-0.5 rounded-md ${
+                        className={`text-2xs font-semibold ${
                           isVentas
-                            ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25'
-                            : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25'
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-blue-600 dark:text-blue-400'
                         }`}
                       >
                         {isVentas ? 'Pipeline Ventas' : 'Pipeline Desarrollo'}

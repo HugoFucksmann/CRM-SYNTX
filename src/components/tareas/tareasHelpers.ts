@@ -25,28 +25,28 @@ export function isOverdue(dateString?: string | null, isCompleted?: boolean): bo
 export function getPriorityBadge(p: PrioridadTarea): string {
   switch (p) {
     case 'urgente':
-      return 'text-rose-700 dark:text-rose-300 bg-rose-500/10 border-rose-500/25';
+      return 'text-rose-600 dark:text-rose-400';
     case 'alta':
-      return 'text-accent bg-accent/10 border-accent/25';
+      return 'text-accent';
     case 'media':
-      return 'text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/25';
+      return 'text-amber-600 dark:text-amber-400';
     case 'baja':
     default:
-      return 'text-slate-600 dark:text-zinc-400 bg-raised border-line-strong';
+      return 'text-muted';
   }
 }
 
 export function getStatusBadge(s: EstadoTarea): string {
   switch (s) {
     case 'completada':
-      return 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25';
+      return 'text-emerald-600 dark:text-emerald-400';
     case 'en_progreso':
-      return 'text-sky-700 dark:text-sky-300 bg-sky-500/10 border-sky-500/25';
+      return 'text-sky-600 dark:text-sky-400';
     case 'cancelada':
-      return 'text-slate-600 dark:text-zinc-400 bg-raised border-line-strong';
+      return 'text-muted';
     case 'pendiente':
     default:
-      return 'text-accent bg-accent/10 border-accent/25';
+      return 'text-accent';
   }
 }
 
@@ -55,18 +55,18 @@ export function getTipoBadge(tipo?: string): { label: string; style: string } {
     case 'comercial':
       return {
         label: 'Comercial',
-        style: 'text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 border-indigo-500/25',
+        style: 'text-indigo-600 dark:text-indigo-400',
       };
     case 'desarrollo':
       return {
         label: 'Dev',
-        style: 'text-sky-700 dark:text-sky-300 bg-sky-500/10 border-sky-500/25',
+        style: 'text-sky-600 dark:text-sky-400',
       };
     case 'general':
     default:
       return {
         label: 'General',
-        style: 'text-slate-600 dark:text-zinc-400 bg-raised border-line',
+        style: 'text-muted',
       };
   }
 }

@@ -10,6 +10,7 @@ import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
 import { KpiGrid, KpiCard } from '../shared/KpiCard';
+import { ColorBadge } from '../shared/ColorBadge';
 import { useAuth } from '../../context/AuthContext';
 import { useCardHover } from '../../hooks/useCardHover';
 import { Empresa } from '../../types/crm';
@@ -528,11 +529,11 @@ export function EmpresasList() {
                         <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-tight group-hover:text-accent transition-colors truncate">
                           {empresa.nombre}
                         </h3>
-                        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                           {empresa.industria && (
-                            <span className="text-2xs font-medium text-sky-700 dark:text-sky-300 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/20">
+                            <ColorBadge tone="sky">
                               {empresa.industria}
-                            </span>
+                            </ColorBadge>
                           )}
                         </div>
                       </div>
@@ -691,7 +692,7 @@ export function EmpresasList() {
 
                     {/* Contactos */}
                     <td className="py-2 px-3 text-center tabular-nums">
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-slate-800 dark:text-zinc-200 border border-line font-medium">
+                      <span className="inline-flex items-center gap-1 text-slate-800 dark:text-zinc-200 font-medium">
                         <Users className="w-3 h-3 text-sky-600 dark:text-sky-400" />
                         {empresa.contacts.length}
                       </span>

@@ -14,9 +14,10 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { Contacto, ConversacionInbox, EtapaNegocio, Negocio, Proyecto, Reunion } from '../../types/crm';
-import { cleanMeetingTitle, formatDateTime, getAvatarColor, getInitials } from '../../lib/utils';
+import { cleanMeetingTitle, formatDateTime } from '../../lib/utils';
 import { getEtapaConfig } from '../../constants/pipelines';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
+import { ColorBadge } from '../shared/ColorBadge';
 import type { UnifiedProyectoNegocio } from '../../hooks/useUnifiedProyectos';
 
 type InboxEntity = UnifiedProyectoNegocio | Negocio | Proyecto;
@@ -77,36 +78,27 @@ export function InboxThreadHeader({
           </button>
         )}
         {activeContact ? (
-          <>
-            <div
-              className={`w-8 h-8 rounded-md bg-gradient-to-tr ${getAvatarColor(
-                activeContact.nombre
-              )} flex items-center justify-center text-white text-xs font-bold shrink-0`}
-            >
-              {getInitials(activeContact.nombre)}
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-semibold text-xs text-slate-900 dark:text-white truncate">
+                {activeContact.nombre}
+              </span>
+              {activeContact.empresa && (
+                <ColorBadge tone="sky" className="hidden sm:inline-flex truncate">
+                  {activeContact.empresa}
+                </ColorBadge>
+              )}
+              {activeConversation?.pendienteRespuesta && (
+                <ColorBadge tone="amber" dot size="xs" className="shrink-0">
+                  Respuesta requerida
+                </ColorBadge>
+              )}
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-xs text-slate-900 dark:text-white truncate">
-                  {activeContact.nombre}
-                </span>
-                {activeContact.empresa && (
-                  <span className="text-2xs text-muted bg-raised dark:bg-inset px-1.5 py-0.5 rounded border border-line truncate hidden sm:inline-block">
-                    {activeContact.empresa}
-                  </span>
-                )}
-                {activeConversation?.pendienteRespuesta && (
-                  <span className="px-1.5 py-0.5 rounded text-3xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 shrink-0">
-                    Respuesta requerida
-                  </span>
-                )}
-              </div>
-              <div className="text-2xs text-muted flex items-center gap-2 truncate">
-                {activeContact.email && <span className="truncate">{activeContact.email}</span>}
-                {activeContact.empresa && <span>• {activeContact.empresa}</span>}
-              </div>
+            <div className="text-2xs text-muted flex items-center gap-2 truncate">
+              {activeContact.email && <span className="truncate">{activeContact.email}</span>}
+              {activeContact.empresa && <span className="sm:hidden">• {activeContact.empresa}</span>}
             </div>
-          </>
+          </div>
         ) : (
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-faint" />
@@ -126,7 +118,7 @@ export function InboxThreadHeader({
           <div className="flex items-center gap-1.5">
             {nextClientReunion && (
               <div
-                className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md text-2xs font-medium bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/25"
+                className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-md text-2xs font-medium bg-inset text-slate-700 dark:text-zinc-200 border border-line"
                 title={`Reunión agendada: ${cleanMeetingTitle(nextClientReunion.titulo)} (${formatDateTime(nextClientReunion.fecha_inicio)})`}
               >
                 <Calendar className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
@@ -134,7 +126,7 @@ export function InboxThreadHeader({
                 {nextClientReunion.link && (
                   <SafeExternalLink
                     href={nextClientReunion.link}
-                    className="text-purple-600 hover:text-purple-800 dark:hover:text-purple-200 ml-0.5"
+                    className="text-purple-600 dark:text-purple-400 hover:text-accent ml-0.5"
                     title="Abrir sala de reunión"
                   >
                     <Video className="w-3 h-3" />
@@ -202,7 +194,7 @@ export function InboxThreadHeader({
                       <div className="space-y-1">
                         <div className="text-2xs text-emerald-600 dark:text-emerald-400 px-2 pt-1 font-semibold flex items-center gap-1.5">
                           <span>Proyectos de Desarrollo</span>
-                          <span className="text-3xs px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-500">Aprobados</span>
+                          <ColorBadge tone="emerald" size="xs">· Aprobados</ColorBadge>
                         </div>
                         {clientDevProyectos.map(p => {
                           const isSelected = p.id === selectedProyectoId;
@@ -226,9 +218,9 @@ export function InboxThreadHeader({
                                   <span className="truncate font-semibold">{p.nombre_proyecto}</span>
                                 </div>
                                 <div className="text-2xs text-muted pl-5 flex items-center gap-2 mt-0.5 tabular-nums">
-                                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500">
+                                  <ColorBadge tone="emerald" size="xs">
                                     {etapaConf.label}
-                                  </span>
+                                  </ColorBadge>
                                   <span>{p.moneda || 'USD'} {p.valor_estimado ? p.valor_estimado.toLocaleString() : '0'}</span>
                                 </div>
                               </div>
@@ -243,7 +235,7 @@ export function InboxThreadHeader({
                       <div className="space-y-1 pt-1 border-t border-line">
                         <div className="text-2xs text-amber-600 dark:text-amber-400 px-2 pt-1 font-semibold flex items-center gap-1.5">
                           <span>Oportunidades y Propuestas</span>
-                          <span className="text-3xs px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-500">Ventas</span>
+                          <ColorBadge tone="amber" size="xs">· Ventas</ColorBadge>
                         </div>
                         {clientSalesProyectos.map(p => {
                           const isSelected = p.id === selectedProyectoId;
@@ -267,9 +259,9 @@ export function InboxThreadHeader({
                                   <span className="truncate font-semibold">{p.nombre_proyecto}</span>
                                 </div>
                                 <div className="text-2xs text-muted pl-5 flex items-center gap-2 mt-0.5 tabular-nums">
-                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500">
+                                  <ColorBadge tone="amber" size="xs">
                                     {etapaConf.label}
-                                  </span>
+                                  </ColorBadge>
                                   <span>{p.moneda || 'USD'} {p.valor_estimado ? p.valor_estimado.toLocaleString() : '0'}</span>
                                 </div>
                               </div>
@@ -304,21 +296,21 @@ export function InboxThreadHeader({
                           {clientReuniones.map(r => (
                             <div
                               key={r.id}
-                              className="p-2 rounded-md bg-purple-500/10 border border-purple-500/20 text-xs flex items-center justify-between gap-2"
+                              className="p-2 rounded-md bg-inset border border-line text-xs flex items-center justify-between gap-2"
                             >
                               <div className="min-w-0 flex-1">
-                                <div className="font-semibold text-purple-950 dark:text-purple-200 truncate flex items-center gap-1">
-                                  <Calendar className="w-3 h-3 text-purple-500 shrink-0" />
+                                <div className="font-semibold text-slate-900 dark:text-white truncate flex items-center gap-1.5">
+                                  <Calendar className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
                                   <span className="truncate">{cleanMeetingTitle(r.titulo)}</span>
                                 </div>
-                                <div className="text-2xs text-purple-700/80 dark:text-purple-300/80 pl-4 mt-0.5 tabular-nums">
+                                <div className="text-2xs text-muted pl-4 mt-0.5 tabular-nums">
                                   {formatDateTime(r.fecha_inicio)}
                                 </div>
                               </div>
                               {r.link && (
                                 <SafeExternalLink
                                   href={r.link}
-                                  className="p-1 rounded bg-purple-500/20 text-purple-700 dark:text-purple-300 hover:bg-purple-500/30 transition-colors shrink-0"
+                                  className="p-1 rounded bg-raised text-purple-600 dark:text-purple-400 hover:text-accent border border-line transition-colors shrink-0"
                                   title="Abrir sala de reunión"
                                 >
                                   <Video className="w-3.5 h-3.5" />

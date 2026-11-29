@@ -583,12 +583,12 @@ export function SLAPanelView() {
                       {/* SLA Badge */}
                       <td className="px-3 py-2.5 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-2xs font-medium tabular-nums ${
+                          className={`inline-flex items-center gap-1.5 text-2xs font-semibold tabular-nums ${
                             isOverdue
-                              ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25'
+                              ? 'text-rose-600 dark:text-rose-400'
                               : isWarning
-                              ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25'
-                              : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25'
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : 'text-emerald-600 dark:text-emerald-400'
                           }`}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${

@@ -53,7 +53,7 @@ export function InboxMessageBubble({
         <ChannelBadge canal={m.canal} direccion={m.direccion} size="sm" />
         <span>{formatDateTime(m.created_at)}</span>
         {msgProj && (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-slate-700 dark:text-zinc-300 border border-line">
+          <span className="inline-flex items-center gap-1 text-2xs text-muted">
             <Code2 className="w-2.5 h-2.5 text-accent" />
             <span>{msgProj.nombre_proyecto}</span>
           </span>

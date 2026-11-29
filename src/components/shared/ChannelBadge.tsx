@@ -15,39 +15,35 @@ export function ChannelBadge({ canal, direccion, showIcon = true, className = ''
     switch (canal) {
       case 'email':
         return {
-          bg: '',
           text: 'text-blue-600 dark:text-blue-400',
-          border: 'border-blue-500/30',
           label: 'Email',
           Icon: Mail,
         };
       case 'llamada':
       default:
         return {
-          bg: '',
           text: 'text-purple-600 dark:text-purple-400',
-          border: 'border-purple-500/30',
           label: 'Llamada',
           Icon: Phone,
         };
     }
   };
 
-  const { bg, text, border, label, Icon } = getStyle();
-  const sizeClasses = size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs';
+  const { text, label, Icon } = getStyle();
+  const sizeClasses = size === 'sm' ? 'text-2xs gap-1' : 'text-xs gap-1.5';
 
   const isInbound = direccion === 'inbound' || direccion === 'entrante';
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-medium rounded-md border ${bg} ${text} ${border} ${sizeClasses} ${className}`}
+      className={`inline-flex items-center font-semibold ${text} ${sizeClasses} ${className}`}
     >
-      {showIcon && <Icon className={size === 'sm' ? 'w-3 h-3' : 'w-3.5 h-3.5'} />}
+      {showIcon && <Icon className={size === 'sm' ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0'} />}
       <span>{label}</span>
       {direccion && (
         <span
-          className={`inline-flex items-center ml-0.5 ${
-            isInbound ? 'text-amber-500 dark:text-amber-400' : 'text-slate-400'
+          className={`inline-flex items-center ${
+            isInbound ? 'text-amber-500 dark:text-amber-400' : 'text-slate-400 dark:text-muted'
           }`}
           title={isInbound ? 'Mensaje recibido (Inbound)' : 'Mensaje enviado (Outbound)'}
         >
