@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -34,14 +34,6 @@ import { KpiGrid, KpiCard } from '../shared/KpiCard';
 import { ContactoSidebar, ContactoEditFormState } from './ContactoSidebar';
 import { ContactoHubTabs, ContactoTimelineItem } from './ContactoHubTabs';
 
-const INITIAL_CONTACT_EDIT: ContactoEditFormState = {
-  nombre: '',
-  email: '',
-  empresa: '',
-  fuente: '',
-  recibirEmailsEtapas: true,
-};
-
 export function ContactoDetalle() {
   const { id } = useParams<{ id: string }>();
   return <ContactoDetalleContent key={id || 'none'} id={id} />;
@@ -73,42 +65,26 @@ function ContactoDetalleContent({ id }: { id?: string }) {
   const [taskFilter, setTaskFilter] = useState<'todas' | 'pendientes' | 'completadas'>('todas');
   const [timelineFilter, setTimelineFilter] = useState<'todos' | 'mensajes' | 'actividades' | 'reuniones'>('todos');
 
-  const [isEditing, setIsEditing] = useState(false);
-  const [editState, setEditState] = useState<ContactoEditFormState>(INITIAL_CONTACT_EDIT);
-  const setEditField = <K extends keyof ContactoEditFormState>(key: K, value: ContactoEditFormState[K]) => {
-    setEditState(prev => ({ ...prev, [key]: value }));
-  };
-
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const canDeleteContact = canDeleteRecord(contacto?.created_by);
 
-  const startEditing = () => {
-    if (!contacto || !canWrite) return;
-    setEditState({
-      nombre: contacto.nombre || '',
-      email: contacto.email || '',
-      empresa: contacto.empresa || '',
-      fuente: contacto.fuente || '',
-      recibirEmailsEtapas: contacto.recibir_emails_etapas !== false,
-    });
-    setIsEditing(true);
-  };
+  const handleSaveContact = useCallback(
+    async (editState: ContactoEditFormState) => {
+      if (!canWrite || !contacto || !editState.nombre || !editState.email) return;
+      await updateContacto({
+        id: contacto.id,
+        nombre: editState.nombre,
+        email: editState.email,
+        empresa: editState.empresa || null,
+        fuente: editState.fuente || null,
+        recibir_emails_etapas: editState.recibirEmailsEtapas,
+      });
+    },
+    [canWrite, contacto, updateContacto]
+  );
 
-  const handleSaveContact = async () => {
-    if (!canWrite || !contacto || !editState.nombre || !editState.email) return;
-    await updateContacto({
-      id: contacto.id,
-      nombre: editState.nombre,
-      email: editState.email,
-      empresa: editState.empresa || null,
-      fuente: editState.fuente || null,
-      recibir_emails_etapas: editState.recibirEmailsEtapas,
-    });
-    setIsEditing(false);
-  };
-
-  const handleToggleEmailNotifications = async () => {
+  const handleToggleEmailNotifications = useCallback(async () => {
     if (!canWrite || !contacto) return;
     const current = contacto.recibir_emails_etapas !== false;
     const nextVal = !current;
@@ -117,20 +93,20 @@ function ContactoDetalleContent({ id }: { id?: string }) {
       recibir_emails_etapas: nextVal,
     });
     success(`Emails automáticos de etapa para "${contacto.nombre}" ${nextVal ? 'activados' : 'desactivados'}`);
-  };
+  }, [canWrite, contacto, updateContacto, success]);
 
-  const handleDelete = async () => {
+  const handleDelete = useCallback(async () => {
     if (!contacto || !canDeleteRecord(contacto.created_by)) return;
     await deleteContacto(contacto.id);
     navigate('/contactos');
-  };
+  }, [contacto, canDeleteRecord, deleteContacto, navigate]);
 
-  const handleGoToInbox = () => {
+  const handleGoToInbox = useCallback(() => {
     if (!contacto) return;
     navigate(`/inbox?contactoId=${contacto.id}`);
-  };
+  }, [contacto, navigate]);
 
-  const handleCopyEmail = () => {
+  const handleCopyEmail = useCallback(() => {
     if (!contacto?.email) return;
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       navigator.clipboard
@@ -140,37 +116,47 @@ function ContactoDetalleContent({ id }: { id?: string }) {
     } else {
       toastError('Portapapeles no disponible en este navegador');
     }
-  };
+  }, [contacto, success, toastError]);
 
-  const handleOpenNewDoc = () => {
+  const handleOpenNewDoc = useCallback(() => {
     if (!canWrite) return;
     setEditingDoc(null);
     setIsDocModalOpen(true);
-  };
+  }, [canWrite]);
 
-  const handleDownloadPDF = async (doc: Documento) => {
-    setDownloadingDocId(doc.id);
-    try {
-      const { fileName } = await downloadDocumentoPDF(doc);
-      success(`PDF "${fileName}" descargado exitosamente`);
-    } catch (err) {
-      console.error('Error downloading doc PDF:', err);
-      toastError('No se pudo generar el PDF');
-    } finally {
-      setDownloadingDocId(null);
-    }
-  };
+  const handleDownloadPDF = useCallback(
+    async (doc: Documento) => {
+      setDownloadingDocId(doc.id);
+      try {
+        const { fileName } = await downloadDocumentoPDF(doc);
+        success(`PDF "${fileName}" descargado exitosamente`);
+      } catch (err) {
+        console.error('Error downloading doc PDF:', err);
+        toastError('No se pudo generar el PDF');
+      } finally {
+        setDownloadingDocId(null);
+      }
+    },
+    [success, toastError]
+  );
 
-  const handleOpenPreview = (doc: Documento) => {
+  const handleOpenPreview = useCallback((doc: Documento) => {
     setPreviewDoc(doc);
     setIsPreviewOpen(true);
-  };
+  }, []);
 
-  const handleQuickAction = (type: 'nota' | 'reunion' | 'tarea' | 'proyecto') => {
-    if (!canWrite || !contacto) return;
-    setSelectedContacto?.(contacto.id);
-    openQuickCreate(type);
-  };
+  const handleQuickAction = useCallback(
+    (type: 'nota' | 'reunion' | 'tarea' | 'proyecto') => {
+      if (!canWrite || !contacto) return;
+      setSelectedContacto?.(contacto.id);
+      openQuickCreate(type);
+    },
+    [canWrite, contacto, setSelectedContacto, openQuickCreate]
+  );
+
+  const handleNewProject = useCallback(() => handleQuickAction('proyecto'), [handleQuickAction]);
+  const handleNewTask = useCallback(() => handleQuickAction('tarea'), [handleQuickAction]);
+  const handleNewReunion = useCallback(() => handleQuickAction('reunion'), [handleQuickAction]);
 
   const negociosContacto = useMemo(() => {
     if (!contacto) return [];
@@ -215,10 +201,19 @@ function ContactoDetalleContent({ id }: { id?: string }) {
   }, [reuniones]);
 
   const timelineItems: ContactoTimelineItem[] = useMemo(() => {
-    const items: ContactoTimelineItem[] = [];
+    const withTs: Array<{ item: ContactoTimelineItem; ts: number }> = [];
+
+    const toTs = (dateStr?: string | null) => {
+      if (!dateStr) return 0;
+      const t = new Date(dateStr).getTime();
+      return Number.isNaN(t) ? 0 : t;
+    };
 
     mensajes.forEach(m => {
-      items.push({ id: `m_${m.id}`, date: m.created_at, type: 'mensaje', data: m });
+      withTs.push({
+        item: { id: `m_${m.id}`, date: m.created_at, type: 'mensaje', data: m },
+        ts: toTs(m.created_at),
+      });
     });
 
     notas.forEach(a => {
@@ -232,15 +227,23 @@ function ContactoDetalleContent({ id }: { id?: string }) {
       ) {
         return;
       }
-      items.push({ id: `a_${a.id}`, date: a.fecha || a.created_at, type: 'actividad', data: a });
+      const date = a.fecha || a.created_at;
+      withTs.push({
+        item: { id: `a_${a.id}`, date, type: 'actividad', data: a },
+        ts: toTs(date),
+      });
     });
 
     reuniones.forEach(r => {
-      items.push({ id: `r_${r.id}`, date: r.fecha_inicio || r.created_at, type: 'reunion', data: r });
+      const date = r.fecha_inicio || r.created_at;
+      withTs.push({
+        item: { id: `r_${r.id}`, date, type: 'reunion', data: r },
+        ts: toTs(date),
+      });
     });
 
-    items.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    return items;
+    withTs.sort((a, b) => b.ts - a.ts);
+    return withTs.map(entry => entry.item);
   }, [mensajes, notas, reuniones]);
 
   const filteredTimeline = useMemo(() => {
@@ -419,17 +422,12 @@ function ContactoDetalleContent({ id }: { id?: string }) {
           documentos={documentos}
           canWrite={canWrite}
           isUpdating={isUpdating}
-          isEditing={isEditing}
-          editState={editState}
-          setEditField={setEditField}
           downloadingDocId={downloadingDocId}
-          onStartEditing={startEditing}
           onSaveEdit={handleSaveContact}
-          onCancelEdit={() => setIsEditing(false)}
           onGoToInbox={handleGoToInbox}
           onCopyEmail={handleCopyEmail}
           onToggleEmailNotifications={handleToggleEmailNotifications}
-          onNewProject={() => handleQuickAction('proyecto')}
+          onNewProject={handleNewProject}
           onNewDoc={handleOpenNewDoc}
           onOpenPreview={handleOpenPreview}
           onDownloadPDF={handleDownloadPDF}
@@ -449,8 +447,8 @@ function ContactoDetalleContent({ id }: { id?: string }) {
           reuniones={reuniones}
           canWrite={canWrite}
           onToggleTask={toggleComplete}
-          onNewTask={() => handleQuickAction('tarea')}
-          onNewReunion={() => handleQuickAction('reunion')}
+          onNewTask={handleNewTask}
+          onNewReunion={handleNewReunion}
         />
       </div>
 

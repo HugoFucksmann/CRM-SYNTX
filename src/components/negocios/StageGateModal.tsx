@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Negocio, Proyecto, EtapaNegocio, Contacto, StageGateConfirmPayload } from '../../types/crm';
 import { getEtapaConfig } from '../../constants/pipelines';
 import { getStageEmailDetails } from '../../lib/automations';
@@ -120,13 +120,22 @@ function StageGateModalContent({
     contactoId: selectedContactoId || negocio.contacto_id || undefined,
   });
 
-  const availablePresupuestos = clientDocumentos.filter(
-    d => d.tipo === 'presupuesto' || d.tipo === 'propuesta'
+  const availablePresupuestos = useMemo(
+    () => clientDocumentos.filter(d => d.tipo === 'presupuesto' || d.tipo === 'propuesta'),
+    [clientDocumentos]
   );
+
+  const contactosMap = useMemo(() => {
+    const map = new Map<string, Contacto>();
+    for (const c of allContactos) {
+      map.set(c.id, c);
+    }
+    return map;
+  }, [allContactos]);
 
   // Current active contact
   const activeContact =
-    allContactos.find(c => c.id === (selectedContactoId || negocio.contacto_id)) || negocio.contacto;
+    contactosMap.get(selectedContactoId || negocio.contacto_id || '') || negocio.contacto;
 
   const initialEmailPreview = computeStageEmailPreview(
     activeContact,

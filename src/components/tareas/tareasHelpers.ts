@@ -1,10 +1,10 @@
 import { EstadoTarea, PrioridadTarea, Tarea } from '../../types/crm';
 import { parseLocalDate } from '../../lib/utils';
 
-export function isDueToday(dateString?: string | null): boolean {
+export function isDueToday(dateString?: string | null, referenceDate?: Date): boolean {
   const due = parseLocalDate(dateString);
   if (!due) return false;
-  const today = new Date();
+  const today = referenceDate ?? new Date();
   return (
     due.getFullYear() === today.getFullYear() &&
     due.getMonth() === today.getMonth() &&
@@ -12,11 +12,14 @@ export function isDueToday(dateString?: string | null): boolean {
   );
 }
 
-export function isOverdue(dateString?: string | null, isCompleted?: boolean): boolean {
+export function isOverdue(dateString?: string | null, isCompleted?: boolean, todayStartMs?: number): boolean {
   if (!dateString || isCompleted) return false;
   const due = parseLocalDate(dateString);
   if (!due) return false;
   due.setHours(0, 0, 0, 0);
+  if (todayStartMs !== undefined) {
+    return due.getTime() < todayStartMs;
+  }
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   return due < today;

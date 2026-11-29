@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useNotas } from '../../hooks/useNotas';
 import { useContactos } from '../../hooks/useContactos';
 import { useUnifiedProyectos, resolveEntityLinkIds } from '../../hooks/useUnifiedProyectos';
@@ -102,25 +102,25 @@ export function ActividadesView() {
 
   const hasTimelineError = notasError || mensajesError || reunionesError || docsError || tareasError || histError;
   const timelineError = notasErrObj || mensajesErrObj || reunionesErrObj || docsErrObj || tareasErrObj || histErrObj;
-  const refetchTimeline = () => {
+  const refetchTimeline = useCallback(() => {
     void refetchNotas();
     void refetchMensajes();
     void refetchReuniones();
     void refetchDocs();
     void refetchTareas();
     void refetchHist();
-  };
+  }, [refetchNotas, refetchMensajes, refetchReuniones, refetchDocs, refetchTareas, refetchHist]);
 
   const hasMoreTimeline = Boolean(notasHasMore || mensajesHasMore || docsHasMore || tareasHasMore);
   const isLoadingMoreTimeline = Boolean(notasLoadingMore || mensajesLoadingMore || docsLoadingMore || tareasLoadingMore);
-  const handleLoadMoreTimeline = async () => {
+  const handleLoadMoreTimeline = useCallback(async () => {
     await Promise.all([
       notasHasMore ? loadMoreNotas() : Promise.resolve(),
       mensajesHasMore ? loadMoreMensajes() : Promise.resolve(),
       docsHasMore ? loadMoreDocs() : Promise.resolve(),
       tareasHasMore ? loadMoreTareas() : Promise.resolve(),
     ]);
-  };
+  }, [notasHasMore, loadMoreNotas, mensajesHasMore, loadMoreMensajes, docsHasMore, loadMoreDocs, tareasHasMore, loadMoreTareas]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingNota, setEditingNota] = useState<Nota | null>(null);
@@ -212,25 +212,28 @@ export function ActividadesView() {
     setIsModalOpen(true);
   };
 
-  const handleOpenEdit = (n: Nota) => {
-    if (!canWrite) return;
-    setEditingNota(n);
-    setFormTipo((n.tipo as TipoNota) || 'nota');
-    setFormDireccion(n.direccion === 'entrante' || n.direccion === 'inbound' ? 'entrante' : 'saliente');
-    setFormTitulo(n.titulo || '');
-    setFormDescripcion(n.descripcion || '');
-    setFormContactoId(n.contacto_id || '');
-    const projId = n.proyecto_id;
-    const negId = n.negocio_id;
-    const matchedId =
-      (projId && allProyectosYNegocios.some(e => e.id === projId) ? projId : null) ||
-      (negId && allProyectosYNegocios.some(e => e.id === negId) ? negId : null) ||
-      projId ||
-      negId ||
-      '';
-    setFormNegocioId(matchedId);
-    setIsModalOpen(true);
-  };
+  const handleOpenEdit = useCallback(
+    (n: Nota) => {
+      if (!canWrite) return;
+      setEditingNota(n);
+      setFormTipo((n.tipo as TipoNota) || 'nota');
+      setFormDireccion(n.direccion === 'entrante' || n.direccion === 'inbound' ? 'entrante' : 'saliente');
+      setFormTitulo(n.titulo || '');
+      setFormDescripcion(n.descripcion || '');
+      setFormContactoId(n.contacto_id || '');
+      const projId = n.proyecto_id;
+      const negId = n.negocio_id;
+      const matchedId =
+        (projId && allProyectosYNegocios.some(e => e.id === projId) ? projId : null) ||
+        (negId && allProyectosYNegocios.some(e => e.id === negId) ? negId : null) ||
+        projId ||
+        negId ||
+        '';
+      setFormNegocioId(matchedId);
+      setIsModalOpen(true);
+    },
+    [canWrite, allProyectosYNegocios]
+  );
 
   const handleSaveNotaForm = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   UserPlus,
   X,
@@ -95,6 +95,17 @@ export function InboxModals({
   onChangeNoteModalData,
   onSaveNoteFromMessage,
 }: InboxModalsProps) {
+  const proyectoCountByContacto = useMemo(() => {
+    const counts = new Map<string, number>();
+    if (!isContactPickerOpen) return counts;
+    for (const p of allProyectosYNegocios) {
+      if (p.contacto_id) {
+        counts.set(p.contacto_id, (counts.get(p.contacto_id) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }, [isContactPickerOpen, allProyectosYNegocios]);
+
   return (
     <>
       {isContactPickerOpen && (
@@ -162,7 +173,7 @@ export function InboxModals({
                 filteredContactsForPicker.map(c => {
                   const hasEmail = Boolean(c.email);
                   const isCurrentlySelected = c.id === selectedContactoId;
-                  const cProyectos = allProyectosYNegocios.filter(p => p.contacto_id === c.id);
+                  const cProyectosCount = proyectoCountByContacto.get(c.id) ?? 0;
 
                   return (
                     <div
@@ -185,13 +196,13 @@ export function InboxModals({
                                 {c.empresa}
                               </ColorBadge>
                             )}
-                            {cProyectos.length > 0 && (
+                            {cProyectosCount > 0 && (
                               <ColorBadge
                                 tone="accent"
                                 icon={<Code2 className="w-2.5 h-2.5" />}
                                 className="tabular-nums"
                               >
-                                {cProyectos.length} {cProyectos.length === 1 ? 'proyecto' : 'proyectos'}
+                                {cProyectosCount} {cProyectosCount === 1 ? 'proyecto' : 'proyectos'}
                               </ColorBadge>
                             )}
                           </div>

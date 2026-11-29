@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   User,
@@ -19,6 +19,12 @@ import { Nota, Proyecto } from '../../types/crm';
 import { formatCurrency, formatDateTime } from '../../lib/utils';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
 
+export interface QuickActivityPayload {
+  tipo: 'nota' | 'llamada' | 'seguimiento';
+  direccion: 'entrante' | 'saliente';
+  texto: string;
+}
+
 interface NegocioGeneralTabProps {
   negocio: Proyecto;
   isVentasGanado: boolean;
@@ -27,20 +33,13 @@ interface NegocioGeneralTabProps {
   progresoTareas: number;
   tareasCompletadas: number;
   tareasPendientesCount: number;
-  quickActivityTipo: 'nota' | 'llamada' | 'seguimiento';
-  setQuickActivityTipo: (tipo: 'nota' | 'llamada' | 'seguimiento') => void;
-  quickActivityDireccion: 'entrante' | 'saliente';
-  setQuickActivityDireccion: (dir: 'entrante' | 'saliente') => void;
-  quickActivityText: string;
-  setQuickActivityText: (val: string) => void;
-  isSavingActivity: boolean;
-  onAddQuickActivity: (e: React.FormEvent) => void;
+  onAddQuickActivity: (payload: QuickActivityPayload) => Promise<void>;
   onOpenStartDev: () => void;
   onOpenQuickCreateNota: () => void;
   onStartEditing: () => void;
 }
 
-export const NegocioGeneralTab: React.FC<NegocioGeneralTabProps> = ({
+export const NegocioGeneralTab: React.FC<NegocioGeneralTabProps> = React.memo(({
   negocio,
   isVentasGanado,
   canWrite,
@@ -48,18 +47,32 @@ export const NegocioGeneralTab: React.FC<NegocioGeneralTabProps> = ({
   progresoTareas,
   tareasCompletadas,
   tareasPendientesCount,
-  quickActivityTipo,
-  setQuickActivityTipo,
-  quickActivityDireccion,
-  setQuickActivityDireccion,
-  quickActivityText,
-  setQuickActivityText,
-  isSavingActivity,
   onAddQuickActivity,
   onOpenStartDev,
   onOpenQuickCreateNota,
   onStartEditing,
 }) => {
+  const [quickActivityTipo, setQuickActivityTipo] = useState<'nota' | 'llamada' | 'seguimiento'>('nota');
+  const [quickActivityDireccion, setQuickActivityDireccion] = useState<'entrante' | 'saliente'>('saliente');
+  const [quickActivityText, setQuickActivityText] = useState('');
+  const [isSavingActivity, setIsSavingActivity] = useState(false);
+
+  const handleSubmitQuickActivity = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = quickActivityText.trim();
+    if (!trimmed || isSavingActivity) return;
+    setIsSavingActivity(true);
+    try {
+      await onAddQuickActivity({
+        tipo: quickActivityTipo,
+        direccion: quickActivityDireccion,
+        texto: trimmed,
+      });
+      setQuickActivityText('');
+    } finally {
+      setIsSavingActivity(false);
+    }
+  };
   return (
     <div className="space-y-3">
       {isVentasGanado && (
@@ -137,7 +150,7 @@ export const NegocioGeneralTab: React.FC<NegocioGeneralTabProps> = ({
               </div>
             </div>
 
-            <form onSubmit={onAddQuickActivity} className="space-y-2">
+            <form onSubmit={handleSubmitQuickActivity} className="space-y-2">
               <textarea
                 rows={2}
                 value={quickActivityText}
@@ -416,4 +429,4 @@ export const NegocioGeneralTab: React.FC<NegocioGeneralTabProps> = ({
       </div>
     </div>
   );
-};
+});

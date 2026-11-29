@@ -42,11 +42,27 @@ export function toDateInputValue(dateString?: string | null): string {
   return `${y}-${m}-${d}`;
 }
 
+const DEFAULT_DATE_FORMATTER = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+const DEFAULT_DATETIME_FORMATTER = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
 export function formatDate(dateString: string | null | undefined, options?: Intl.DateTimeFormatOptions): string {
   if (!dateString) return '—';
   try {
     const date = parseLocalDate(dateString);
     if (!date) return '—';
+    if (!options) {
+      return DEFAULT_DATE_FORMATTER.format(date);
+    }
     const defaultOptions: Intl.DateTimeFormatOptions = {
       day: 'numeric',
       month: 'short',
@@ -64,12 +80,7 @@ export function formatDateTime(dateString: string | null | undefined): string {
   try {
     const date = new Date(dateString);
     if (isNaN(date.getTime())) return '—';
-    return new Intl.DateTimeFormat('es-ES', {
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
+    return DEFAULT_DATETIME_FORMATTER.format(date);
   } catch {
     return '—';
   }
@@ -141,14 +152,22 @@ export function getEmpresaAvatarColor(str: string | null | undefined): string {
   return tones[index];
 }
 
+const CURRENCY_FORMATTERS = new Map<string, Intl.NumberFormat>();
+
 export function formatCurrency(amount: number | null | undefined, currency: string = 'USD'): string {
   if (amount === null || amount === undefined) return '$0.00';
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: currency || 'USD',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(amount);
+  const code = (currency || 'USD').toUpperCase();
+  let formatter = CURRENCY_FORMATTERS.get(code);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat('es-AR', {
+      style: 'currency',
+      currency: code,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
+    CURRENCY_FORMATTERS.set(code, formatter);
+  }
+  return formatter.format(amount);
 }
 
 export function formatCurrencyTotals(

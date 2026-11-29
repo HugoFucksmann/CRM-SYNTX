@@ -112,11 +112,14 @@ function MantenimientoArchivadosContent({
     return allTareas.filter(t => Boolean(t.archivado));
   }, [allTareas]);
 
+  const selectedProyectosSet = useMemo(() => new Set(selectedProyectosIds), [selectedProyectosIds]);
+  const selectedTareasSet = useMemo(() => new Set(selectedTareasIds), [selectedTareasIds]);
+
   const filteredProyectosArchivados = useMemo(() => {
+    const term = searchTerm ? searchTerm.toLowerCase() : '';
     return proyectosArchivados.filter(p => {
       if (pipelineFilter !== 'todos' && p.pipeline !== pipelineFilter) return false;
       if (!searchTerm) return true;
-      const term = searchTerm.toLowerCase();
       return (
         p.nombre_proyecto.toLowerCase().includes(term) ||
         p.contacto?.nombre?.toLowerCase().includes(term) ||
@@ -126,9 +129,9 @@ function MantenimientoArchivadosContent({
   }, [proyectosArchivados, pipelineFilter, searchTerm]);
 
   const filteredTareasArchivadas = useMemo(() => {
+    const term = searchTerm ? searchTerm.toLowerCase() : '';
     return tareasArchivadas.filter(t => {
       if (!searchTerm) return true;
-      const term = searchTerm.toLowerCase();
       return (
         t.titulo.toLowerCase().includes(term) ||
         t.descripcion?.toLowerCase().includes(term)
@@ -456,7 +459,7 @@ function MantenimientoArchivadosContent({
                     </thead>
                     <tbody className="divide-y divide-line">
                       {filteredProyectosArchivados.map(p => {
-                        const isSelected = selectedProyectosIds.includes(p.id);
+                        const isSelected = selectedProyectosSet.has(p.id);
                         return (
                           <tr
                             key={p.id}
@@ -599,7 +602,7 @@ function MantenimientoArchivadosContent({
                     </thead>
                     <tbody className="divide-y divide-line">
                       {filteredTareasArchivadas.map(t => {
-                        const isSelected = selectedTareasIds.includes(t.id);
+                        const isSelected = selectedTareasSet.has(t.id);
                         return (
                           <tr
                             key={t.id}

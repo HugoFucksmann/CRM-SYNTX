@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Empresa, Contacto, Negocio, Proyecto, Documento } from '../../types/crm';
 import { formatCurrency, formatCurrencyTotals, formatDate, getEmpresaAvatarColor } from '../../lib/utils';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
@@ -117,33 +117,62 @@ function EmpresaDetalleModalContent({
 
   const canDeleteEmpresa = canDeleteRecord(empresa.created_by);
 
-  // Filtrar elementos relacionados con la empresa
-  const relatedContacts = contactos.filter(
-    c => c.empresa_id === empresa.id || (c.empresa && c.empresa.toLowerCase() === empresa.nombre.toLowerCase())
-  );
+  const {
+    relatedContacts,
+    relatedDeals,
+    relatedProjects,
+    relatedDocs,
+    pipelineFormatted,
+    wonFormatted,
+  } = useMemo(() => {
+    const empresaNameLower = empresa.nombre.toLowerCase();
 
-  const contactIds = new Set(relatedContacts.map(c => c.id));
+    const relContacts = contactos.filter(
+      c => c.empresa_id === empresa.id || (c.empresa && c.empresa.toLowerCase() === empresaNameLower)
+    );
+    const contactIdSet = new Set(relContacts.map(c => c.id));
 
-  const relatedDeals = negocios.filter(
-    n => n.empresa_id === empresa.id || (n.contacto_id && contactIds.has(n.contacto_id)) || (n.contacto?.empresa && n.contacto.empresa.toLowerCase() === empresa.nombre.toLowerCase())
-  );
+    const relDeals = negocios.filter(
+      n =>
+        n.empresa_id === empresa.id ||
+        (n.contacto_id && contactIdSet.has(n.contacto_id)) ||
+        (n.contacto?.empresa && n.contacto.empresa.toLowerCase() === empresaNameLower)
+    );
+    const dealIdSet = new Set(relDeals.map(d => d.id));
 
-  const relatedProjects = proyectos.filter(
-    p => p.empresa_id === empresa.id || (p.contacto_id && contactIds.has(p.contacto_id)) || (p.contacto?.empresa && p.contacto.empresa.toLowerCase() === empresa.nombre.toLowerCase())
-  );
+    const relProjects = proyectos.filter(
+      p =>
+        p.empresa_id === empresa.id ||
+        (p.contacto_id && contactIdSet.has(p.contacto_id)) ||
+        (p.contacto?.empresa && p.contacto.empresa.toLowerCase() === empresaNameLower)
+    );
+    const projectIdSet = new Set(relProjects.map(p => p.id));
 
-  const relatedDocs = documentos.filter(
-    d => (d.contacto_id && contactIds.has(d.contacto_id)) || relatedDeals.some(deal => deal.id === d.negocio_id) || relatedProjects.some(proj => proj.id === d.proyecto_id)
-  );
+    const relDocs = documentos.filter(
+      d =>
+        (d.contacto_id && contactIdSet.has(d.contacto_id)) ||
+        (d.negocio_id && dealIdSet.has(d.negocio_id)) ||
+        (d.proyecto_id && projectIdSet.has(d.proyecto_id))
+    );
 
-  const pipelineFormatted = formatCurrencyTotals(
-    relatedDeals.map(d => ({ amount: d.valor || d.valor_estimado || 0, currency: d.moneda }))
-  );
-  const wonFormatted = formatCurrencyTotals(
-    relatedDeals
-      .filter(d => d.etapa === 'ganado')
-      .map(d => ({ amount: d.valor || d.valor_estimado || 0, currency: d.moneda }))
-  );
+    const pipelineText = formatCurrencyTotals(
+      relDeals.map(d => ({ amount: d.valor || d.valor_estimado || 0, currency: d.moneda }))
+    );
+    const wonText = formatCurrencyTotals(
+      relDeals
+        .filter(d => d.etapa === 'ganado')
+        .map(d => ({ amount: d.valor || d.valor_estimado || 0, currency: d.moneda }))
+    );
+
+    return {
+      relatedContacts: relContacts,
+      relatedDeals: relDeals,
+      relatedProjects: relProjects,
+      relatedDocs: relDocs,
+      pipelineFormatted: pipelineText,
+      wonFormatted: wonText,
+    };
+  }, [empresa.id, empresa.nombre, contactos, negocios, proyectos, documentos]);
 
   const websiteValue = empresa.sitio_web || empresa.dominio || '';
   const locationValue = [empresa.direccion, empresa.ciudad, empresa.pais].filter(Boolean).join(', ');

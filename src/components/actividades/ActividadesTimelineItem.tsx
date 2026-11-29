@@ -102,7 +102,7 @@ function getTipoDetails(tipo: string, titulo: string) {
   }
 }
 
-export function ActividadesTimelineItem({
+export const ActividadesTimelineItem = React.memo(function ActividadesTimelineItem({
   event: a,
   contactosMap,
   negociosMap,
@@ -233,4 +233,4 @@ export function ActividadesTimelineItem({
       </div>
     </div>
   );
-}
+});

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { KickoffTareaPlantilla, PlantillaAutomaticaEtapa, PrioridadTarea } from '../../types/crm';
 import { useContactos } from '../../hooks/useContactos';
 import { useNegocios } from '../../hooks/useNegocios';
@@ -88,40 +88,54 @@ function PlantillaAutomaticaModalContent({
   const [formError, setFormError] = useState<string | null>(null);
 
   const effectiveSelectedContactId = selectedContactId || contactos[0]?.id || '';
-  const previewContact = contactos.find(c => c.id === effectiveSelectedContactId) || contactos[0];
-  const allDealsAndProjects = [...negocios, ...allProyectos];
-  const previewDeal =
-    allDealsAndProjects.find(
-      item =>
-        item.contacto_id === previewContact?.id ||
-        item.cliente_id === previewContact?.id
-    ) ||
-    negocios[0] ||
-    allProyectos[0];
+  const {
+    previewContact,
+    renderedSubject,
+    renderedBody,
+    renderedTaskTitle,
+    renderedTaskDesc,
+  } = useMemo(() => {
+    if (activeTab !== 'preview') {
+      return {
+        previewContact: undefined,
+        renderedSubject: '',
+        renderedBody: '',
+        renderedTaskTitle: '',
+        renderedTaskDesc: '',
+      };
+    }
 
-  const renderedSubject = renderTemplateText(asunto, {
-    nombre: previewContact?.nombre || 'Martín Rodríguez',
-    empresa: previewContact?.empresa || 'Apex Labs',
-    proyecto: previewDeal?.nombre_proyecto || 'Desarrollo App Móvil & Web',
-  });
+    const contact = contactos.find(c => c.id === effectiveSelectedContactId) || contactos[0];
+    const deal =
+      negocios.find(item => item.contacto_id === contact?.id || item.cliente_id === contact?.id) ||
+      allProyectos.find(item => item.contacto_id === contact?.id || item.cliente_id === contact?.id) ||
+      negocios[0] ||
+      allProyectos[0];
 
-  const renderedBody = renderTemplateText(contenido, {
-    nombre: previewContact?.nombre || 'Martín Rodríguez',
-    empresa: previewContact?.empresa || 'Apex Labs',
-    proyecto: previewDeal?.nombre_proyecto || 'Desarrollo App Móvil & Web',
-  });
+    const vars = {
+      nombre: contact?.nombre || 'Martín Rodríguez',
+      empresa: contact?.empresa || 'Apex Labs',
+      proyecto: deal?.nombre_proyecto || 'Desarrollo App Móvil & Web',
+    };
 
-  const renderedTaskTitle = renderTemplateText(tareaTitulo, {
-    nombre: previewContact?.nombre || 'Martín Rodríguez',
-    empresa: previewContact?.empresa || 'Apex Labs',
-    proyecto: previewDeal?.nombre_proyecto || 'Desarrollo App Móvil & Web',
-  });
-
-  const renderedTaskDesc = renderTemplateText(tareaDescripcion, {
-    nombre: previewContact?.nombre || 'Martín Rodríguez',
-    empresa: previewContact?.empresa || 'Apex Labs',
-    proyecto: previewDeal?.nombre_proyecto || 'Desarrollo App Móvil & Web',
-  });
+    return {
+      previewContact: contact,
+      renderedSubject: renderTemplateText(asunto, vars),
+      renderedBody: renderTemplateText(contenido, vars),
+      renderedTaskTitle: renderTemplateText(tareaTitulo, vars),
+      renderedTaskDesc: renderTemplateText(tareaDescripcion, vars),
+    };
+  }, [
+    activeTab,
+    contactos,
+    effectiveSelectedContactId,
+    negocios,
+    allProyectos,
+    asunto,
+    contenido,
+    tareaTitulo,
+    tareaDescripcion,
+  ]);
 
   const handleInsertTag = (tag: string, target: 'asunto' | 'contenido' | 'tareaTitulo' | 'tareaDesc') => {
     if (target === 'asunto') {

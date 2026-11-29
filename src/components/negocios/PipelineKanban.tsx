@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   DragDropContext,
   Droppable,
@@ -20,6 +20,8 @@ import { useAuth } from '../../context/AuthContext';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { safeGetStorage, safeSetStorage } from '../../lib/utils';
 import { Plus, Columns2, Columns, ShieldCheck } from 'lucide-react';
+
+const DraggableComponent = Draggable as unknown as React.ComponentType<DraggableProps>;
 
 interface PipelineKanbanProps {
   pipeline: PipelineTipo;
@@ -76,28 +78,48 @@ export function PipelineKanban({
 
   const stages = pipeline === 'ventas' ? ETAPAS_VENTAS_ORDEN : ETAPAS_DESARROLLO_ORDEN;
 
-  const onDragEnd = (result: DropResult) => {
-    if (!canWrite) return;
-    const { source, destination, draggableId } = result;
-    if (!destination) return;
-    if (source.droppableId === destination.droppableId && source.index === destination.index) return;
+  const negociosByStage = useMemo(() => {
+    const grouped = new Map<string, Array<Negocio | Proyecto>>();
+    for (const n of negocios) {
+      const list = grouped.get(n.etapa);
+      if (list) {
+        list.push(n);
+      } else {
+        grouped.set(n.etapa, [n]);
+      }
+    }
+    return grouped;
+  }, [negocios]);
 
-    const sourceStage = source.droppableId as EtapaNegocio;
-    const destStage = destination.droppableId as EtapaNegocio;
-    const negocio = negocios.find(n => n.id === draggableId);
+  const onDragEnd = useCallback(
+    (result: DropResult) => {
+      if (!canWrite) return;
+      const { source, destination, draggableId } = result;
+      if (!destination) return;
+      if (source.droppableId === destination.droppableId && source.index === destination.index) return;
 
-    if (!negocio) return;
+      const sourceStage = source.droppableId as EtapaNegocio;
+      const destStage = destination.droppableId as EtapaNegocio;
+      const negocio = negocios.find(n => n.id === draggableId);
 
-    // Open StageGate modal to enforce validations & previsualize email
-    setStageGateModalState({
-      isOpen: true,
-      negocio,
-      targetEtapa: destStage,
-      sourceEtapa: sourceStage,
-    });
-  };
+      if (!negocio) return;
 
-  const handleConfirmStageGate = async (payload: StageGateConfirmPayload) => {
+      // Open StageGate modal to enforce validations & previsualize email
+      setStageGateModalState({
+        isOpen: true,
+        negocio,
+        targetEtapa: destStage,
+        sourceEtapa: sourceStage,
+      });
+    },
+    [canWrite, negocios]
+  );
+
+  const handleCloseStageGate = useCallback(() => {
+    setStageGateModalState({ isOpen: false, negocio: null, targetEtapa: null, sourceEtapa: '' });
+  }, []);
+
+  const handleConfirmStageGate = useCallback(async (payload: StageGateConfirmPayload) => {
     const targetId = payload.negocioId || payload.proyectoId;
     if (!targetId) return;
 
@@ -140,7 +162,7 @@ export function PipelineKanban({
       crearDocumentoPresupuesto: payload.crearDocumentoPresupuesto,
       customEmailOptions: payload.customEmailOptions,
     });
-  };
+  }, [changeEtapa, updateItem]);
 
   return (
     <div className="space-y-2 w-full">
@@ -205,7 +227,7 @@ export function PipelineKanban({
         <div className="flex gap-2.5 overflow-x-auto pb-3 pt-0.5 custom-scrollbar min-h-[calc(100vh-160px)] items-start w-full">
           {stages.map(stageId => {
             const config = getEtapaConfig(stageId);
-            const stageNegocios = negocios.filter(n => n.etapa === stageId);
+            const stageNegocios = negociosByStage.get(stageId) || [];
 
             return (
               <div
@@ -245,9 +267,7 @@ export function PipelineKanban({
                         snapshot.isDraggingOver ? 'bg-accent/5 border-accent/30' : ''
                       }`}
                     >
-                      {stageNegocios.map((negocio, index) => {
-                        const DraggableComponent = Draggable as unknown as React.ComponentType<DraggableProps>;
-                        return (
+                      {stageNegocios.map((negocio, index) => (
                           <DraggableComponent key={negocio.id} draggableId={negocio.id} index={index} isDragDisabled={!canWrite}>
                             {(dragProvided: DraggableProvided, dragSnapshot: DraggableStateSnapshot) => (
                               <div
@@ -264,8 +284,7 @@ export function PipelineKanban({
                               </div>
                             )}
                           </DraggableComponent>
-                        );
-                      })}
+                      ))}
                       {provided.placeholder}
 
                       {stageNegocios.length === 0 && !snapshot.isDraggingOver && (
@@ -303,9 +322,7 @@ export function PipelineKanban({
       {stageGateModalState.isOpen && stageGateModalState.negocio && stageGateModalState.targetEtapa && (
         <StageGateModal
           isOpen={stageGateModalState.isOpen}
-          onClose={() =>
-            setStageGateModalState({ isOpen: false, negocio: null, targetEtapa: null, sourceEtapa: '' })
-          }
+          onClose={handleCloseStageGate}
           negocio={stageGateModalState.negocio}
           targetEtapa={stageGateModalState.targetEtapa}
           sourceEtapa={stageGateModalState.sourceEtapa}

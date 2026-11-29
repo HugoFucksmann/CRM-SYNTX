@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -45,7 +45,7 @@ interface TareasCollectionProps {
   onOpenBulkDelete: () => void;
 }
 
-export function TareasCollection({
+export const TareasCollection = React.memo(function TareasCollection({
   viewMode,
   tareas,
   contactosMap,
@@ -64,6 +64,15 @@ export function TareasCollection({
   onOpenBulkDelete,
 }: TareasCollectionProps) {
   const cardHover = useCardHover();
+  const groupedTasks = useMemo(
+    () => (viewMode === 'lista' ? groupTasksByDate(tareas) : null),
+    [tareas, viewMode]
+  );
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayStartMs = today.getTime();
+
   // Un click en cualquier parte de la tarea alterna completada/pendiente, salvo que
   // el click sea sobre un control propio (botón, link, etc.).
   // Ctrl/Cmd + click selecciona la tarea para las acciones masivas (sin checkbox visible).
@@ -84,7 +93,7 @@ export function TareasCollection({
     const isClosed = isTaskClosed(t);
     const contact = t.contacto || (t.contacto_id ? contactosMap.get(t.contacto_id) : null);
     const deal = t.negocio || (t.negocio_id ? negociosMap.get(t.negocio_id) : null);
-    const overdue = isOverdue(t.fecha_vencimiento, isClosed);
+    const overdue = isOverdue(t.fecha_vencimiento, isClosed, todayStartMs);
     const isSelected = selectedTaskIds.has(t.id);
 
     return (
@@ -276,8 +285,7 @@ export function TareasCollection({
       </div>
     ) : null;
 
-  if (viewMode === 'lista') {
-    const groupedTasks = groupTasksByDate(tareas);
+  if (viewMode === 'lista' && groupedTasks) {
     return (
       <div className="space-y-3">
         {bulkToolbar}
@@ -299,7 +307,7 @@ export function TareasCollection({
         const isClosed = isTaskClosed(t);
         const contact = t.contacto || (t.contacto_id ? contactosMap.get(t.contacto_id) : null);
         const deal = t.negocio || (t.negocio_id ? negociosMap.get(t.negocio_id) : null);
-        const overdue = isOverdue(t.fecha_vencimiento, isClosed);
+        const overdue = isOverdue(t.fecha_vencimiento, isClosed, todayStartMs);
         const isSelected = selectedTaskIds.has(t.id);
 
         return (
@@ -436,4 +444,4 @@ export function TareasCollection({
       </div>
     </div>
   );
-}
+});

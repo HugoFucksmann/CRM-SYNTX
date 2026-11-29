@@ -25,7 +25,7 @@ interface ActividadesFilterBarProps {
   tabs: ReadonlyArray<TimelineTabOption>;
 }
 
-export const ActividadesFilterBar: React.FC<ActividadesFilterBarProps> = ({
+export const ActividadesFilterBar: React.FC<ActividadesFilterBarProps> = React.memo(({
   stats,
   searchTerm,
   onSearchTermChange,
@@ -159,4 +159,4 @@ export const ActividadesFilterBar: React.FC<ActividadesFilterBarProps> = ({
       </div>
     </>
   );
-};
+});

@@ -1,36 +1,38 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { GlobalSearch } from '../search/GlobalSearch';
 import { NotificationCenter } from '../notifications/NotificationCenter';
 import { LogOut, User } from 'lucide-react';
 
-export function TopHeader() {
+function getPageTitle(path: string) {
+  if (path === '/') return { tag: '01', title: 'Dashboard General', subtitle: 'Métricas clave y flujo operativo' };
+  if (path.startsWith('/empresas')) return { tag: '02', title: 'Empresas', subtitle: 'Directorio corporativo B2B y cuentas vinculadas' };
+  if (path.startsWith('/contactos/')) return { tag: '03', title: 'Detalle de Contacto', subtitle: 'Ficha 360° e historial del cliente' };
+  if (path.startsWith('/contactos')) return { tag: '03', title: 'Contactos', subtitle: 'Directorio unificado de prospectos y clientes' };
+  if (path.startsWith('/pipeline-ventas')) return { tag: '04', title: 'Pipeline Ventas', subtitle: 'Oportunidades comerciales y cotizaciones' };
+  if (path.startsWith('/negocios/')) return { tag: '04', title: 'Detalle de Oportunidad', subtitle: 'Ficha comercial, documentos y seguimiento' };
+  if (path.startsWith('/pipeline-desarrollo')) return { tag: '05', title: 'Pipeline Desarrollo', subtitle: 'Proyectos activos, entregas y soporte' };
+  if (path.startsWith('/proyectos/')) return { tag: '05', title: 'Detalle de Proyecto', subtitle: 'Ficha técnica, entregables y evolución' };
+  if (path.startsWith('/inbox')) return { tag: '06', title: 'Inbox & Comunicaciones', subtitle: 'Email (Resend) y registro de llamadas' };
+  if (path.startsWith('/agenda')) return { tag: '07', title: 'Agenda', subtitle: 'Reuniones y videollamadas' };
+  if (path.startsWith('/tareas')) return { tag: '08', title: 'Tareas', subtitle: 'Seguimiento de compromisos y entregas' };
+  if (path.startsWith('/notas')) return { tag: '09', title: 'Notas & Llamadas', subtitle: 'Bitácora interna y acuerdos telefónicos' };
+  if (path.startsWith('/plantillas')) return { tag: '10', title: 'Plantillas', subtitle: 'Mensajes predefinidos y automatizaciones' };
+  if (path.startsWith('/documentos')) return { tag: '11', title: 'Cotizaciones & Docs', subtitle: 'Presupuestos, contratos y PDFs' };
+  if (path.startsWith('/actividades')) return { tag: '12', title: 'Timeline 360°', subtitle: 'Línea de tiempo unificada y auditoría de eventos' };
+  if (path.startsWith('/analiticas') || path.startsWith('/charts')) return { tag: '13', title: 'Analíticas', subtitle: 'Embudos de conversión y panel SLA' };
+  return { tag: '00', title: 'SYNTX CRM', subtitle: 'Workspace' };
+}
+
+export const TopHeader = React.memo(function TopHeader() {
   const location = useLocation();
   const { user, signOut } = useAuth();
 
-  const getPageTitle = () => {
-    const path = location.pathname;
-    if (path === '/') return { tag: '01', title: 'Dashboard General', subtitle: 'Métricas clave y flujo operativo' };
-    if (path.startsWith('/empresas')) return { tag: '02', title: 'Empresas', subtitle: 'Directorio corporativo B2B y cuentas vinculadas' };
-    if (path.startsWith('/contactos/')) return { tag: '03', title: 'Detalle de Contacto', subtitle: 'Ficha 360° e historial del cliente' };
-    if (path.startsWith('/contactos')) return { tag: '03', title: 'Contactos', subtitle: 'Directorio unificado de prospectos y clientes' };
-    if (path.startsWith('/pipeline-ventas')) return { tag: '04', title: 'Pipeline Ventas', subtitle: 'Oportunidades comerciales y cotizaciones' };
-    if (path.startsWith('/negocios/')) return { tag: '04', title: 'Detalle de Oportunidad', subtitle: 'Ficha comercial, documentos y seguimiento' };
-    if (path.startsWith('/pipeline-desarrollo')) return { tag: '05', title: 'Pipeline Desarrollo', subtitle: 'Proyectos activos, entregas y soporte' };
-    if (path.startsWith('/proyectos/')) return { tag: '05', title: 'Detalle de Proyecto', subtitle: 'Ficha técnica, entregables y evolución' };
-    if (path.startsWith('/inbox')) return { tag: '06', title: 'Inbox & Comunicaciones', subtitle: 'Email (Resend) y registro de llamadas' };
-    if (path.startsWith('/agenda')) return { tag: '07', title: 'Agenda', subtitle: 'Reuniones y videollamadas' };
-    if (path.startsWith('/tareas')) return { tag: '08', title: 'Tareas', subtitle: 'Seguimiento de compromisos y entregas' };
-    if (path.startsWith('/notas')) return { tag: '09', title: 'Notas & Llamadas', subtitle: 'Bitácora interna y acuerdos telefónicos' };
-    if (path.startsWith('/plantillas')) return { tag: '10', title: 'Plantillas', subtitle: 'Mensajes predefinidos y automatizaciones' };
-    if (path.startsWith('/documentos')) return { tag: '11', title: 'Cotizaciones & Docs', subtitle: 'Presupuestos, contratos y PDFs' };
-    if (path.startsWith('/actividades')) return { tag: '12', title: 'Timeline 360°', subtitle: 'Línea de tiempo unificada y auditoría de eventos' };
-    if (path.startsWith('/analiticas') || path.startsWith('/charts')) return { tag: '13', title: 'Analíticas', subtitle: 'Embudos de conversión y panel SLA' };
-    return { tag: '00', title: 'SYNTX CRM', subtitle: 'Workspace' };
-  };
-
-  const { title, subtitle } = getPageTitle();
+  const { title, subtitle } = useMemo(() => getPageTitle(location.pathname), [location.pathname]);
+  const handleSignOut = useCallback(() => {
+    void signOut();
+  }, [signOut]);
 
   return (
     <header className="h-12 border-b border-line bg-surface/90 dark:bg-page/90 backdrop-blur-md sticky top-0 z-30 px-3 sm:px-4 flex items-center justify-between gap-3">
@@ -61,7 +63,7 @@ export function TopHeader() {
         </div>
 
         <button
-          onClick={() => signOut()}
+          onClick={handleSignOut}
           title="Cerrar sesión"
           aria-label="Cerrar sesión"
           className="flex items-center justify-center w-7 h-7 text-slate-400 dark:text-muted hover:text-slate-900 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover rounded-md cursor-pointer"
@@ -71,4 +73,4 @@ export function TopHeader() {
       </div>
     </header>
   );
-}
+});

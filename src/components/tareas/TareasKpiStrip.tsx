@@ -24,7 +24,11 @@ interface TareasKpiStripProps {
   onCategoryChange: (category: TaskCategoryFilter) => void;
 }
 
-export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: TareasKpiStripProps) {
+export const TareasKpiStrip = React.memo(function TareasKpiStrip({
+  stats,
+  categoryFilter,
+  onCategoryChange,
+}: TareasKpiStripProps) {
   return (
     <>
       {/* KPI Cards Strip */}
@@ -156,4 +160,4 @@ export function TareasKpiStrip({ stats, categoryFilter, onCategoryChange }: Tare
       </div>
     </>
   );
-}
+});

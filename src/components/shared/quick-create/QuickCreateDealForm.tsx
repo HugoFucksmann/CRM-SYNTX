@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNegocios } from '../../../hooks/useNegocios';
 import { useProyectos } from '../../../hooks/useProyectos';
 import { useContactos } from '../../../hooks/useContactos';
@@ -139,9 +139,15 @@ export function QuickCreateDealForm({
     }
   };
 
-  const filteredContactos = empresaId
-    ? contactos.filter(c => c.empresa_id === empresaId || (c.empresa && allEmpresas.find(e => e.id === empresaId)?.nombre.toLowerCase() === c.empresa.toLowerCase()))
-    : contactos;
+  const filteredContactos = useMemo(() => {
+    if (!empresaId) return contactos;
+    const selectedEmpName = allEmpresas.find(e => e.id === empresaId)?.nombre.toLowerCase();
+    return contactos.filter(
+      c =>
+        c.empresa_id === empresaId ||
+        Boolean(selectedEmpName && c.empresa?.toLowerCase() === selectedEmpName)
+    );
+  }, [empresaId, contactos, allEmpresas]);
 
   const currentStages = pipeline === 'ventas' ? ETAPAS_VENTAS_ORDEN : ETAPAS_DESARROLLO_ORDEN;
 

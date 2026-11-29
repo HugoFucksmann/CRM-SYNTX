@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Documento, DocumentoItem, TipoDocumento } from '../../types/crm';
 import { useContactos } from '../../hooks/useContactos';
 import { useUnifiedProyectos, resolveEntityLinkIds, UnifiedProyectoNegocio } from '../../hooks/useUnifiedProyectos';
@@ -170,10 +170,14 @@ function DocumentoModalContent({
     ];
   });
 
-  const selectedContacto = contactos.find(c => c.id === contactoId);
-  const filteredProyectos = contactoId
-    ? allProyectosYNegocios.filter(n => n.contacto_id === contactoId)
-    : allProyectosYNegocios;
+  const selectedContacto = useMemo(
+    () => contactos.find(c => c.id === contactoId),
+    [contactos, contactoId]
+  );
+  const filteredProyectos = useMemo(
+    () => (contactoId ? allProyectosYNegocios.filter(n => n.contacto_id === contactoId) : allProyectosYNegocios),
+    [contactoId, allProyectosYNegocios]
+  );
 
   // Calculation helpers
   const handleItemChange = (id: string, field: 'descripcion' | 'cantidad' | 'precio_unitario', val: string | number) => {
@@ -203,8 +207,14 @@ function DocumentoModalContent({
     setItems(prev => prev.filter(it => it.id !== id));
   };
 
-  const subtotal = items.reduce((acc, it) => acc + (it.total || it.cantidad * it.precio_unitario || 0), 0);
-  const total = subtotal * (1 - (descuentoPorcentaje || 0) / 100);
+  const subtotal = useMemo(
+    () => items.reduce((acc, it) => acc + (it.total || it.cantidad * it.precio_unitario || 0), 0),
+    [items]
+  );
+  const total = useMemo(
+    () => subtotal * (1 - (descuentoPorcentaje || 0) / 100),
+    [subtotal, descuentoPorcentaje]
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -251,24 +251,45 @@ export function buildUnifiedTimelineEvents({
     deduplicatedEvents.push(evt);
   }
 
-  deduplicatedEvents.sort((a, b) => {
-    const tb = new Date(b.fecha).getTime();
-    const ta = new Date(a.fecha).getTime();
-    return (isNaN(tb) ? 0 : tb) - (isNaN(ta) ? 0 : ta);
-  });
+  const timestampById = new Map<string, number>();
+  for (const evt of deduplicatedEvents) {
+    const ts = new Date(evt.fecha).getTime();
+    timestampById.set(evt.id, isNaN(ts) ? 0 : ts);
+  }
+
+  deduplicatedEvents.sort((a, b) => (timestampById.get(b.id) ?? 0) - (timestampById.get(a.id) ?? 0));
 
   return deduplicatedEvents;
 }
 
 export function computeTimelineStats(unifiedEvents: UnifiedTimelineEvent[]) {
   const total = unifiedEvents.length;
-  const notasLlamadas = unifiedEvents.filter(a => a.tipo === 'nota' || a.tipo === 'llamada' || a.tipo === 'seguimiento').length;
-  const emails = unifiedEvents.filter(a => a.tipo === 'email').length;
-  const reunionesDocs = unifiedEvents.filter(a => a.tipo === 'reunion' || a.tipo === 'documento').length;
-  const tareas = unifiedEvents.filter(a => a.tipo === 'tarea').length;
-  const triggers = unifiedEvents.filter(
-    a => a.tipo === 'cambio_etapa' || a.titulo.toLowerCase().includes('trigger') || a.titulo.toLowerCase().includes('automático')
-  ).length;
+  let notasLlamadas = 0;
+  let emails = 0;
+  let reunionesDocs = 0;
+  let tareas = 0;
+  let triggers = 0;
+
+  for (const a of unifiedEvents) {
+    if (a.tipo === 'nota' || a.tipo === 'llamada' || a.tipo === 'seguimiento') {
+      notasLlamadas++;
+    } else if (a.tipo === 'email') {
+      emails++;
+    } else if (a.tipo === 'reunion' || a.tipo === 'documento') {
+      reunionesDocs++;
+    } else if (a.tipo === 'tarea') {
+      tareas++;
+    }
+
+    if (
+      a.tipo === 'cambio_etapa' ||
+      a.titulo.toLowerCase().includes('trigger') ||
+      a.titulo.toLowerCase().includes('automático')
+    ) {
+      triggers++;
+    }
+  }
+
   return { total, notasLlamadas, emails, reunionesDocs, tareas, triggers };
 }
 
@@ -284,41 +305,52 @@ export function filterTimelineEvents(
   }
 ): UnifiedTimelineEvent[] {
   const { tipoFilter, searchTerm, dateFrom, dateTo, contactosMap, negociosMap } = params;
+  const term = searchTerm ? normalizeString(searchTerm) : '';
+
+  let fromMs: number | null = null;
+  if (dateFrom) {
+    const from = parseLocalDate(dateFrom);
+    if (from) {
+      from.setHours(0, 0, 0, 0);
+      fromMs = from.getTime();
+    }
+  }
+
+  let toMs: number | null = null;
+  if (dateTo) {
+    const to = parseLocalDate(dateTo);
+    if (to) {
+      to.setHours(0, 0, 0, 0);
+      toMs = to.getTime();
+    }
+  }
+
+  const hasDateFilter = Boolean(dateFrom || dateTo);
+
   return unifiedEvents.filter(a => {
     if (tipoFilter !== 'todos') {
       if (tipoFilter === 'triggers') {
+        const lowerTitle = a.titulo.toLowerCase();
         const isTrigger =
           a.tipo === 'cambio_etapa' ||
-          a.titulo.toLowerCase().includes('trigger') ||
-          a.titulo.toLowerCase().includes('automático');
+          lowerTitle.includes('trigger') ||
+          lowerTitle.includes('automático');
         if (!isTrigger) return false;
       } else if (a.tipo !== tipoFilter) {
         return false;
       }
     }
 
-    if (dateFrom || dateTo) {
+    if (hasDateFilter) {
       const itemDate = parseLocalDate(a.fecha);
       if (!itemDate) return false;
       itemDate.setHours(0, 0, 0, 0);
-      if (dateFrom) {
-        const from = parseLocalDate(dateFrom);
-        if (from) {
-          from.setHours(0, 0, 0, 0);
-          if (itemDate < from) return false;
-        }
-      }
-      if (dateTo) {
-        const to = parseLocalDate(dateTo);
-        if (to) {
-          to.setHours(0, 0, 0, 0);
-          if (itemDate > to) return false;
-        }
-      }
+      const itemMs = itemDate.getTime();
+      if (fromMs !== null && itemMs < fromMs) return false;
+      if (toMs !== null && itemMs > toMs) return false;
     }
 
     if (!searchTerm) return true;
-    const term = normalizeString(searchTerm);
     const inTitle = normalizeString(a.titulo).includes(term);
     const inDesc = normalizeString(a.descripcion || '').includes(term);
     const inType = normalizeString(a.tipo).includes(term);

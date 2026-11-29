@@ -39,14 +39,21 @@ export function ContactosList() {
   };
 
   const sorted = useMemo(() => {
+    if (sortField === 'created_at') {
+      const timeMap = new Map<string, number>();
+      for (const item of contactos) {
+        const ts = item.created_at ? new Date(item.created_at).getTime() : 0;
+        timeMap.set(item.id, Number.isNaN(ts) ? 0 : ts);
+      }
+      return [...contactos].sort((a, b) => {
+        const ta = timeMap.get(a.id) ?? 0;
+        const tb = timeMap.get(b.id) ?? 0;
+        return sortOrder === 'asc' ? ta - tb : tb - ta;
+      });
+    }
     return [...contactos].sort((a, b) => {
       const aVal = a[sortField] || '';
       const bVal = b[sortField] || '';
-      if (sortField === 'created_at') {
-        return sortOrder === 'asc'
-          ? new Date(aVal).getTime() - new Date(bVal).getTime()
-          : new Date(bVal).getTime() - new Date(aVal).getTime();
-      }
       return sortOrder === 'asc'
         ? String(aVal).localeCompare(String(bVal))
         : String(bVal).localeCompare(String(aVal));

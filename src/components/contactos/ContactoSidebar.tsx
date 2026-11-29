@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Mail,
@@ -29,19 +29,22 @@ export interface ContactoEditFormState {
   recibirEmailsEtapas: boolean;
 }
 
+const INITIAL_CONTACT_EDIT: ContactoEditFormState = {
+  nombre: '',
+  email: '',
+  empresa: '',
+  fuente: '',
+  recibirEmailsEtapas: true,
+};
+
 interface ContactoSidebarProps {
   contacto: Contacto;
   proyectosContacto: Array<Proyecto | Negocio>;
   documentos: Documento[];
   canWrite: boolean;
   isUpdating: boolean;
-  isEditing: boolean;
-  editState: ContactoEditFormState;
-  setEditField: <K extends keyof ContactoEditFormState>(key: K, value: ContactoEditFormState[K]) => void;
   downloadingDocId: string | null;
-  onStartEditing: () => void;
-  onSaveEdit: () => void;
-  onCancelEdit: () => void;
+  onSaveEdit: (state: ContactoEditFormState) => Promise<void>;
   onGoToInbox: () => void;
   onCopyEmail: () => void;
   onToggleEmailNotifications: () => void;
@@ -51,19 +54,14 @@ interface ContactoSidebarProps {
   onDownloadPDF: (doc: Documento) => void;
 }
 
-export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
+export const ContactoSidebar: React.FC<ContactoSidebarProps> = React.memo(({
   contacto,
   proyectosContacto,
   documentos,
   canWrite,
   isUpdating,
-  isEditing,
-  editState,
-  setEditField,
   downloadingDocId,
-  onStartEditing,
   onSaveEdit,
-  onCancelEdit,
   onGoToInbox,
   onCopyEmail,
   onToggleEmailNotifications,
@@ -71,7 +69,33 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
   onNewDoc,
   onOpenPreview,
   onDownloadPDF,
-}) => (
+}) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editState, setEditState] = useState<ContactoEditFormState>(INITIAL_CONTACT_EDIT);
+
+  const setEditField = <K extends keyof ContactoEditFormState>(key: K, value: ContactoEditFormState[K]) => {
+    setEditState(prev => ({ ...prev, [key]: value }));
+  };
+
+  const handleStartEditing = () => {
+    if (!canWrite) return;
+    setEditState({
+      nombre: contacto.nombre || '',
+      email: contacto.email || '',
+      empresa: contacto.empresa || '',
+      fuente: contacto.fuente || '',
+      recibirEmailsEtapas: contacto.recibir_emails_etapas !== false,
+    });
+    setIsEditing(true);
+  };
+
+  const handleConfirmSave = async () => {
+    if (!canWrite || !editState.nombre || !editState.email) return;
+    await onSaveEdit(editState);
+    setIsEditing(false);
+  };
+
+  return (
   <div className="lg:col-span-5 space-y-3">
     <div className="bg-surface border border-line rounded-lg p-3 space-y-2.5">
       <div className="flex items-center justify-between pb-2 border-b border-line">
@@ -103,7 +127,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
 
         {!isEditing ? (
           <button
-            onClick={onStartEditing}
+            onClick={handleStartEditing}
             disabled={!canWrite}
             className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-md hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar datos del contacto'}
@@ -113,7 +137,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
         ) : (
           <div className="flex items-center gap-1">
             <button
-              onClick={onSaveEdit}
+              onClick={handleConfirmSave}
               disabled={isUpdating}
               className="p-1 text-emerald-600 hover:bg-emerald-500/10 rounded-md transition-colors cursor-pointer"
               title="Guardar cambios"
@@ -121,7 +145,7 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
               <Check className="w-3.5 h-3.5" />
             </button>
             <button
-              onClick={onCancelEdit}
+              onClick={() => setIsEditing(false)}
               className="p-1 text-slate-400 hover:bg-raised dark:hover:bg-surface-hover rounded-md transition-colors cursor-pointer"
               title="Cancelar"
             >
@@ -393,4 +417,5 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
       )}
     </div>
   </div>
-);
+  );
+});

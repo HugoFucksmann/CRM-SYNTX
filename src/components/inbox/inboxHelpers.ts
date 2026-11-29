@@ -28,10 +28,10 @@ export function filterInboxConversations(
   channelFilter: CanalMensaje | 'todos',
   searchTerm: string
 ): ConversacionInbox[] {
+  const term = searchTerm ? normalizeString(searchTerm) : '';
   return conversaciones.filter(c => {
     if (channelFilter !== 'todos' && !c.canales.includes(channelFilter)) return false;
-    if (!searchTerm) return true;
-    const term = normalizeString(searchTerm);
+    if (!term) return true;
     const name = normalizeString(c.contacto?.nombre || 'Mensajes sin contacto');
     const email = normalizeString(c.contacto?.email || '');
     const lastMsg = normalizeString(c.ultimoMensaje.contenido);
@@ -69,15 +69,14 @@ export function filterContactsForPicker(contactos: Contacto[], query: string): C
 }
 
 export function filterSlashTemplates(templatesPool: Plantilla[], slashQuery: string | null): Plantilla[] {
-  return templatesPool.filter(p => {
-    if (slashQuery === null) return false;
-    if (slashQuery === '') return true;
-    const term = normalizeString(slashQuery.replace(/^\//, ''));
-    return (
+  if (slashQuery === null) return [];
+  if (slashQuery === '') return templatesPool;
+  const term = normalizeString(slashQuery.replace(/^\//, ''));
+  return templatesPool.filter(
+    p =>
       normalizeString((p.atajo || '').replace(/^\//, '')).includes(term) ||
       normalizeString(p.titulo).includes(term)
-    );
-  });
+  );
 }
 
 export function renderInboxTemplate(

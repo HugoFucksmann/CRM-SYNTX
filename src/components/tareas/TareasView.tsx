@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useTareas } from '../../hooks/useTareas';
 import { useContactos } from '../../hooks/useContactos';
 import { useUnifiedProyectos } from '../../hooks/useUnifiedProyectos';
@@ -71,16 +71,16 @@ export function TareasView() {
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set());
   const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
 
-  const handleToggleSelect = (id: string) => {
+  const handleToggleSelect = useCallback((id: string) => {
     setSelectedTaskIds(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  };
+  }, []);
 
-  const handleBulkComplete = async () => {
+  const handleBulkComplete = useCallback(async () => {
     const pendingIds = Array.from(selectedTaskIds).filter(id => {
       const t = tareas.find(x => x.id === id);
       return isTaskOpen(t);
@@ -96,9 +96,9 @@ export function TareasView() {
       });
     }
     setSelectedTaskIds(new Set());
-  };
+  }, [selectedTaskIds, tareas, updateMultipleTareas]);
 
-  const handleBulkPostpone = async () => {
+  const handleBulkPostpone = useCallback(async () => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const tomorrowDate = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
@@ -114,7 +114,7 @@ export function TareasView() {
       });
     }
     setSelectedTaskIds(new Set());
-  };
+  }, [selectedTaskIds, tareas, updateMultipleTareas]);
 
   const contactosMap = useMemo(() => {
     const map = new Map<string, (typeof allContactos)[0]>();
@@ -128,37 +128,86 @@ export function TareasView() {
     return map;
   }, [allProyectosYNegocios]);
 
-  const isTodayFocusTask = (t: Tarea) =>
-    isTaskOpen(t) &&
-    (isDueToday(t.fecha_vencimiento) || isOverdue(t.fecha_vencimiento, false) || t.prioridad === 'urgente');
-
   const stats = useMemo(() => {
+    const now = new Date();
+    const todayStart = new Date(now);
+    todayStart.setHours(0, 0, 0, 0);
+    const todayStartMs = todayStart.getTime();
+
     const kpiSource = summaryTareas.length > 0 ? summaryTareas : tareas;
     const kpiActiveTasks = filterActiveTasks(kpiSource);
-    const activeTasks = filterActiveTasks(tareas);
+    let pendientes = 0;
+    let enProgreso = 0;
+    let urgentes = 0;
+    let completadas = 0;
+    for (const t of kpiActiveTasks) {
+      if (t.estado === 'pendiente') pendientes++;
+      else if (t.estado === 'en_progreso') enProgreso++;
+      else if (t.estado === 'completada') completadas++;
+      if ((t.prioridad === 'urgente' || t.prioridad === 'alta') && isTaskOpen(t)) {
+        urgentes++;
+      }
+    }
+
+    let hoyCount = 0;
+    let comercialCount = 0;
+    let devCount = 0;
+    let generalCount = 0;
+    let vencidasCount = 0;
+    for (const t of tareas) {
+      if (t.estado === 'cancelada') continue;
+      const open = isTaskOpen(t);
+      if (
+        open &&
+        (isDueToday(t.fecha_vencimiento, now) ||
+          isOverdue(t.fecha_vencimiento, false, todayStartMs) ||
+          t.prioridad === 'urgente')
+      ) {
+        hoyCount++;
+      }
+      if (t.tipo_tarea === 'comercial') comercialCount++;
+      else if (t.tipo_tarea === 'desarrollo') devCount++;
+      else generalCount++;
+      if (isOverdue(t.fecha_vencimiento, isTaskClosed(t), todayStartMs)) {
+        vencidasCount++;
+      }
+    }
+
     return {
       total: kpiActiveTasks.length,
-      pendientes: kpiActiveTasks.filter(t => t.estado === 'pendiente').length,
-      enProgreso: kpiActiveTasks.filter(t => t.estado === 'en_progreso').length,
-      urgentes: kpiActiveTasks.filter(t => (t.prioridad === 'urgente' || t.prioridad === 'alta') && isTaskOpen(t)).length,
-      hoyCount: activeTasks.filter(isTodayFocusTask).length,
-      comercialCount: activeTasks.filter(t => t.tipo_tarea === 'comercial').length,
-      devCount: activeTasks.filter(t => t.tipo_tarea === 'desarrollo').length,
-      generalCount: activeTasks.filter(t => !t.tipo_tarea || t.tipo_tarea === 'general').length,
-      vencidasCount: activeTasks.filter(t => isOverdue(t.fecha_vencimiento, isTaskClosed(t))).length,
-      completadas: kpiActiveTasks.filter(t => t.estado === 'completada').length,
+      pendientes,
+      enProgreso,
+      urgentes,
+      hoyCount,
+      comercialCount,
+      devCount,
+      generalCount,
+      vencidasCount,
+      completadas,
       porcentajeCompletadas: calculateTaskCompletionRate(kpiSource),
     };
   }, [summaryTareas, tareas]);
 
-  const canBulkDelete =
-    selectedTaskIds.size > 0 &&
-    Array.from(selectedTaskIds).every(tid => canDeleteRecord(tareas.find(x => x.id === tid)?.created_by));
+  const canBulkDelete = useMemo(() => {
+    if (selectedTaskIds.size === 0) return false;
+    return Array.from(selectedTaskIds).every(tid => canDeleteRecord(tareas.find(x => x.id === tid)?.created_by));
+  }, [selectedTaskIds, canDeleteRecord, tareas]);
 
   const filteredTareas = useMemo(() => {
+    const now = new Date();
+    const todayStart = new Date(now);
+    todayStart.setHours(0, 0, 0, 0);
+    const todayStartMs = todayStart.getTime();
+    const term = searchTerm ? normalizeString(searchTerm) : '';
+
     const list = tareas.filter(t => {
       if (categoryFilter === 'hoy') {
-        if (!isTodayFocusTask(t)) return false;
+        const isFocus =
+          isTaskOpen(t) &&
+          (isDueToday(t.fecha_vencimiento, now) ||
+            isOverdue(t.fecha_vencimiento, false, todayStartMs) ||
+            t.prioridad === 'urgente');
+        if (!isFocus) return false;
       } else if (categoryFilter === 'comercial') {
         if (t.tipo_tarea !== 'comercial') return false;
       } else if (categoryFilter === 'desarrollo') {
@@ -166,13 +215,12 @@ export function TareasView() {
       } else if (categoryFilter === 'general') {
         if (t.tipo_tarea && t.tipo_tarea !== 'general') return false;
       } else if (categoryFilter === 'vencidas') {
-        if (!isOverdue(t.fecha_vencimiento, isTaskClosed(t))) return false;
+        if (!isOverdue(t.fecha_vencimiento, isTaskClosed(t), todayStartMs)) return false;
       }
 
       if (statusFilter !== 'todas' && t.estado !== statusFilter) return false;
       if (priorityFilter !== 'todas' && t.prioridad !== priorityFilter) return false;
-      if (!searchTerm) return true;
-      const term = normalizeString(searchTerm);
+      if (!term) return true;
       const inTitle = normalizeString(t.titulo).includes(term);
       const inDesc = normalizeString(t.descripcion || '').includes(term);
       const contact = t.contacto || (t.contacto_id ? contactosMap.get(t.contacto_id) : null);
@@ -182,24 +230,44 @@ export function TareasView() {
       return inTitle || inDesc || inContact || inDeal;
     });
 
-    return list.sort((a, b) => {
-      if (sortBy === 'vencimiento') {
-        const da = parseLocalDate(a.fecha_vencimiento);
-        const db = parseLocalDate(b.fecha_vencimiento);
-        if (!da && !db) return 0;
-        if (!da) return 1;
-        if (!db) return -1;
-        return da.getTime() - db.getTime();
+    if (sortBy === 'vencimiento') {
+      const dueMap = new Map<string, number | null>();
+      for (const item of list) {
+        const d = parseLocalDate(item.fecha_vencimiento);
+        dueMap.set(item.id, d ? d.getTime() : null);
       }
-      if (sortBy === 'prioridad') {
-        const pOrder: Record<PrioridadTarea, number> = { urgente: 0, alta: 1, media: 2, baja: 3 };
-        return pOrder[a.prioridad] - pOrder[b.prioridad];
-      }
-      const tb = new Date(b.created_at).getTime();
-      const ta = new Date(a.created_at).getTime();
-      return (isNaN(tb) ? 0 : tb) - (isNaN(ta) ? 0 : ta);
-    });
+      return list.sort((a, b) => {
+        const da = dueMap.get(a.id) ?? null;
+        const db = dueMap.get(b.id) ?? null;
+        if (da === null && db === null) return 0;
+        if (da === null) return 1;
+        if (db === null) return -1;
+        return da - db;
+      });
+    }
+    if (sortBy === 'prioridad') {
+      const pOrder: Record<PrioridadTarea, number> = { urgente: 0, alta: 1, media: 2, baja: 3 };
+      return list.sort((a, b) => pOrder[a.prioridad] - pOrder[b.prioridad]);
+    }
+    const createdMap = new Map<string, number>();
+    for (const item of list) {
+      const t = new Date(item.created_at).getTime();
+      createdMap.set(item.id, Number.isNaN(t) ? 0 : t);
+    }
+    return list.sort((a, b) => (createdMap.get(b.id) ?? 0) - (createdMap.get(a.id) ?? 0));
   }, [tareas, categoryFilter, statusFilter, priorityFilter, searchTerm, sortBy, contactosMap, negociosMap]);
+
+  const handleToggleComplete = useCallback(
+    (id: string, completed: boolean) => toggleComplete({ id, completed }),
+    [toggleComplete]
+  );
+
+  const handleEditTarea = useCallback((t: Tarea) => {
+    setEditingTarea(t);
+    setIsModalOpen(true);
+  }, []);
+
+  const handleOpenBulkDelete = useCallback(() => setShowBulkDeleteModal(true), []);
 
   const totalDisplayCount = totalCount ?? tareas.length;
 
@@ -363,15 +431,12 @@ export function TareasView() {
           canBulkDelete={canBulkDelete}
           isUpdatingMultiple={isUpdatingMultiple}
           onToggleSelect={handleToggleSelect}
-          onToggleComplete={(id, completed) => toggleComplete({ id, completed })}
-          onEdit={t => {
-            setEditingTarea(t);
-            setIsModalOpen(true);
-          }}
+          onToggleComplete={handleToggleComplete}
+          onEdit={handleEditTarea}
           onDelete={setDeleteTargetId}
           onBulkPostpone={handleBulkPostpone}
           onBulkComplete={handleBulkComplete}
-          onOpenBulkDelete={() => setShowBulkDeleteModal(true)}
+          onOpenBulkDelete={handleOpenBulkDelete}
         />
       )}
 

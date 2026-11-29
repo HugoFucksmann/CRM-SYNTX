@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useNotas } from '../../hooks/useNotas';
 import { useContactos } from '../../hooks/useContactos';
 import { useUnifiedProyectos, resolveEntityLinkIds } from '../../hooks/useUnifiedProyectos';
@@ -41,14 +41,6 @@ export function NotasView() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
-  // Form state inside modal
-  const [formTipo, setFormTipo] = useState<TipoNota>('nota');
-  const [formDireccion, setFormDireccion] = useState<'entrante' | 'saliente'>('saliente');
-  const [formTitulo, setFormTitulo] = useState('');
-  const [formDescripcion, setFormDescripcion] = useState('');
-  const [formContactoId, setFormContactoId] = useState('');
-  const [formNegocioId, setFormNegocioId] = useState('');
-
   // Quick lookup maps
   const contactosMap = useMemo(() => {
     const map = new Map<string, (typeof allContactos)[0]>();
@@ -63,70 +55,29 @@ export function NotasView() {
   }, [allProyectosYNegocios]);
 
   // Open modal to create or edit
-  const handleOpenCreate = () => {
+  const handleOpenCreate = useCallback(() => {
     if (!canWrite) return;
     setEditingNota(null);
-    setFormTipo('nota');
-    setFormDireccion('saliente');
-    setFormTitulo('');
-    setFormDescripcion('');
-    setFormContactoId('');
-    setFormNegocioId('');
     setIsModalOpen(true);
-  };
+  }, [canWrite]);
 
-  const handleOpenEdit = (nota: Nota) => {
+  const handleOpenEdit = useCallback((nota: Nota) => {
     if (!canWrite) return;
     setEditingNota(nota);
-    setFormTipo((nota.tipo as TipoNota) || 'nota');
-    setFormDireccion(
-      nota.direccion === 'entrante' || nota.direccion === 'inbound' ? 'entrante' : 'saliente'
-    );
-    setFormTitulo(nota.titulo || '');
-    setFormDescripcion(nota.descripcion || '');
-    setFormContactoId(nota.contacto_id || '');
-    const projId = nota.proyecto_id;
-    const negId = nota.negocio_id;
-    const matchedId =
-      (projId && allProyectosYNegocios.some(e => e.id === projId) ? projId : null) ||
-      (negId && allProyectosYNegocios.some(e => e.id === negId) ? negId : null) ||
-      projId ||
-      negId ||
-      '';
-    setFormNegocioId(matchedId);
     setIsModalOpen(true);
-  };
+  }, [canWrite]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formTitulo.trim()) return;
-
-    const linkIds = resolveEntityLinkIds(
-      formNegocioId,
-      allProyectosYNegocios,
-      editingNota ? { negocio_id: editingNota.negocio_id, proyecto_id: editingNota.proyecto_id } : undefined
-    );
-
-    try {
-      await saveNota({
-        ...(editingNota?.id ? { id: editingNota.id } : {}),
-        tipo: formTipo,
-        direccion: formTipo === 'llamada' ? formDireccion : null,
-        titulo: formTitulo.trim(),
-        descripcion: formDescripcion.trim() || null,
-        contacto_id: formContactoId || null,
-        ...linkIds,
-        responsable: editingNota?.responsable || user?.email || null,
-        responsable_id: sanitizeUUID(editingNota?.responsable_id ?? user?.id),
-        fecha: editingNota?.fecha || new Date().toISOString(),
-        completada: true,
-      });
-
+  const handleSaveNotaModal = useCallback(
+    async (payload: Parameters<typeof saveNota>[0]) => {
+      await saveNota(payload);
       setIsModalOpen(false);
-    } catch {
-      // Error toast handled in useNotas; keep modal open
-    }
-  };
+    },
+    [saveNota]
+  );
+
+  const handleCloseModal = useCallback(() => {
+    setIsModalOpen(false);
+  }, []);
 
   // Only human-created notes, calls, or follow-ups belong in "Notas y Llamadas"
   // Exclude system logs such as triggers, automated stage emails, and system activity logs
@@ -153,13 +104,13 @@ export function NotasView() {
 
   // Filter and sort notes
   const filteredNotas = useMemo(() => {
+    const term = searchTerm ? normalizeString(searchTerm) : '';
     const filtered = userNotesOnly.filter(nota => {
       if (tipoFilter !== 'todos' && (nota.tipo || 'nota') !== tipoFilter) {
         return false;
       }
       if (!searchTerm) return true;
 
-      const term = normalizeString(searchTerm);
       const inTitle = normalizeString(nota.titulo).includes(term);
       const inDesc = normalizeString(nota.descripcion || '').includes(term);
 
@@ -172,12 +123,18 @@ export function NotasView() {
       return inTitle || inDesc || inContact || inDeal;
     });
 
+    const tsMap = new Map<string, number>();
+    for (const n of filtered) {
+      const ts = new Date(n.fecha || n.created_at).getTime();
+      tsMap.set(n.id, isNaN(ts) ? 0 : ts);
+    }
+
     return filtered.sort((a, b) => {
       // Sort by pinned first
       if (a.is_pinned && !b.is_pinned) return -1;
       if (!a.is_pinned && b.is_pinned) return 1;
       // Then by date descending
-      return new Date(b.fecha || b.created_at).getTime() - new Date(a.fecha || a.created_at).getTime();
+      return (tsMap.get(b.id) ?? 0) - (tsMap.get(a.id) ?? 0);
     });
   }, [userNotesOnly, tipoFilter, searchTerm, contactosMap, negociosMap]);
 
@@ -193,9 +150,18 @@ export function NotasView() {
   // Counts
   const stats = useMemo(() => {
     const total = userNotesOnly.length;
-    const notasCount = userNotesOnly.filter(n => n.tipo === 'nota' || !n.tipo).length;
-    const llamadasCount = userNotesOnly.filter(n => n.tipo === 'llamada').length;
-    const seguimientoCount = userNotesOnly.filter(n => n.tipo === 'seguimiento').length;
+    let notasCount = 0;
+    let llamadasCount = 0;
+    let seguimientoCount = 0;
+    for (const n of userNotesOnly) {
+      if (n.tipo === 'llamada') {
+        llamadasCount++;
+      } else if (n.tipo === 'seguimiento') {
+        seguimientoCount++;
+      } else if (n.tipo === 'nota' || !n.tipo) {
+        notasCount++;
+      }
+    }
     return { total, notasCount, llamadasCount, seguimientoCount };
   }, [userNotesOnly]);
 
@@ -511,191 +477,17 @@ export function NotasView() {
 
       {/* Edit / Create Note Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/60 backdrop-blur-xs">
-          <div className="w-full max-w-2xl bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[92vh]">
-            <div className="flex items-center justify-between border-b border-line px-6 py-4 bg-inset/50 shrink-0">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                {editingNota ? 'Editar Nota / Minuta' : 'Nueva Nota / Minuta'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-md text-faint hover:text-slate-700 dark:hover:text-white hover:bg-raised cursor-pointer transition-colors"
-              >
-                <X className="w-4.5 h-4.5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0 overflow-hidden">
-              <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
-                {/* Selector */}
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
-                    Tipo de registro
-                  </label>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setFormTipo('nota')}
-                      className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                        formTipo === 'nota'
-                          ? 'bg-accent/10 border-accent/60 text-accent'
-                          : 'border-line text-muted hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      <FileText className="w-4 h-4" />
-                      <span>Nota</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFormTipo('llamada')}
-                      className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                        formTipo === 'llamada'
-                          ? 'bg-purple-500/10 border-purple-500/50 text-purple-600 dark:text-purple-400'
-                          : 'border-line text-muted hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      <Phone className="w-4 h-4" />
-                      <span>Llamada</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFormTipo('seguimiento')}
-                      className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                        formTipo === 'seguimiento'
-                          ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-600 dark:text-emerald-400'
-                          : 'border-line text-muted hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>Seguimiento</span>
-                    </button>
-                  </div>
-                </div>
-
-                {formTipo === 'llamada' && (
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
-                      Dirección de la llamada
-                    </label>
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => setFormDireccion('saliente')}
-                        className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                          formDireccion === 'saliente'
-                            ? 'bg-purple-500/10 border-purple-500/50 text-purple-600 dark:text-purple-300'
-                            : 'border-line text-muted'
-                        }`}
-                      >
-                        <PhoneOutgoing className="w-4 h-4" />
-                        <span>Saliente</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFormDireccion('entrante')}
-                        className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                          formDireccion === 'entrante'
-                            ? 'bg-purple-500/10 border-purple-500/50 text-purple-600 dark:text-purple-300'
-                            : 'border-line text-muted'
-                        }`}
-                      >
-                        <PhoneIncoming className="w-4 h-4" />
-                        <span>Entrante</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Title */}
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
-                    Título / Asunto *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formTitulo}
-                    onChange={e => setFormTitulo(e.target.value)}
-                    placeholder="Ej. Resumen de reunión o minuta de acuerdos"
-                    className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-accent/70"
-                  />
-                </div>
-
-                {/* Contacts and Deals */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
-                      Cliente / Contacto
-                    </label>
-                    <select
-                      value={formContactoId}
-                      onChange={e => setFormContactoId(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-accent/70"
-                    >
-                      <option value="">-- General (Sin contacto) --</option>
-                      {allContactos.map(c => (
-                        <option key={c.id} value={c.id}>
-                          {c.nombre}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
-                      Proyecto
-                    </label>
-                    <select
-                      value={formNegocioId}
-                      onChange={e => setFormNegocioId(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-accent/70"
-                    >
-                      <option value="">-- Sin proyecto --</option>
-                      {allProyectosYNegocios.map(p => (
-                        <option key={p.id} value={p.id}>
-                          {p.nombre_proyecto} {p.pipeline === 'desarrollo' ? '(Dev)' : '(Ventas)'}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Description */}
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
-                    Contenido / Conclusiones
-                  </label>
-                  <textarea
-                    rows={5}
-                    value={formDescripcion}
-                    onChange={e => setFormDescripcion(e.target.value)}
-                    placeholder="Detalles, apuntes o conclusiones clave..."
-                    className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-sm leading-relaxed focus:outline-hidden focus:border-accent/70 resize-y"
-                  />
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex justify-end gap-2.5 px-6 py-3.5 border-t border-line bg-inset/40 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-muted hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset rounded-md cursor-pointer transition-colors"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  className="px-4 py-2 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-md cursor-pointer disabled:opacity-50 transition-colors"
-                >
-                  {isSaving ? 'Guardando...' : 'Guardar Nota'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <NotasFormModal
+          key={editingNota?.id ?? 'new'}
+          editingNota={editingNota}
+          allContactos={allContactos}
+          allProyectosYNegocios={allProyectosYNegocios}
+          userEmail={user?.email ?? null}
+          userId={user?.id}
+          isSaving={isSaving}
+          onClose={handleCloseModal}
+          onSave={handleSaveNotaModal}
+        />
       )}
 
       {/* Delete Confirmation */}
@@ -718,6 +510,265 @@ export function NotasView() {
         variant="danger"
         isLoading={isDeleting}
       />
+    </div>
+  );
+}
+
+interface NotasFormModalProps {
+  editingNota: Nota | null;
+  allContactos: ReturnType<typeof useContactos>['allContactos'];
+  allProyectosYNegocios: ReturnType<typeof useUnifiedProyectos>['allProyectosYNegocios'];
+  userEmail: string | null;
+  userId?: string;
+  isSaving: boolean;
+  onClose: () => void;
+  onSave: (payload: Parameters<ReturnType<typeof useNotas>['saveNota']>[0]) => Promise<void>;
+}
+
+function NotasFormModal({
+  editingNota,
+  allContactos,
+  allProyectosYNegocios,
+  userEmail,
+  userId,
+  isSaving,
+  onClose,
+  onSave,
+}: NotasFormModalProps) {
+  const [formTipo, setFormTipo] = useState<TipoNota>(() => (editingNota?.tipo as TipoNota) || 'nota');
+  const [formDireccion, setFormDireccion] = useState<'entrante' | 'saliente'>(() =>
+    editingNota && (editingNota.direccion === 'entrante' || editingNota.direccion === 'inbound') ? 'entrante' : 'saliente'
+  );
+  const [formTitulo, setFormTitulo] = useState(() => editingNota?.titulo || '');
+  const [formDescripcion, setFormDescripcion] = useState(() => editingNota?.descripcion || '');
+  const [formContactoId, setFormContactoId] = useState(() => editingNota?.contacto_id || '');
+  const [formNegocioId, setFormNegocioId] = useState(() => {
+    if (!editingNota) return '';
+    const projId = editingNota.proyecto_id;
+    const negId = editingNota.negocio_id;
+    return (
+      (projId && allProyectosYNegocios.some(e => e.id === projId) ? projId : null) ||
+      (negId && allProyectosYNegocios.some(e => e.id === negId) ? negId : null) ||
+      projId ||
+      negId ||
+      ''
+    );
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formTitulo.trim()) return;
+
+    const linkIds = resolveEntityLinkIds(
+      formNegocioId,
+      allProyectosYNegocios,
+      editingNota ? { negocio_id: editingNota.negocio_id, proyecto_id: editingNota.proyecto_id } : undefined
+    );
+
+    try {
+      await onSave({
+        ...(editingNota?.id ? { id: editingNota.id } : {}),
+        tipo: formTipo,
+        direccion: formTipo === 'llamada' ? formDireccion : null,
+        titulo: formTitulo.trim(),
+        descripcion: formDescripcion.trim() || null,
+        contacto_id: formContactoId || null,
+        ...linkIds,
+        responsable: editingNota?.responsable || userEmail || null,
+        responsable_id: sanitizeUUID(editingNota?.responsable_id ?? userId),
+        fecha: editingNota?.fecha || new Date().toISOString(),
+        completada: true,
+      });
+    } catch {
+      // Error toast handled in useNotas; keep modal open
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/60 backdrop-blur-xs">
+      <div className="w-full max-w-2xl bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[92vh]">
+        <div className="flex items-center justify-between border-b border-line px-6 py-4 bg-inset/50 shrink-0">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+            {editingNota ? 'Editar Nota / Minuta' : 'Nueva Nota / Minuta'}
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-md text-faint hover:text-slate-700 dark:hover:text-white hover:bg-raised cursor-pointer transition-colors"
+          >
+            <X className="w-4.5 h-4.5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
+            {/* Selector */}
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                Tipo de registro
+              </label>
+              <div className="grid grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setFormTipo('nota')}
+                  className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    formTipo === 'nota'
+                      ? 'bg-accent/10 border-accent/60 text-accent'
+                      : 'border-line text-muted hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <FileText className="w-4 h-4" />
+                  <span>Nota</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormTipo('llamada')}
+                  className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    formTipo === 'llamada'
+                      ? 'bg-purple-500/10 border-purple-500/50 text-purple-600 dark:text-purple-400'
+                      : 'border-line text-muted hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <Phone className="w-4 h-4" />
+                  <span>Llamada</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormTipo('seguimiento')}
+                  className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    formTipo === 'seguimiento'
+                      ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-600 dark:text-emerald-400'
+                      : 'border-line text-muted hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Seguimiento</span>
+                </button>
+              </div>
+            </div>
+
+            {formTipo === 'llamada' && (
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                  Dirección de la llamada
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setFormDireccion('saliente')}
+                    className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                      formDireccion === 'saliente'
+                        ? 'bg-purple-500/10 border-purple-500/50 text-purple-600 dark:text-purple-300'
+                        : 'border-line text-muted'
+                    }`}
+                  >
+                    <PhoneOutgoing className="w-4 h-4" />
+                    <span>Saliente</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormDireccion('entrante')}
+                    className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                      formDireccion === 'entrante'
+                        ? 'bg-purple-500/10 border-purple-500/50 text-purple-600 dark:text-purple-300'
+                        : 'border-line text-muted'
+                    }`}
+                  >
+                    <PhoneIncoming className="w-4 h-4" />
+                    <span>Entrante</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Title */}
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                Título / Asunto *
+              </label>
+              <input
+                type="text"
+                required
+                value={formTitulo}
+                onChange={e => setFormTitulo(e.target.value)}
+                placeholder="Ej. Resumen de reunión o minuta de acuerdos"
+                className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-accent/70"
+              />
+            </div>
+
+            {/* Contacts and Deals */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                  Cliente / Contacto
+                </label>
+                <select
+                  value={formContactoId}
+                  onChange={e => setFormContactoId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-accent/70"
+                >
+                  <option value="">-- General (Sin contacto) --</option>
+                  {allContactos.map(c => (
+                    <option key={c.id} value={c.id}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                  Proyecto
+                </label>
+                <select
+                  value={formNegocioId}
+                  onChange={e => setFormNegocioId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-accent/70"
+                >
+                  <option value="">-- Sin proyecto --</option>
+                  {allProyectosYNegocios.map(p => (
+                    <option key={p.id} value={p.id}>
+                      {p.nombre_proyecto} {p.pipeline === 'desarrollo' ? '(Dev)' : '(Ventas)'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Description */}
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                Contenido / Conclusiones
+              </label>
+              <textarea
+                rows={5}
+                value={formDescripcion}
+                onChange={e => setFormDescripcion(e.target.value)}
+                placeholder="Detalles, apuntes o conclusiones clave..."
+                className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-sm leading-relaxed focus:outline-hidden focus:border-accent/70 resize-y"
+              />
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex justify-end gap-2.5 px-6 py-3.5 border-t border-line bg-inset/40 shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-sm font-medium text-muted hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset rounded-md cursor-pointer transition-colors"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="px-4 py-2 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-md cursor-pointer disabled:opacity-50 transition-colors"
+            >
+              {isSaving ? 'Guardando...' : 'Guardar Nota'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

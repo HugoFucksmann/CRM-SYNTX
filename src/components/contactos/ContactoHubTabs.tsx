@@ -36,7 +36,7 @@ interface ContactoHubTabsProps {
   onNewReunion: () => void;
 }
 
-export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
+export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = React.memo(({
   activeHubTab,
   setActiveHubTab,
   timelineFilter,
@@ -416,4 +416,4 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
       )}
     </div>
   </div>
-);
+));

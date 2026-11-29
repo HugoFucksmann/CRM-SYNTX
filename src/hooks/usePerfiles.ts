@@ -19,6 +19,8 @@ export async function fetchPerfiles(): Promise<Perfil[]> {
   return data || [];
 }
 
+const EMPTY_PERFILES: Perfil[] = [];
+
 export function usePerfiles() {
   const query = useQuery({
     queryKey: ['perfiles'],
@@ -27,7 +29,7 @@ export function usePerfiles() {
   });
 
   return {
-    perfiles: query.data || [],
+    perfiles: query.data || EMPTY_PERFILES,
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error,

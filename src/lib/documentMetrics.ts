@@ -98,36 +98,54 @@ export function calculateDocumentMetrics(
   docs: DocumentMetricInput[],
   defaultCurrency: string = 'USD'
 ): DocumentMetricsSummary {
-  const cotizaciones = docs.filter(isCotizacionDocument);
-  const aprobados = cotizaciones.filter(d => isDocumentoAprobado(d.estado));
-  const pendientes = cotizaciones.filter(d => {
-    const st = normalizeDocumentoEstado(d.estado);
-    return st === 'enviado' || st === 'borrador';
-  });
-  const cloudLinksCount = docs.filter(d => {
+  const cotizacionesEntries: CurrencyEntry[] = [];
+  const aprobadosEntries: CurrencyEntry[] = [];
+  const pendientesEntries: CurrencyEntry[] = [];
+  let cotizacionesCount = 0;
+  let aprobadosCount = 0;
+  let pendientesCount = 0;
+  let cloudLinksCount = 0;
+  let totalCotizado = 0;
+  let totalAprobado = 0;
+
+  for (const d of docs) {
     const tipo = (d.tipo || '').trim().toLowerCase();
-    return tipo === 'adjunto_supabase' || tipo === 'adjunto_drive' || tipo === 'enlace';
-  }).length;
+    if (tipo === 'adjunto_supabase' || tipo === 'adjunto_drive' || tipo === 'enlace') {
+      cloudLinksCount++;
+    }
+    if (isCotizacionDocument(d)) {
+      cotizacionesCount++;
+      const amount = Number(d.total) || 0;
+      const entry: CurrencyEntry = { amount: d.total || 0, currency: d.moneda || defaultCurrency };
+      cotizacionesEntries.push(entry);
+      totalCotizado += amount;
 
-  const toEntries = (list: DocumentMetricInput[]): CurrencyEntry[] =>
-    list.map(d => ({ amount: d.total || 0, currency: d.moneda || defaultCurrency }));
+      const estado = normalizeDocumentoEstado(d.estado);
+      if (estado === 'aprobado') {
+        aprobadosCount++;
+        aprobadosEntries.push(entry);
+        totalAprobado += amount;
+      } else if (estado === 'enviado' || estado === 'borrador') {
+        pendientesCount++;
+        pendientesEntries.push(entry);
+      }
+    }
+  }
 
-  const totalCotizado = cotizaciones.reduce((acc, d) => acc + (Number(d.total) || 0), 0);
-  const totalAprobado = aprobados.reduce((acc, d) => acc + (Number(d.total) || 0), 0);
   const approvalRate =
-    cotizaciones.length > 0 ? Math.round((aprobados.length / cotizaciones.length) * 100) : 0;
+    cotizacionesCount > 0 ? Math.round((aprobadosCount / cotizacionesCount) * 100) : 0;
 
   return {
     totalDocumentos: docs.length,
-    cotizacionesCount: cotizaciones.length,
-    aprobadosCount: aprobados.length,
-    pendientesCount: pendientes.length,
+    cotizacionesCount,
+    aprobadosCount,
+    pendientesCount,
     cloudLinksCount,
     totalCotizado,
     totalAprobado,
-    totalCotizadoText: formatCurrencyTotals(toEntries(cotizaciones), defaultCurrency),
-    totalAprobadoText: formatCurrencyTotals(toEntries(aprobados), defaultCurrency),
-    totalPendienteText: formatCurrencyTotals(toEntries(pendientes), defaultCurrency),
+    totalCotizadoText: formatCurrencyTotals(cotizacionesEntries, defaultCurrency),
+    totalAprobadoText: formatCurrencyTotals(aprobadosEntries, defaultCurrency),
+    totalPendienteText: formatCurrencyTotals(pendientesEntries, defaultCurrency),
     approvalRate,
   };
 }

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Negocio, PipelineTipo, EtapaNegocio, StageGateConfirmPayload } from '../../types/crm';
 import { useNegocios } from '../../hooks/useNegocios';
@@ -65,8 +65,13 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
   } | null>(null);
 
   const stages = pipeline === 'ventas' ? ETAPAS_VENTAS_ORDEN : ETAPAS_DESARROLLO_ORDEN;
+  const stageOptions = useMemo(
+    () => stages.map(st => ({ id: st, label: getEtapaConfig(st).label })),
+    [stages]
+  );
 
   const filtered = useMemo(() => {
+    const term = searchTerm ? normalizeString(searchTerm) : '';
     return negocios.filter(n => {
       if (stageFilter !== 'todas' && n.etapa !== stageFilter) return false;
       const ownerName = n.responsable_nombre || n.responsable || '';
@@ -74,8 +79,7 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
         if (ownerFilter === 'sin_asignar' && ownerName) return false;
         if (ownerFilter !== 'sin_asignar' && ownerName !== ownerFilter) return false;
       }
-      if (!searchTerm) return true;
-      const term = normalizeString(searchTerm);
+      if (!term) return true;
       return (
         normalizeString(n.nombre_proyecto).includes(term) ||
         normalizeString(n.contacto?.nombre).includes(term) ||
@@ -86,16 +90,21 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
   }, [negocios, stageFilter, ownerFilter, searchTerm]);
 
   const sorted = useMemo(() => {
+    if (sortField === 'created_at') {
+      const timeMap = new Map<string, number>();
+      for (const item of filtered) {
+        const ts = item.created_at ? new Date(item.created_at).getTime() : 0;
+        timeMap.set(item.id, Number.isNaN(ts) ? 0 : ts);
+      }
+      return [...filtered].sort((a, b) => {
+        const safeA = timeMap.get(a.id) ?? 0;
+        const safeB = timeMap.get(b.id) ?? 0;
+        return sortOrder === 'asc' ? safeA - safeB : safeB - safeA;
+      });
+    }
     return [...filtered].sort((a, b) => {
       const aVal = a[sortField] || '';
       const bVal = b[sortField] || '';
-      if (sortField === 'created_at') {
-        const ta = new Date(aVal).getTime();
-        const tb = new Date(bVal).getTime();
-        const safeA = isNaN(ta) ? 0 : ta;
-        const safeB = isNaN(tb) ? 0 : tb;
-        return sortOrder === 'asc' ? safeA - safeB : safeB - safeA;
-      }
       return sortOrder === 'asc'
         ? String(aVal).localeCompare(String(bVal))
         : String(bVal).localeCompare(String(aVal));
@@ -111,10 +120,17 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
     }
   };
 
-  const handleStageSelectChange = (negocio: Negocio, newEtapa: EtapaNegocio) => {
-    if (!canWrite || newEtapa === negocio.etapa) return;
-    setPendingTransition({ negocio, targetEtapa: newEtapa });
-  };
+  const handleStageSelectChange = useCallback(
+    (negocio: Negocio, newEtapa: EtapaNegocio) => {
+      if (!canWrite || newEtapa === negocio.etapa) return;
+      setPendingTransition({ negocio, targetEtapa: newEtapa });
+    },
+    [canWrite]
+  );
+
+  const handleCloseStageGate = useCallback(() => {
+    setPendingTransition(null);
+  }, []);
 
   const handleConfirmStageGate = async (payload: StageGateConfirmPayload) => {
     if (!pendingTransition) return;
@@ -208,9 +224,9 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
             className="px-2.5 py-1 rounded-md bg-surface border border-line text-xs text-slate-700 dark:text-zinc-300 focus:outline-hidden focus:border-accent/70"
           >
             <option value="todas">Todas las etapas ({negocios.length})</option>
-            {stages.map(st => (
-              <option key={st} value={st}>
-                {getEtapaConfig(st).label}
+            {stageOptions.map(opt => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
               </option>
             ))}
           </select>
@@ -270,114 +286,15 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {sorted.map(n => {
-                  const sla = getStageSLAStatus(n.etapa, getStageReferenceDate(n));
-                  const ownerLabel = n.responsable_nombre || n.responsable;
-
-                  return (
-                    <tr key={n.id} className="hover:bg-inset/70 dark:hover:bg-surface-hover transition-colors">
-                      <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
-                        <Link to={`/negocios/${n.id}`} className="hover:text-accent transition-colors">
-                          {n.nombre_proyecto}
-                        </Link>
-                      </td>
-                      <td className="px-3 py-2">
-                        {n.contacto ? (
-                          <Link to={`/contactos/${n.contacto.id}`} className="text-slate-600 dark:text-zinc-300 hover:text-accent truncate block">
-                            {n.contacto.nombre}
-                            {n.contacto.empresa && (
-                              <span className="text-slate-400 dark:text-muted text-2xs block">({n.contacto.empresa})</span>
-                            )}
-                          </Link>
-                        ) : (
-                          <span className="text-amber-500 dark:text-amber-400 text-2xs flex items-center gap-1">
-                            <AlertTriangle className="w-3 h-3" /> Sin contacto
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2">
-                        {ownerLabel ? (
-                          <div className="flex items-center gap-1.5">
-                            <div className="w-5 h-5 rounded-full bg-raised dark:bg-inset border border-line text-slate-600 dark:text-zinc-300 flex items-center justify-center text-3xs font-medium">
-                              {getInitials(ownerLabel)}
-                            </div>
-                            <span className="text-slate-700 dark:text-zinc-300 text-xs">
-                              {ownerLabel}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 dark:text-faint text-2xs">Sin asignar</span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2">
-                        <select
-                          value={n.etapa}
-                          disabled={!canWrite}
-                          title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
-                          onChange={e => handleStageSelectChange(n, e.target.value as EtapaNegocio)}
-                          className="text-xs rounded-md bg-inset dark:bg-page border border-line px-2 py-0.5 text-slate-700 dark:text-zinc-200 focus:border-accent/70 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {stages.map(st => (
-                            <option key={st} value={st}>
-                              {getEtapaConfig(st).label}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td className="px-3 py-2 tabular-nums">
-                        {sla.slaLimit ? (
-                          sla.isExceeded ? (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-medium text-rose-600 dark:text-rose-400 border border-rose-500/25">
-                              <ShieldAlert className="w-3 h-3 shrink-0" />
-                              <span>{sla.daysInStage}d / {sla.slaLimit}d</span>
-                            </span>
-                          ) : sla.isWarning ? (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-medium text-amber-600 dark:text-amber-400 border border-amber-500/25">
-                              <Clock className="w-3 h-3 shrink-0" />
-                              <span>{sla.daysInStage}d</span>
-                            </span>
-                          ) : (
-                            <span className="text-2xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                              <span>{sla.daysInStage}d / {sla.slaLimit}d</span>
-                            </span>
-                          )
-                        ) : (
-                          <span
-                            className="text-slate-500 dark:text-muted text-2xs inline-flex items-center gap-1"
-                            title={`Tiempo transcurrido en etapa: ${sla.timeLabel}`}
-                          >
-                            <Clock className="w-2.5 h-2.5 text-slate-400 dark:text-faint" />
-                            <span>{sla.timeLabel}</span>
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2">
-                        {n.link_reunion ? (
-                          <SafeExternalLink
-                            href={n.link_reunion}
-                            className="inline-flex items-center gap-1 text-2xs text-accent hover:underline font-medium"
-                          >
-                            <Video className="w-3 h-3" />
-                            <span>Meet</span>
-                          </SafeExternalLink>
-                        ) : (
-                          <span className="text-slate-400 dark:text-faint text-2xs">—</span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2 text-2xs text-slate-500 dark:text-muted tabular-nums">{formatDate(n.created_at)}</td>
-                      <td className="px-3 py-2 text-right">
-                        <Link
-                          to={`/negocios/${n.id}`}
-                          className="inline-flex items-center gap-1 text-2xs font-medium text-slate-500 dark:text-zinc-400 hover:text-accent"
-                        >
-                          <span>Ver</span>
-                          <ChevronRight className="w-3 h-3" />
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {sorted.map(n => (
+                  <NegocioTableRow
+                    key={n.id}
+                    negocio={n}
+                    stageOptions={stageOptions}
+                    canWrite={canWrite}
+                    onStageSelectChange={handleStageSelectChange}
+                  />
+                ))}
               </tbody>
             </table>
           </div>
@@ -388,7 +305,7 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
       {pendingTransition && (
         <StageGateModal
           isOpen={true}
-          onClose={() => setPendingTransition(null)}
+          onClose={handleCloseStageGate}
           negocio={pendingTransition.negocio}
           targetEtapa={pendingTransition.targetEtapa}
           sourceEtapa={pendingTransition.negocio.etapa}
@@ -400,3 +317,124 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
     </div>
   );
 }
+
+interface NegocioTableRowProps {
+  negocio: Negocio;
+  stageOptions: Array<{ id: EtapaNegocio; label: string }>;
+  canWrite: boolean;
+  onStageSelectChange: (negocio: Negocio, newEtapa: EtapaNegocio) => void;
+}
+
+const NegocioTableRow = React.memo(function NegocioTableRow({
+  negocio: n,
+  stageOptions,
+  canWrite,
+  onStageSelectChange,
+}: NegocioTableRowProps) {
+  const sla = getStageSLAStatus(n.etapa, getStageReferenceDate(n));
+  const ownerLabel = n.responsable_nombre || n.responsable;
+
+  return (
+    <tr className="hover:bg-inset/70 dark:hover:bg-surface-hover transition-colors">
+      <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
+        <Link to={`/negocios/${n.id}`} className="hover:text-accent transition-colors">
+          {n.nombre_proyecto}
+        </Link>
+      </td>
+      <td className="px-3 py-2">
+        {n.contacto ? (
+          <Link to={`/contactos/${n.contacto.id}`} className="text-slate-600 dark:text-zinc-300 hover:text-accent truncate block">
+            {n.contacto.nombre}
+            {n.contacto.empresa && (
+              <span className="text-slate-400 dark:text-muted text-2xs block">({n.contacto.empresa})</span>
+            )}
+          </Link>
+        ) : (
+          <span className="text-amber-500 dark:text-amber-400 text-2xs flex items-center gap-1">
+            <AlertTriangle className="w-3 h-3" /> Sin contacto
+          </span>
+        )}
+      </td>
+      <td className="px-3 py-2">
+        {ownerLabel ? (
+          <div className="flex items-center gap-1.5">
+            <div className="w-5 h-5 rounded-full bg-raised dark:bg-inset border border-line text-slate-600 dark:text-zinc-300 flex items-center justify-center text-3xs font-medium">
+              {getInitials(ownerLabel)}
+            </div>
+            <span className="text-slate-700 dark:text-zinc-300 text-xs">
+              {ownerLabel}
+            </span>
+          </div>
+        ) : (
+          <span className="text-slate-400 dark:text-faint text-2xs">Sin asignar</span>
+        )}
+      </td>
+      <td className="px-3 py-2">
+        <select
+          value={n.etapa}
+          disabled={!canWrite}
+          title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
+          onChange={e => onStageSelectChange(n, e.target.value as EtapaNegocio)}
+          className="text-xs rounded-md bg-inset dark:bg-page border border-line px-2 py-0.5 text-slate-700 dark:text-zinc-200 focus:border-accent/70 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {stageOptions.map(opt => (
+            <option key={opt.id} value={opt.id}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </td>
+      <td className="px-3 py-2 tabular-nums">
+        {sla.slaLimit ? (
+          sla.isExceeded ? (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-medium text-rose-600 dark:text-rose-400 border border-rose-500/25">
+              <ShieldAlert className="w-3 h-3 shrink-0" />
+              <span>{sla.daysInStage}d / {sla.slaLimit}d</span>
+            </span>
+          ) : sla.isWarning ? (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-medium text-amber-600 dark:text-amber-400 border border-amber-500/25">
+              <Clock className="w-3 h-3 shrink-0" />
+              <span>{sla.daysInStage}d</span>
+            </span>
+          ) : (
+            <span className="text-2xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span>{sla.daysInStage}d / {sla.slaLimit}d</span>
+            </span>
+          )
+        ) : (
+          <span
+            className="text-slate-500 dark:text-muted text-2xs inline-flex items-center gap-1"
+            title={`Tiempo transcurrido en etapa: ${sla.timeLabel}`}
+          >
+            <Clock className="w-2.5 h-2.5 text-slate-400 dark:text-faint" />
+            <span>{sla.timeLabel}</span>
+          </span>
+        )}
+      </td>
+      <td className="px-3 py-2">
+        {n.link_reunion ? (
+          <SafeExternalLink
+            href={n.link_reunion}
+            className="inline-flex items-center gap-1 text-2xs text-accent hover:underline font-medium"
+          >
+            <Video className="w-3 h-3" />
+            <span>Meet</span>
+          </SafeExternalLink>
+        ) : (
+          <span className="text-slate-400 dark:text-faint text-2xs">—</span>
+        )}
+      </td>
+      <td className="px-3 py-2 text-2xs text-slate-500 dark:text-muted tabular-nums">{formatDate(n.created_at)}</td>
+      <td className="px-3 py-2 text-right">
+        <Link
+          to={`/negocios/${n.id}`}
+          className="inline-flex items-center gap-1 text-2xs font-medium text-slate-500 dark:text-zinc-400 hover:text-accent"
+        >
+          <span>Ver</span>
+          <ChevronRight className="w-3 h-3" />
+        </Link>
+      </td>
+    </tr>
+  );
+});
