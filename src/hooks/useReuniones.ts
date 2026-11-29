@@ -119,11 +119,13 @@ export function useReuniones(filters?: {
       }
     }
 
-    return uniqueReuniones.sort((a, b) => {
-      const ta = new Date(a.fecha_inicio).getTime();
-      const tb = new Date(b.fecha_inicio).getTime();
-      return (isNaN(ta) ? 0 : ta) - (isNaN(tb) ? 0 : tb);
-    });
+    return uniqueReuniones
+      .map(r => {
+        const ts = new Date(r.fecha_inicio).getTime();
+        return { r, ts: isNaN(ts) ? 0 : ts };
+      })
+      .sort((a, b) => a.ts - b.ts)
+      .map(entry => entry.r);
   }, [manualQuery.data, allContactos, allNegocios, allProyectos, negocios]);
 
   const targetProjId = filters?.proyectoId || filters?.negocioId;

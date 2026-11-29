@@ -11,6 +11,7 @@ import { invokeSendEmailEdge } from '../services/emailService';
 import { getMensajesPaginated, registrarLlamadaYActividad } from '../services/mensajesService';
 import { DEFAULT_PAGE_SIZE, PaginatedResult } from '../services/serviceHelpers';
 import { flattenPaginatedPages, getPaginatedTotalCount } from '../lib/paginationCache';
+import { logger } from '../lib/logger';
 
 const EMPTY_MENSAJES: Mensaje[] = [];
 
@@ -351,7 +352,7 @@ export function useMensajes(
       }
     },
     onError: (err: Error) => {
-      console.error('❌ [Error al procesar email]:', err);
+      logger.error('useMensajes', 'Error al procesar email', err);
       error(`Error al procesar email: ${err.message || 'Error de conexión'}`);
     },
   });

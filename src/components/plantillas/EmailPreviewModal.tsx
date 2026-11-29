@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { X, Monitor, Smartphone, Mail, FileText } from 'lucide-react';
 import { buildEmailPreviewHtml } from '../../lib/emailPreview';
 
@@ -19,7 +19,7 @@ interface EmailPreviewModalProps {
 type Device = 'desktop' | 'mobile';
 type Mode = 'html' | 'texto';
 
-export function EmailPreviewModal({ data, onClose }: EmailPreviewModalProps) {
+export const EmailPreviewModal = React.memo(function EmailPreviewModal({ data, onClose }: EmailPreviewModalProps) {
   const [device, setDevice] = useState<Device>('desktop');
   const [mode, setMode] = useState<Mode>('html');
 
@@ -190,4 +190,4 @@ export function EmailPreviewModal({ data, onClose }: EmailPreviewModalProps) {
       </div>
     </div>
   );
-}
+});

@@ -134,151 +134,197 @@ export function useInboxComposer({
     [templatesPool, slashQuery]
   );
 
-  const applyTemplate = (p: Plantilla, slashMatchLength?: number, slashStartIndex?: number) => {
-    const { body: replacedBody, subject } = renderInboxTemplate(p, activeContact, fallbackProyecto);
-    const currentText = textareaRef.current?.value ?? contenido;
-    let newContent = replacedBody;
+  const applyTemplate = useCallback(
+    (p: Plantilla, slashMatchLength?: number, slashStartIndex?: number) => {
+      const { body: replacedBody, subject } = renderInboxTemplate(p, activeContact, fallbackProyecto);
+      const currentText = textareaRef.current?.value ?? contenido;
+      let newContent = replacedBody;
 
-    if (slashStartIndex !== undefined && slashMatchLength !== undefined && slashStartIndex >= 0) {
-      newContent =
-        currentText.slice(0, slashStartIndex) +
-        replacedBody +
-        currentText.slice(slashStartIndex + slashMatchLength);
-    }
-
-    setContenido(newContent);
-    if (subject) setAsunto(subject);
-    setSlashQuery(null);
-    setIsTemplatePickerOpen(false);
-
-    scheduleTimeout(() => {
-      adjustTextareaHeight();
-      if (textareaRef.current) {
-        textareaRef.current.focus();
-        const cursor =
-          (slashStartIndex !== undefined && slashStartIndex >= 0 ? slashStartIndex : 0) +
-          replacedBody.length;
-        textareaRef.current.setSelectionRange(cursor, cursor);
+      if (slashStartIndex !== undefined && slashMatchLength !== undefined && slashStartIndex >= 0) {
+        newContent =
+          currentText.slice(0, slashStartIndex) +
+          replacedBody +
+          currentText.slice(slashStartIndex + slashMatchLength);
       }
-    }, 50);
-  };
 
-  const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const value = e.target.value;
-    const cursorPos = e.target.selectionStart || 0;
-    setContenido(value);
-    setCursorPosition(cursorPos);
+      setContenido(newContent);
+      if (subject) setAsunto(subject);
+      setSlashQuery(null);
+      setIsTemplatePickerOpen(false);
 
-    const textBeforeCursor = value.slice(0, cursorPos);
-    const lastSlashIndex = textBeforeCursor.lastIndexOf('/');
-    if (lastSlashIndex !== -1) {
-      const textAfterSlash = textBeforeCursor.slice(lastSlashIndex + 1);
-      const charBeforeSlash = lastSlashIndex > 0 ? textBeforeCursor[lastSlashIndex - 1] : ' ';
-      if (/[\s\n]/.test(charBeforeSlash) || lastSlashIndex === 0) {
-        if (textAfterSlash.endsWith(' ') || textAfterSlash.endsWith('\t')) {
-          const shortcutTyped = textAfterSlash.trim();
-          if (shortcutTyped) {
-            const cleanTyped = normalizeString(shortcutTyped.replace(/^\//, ''));
-            const matchedTpl = templatesPool.find((p) => {
-              const cleanAtajo = normalizeString((p.atajo || '').replace(/^\//, ''));
-              return cleanAtajo === cleanTyped && cleanAtajo.length > 0;
-            });
-            if (matchedTpl) {
-              applyTemplate(matchedTpl, textAfterSlash.length + 1, lastSlashIndex);
-              return;
+      scheduleTimeout(() => {
+        adjustTextareaHeight();
+        if (textareaRef.current) {
+          textareaRef.current.focus();
+          const cursor =
+            (slashStartIndex !== undefined && slashStartIndex >= 0 ? slashStartIndex : 0) +
+            replacedBody.length;
+          textareaRef.current.setSelectionRange(cursor, cursor);
+        }
+      }, 50);
+    },
+    [activeContact, fallbackProyecto, contenido, scheduleTimeout, adjustTextareaHeight]
+  );
+
+  const handleTextareaChange = useCallback(
+    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      const value = e.target.value;
+      const cursorPos = e.target.selectionStart || 0;
+      setContenido(value);
+      setCursorPosition(cursorPos);
+
+      const textBeforeCursor = value.slice(0, cursorPos);
+      const lastSlashIndex = textBeforeCursor.lastIndexOf('/');
+      if (lastSlashIndex !== -1) {
+        const textAfterSlash = textBeforeCursor.slice(lastSlashIndex + 1);
+        const charBeforeSlash = lastSlashIndex > 0 ? textBeforeCursor[lastSlashIndex - 1] : ' ';
+        if (/[\s\n]/.test(charBeforeSlash) || lastSlashIndex === 0) {
+          if (textAfterSlash.endsWith(' ') || textAfterSlash.endsWith('\t')) {
+            const shortcutTyped = textAfterSlash.trim();
+            if (shortcutTyped) {
+              const cleanTyped = normalizeString(shortcutTyped.replace(/^\//, ''));
+              const matchedTpl = templatesPool.find((p) => {
+                const cleanAtajo = normalizeString((p.atajo || '').replace(/^\//, ''));
+                return cleanAtajo === cleanTyped && cleanAtajo.length > 0;
+              });
+              if (matchedTpl) {
+                applyTemplate(matchedTpl, textAfterSlash.length + 1, lastSlashIndex);
+                return;
+              }
             }
           }
+          if (!/[\s\n]/.test(textAfterSlash)) {
+            setSlashQuery(textAfterSlash);
+            setSlashMenuIndex(0);
+            return;
+          }
         }
-        if (!/[\s\n]/.test(textAfterSlash)) {
-          setSlashQuery(textAfterSlash);
-          setSlashMenuIndex(0);
+      }
+      setSlashQuery(null);
+    },
+    [templatesPool, applyTemplate]
+  );
+
+  const handleSendMessage = useCallback(
+    async (e?: React.FormEvent) => {
+      if (e) e.preventDefault();
+      if (!canWrite || !contenido.trim()) return;
+      if (!selectedContactoId) {
+        onRequireContactPicker();
+        return;
+      }
+      try {
+        await sendEmail({
+          contacto_id: selectedContactoId,
+          proyecto_id: selectedProyectoId || null,
+          asunto: asunto.trim() || 'Mensaje de seguimiento',
+          contenido: contenido.trim(),
+        });
+        setAsunto('');
+        setContenido('');
+        setDrafts((prev) => {
+          if (!(selectedContactoId in prev)) return prev;
+          const next = { ...prev };
+          delete next[selectedContactoId];
+          return next;
+        });
+        scheduleTimeout(() => adjustTextareaHeight(), 50);
+      } catch {
+        // Error toast handled in useMensajes
+      }
+    },
+    [
+      canWrite,
+      contenido,
+      selectedContactoId,
+      onRequireContactPicker,
+      sendEmail,
+      selectedProyectoId,
+      asunto,
+      scheduleTimeout,
+      adjustTextareaHeight,
+    ]
+  );
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (slashQuery !== null && matchingSlashTemplates.length > 0) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          setSlashMenuIndex((prev) => (prev + 1) % matchingSlashTemplates.length);
+          return;
+        }
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          setSlashMenuIndex(
+            (prev) => (prev - 1 + matchingSlashTemplates.length) % matchingSlashTemplates.length,
+          );
+          return;
+        }
+        if (e.key === 'Enter' || e.key === 'Tab') {
+          e.preventDefault();
+          const selectedTpl = matchingSlashTemplates[slashMenuIndex] || matchingSlashTemplates[0];
+          if (selectedTpl) {
+            const currentText = textareaRef.current?.value ?? contenido;
+            const currentPos = textareaRef.current?.selectionStart ?? cursorPosition;
+            const lastSlashIndex = currentText.slice(0, currentPos).lastIndexOf('/');
+            applyTemplate(selectedTpl, slashQuery.length + 1, lastSlashIndex);
+          }
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setSlashQuery(null);
           return;
         }
       }
-    }
-    setSlashQuery(null);
-  };
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        void handleSendMessage();
+      }
+    },
+    [
+      slashQuery,
+      matchingSlashTemplates,
+      slashMenuIndex,
+      contenido,
+      cursorPosition,
+      applyTemplate,
+      handleSendMessage,
+    ]
+  );
 
-  const handleSendMessage = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!canWrite || !contenido.trim()) return;
-    if (!selectedContactoId) {
-      onRequireContactPicker();
-      return;
-    }
-    try {
-      await sendEmail({
-        contacto_id: selectedContactoId,
-        proyecto_id: selectedProyectoId || null,
-        asunto: asunto.trim() || 'Mensaje de seguimiento',
-        contenido: contenido.trim(),
-      });
-      setAsunto('');
-      setContenido('');
-      setDrafts((prev) => {
-        if (!(selectedContactoId in prev)) return prev;
-        const next = { ...prev };
-        delete next[selectedContactoId];
-        return next;
-      });
-      scheduleTimeout(() => adjustTextareaHeight(), 50);
-    } catch {
-      // Error toast handled in useMensajes
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (slashQuery !== null && matchingSlashTemplates.length > 0) {
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setSlashMenuIndex((prev) => (prev + 1) % matchingSlashTemplates.length);
-        return;
-      }
-      if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setSlashMenuIndex(
-          (prev) => (prev - 1 + matchingSlashTemplates.length) % matchingSlashTemplates.length,
-        );
-        return;
-      }
-      if (e.key === 'Enter' || e.key === 'Tab') {
-        e.preventDefault();
-        const selectedTpl = matchingSlashTemplates[slashMenuIndex] || matchingSlashTemplates[0];
-        if (selectedTpl) {
-          const currentText = textareaRef.current?.value ?? contenido;
-          const currentPos = textareaRef.current?.selectionStart ?? cursorPosition;
-          const lastSlashIndex = currentText.slice(0, currentPos).lastIndexOf('/');
-          applyTemplate(selectedTpl, slashQuery.length + 1, lastSlashIndex);
-        }
-        return;
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setSlashQuery(null);
-        return;
-      }
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-      e.preventDefault();
-      void handleSendMessage();
-    }
-  };
-
-  return {
-    asunto,
-    setAsunto,
-    contenido,
-    isTemplatePickerOpen,
-    setIsTemplatePickerOpen,
-    slashQuery,
-    slashMenuIndex,
-    cursorPosition,
-    matchingSlashTemplates,
-    textareaRef,
-    scheduleTimeout,
-    applyTemplate,
-    handleTextareaChange,
-    handleSendMessage,
-    handleKeyDown,
-  };
+  return useMemo(
+    () => ({
+      asunto,
+      setAsunto,
+      contenido,
+      isTemplatePickerOpen,
+      setIsTemplatePickerOpen,
+      slashQuery,
+      slashMenuIndex,
+      cursorPosition,
+      matchingSlashTemplates,
+      textareaRef,
+      scheduleTimeout,
+      applyTemplate,
+      handleTextareaChange,
+      handleSendMessage,
+      handleKeyDown,
+    }),
+    [
+      asunto,
+      contenido,
+      isTemplatePickerOpen,
+      slashQuery,
+      slashMenuIndex,
+      cursorPosition,
+      matchingSlashTemplates,
+      scheduleTimeout,
+      applyTemplate,
+      handleTextareaChange,
+      handleSendMessage,
+      handleKeyDown,
+    ]
+  );
 }

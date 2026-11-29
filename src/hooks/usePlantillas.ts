@@ -120,16 +120,33 @@ export function usePlantillas(filters?: {
     },
   });
 
-  return {
-    plantillas: filteredPlantillas,
-    allPlantillas,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    error: query.error,
-    refetch: query.refetch,
-    savePlantilla: saveMutation.mutateAsync,
-    deletePlantilla: deleteMutation.mutateAsync,
-    isSaving: saveMutation.isPending,
-    isDeleting: deleteMutation.isPending,
-  };
+  const savePlantilla = saveMutation.mutateAsync;
+  const deletePlantilla = deleteMutation.mutateAsync;
+
+  return useMemo(
+    () => ({
+      plantillas: filteredPlantillas,
+      allPlantillas,
+      isLoading: query.isLoading,
+      isError: query.isError,
+      error: query.error,
+      refetch: query.refetch,
+      savePlantilla,
+      deletePlantilla,
+      isSaving: saveMutation.isPending,
+      isDeleting: deleteMutation.isPending,
+    }),
+    [
+      filteredPlantillas,
+      allPlantillas,
+      query.isLoading,
+      query.isError,
+      query.error,
+      query.refetch,
+      savePlantilla,
+      deletePlantilla,
+      saveMutation.isPending,
+      deleteMutation.isPending,
+    ]
+  );
 }

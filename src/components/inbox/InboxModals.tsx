@@ -69,7 +69,7 @@ interface InboxModalsProps {
   onSaveNoteFromMessage: (e: React.FormEvent) => void;
 }
 
-export function InboxModals({
+export const InboxModals = React.memo(function InboxModals({
   isContactPickerOpen,
   contactSearchQuery,
   filteredContactsForPicker,
@@ -439,4 +439,4 @@ export function InboxModals({
       )}
     </>
   );
-}
+});

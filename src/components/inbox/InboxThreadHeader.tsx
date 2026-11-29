@@ -44,7 +44,7 @@ interface InboxThreadHeaderProps {
   onBack?: () => void;
 }
 
-export function InboxThreadHeader({
+export const InboxThreadHeader = React.memo(function InboxThreadHeader({
   activeContact,
   activeConversation,
   activeProyecto,
@@ -393,4 +393,4 @@ export function InboxThreadHeader({
       </div>
     </div>
   );
-}
+});

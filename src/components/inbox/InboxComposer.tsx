@@ -28,7 +28,7 @@ interface InboxComposerProps {
   onSubmit: (e?: React.FormEvent) => void;
 }
 
-export function InboxComposer({
+export const InboxComposer = React.memo(function InboxComposer({
   canWrite,
   activeContact,
   activeProyectoName,
@@ -322,4 +322,4 @@ export function InboxComposer({
       </form>
     </div>
   );
-}
+});

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMensajes } from '../../hooks/useMensajes';
 import { useContactos } from '../../hooks/useContactos';
@@ -7,8 +7,9 @@ import { useUnifiedProyectos } from '../../hooks/useUnifiedProyectos';
 import { useReuniones } from '../../hooks/useReuniones';
 import { useTareas } from '../../hooks/useTareas';
 import { useNotas } from '../../hooks/useNotas';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useToast } from '../../context/ToastContext';
-import { useCRM } from '../../context/CRMContext';
+import { useCRMActions } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
 import { CanalMensaje, Contacto, Mensaje, PrioridadTarea, TipoNota } from '../../types/crm';
 import { ETAPAS_DESARROLLO_ORDEN } from '../../constants/pipelines';
@@ -26,9 +27,13 @@ import {
   findOtherMatchingContacts,
 } from './inboxHelpers';
 
+const EMPTY_CONTACTOS: Contacto[] = [];
+
 export function InboxView() {
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 250);
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [channelFilter, setChannelFilter] = useState<CanalMensaje | 'todos'>('todos');
 
   const {
@@ -46,17 +51,17 @@ export function InboxView() {
     isError: isMensajesError,
     error: mensajesError,
     refetch: refetchMensajes,
-  } = useMensajes(undefined, { paginated: true, pageSize: 50, searchTerm });
+  } = useMensajes(undefined, { paginated: true, pageSize: 50, searchTerm: debouncedSearchTerm });
 
   const { contactos } = useContactos();
   const { plantillas, allPlantillas } = usePlantillas();
   const { allProyectosYNegocios } = useUnifiedProyectos();
   const { allReuniones } = useReuniones();
-  const { openQuickCreate, setSelectedContacto } = useCRM();
+  const { openQuickCreate, setSelectedContacto } = useCRMActions();
   const { canWrite } = useAuth();
   const { success: toastSuccess, error: toastError } = useToast();
-  const { saveTarea, isSaving: isSavingTarea } = useTareas();
-  const { saveNota, isSaving: isSavingNota } = useNotas();
+  const { saveTarea, isSaving: isSavingTarea } = useTareas({ enabled: false });
+  const { saveNota, isSaving: isSavingNota } = useNotas({ enabled: false });
 
   const paramContactoId = searchParams.get('contactoId');
   const paramProyectoId = searchParams.get('proyectoId');
@@ -227,23 +232,29 @@ export function InboxView() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isProjectDropdownOpen]);
 
+  const activeMessages = useMemo(() => {
+    const filtered = allMensajes.filter((m) =>
+      selectedContactoId === null ? m.contacto_id === null : m.contacto_id === selectedContactoId
+    );
+    if (filtered.length <= 1) return filtered;
+    return filtered
+      .map((m) => ({ m, ts: new Date(m.created_at).getTime() }))
+      .sort((a, b) => a.ts - b.ts)
+      .map((entry) => entry.m);
+  }, [allMensajes, selectedContactoId]);
+
   // Asunto sugerido al abrir un chat: "Re: <último asunto de la conversación>".
   const replySubject = useMemo(() => {
     if (!selectedContactoId) return null;
-    let lastSubject: string | null = null;
-    let lastTime = -Infinity;
-    for (const m of allMensajes) {
-      if (m.contacto_id !== selectedContactoId) continue;
+    for (let i = activeMessages.length - 1; i >= 0; i--) {
+      const m = activeMessages[i];
       const subj = typeof m.metadata?.asunto === 'string' ? m.metadata.asunto.trim() : '';
-      const t = new Date(m.created_at).getTime();
-      if (subj && t >= lastTime) {
-        lastSubject = subj;
-        lastTime = t;
+      if (subj) {
+        return /^(re|rv):/i.test(subj) ? subj : `Re: ${subj}`;
       }
     }
-    if (!lastSubject) return null;
-    return /^(re|rv):/i.test(lastSubject) ? lastSubject : `Re: ${lastSubject}`;
-  }, [allMensajes, selectedContactoId]);
+    return null;
+  }, [activeMessages, selectedContactoId]);
 
   const templatesPool = useMemo(
     () => (allPlantillas?.length ? allPlantillas : plantillas),
@@ -261,6 +272,13 @@ export function InboxView() {
     onRequireContactPicker: handleRequireContactPicker,
     sendEmail,
   });
+  const {
+    scheduleTimeout: scheduleComposerTimeout,
+    textareaRef: composerTextareaRef,
+    setIsTemplatePickerOpen,
+    asunto: composerAsunto,
+    contenido: composerContenido,
+  } = composer;
 
   const handleOpenCreateTaskFromMessage = useCallback(
     (msg: Mensaje) => {
@@ -378,27 +396,22 @@ export function InboxView() {
     [canWrite, selectedContactoId, manualProjectByContact, activeConversation, vincularProyecto]
   );
 
-  const activeMessages = useMemo(
-    () =>
-      allMensajes
-        .filter((m) =>
-          selectedContactoId === null ? m.contacto_id === null : m.contacto_id === selectedContactoId,
-        )
-        .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()),
-    [allMensajes, selectedContactoId]
-  );
+  const deferredContactSearchQuery = useDeferredValue(contactSearchQuery);
 
   const filteredConversations = useMemo(
-    () => filterInboxConversations(conversaciones, channelFilter, searchTerm),
-    [conversaciones, channelFilter, searchTerm]
+    () => filterInboxConversations(conversaciones, channelFilter, deferredSearchTerm),
+    [conversaciones, channelFilter, deferredSearchTerm]
   );
   const otherMatchingContacts = useMemo(
-    () => findOtherMatchingContacts(conversaciones, contactos, searchTerm),
-    [conversaciones, contactos, searchTerm]
+    () => findOtherMatchingContacts(conversaciones, contactos, deferredSearchTerm),
+    [conversaciones, contactos, deferredSearchTerm]
   );
   const filteredContactsForPicker = useMemo(
-    () => filterContactsForPicker(contactos, contactSearchQuery),
-    [contactos, contactSearchQuery]
+    () =>
+      isContactPickerOpen
+        ? filterContactsForPicker(contactos, deferredContactSearchQuery)
+        : EMPTY_CONTACTOS,
+    [isContactPickerOpen, contactos, deferredContactSearchQuery]
   );
 
   const selectContact = useCallback(
@@ -412,11 +425,11 @@ export function InboxView() {
       setIsContactPickerOpen(false);
       setSearchTerm('');
       setMobileThreadOpen(true);
-      composer.scheduleTimeout(() => {
-        composer.textareaRef.current?.focus();
+      scheduleComposerTimeout(() => {
+        composerTextareaRef.current?.focus();
       }, 100);
     },
-    [allProyectosYNegocios, composer]
+    [allProyectosYNegocios, scheduleComposerTimeout, composerTextareaRef]
   );
 
   const handleRefetchMensajes = useCallback(() => {
@@ -477,6 +490,33 @@ export function InboxView() {
     },
     [toastSuccess, toastError]
   );
+
+  const handleOpenPreview = useCallback(() => {
+    setEmailPreview({
+      asunto: composerAsunto.trim() || 'Mensaje de seguimiento',
+      cuerpo: composerContenido,
+      recipientName: activeContact?.nombre,
+      recipientEmail: activeContact?.email,
+      projectRef: activeProyecto?.nombre_proyecto ?? '',
+    });
+  }, [composerAsunto, composerContenido, activeContact, activeProyecto]);
+
+  const handleClosePreview = useCallback(() => setEmailPreview(null), []);
+  const handleToggleTemplatePicker = useCallback(
+    () => setIsTemplatePickerOpen((prev) => !prev),
+    [setIsTemplatePickerOpen]
+  );
+  const handleCloseTemplatePicker = useCallback(
+    () => setIsTemplatePickerOpen(false),
+    [setIsTemplatePickerOpen]
+  );
+  const handleCloseContactPicker = useCallback(() => setIsContactPickerOpen(false), []);
+  const handleCreateContactFromPicker = useCallback(() => {
+    setIsContactPickerOpen(false);
+    openQuickCreate('contacto');
+  }, [openQuickCreate]);
+  const handleCloseTaskModal = useCallback(() => setTaskModalOpen(false), []);
+  const handleCloseNoteModal = useCallback(() => setNoteModalOpen(false), []);
 
   return (
     <div className="h-full flex-1 flex flex-col md:flex-row bg-surface overflow-hidden relative min-h-0">
@@ -548,15 +588,7 @@ export function InboxView() {
           canWrite={canWrite}
           activeContact={activeContact}
           activeProyectoName={activeProyecto?.nombre_proyecto ?? null}
-          onPreview={() =>
-            setEmailPreview({
-              asunto: composer.asunto.trim() || 'Mensaje de seguimiento',
-              cuerpo: composer.contenido,
-              recipientName: activeContact?.nombre,
-              recipientEmail: activeContact?.email,
-              projectRef: activeProyecto?.nombre_proyecto ?? '',
-            })
-          }
+          onPreview={handleOpenPreview}
           asunto={composer.asunto}
           contenido={composer.contenido}
           isSendingEmail={isSendingEmail}
@@ -570,15 +602,15 @@ export function InboxView() {
           onChangeAsunto={composer.setAsunto}
           onTextareaChange={composer.handleTextareaChange}
           onTextareaKeyDown={composer.handleKeyDown}
-          onToggleTemplatePicker={() => composer.setIsTemplatePickerOpen((prev) => !prev)}
-          onCloseTemplatePicker={() => composer.setIsTemplatePickerOpen(false)}
+          onToggleTemplatePicker={handleToggleTemplatePicker}
+          onCloseTemplatePicker={handleCloseTemplatePicker}
           onApplyTemplate={composer.applyTemplate}
-          onOpenContactPicker={() => setIsContactPickerOpen(true)}
+          onOpenContactPicker={handleRequireContactPicker}
           onSubmit={composer.handleSendMessage}
         />
       </div>
 
-      <EmailPreviewModal data={emailPreview} onClose={() => setEmailPreview(null)} />
+      <EmailPreviewModal data={emailPreview} onClose={handleClosePreview} />
 
       <InboxModals
         isContactPickerOpen={isContactPickerOpen}
@@ -587,25 +619,22 @@ export function InboxView() {
         selectedContactoId={selectedContactoId}
         allProyectosYNegocios={allProyectosYNegocios}
         canWrite={canWrite}
-        onCloseContactPicker={() => setIsContactPickerOpen(false)}
+        onCloseContactPicker={handleCloseContactPicker}
         onChangeContactSearchQuery={setContactSearchQuery}
         onSelectContact={selectContact}
-        onCreateContactFromPicker={() => {
-          setIsContactPickerOpen(false);
-          openQuickCreate('contacto');
-        }}
+        onCreateContactFromPicker={handleCreateContactFromPicker}
         taskModalOpen={taskModalOpen}
         taskModalData={taskModalData}
         isSavingTarea={isSavingTarea}
         activeContact={activeContact}
         activeProyecto={activeProyecto}
-        onCloseTaskModal={() => setTaskModalOpen(false)}
+        onCloseTaskModal={handleCloseTaskModal}
         onChangeTaskModalData={setTaskModalData}
         onSaveTaskFromMessage={handleSaveTaskFromMessage}
         noteModalOpen={noteModalOpen}
         noteModalData={noteModalData}
         isSavingNota={isSavingNota}
-        onCloseNoteModal={() => setNoteModalOpen(false)}
+        onCloseNoteModal={handleCloseNoteModal}
         onChangeNoteModalData={setNoteModalData}
         onSaveNoteFromMessage={handleSaveNoteFromMessage}
       />
