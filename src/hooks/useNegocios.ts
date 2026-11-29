@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
-import { Negocio, EtapaNegocio, ChangeEtapaParams } from '../types/crm';
+import { Negocio, Proyecto, EtapaNegocio, ChangeEtapaParams } from '../types/crm';
 import { useToast } from '../context/ToastContext';
 import { normalizeString, generateUUID, sanitizeUUID } from '../lib/utils';
 import { handleStageEmailAutomation } from '../lib/automations';
@@ -244,7 +244,10 @@ export function useNegocios(
       if (!targetId) throw new Error('ID de oportunidad no especificado');
 
       const currentNegocios = queryClient.getQueryData<Negocio[]>(['negocios']) ?? [];
-      const existing = currentNegocios.find(n => n.id === targetId);
+      const existing =
+        currentNegocios.find(n => n.id === targetId) ??
+        queryClient.getQueryData<Negocio>(['negocio', targetId]) ??
+        (queryClient.getQueryData<Proyecto>(['proyecto', targetId]) as unknown as Negocio | undefined);
       const nuevaEtapa = params.nuevaEtapa;
 
       const updatePayload: Record<string, unknown> = {
@@ -407,25 +410,46 @@ export function useNegocios(
     },
   });
 
-  return {
-    negocios,
-    negociosArchivados,
-    allNegocios,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    error: query.error,
-    refetch: query.refetch,
-    createNegocio: createMutation.mutateAsync,
-    isCreating: createMutation.isPending,
-    updateNegocio: updateMutation.mutateAsync,
-    isUpdating: updateMutation.isPending,
-    changeEtapa: changeEtapaMutation.mutateAsync,
-    isChangingEtapa: changeEtapaMutation.isPending,
-    toggleArchivado: toggleArchivado.mutateAsync,
-    isTogglingArchivado: toggleArchivado.isPending,
-    deleteNegocio: deleteMutation.mutateAsync,
-    isDeleting: deleteMutation.isPending,
-  };
+  return useMemo(
+    () => ({
+      negocios,
+      negociosArchivados,
+      allNegocios,
+      isLoading: query.isLoading,
+      isError: query.isError,
+      error: query.error,
+      refetch: query.refetch,
+      createNegocio: createMutation.mutateAsync,
+      isCreating: createMutation.isPending,
+      updateNegocio: updateMutation.mutateAsync,
+      isUpdating: updateMutation.isPending,
+      changeEtapa: changeEtapaMutation.mutateAsync,
+      isChangingEtapa: changeEtapaMutation.isPending,
+      toggleArchivado: toggleArchivado.mutateAsync,
+      isTogglingArchivado: toggleArchivado.isPending,
+      deleteNegocio: deleteMutation.mutateAsync,
+      isDeleting: deleteMutation.isPending,
+    }),
+    [
+      negocios,
+      negociosArchivados,
+      allNegocios,
+      query.isLoading,
+      query.isError,
+      query.error,
+      query.refetch,
+      createMutation.mutateAsync,
+      createMutation.isPending,
+      updateMutation.mutateAsync,
+      updateMutation.isPending,
+      changeEtapaMutation.mutateAsync,
+      changeEtapaMutation.isPending,
+      toggleArchivado.mutateAsync,
+      toggleArchivado.isPending,
+      deleteMutation.mutateAsync,
+      deleteMutation.isPending,
+    ]
+  );
 }
 
 export function useNegocioDetalle(id?: string) {

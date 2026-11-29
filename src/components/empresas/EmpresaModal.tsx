@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Empresa } from '../../types/crm';
 import { useEmpresas } from '../../hooks/useEmpresas';
 import {
@@ -43,6 +43,12 @@ const TAMANOS_EMPRESA = [
   '500+ empleados',
 ];
 
+const INPUT_BASE_CLASS =
+  'w-full px-3.5 py-2.5 text-sm bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70';
+const INPUT_WITH_ICON_CLASS =
+  'w-full pl-10 pr-3.5 py-2.5 text-sm bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70';
+const LABEL_CLASS = 'block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5';
+
 export function EmpresaModal({ isOpen, onClose, empresa }: EmpresaModalProps) {
   if (!isOpen) return null;
   const formKey = `${empresa?.id ?? 'new'}:${empresa?.updated_at ?? ''}`;
@@ -53,7 +59,7 @@ function EmpresaModalContent({
   onClose,
   empresa,
 }: Omit<EmpresaModalProps, 'isOpen'>) {
-  const { createEmpresa, updateEmpresa, isCreating, isUpdating } = useEmpresas();
+  const { createEmpresa, updateEmpresa, isCreating, isUpdating } = useEmpresas('', { enabled: false });
 
   const [formData, setFormData] = useState(() => ({
     nombre: empresa?.nombre || '',
@@ -110,11 +116,12 @@ function EmpresaModalContent({
     }
   };
 
-  const inputBaseClass =
-    'w-full px-3.5 py-2.5 text-sm bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70';
-  const inputWithIconClass =
-    'w-full pl-10 pr-3.5 py-2.5 text-sm bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70';
-  const labelClass = 'block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5';
+  const updateField = useCallback(
+    <K extends keyof typeof formData>(field: K, value: string) => {
+      setFormData(prev => ({ ...prev, [field]: value }));
+    },
+    []
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-xs animate-fade-in">
@@ -169,14 +176,14 @@ function EmpresaModalContent({
                       required
                       placeholder="Ej. Acme Global Corp"
                       value={formData.nombre}
-                      onChange={e => setFormData({ ...formData, nombre: e.target.value })}
-                      className={inputWithIconClass}
+                      onChange={e => updateField('nombre', e.target.value)}
+                      className={INPUT_WITH_ICON_CLASS}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className={labelClass}>Industria</label>
+                  <label className={LABEL_CLASS}>Industria</label>
                   <div className="relative">
                     <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-faint" />
                     <input
@@ -184,8 +191,8 @@ function EmpresaModalContent({
                       list="industrias-list"
                       placeholder="Ej. FinTech, SaaS, Retail"
                       value={formData.industria}
-                      onChange={e => setFormData({ ...formData, industria: e.target.value })}
-                      className={inputWithIconClass}
+                      onChange={e => updateField('industria', e.target.value)}
+                      className={INPUT_WITH_ICON_CLASS}
                     />
                     <datalist id="industrias-list">
                       {COMMON_INDUSTRIAS.map(sec => (
@@ -196,21 +203,21 @@ function EmpresaModalContent({
                 </div>
 
                 <div>
-                  <label className={labelClass}>Sector / Nicho</label>
+                  <label className={LABEL_CLASS}>Sector / Nicho</label>
                   <div className="relative">
                     <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-faint" />
                     <input
                       type="text"
                       placeholder="Ej. B2B Enterprise, Salud Digital"
                       value={formData.sector}
-                      onChange={e => setFormData({ ...formData, sector: e.target.value })}
-                      className={inputWithIconClass}
+                      onChange={e => updateField('sector', e.target.value)}
+                      className={INPUT_WITH_ICON_CLASS}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className={labelClass}>Tamaño de Empresa</label>
+                  <label className={LABEL_CLASS}>Tamaño de Empresa</label>
                   <div className="relative">
                     <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-faint" />
                     <input
@@ -218,8 +225,8 @@ function EmpresaModalContent({
                       list="tamanos-list"
                       placeholder="Ej. 11-50 empleados"
                       value={formData.tamano}
-                      onChange={e => setFormData({ ...formData, tamano: e.target.value })}
-                      className={inputWithIconClass}
+                      onChange={e => updateField('tamano', e.target.value)}
+                      className={INPUT_WITH_ICON_CLASS}
                     />
                     <datalist id="tamanos-list">
                       {TAMANOS_EMPRESA.map(t => (
@@ -230,15 +237,15 @@ function EmpresaModalContent({
                 </div>
 
                 <div>
-                  <label className={labelClass}>CIF / NIF / CUIT / Tax ID</label>
+                  <label className={LABEL_CLASS}>CIF / NIF / CUIT / Tax ID</label>
                   <div className="relative">
                     <Hash className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-faint" />
                     <input
                       type="text"
                       placeholder="Ej. B12345678 / 30-12345678-9"
                       value={formData.cif_nif}
-                      onChange={e => setFormData({ ...formData, cif_nif: e.target.value })}
-                      className={`${inputWithIconClass} tabular-nums`}
+                      onChange={e => updateField('cif_nif', e.target.value)}
+                      className={`${INPUT_WITH_ICON_CLASS} tabular-nums`}
                     />
                   </div>
                 </div>
@@ -253,57 +260,57 @@ function EmpresaModalContent({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className={labelClass}>Dominio Corporativo</label>
+                  <label className={LABEL_CLASS}>Dominio Corporativo</label>
                   <div className="relative">
                     <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-faint" />
                     <input
                       type="text"
                       placeholder="empresa.com"
                       value={formData.dominio}
-                      onChange={e => setFormData({ ...formData, dominio: e.target.value })}
-                      className={inputWithIconClass}
+                      onChange={e => updateField('dominio', e.target.value)}
+                      className={INPUT_WITH_ICON_CLASS}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className={labelClass}>Sitio Web (URL)</label>
+                  <label className={LABEL_CLASS}>Sitio Web (URL)</label>
                   <div className="relative">
                     <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-faint" />
                     <input
                       type="url"
                       placeholder="https://www.empresa.com"
                       value={formData.sitio_web}
-                      onChange={e => setFormData({ ...formData, sitio_web: e.target.value })}
-                      className={inputWithIconClass}
+                      onChange={e => updateField('sitio_web', e.target.value)}
+                      className={INPUT_WITH_ICON_CLASS}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className={labelClass}>Email General / Administración</label>
+                  <label className={LABEL_CLASS}>Email General / Administración</label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-faint" />
                     <input
                       type="email"
                       placeholder="contacto@empresa.com"
                       value={formData.email_general}
-                      onChange={e => setFormData({ ...formData, email_general: e.target.value })}
-                      className={inputWithIconClass}
+                      onChange={e => updateField('email_general', e.target.value)}
+                      className={INPUT_WITH_ICON_CLASS}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className={labelClass}>Teléfono Corporativo</label>
+                  <label className={LABEL_CLASS}>Teléfono Corporativo</label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-faint" />
                     <input
                       type="tel"
                       placeholder="+34 912 345 678"
                       value={formData.telefono}
-                      onChange={e => setFormData({ ...formData, telefono: e.target.value })}
-                      className={`${inputWithIconClass} tabular-nums`}
+                      onChange={e => updateField('telefono', e.target.value)}
+                      className={`${INPUT_WITH_ICON_CLASS} tabular-nums`}
                     />
                   </div>
                 </div>
@@ -318,51 +325,51 @@ function EmpresaModalContent({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
-                  <label className={labelClass}>Dirección Fiscal / Oficina</label>
+                  <label className={LABEL_CLASS}>Dirección Fiscal / Oficina</label>
                   <div className="relative">
                     <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-faint" />
                     <input
                       type="text"
                       placeholder="Av. Principal 123, Piso 4"
                       value={formData.direccion}
-                      onChange={e => setFormData({ ...formData, direccion: e.target.value })}
-                      className={inputWithIconClass}
+                      onChange={e => updateField('direccion', e.target.value)}
+                      className={INPUT_WITH_ICON_CLASS}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className={labelClass}>Ciudad</label>
+                  <label className={LABEL_CLASS}>Ciudad</label>
                   <input
                     type="text"
                     placeholder="Ej. Madrid / Buenos Aires"
                     value={formData.ciudad}
-                    onChange={e => setFormData({ ...formData, ciudad: e.target.value })}
-                    className={inputBaseClass}
+                    onChange={e => updateField('ciudad', e.target.value)}
+                    className={INPUT_BASE_CLASS}
                   />
                 </div>
 
                 <div>
-                  <label className={labelClass}>País</label>
+                  <label className={LABEL_CLASS}>País</label>
                   <input
                     type="text"
                     placeholder="Ej. España / Argentina / México"
                     value={formData.pais}
-                    onChange={e => setFormData({ ...formData, pais: e.target.value })}
-                    className={inputBaseClass}
+                    onChange={e => updateField('pais', e.target.value)}
+                    className={INPUT_BASE_CLASS}
                   />
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className={labelClass}>Notas y Perfil Estratégico</label>
+                  <label className={LABEL_CLASS}>Notas y Perfil Estratégico</label>
                   <div className="relative">
                     <FileText className="absolute left-3 top-3 w-4 h-4 text-slate-400 dark:text-faint" />
                     <textarea
                       rows={4}
                       placeholder="Detalles sobre el modelo de negocio, tecnología usada, stakeholders clave..."
                       value={formData.notas}
-                      onChange={e => setFormData({ ...formData, notas: e.target.value })}
-                      className={`${inputWithIconClass} leading-relaxed resize-y`}
+                      onChange={e => updateField('notas', e.target.value)}
+                      className={`${INPUT_WITH_ICON_CLASS} leading-relaxed resize-y`}
                     />
                   </div>
                 </div>

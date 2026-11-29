@@ -17,6 +17,7 @@ import { getEtapaConfig } from '../../constants/pipelines';
 import { formatCurrency, formatDate, formatDateTime, openExternalUrl } from '../../lib/utils';
 import { normalizeDocumentoEstado } from '../../lib/documentMetrics';
 import { getSignedStorageUrl } from '../../lib/supabaseStorage';
+import { logger } from '../../lib/logger';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
 
 interface NegocioDocumentosTabProps {
@@ -32,7 +33,7 @@ interface NegocioDocumentosTabProps {
   onConvertBudgetToWon: (doc: Documento) => void;
 }
 
-export const NegocioDocumentosTab: React.FC<NegocioDocumentosTabProps> = ({
+export const NegocioDocumentosTab: React.FC<NegocioDocumentosTabProps> = React.memo(({
   negocio,
   documentos,
   canWrite,
@@ -117,14 +118,18 @@ export const NegocioDocumentosTab: React.FC<NegocioDocumentosTabProps> = ({
                   <button
                     type="button"
                     onClick={async () => {
-                      if (doc.storage_path) {
-                        const signed = await getSignedStorageUrl(
-                          doc.storage_path,
-                          doc.storage_bucket || 'documentos'
-                        );
-                        if (signed) openExternalUrl(signed);
-                      } else if (doc.url_externa) {
-                        openExternalUrl(doc.url_externa);
+                      try {
+                        if (doc.storage_path) {
+                          const signed = await getSignedStorageUrl(
+                            doc.storage_path,
+                            doc.storage_bucket || 'documentos'
+                          );
+                          if (signed) openExternalUrl(signed);
+                        } else if (doc.url_externa) {
+                          openExternalUrl(doc.url_externa);
+                        }
+                      } catch (err) {
+                        logger.error('NegocioSecondaryTabs', 'Error abriendo adjunto de documento', err);
                       }
                     }}
                     className="inline-flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
@@ -198,7 +203,7 @@ export const NegocioDocumentosTab: React.FC<NegocioDocumentosTabProps> = ({
       </div>
     )}
   </div>
-);
+));
 
 interface NegocioTareasTabProps {
   tareas: Tarea[];
@@ -207,7 +212,7 @@ interface NegocioTareasTabProps {
   onToggleComplete: (params: { id: string; completed: boolean }) => void;
 }
 
-export const NegocioTareasTab: React.FC<NegocioTareasTabProps> = ({
+export const NegocioTareasTab: React.FC<NegocioTareasTabProps> = React.memo(({
   tareas,
   canWrite,
   onNewTarea,
@@ -296,7 +301,7 @@ export const NegocioTareasTab: React.FC<NegocioTareasTabProps> = ({
       </div>
     )}
   </div>
-);
+));
 
 interface NegocioReunionesTabProps {
   reuniones: Reunion[];
@@ -304,7 +309,7 @@ interface NegocioReunionesTabProps {
   onNewReunion: () => void;
 }
 
-export const NegocioReunionesTab: React.FC<NegocioReunionesTabProps> = ({
+export const NegocioReunionesTab: React.FC<NegocioReunionesTabProps> = React.memo(({
   reuniones,
   canWrite,
   onNewReunion,
@@ -369,13 +374,13 @@ export const NegocioReunionesTab: React.FC<NegocioReunionesTabProps> = ({
       </div>
     )}
   </div>
-);
+));
 
 interface NegocioHistorialTabProps {
   historial: HistorialEtapa[];
 }
 
-export const NegocioHistorialTab: React.FC<NegocioHistorialTabProps> = ({ historial }) => (
+export const NegocioHistorialTab: React.FC<NegocioHistorialTabProps> = React.memo(({ historial }) => (
   <div className="bg-surface border border-line rounded-lg p-3 space-y-3">
     <div className="flex items-center gap-1.5">
       <History className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
@@ -425,4 +430,4 @@ export const NegocioHistorialTab: React.FC<NegocioHistorialTabProps> = ({ histor
       </div>
     )}
   </div>
-);
+));

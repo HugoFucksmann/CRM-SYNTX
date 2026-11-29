@@ -17,6 +17,8 @@ import { useToast } from '../context/ToastContext';
 import { normalizeString } from '../lib/utils';
 import { calculateDocumentMetrics } from '../lib/documentMetrics';
 
+const EMPTY_DOCUMENTOS: Documento[] = [];
+
 export function useDocumentos(filters?: {
   tipo?: TipoDocumento | 'todos' | 'documentos_comerciales' | 'cloud_links' | 'supabase_storage';
   estado?: string;
@@ -26,17 +28,19 @@ export function useDocumentos(filters?: {
   entityIds?: string[];
   searchTerm?: string;
   enabled?: boolean;
+  includeRelations?: boolean;
   paginated?: boolean;
   pageSize?: number;
 }) {
   const isEnabled = filters?.enabled ?? true;
+  const includeRelations = filters?.includeRelations ?? true;
   const isPaginated = Boolean(filters?.paginated);
   const pageSize = filters?.pageSize ?? DEFAULT_PAGE_SIZE;
   const queryClient = useQueryClient();
   const { success, error } = useToast();
-  const { contactos } = useContactos('', { enabled: isEnabled });
-  const { allNegocios } = useNegocios({ enabled: isEnabled });
-  const { allProyectos } = useProyectos({ enabled: isEnabled });
+  const { contactos } = useContactos('', { enabled: isEnabled && includeRelations });
+  const { allNegocios } = useNegocios({ enabled: isEnabled && includeRelations });
+  const { allProyectos } = useProyectos({ enabled: isEnabled && includeRelations });
 
   const targetProjectId = filters?.proyectoId || filters?.negocioId;
   const entityIdsKey = filters?.entityIds?.filter(Boolean).join('|') || '';
@@ -108,12 +112,25 @@ export function useDocumentos(filters?: {
   });
 
   const rawDocumentos = useMemo(
-    () => (isPaginated ? flattenPaginatedPages(infiniteQuery.data?.pages) : query.data || []),
+    () => (isPaginated ? flattenPaginatedPages(infiniteQuery.data?.pages) : query.data || EMPTY_DOCUMENTOS),
     [isPaginated, infiniteQuery.data?.pages, query.data]
   );
 
   // Enriquecer con datos de contacto y proyecto/negocio usando Maps O(1)
   const allDocumentos: Documento[] = useMemo(() => {
+    if (rawDocumentos.length === 0) return EMPTY_DOCUMENTOS;
+
+    if (!includeRelations) {
+      return rawDocumentos.map(doc => ({
+        ...doc,
+        proyecto_id: doc.proyecto_id || null,
+        negocio_id: doc.negocio_id || null,
+        contacto: doc.contacto || null,
+        negocio: doc.negocio || null,
+        proyecto: doc.proyecto || null,
+      }));
+    }
+
     const contactosById = new Map(contactos.map(c => [c.id, c]));
     const negociosById = new Map(allNegocios.map(n => [n.id, n]));
     const proyectosById = new Map(allProyectos.map(p => [p.id, p]));
@@ -149,7 +166,7 @@ export function useDocumentos(filters?: {
         proyecto,
       };
     });
-  }, [rawDocumentos, contactos, allNegocios, allProyectos]);
+  }, [rawDocumentos, includeRelations, contactos, allNegocios, allProyectos]);
 
   const filteredDocumentos = useMemo(() => {
     const term = !isPaginated && filterSearchTerm && filterSearchTerm.trim() !== ''
@@ -265,22 +282,47 @@ export function useDocumentos(filters?: {
     [docMetrics]
   );
 
-  return {
-    documentos: filteredDocumentos,
-    allDocumentos,
-    totalCount,
-    hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
-    isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
-    loadMore,
-    isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
-    isError: isPaginated ? infiniteQuery.isError : query.isError,
-    error: isPaginated ? infiniteQuery.error : query.error,
-    refetch: isPaginated ? infiniteQuery.refetch : query.refetch,
-    saveDocumento: saveMutation.mutateAsync,
-    deleteDocumento: deleteMutation.mutateAsync,
-    updateEstado: updateEstadoMutation.mutateAsync,
-    isSaving: saveMutation.isPending,
-    isDeleting: deleteMutation.isPending,
-    stats,
-  };
+  return useMemo(
+    () => ({
+      documentos: filteredDocumentos,
+      allDocumentos,
+      totalCount,
+      hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
+      isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
+      loadMore,
+      isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
+      isError: isPaginated ? infiniteQuery.isError : query.isError,
+      error: isPaginated ? infiniteQuery.error : query.error,
+      refetch: isPaginated ? infiniteQuery.refetch : query.refetch,
+      saveDocumento: saveMutation.mutateAsync,
+      deleteDocumento: deleteMutation.mutateAsync,
+      updateEstado: updateEstadoMutation.mutateAsync,
+      isSaving: saveMutation.isPending,
+      isDeleting: deleteMutation.isPending,
+      stats,
+    }),
+    [
+      filteredDocumentos,
+      allDocumentos,
+      totalCount,
+      isPaginated,
+      infiniteQuery.hasNextPage,
+      infiniteQuery.isFetchingNextPage,
+      loadMore,
+      infiniteQuery.isLoading,
+      query.isLoading,
+      infiniteQuery.isError,
+      query.isError,
+      infiniteQuery.error,
+      query.error,
+      infiniteQuery.refetch,
+      query.refetch,
+      saveMutation.mutateAsync,
+      deleteMutation.mutateAsync,
+      updateEstadoMutation.mutateAsync,
+      saveMutation.isPending,
+      deleteMutation.isPending,
+      stats,
+    ]
+  );
 }

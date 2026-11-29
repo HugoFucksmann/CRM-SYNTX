@@ -31,6 +31,17 @@ vi.mock('../../../context/CRMContext', () => ({
     theme: 'dark',
     toggleTheme: vi.fn(),
   }),
+  useCRMSidebar: () => ({
+    sidebarCollapsed: false,
+    toggleSidebar: vi.fn(),
+  }),
+  useCRMTheme: () => ({
+    theme: 'dark',
+    toggleTheme: vi.fn(),
+  }),
+  useCRMActions: () => ({
+    openQuickCreate: vi.fn(),
+  }),
 }));
 
 vi.mock('../../../hooks/useMensajes', () => ({

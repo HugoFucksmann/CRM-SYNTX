@@ -24,24 +24,17 @@ export function QuickCreateDealForm({
   initialPipeline = 'ventas',
 }: QuickCreateDealFormProps) {
   const { user } = useAuth();
-  const { createNegocio, isCreating: isCreatingNegocio } = useNegocios();
-  const { createProyecto, isCreating: isCreatingProyecto } = useProyectos();
+  const { createNegocio, isCreating: isCreatingNegocio } = useNegocios({ enabled: false });
+  const { createProyecto, isCreating: isCreatingProyecto } = useProyectos({ enabled: false });
   const { contactos } = useContactos();
   const { allEmpresas } = useEmpresas();
   const { perfiles, isLoading: isLoadingPerfiles, isError: isErrorPerfiles } = usePerfiles();
 
   const [nombreProyecto, setNombreProyecto] = useState('');
-  const [prevInitialPipeline, setPrevInitialPipeline] = useState<PipelineTipo>(initialPipeline);
   const [pipeline, setPipeline] = useState<PipelineTipo>(initialPipeline);
   const [etapa, setEtapa] = useState<EtapaNegocio>(
     initialPipeline === 'desarrollo' ? 'inicio_proyecto' : 'consulta'
   );
-
-  if (prevInitialPipeline !== initialPipeline) {
-    setPrevInitialPipeline(initialPipeline);
-    setPipeline(initialPipeline);
-    setEtapa(initialPipeline === 'desarrollo' ? 'inicio_proyecto' : 'consulta');
-  }
 
   const [contactoId, setContactoId] = useState(defaultContactId || '');
   const [empresaId, setEmpresaId] = useState(defaultEmpresaId || '');
@@ -78,37 +71,41 @@ export function QuickCreateDealForm({
       ? user.email || null
       : null;
 
-    if (pipeline === 'ventas') {
-      await createNegocio({
-        nombre_proyecto: nombreProyecto.trim(),
-        contacto_id: contactoId || null,
-        empresa_id: empresaId || null,
-        etapa: etapa as EtapaVentas,
-        valor: valNum,
-        moneda,
-        responsable: resolvedRespNombre,
-        responsable_id: resolvedRespId,
-        fecha_inicio: fechaInicio || null,
-        fecha_fin: fechaFin || null,
-        link_reunion: linkReunion.trim() || null,
-        notas: notas.trim() || null,
-      });
-    } else {
-      await createProyecto({
-        nombre: nombreProyecto.trim(),
-        contacto_id: contactoId || null,
-        empresa_id: empresaId || null,
-        etapa: etapa as EtapaDesarrollo,
-        presupuesto_total: valNum,
-        moneda,
-        responsable: resolvedRespNombre,
-        responsable_id: resolvedRespId,
-        fecha_inicio: fechaInicio || null,
-        fecha_fin_estimada: fechaFin || null,
-        descripcion: notas.trim() || null,
-      });
+    try {
+      if (pipeline === 'ventas') {
+        await createNegocio({
+          nombre_proyecto: nombreProyecto.trim(),
+          contacto_id: contactoId || null,
+          empresa_id: empresaId || null,
+          etapa: etapa as EtapaVentas,
+          valor: valNum,
+          moneda,
+          responsable: resolvedRespNombre,
+          responsable_id: resolvedRespId,
+          fecha_inicio: fechaInicio || null,
+          fecha_fin: fechaFin || null,
+          link_reunion: linkReunion.trim() || null,
+          notas: notas.trim() || null,
+        });
+      } else {
+        await createProyecto({
+          nombre: nombreProyecto.trim(),
+          contacto_id: contactoId || null,
+          empresa_id: empresaId || null,
+          etapa: etapa as EtapaDesarrollo,
+          presupuesto_total: valNum,
+          moneda,
+          responsable: resolvedRespNombre,
+          responsable_id: resolvedRespId,
+          fecha_inicio: fechaInicio || null,
+          fecha_fin_estimada: fechaFin || null,
+          descripcion: notas.trim() || null,
+        });
+      }
+      onClose();
+    } catch {
+      // Toast manejado por el hook; mantenemos el modal abierto para reintentar
     }
-    onClose();
   };
 
   const handleEmpresaChange = (nextEmpresaId: string) => {

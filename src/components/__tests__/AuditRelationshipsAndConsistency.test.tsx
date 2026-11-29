@@ -39,6 +39,12 @@ vi.mock('../../context/CRMContext', () => ({
     setSelectedDeal: vi.fn(),
     setSelectedEmpresa: vi.fn(),
   }),
+  useCRMActions: () => ({
+    openQuickCreate: vi.fn(),
+    setSelectedContacto: vi.fn(),
+    setSelectedDeal: vi.fn(),
+    setSelectedEmpresa: vi.fn(),
+  }),
 }));
 
 vi.mock('../../hooks/useContactos', () => ({

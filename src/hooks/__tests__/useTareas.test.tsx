@@ -172,6 +172,8 @@ describe('useTareas hook (V2-M9)', () => {
     });
 
     expect(mockGetTareasStorage).toHaveBeenCalledTimes(1);
-    expect(result.current.allTareas.find(t => t.id === 't-1')?.estado).toBe('completada');
+    await waitFor(() => {
+      expect(result.current.allTareas.find(t => t.id === 't-1')?.estado).toBe('completada');
+    });
   });
 });

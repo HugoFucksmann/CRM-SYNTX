@@ -17,7 +17,7 @@ interface NegocioEditFormProps {
   currentUserEmail?: string | null;
 }
 
-export const NegocioEditForm: React.FC<NegocioEditFormProps> = ({
+export const NegocioEditForm: React.FC<NegocioEditFormProps> = React.memo(({
   isVentas,
   currentStages,
   editState,
@@ -213,4 +213,4 @@ export const NegocioEditForm: React.FC<NegocioEditFormProps> = ({
       />
     </div>
   </div>
-);
+));

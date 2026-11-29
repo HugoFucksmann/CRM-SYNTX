@@ -52,6 +52,10 @@ vi.mock('../../../context/CRMContext', () => ({
     openQuickCreate: vi.fn(),
     setSelectedEmpresa: vi.fn(),
   }),
+  useCRMActions: () => ({
+    openQuickCreate: vi.fn(),
+    setSelectedEmpresa: vi.fn(),
+  }),
 }));
 
 vi.mock('../EmpresaModal', () => ({

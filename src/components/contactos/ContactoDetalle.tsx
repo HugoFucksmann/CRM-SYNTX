@@ -20,7 +20,7 @@ import { useTareas } from '../../hooks/useTareas';
 import { useNotas } from '../../hooks/useNotas';
 import { useReuniones } from '../../hooks/useReuniones';
 import { useDocumentos } from '../../hooks/useDocumentos';
-import { useCRM } from '../../context/CRMContext';
+import { useCRMActions } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Documento } from '../../types/crm';
@@ -41,12 +41,12 @@ export function ContactoDetalle() {
 
 function ContactoDetalleContent({ id }: { id?: string }) {
   const navigate = useNavigate();
-  const { openQuickCreate, setSelectedContacto } = useCRM();
+  const { openQuickCreate, setSelectedContacto } = useCRMActions();
   const { canWrite, canDeleteRecord } = useAuth();
   const { success, error: toastError } = useToast();
 
   const { data: contacto, isLoading, error } = useContactoDetalle(id);
-  const { updateContacto, deleteContacto, isUpdating } = useContactos();
+  const { updateContacto, deleteContacto, isUpdating } = useContactos('', { enabled: false });
   const { allNegocios } = useNegocios();
   const { allProyectos } = useProyectos();
   const { mensajes } = useMensajes(id);
@@ -157,6 +157,13 @@ function ContactoDetalleContent({ id }: { id?: string }) {
   const handleNewProject = useCallback(() => handleQuickAction('proyecto'), [handleQuickAction]);
   const handleNewTask = useCallback(() => handleQuickAction('tarea'), [handleQuickAction]);
   const handleNewReunion = useCallback(() => handleQuickAction('reunion'), [handleQuickAction]);
+  const handleNewNota = useCallback(() => handleQuickAction('nota'), [handleQuickAction]);
+  const handleOpenDeleteModal = useCallback(() => {
+    if (canDeleteContact) setShowDeleteModal(true);
+  }, [canDeleteContact]);
+  const handleCloseDeleteModal = useCallback(() => setShowDeleteModal(false), []);
+  const handleCloseDocModal = useCallback(() => setIsDocModalOpen(false), []);
+  const handleClosePreviewModal = useCallback(() => setIsPreviewOpen(false), []);
 
   const negociosContacto = useMemo(() => {
     if (!contacto) return [];
@@ -324,7 +331,7 @@ function ContactoDetalleContent({ id }: { id?: string }) {
           </button>
 
           <button
-            onClick={() => handleQuickAction('nota')}
+            onClick={handleNewNota}
             disabled={!canWrite}
             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line hover:border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Registrar una nueva nota, minuta o llamada'}
@@ -334,7 +341,7 @@ function ContactoDetalleContent({ id }: { id?: string }) {
           </button>
 
           <button
-            onClick={() => handleQuickAction('reunion')}
+            onClick={handleNewReunion}
             disabled={!canWrite}
             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line hover:border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Agendar nueva reunión'}
@@ -344,7 +351,7 @@ function ContactoDetalleContent({ id }: { id?: string }) {
           </button>
 
           <button
-            onClick={() => handleQuickAction('tarea')}
+            onClick={handleNewTask}
             disabled={!canWrite}
             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line hover:border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Asignar tarea para este cliente'}
@@ -364,7 +371,7 @@ function ContactoDetalleContent({ id }: { id?: string }) {
           </button>
 
           <button
-            onClick={() => handleQuickAction('proyecto')}
+            onClick={handleNewProject}
             disabled={!canWrite}
             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface border border-line hover:border-line-strong hover:bg-surface-hover rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Crear nuevo proyecto asociado'}
@@ -374,7 +381,7 @@ function ContactoDetalleContent({ id }: { id?: string }) {
           </button>
 
           <button
-            onClick={() => canDeleteContact && setShowDeleteModal(true)}
+            onClick={handleOpenDeleteModal}
             disabled={!canDeleteContact}
             className="p-1 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-md border border-transparent hover:border-rose-500/25 transition-colors cursor-pointer ml-auto sm:ml-0 disabled:opacity-40 disabled:cursor-not-allowed"
             title={!canDeleteContact ? 'Solo el administrador o el creador puede eliminar este registro' : 'Eliminar contacto'}
@@ -454,7 +461,7 @@ function ContactoDetalleContent({ id }: { id?: string }) {
 
       <ConfirmationModal
         isOpen={showDeleteModal}
-        onClose={() => setShowDeleteModal(false)}
+        onClose={handleCloseDeleteModal}
         onConfirm={handleDelete}
         title="¿Eliminar contacto?"
         message={`Esta acción eliminará de forma permanente al contacto "${contacto.nombre}" y desvinculará sus registros.`}
@@ -464,7 +471,7 @@ function ContactoDetalleContent({ id }: { id?: string }) {
 
       <DocumentoModal
         isOpen={isDocModalOpen}
-        onClose={() => setIsDocModalOpen(false)}
+        onClose={handleCloseDocModal}
         onSave={saveDocumento}
         initialData={editingDoc}
         defaultTipo="presupuesto"
@@ -475,7 +482,7 @@ function ContactoDetalleContent({ id }: { id?: string }) {
 
       <PDFPreviewModal
         isOpen={isPreviewOpen}
-        onClose={() => setIsPreviewOpen(false)}
+        onClose={handleClosePreviewModal}
         documento={previewDoc}
         canWrite={canWrite}
       />

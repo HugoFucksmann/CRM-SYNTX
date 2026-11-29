@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useContactos } from '../../hooks/useContactos';
-import { useCRM } from '../../context/CRMContext';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { useCRMActions } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
 import { Contacto } from '../../types/crm';
 import { formatDate, getInitials, getAvatarColor } from '../../lib/utils';
@@ -10,9 +11,86 @@ import { LoadMoreBar } from '../shared/LoadMoreBar';
 import { Search, Plus, Users, Mail, Building, ArrowUpDown, ChevronRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
+const stopPropagationHandler = (e: React.MouseEvent) => e.stopPropagation();
+
+interface ContactoTableRowProps {
+  contacto: Contacto;
+  onNavigate: (id: string) => void;
+}
+
+const ContactoTableRow = React.memo(function ContactoTableRow({ contacto: c, onNavigate }: ContactoTableRowProps) {
+  return (
+    <tr
+      onClick={() => onNavigate(c.id)}
+      className="hover:bg-inset/70 dark:hover:bg-surface-hover transition-colors group cursor-pointer"
+    >
+      <td className="px-3 py-2">
+        <Link
+          to={`/contactos/${c.id}`}
+          onClick={stopPropagationHandler}
+          className="flex items-center gap-2.5"
+        >
+          <div
+            className={`w-6.5 h-6.5 rounded-md bg-gradient-to-tr ${getAvatarColor(
+              c.nombre
+            )} flex items-center justify-center text-white text-3xs font-semibold shrink-0`}
+          >
+            {getInitials(c.nombre)}
+          </div>
+          <div>
+            <div className="font-semibold text-slate-900 dark:text-white group-hover:text-accent transition-colors text-xs">
+              {c.nombre}
+            </div>
+            <div className="text-2xs text-slate-500 dark:text-muted">{c.empresa || 'Particular'}</div>
+          </div>
+        </Link>
+      </td>
+      <td className="px-3 py-2">
+        <SafeExternalLink
+          href={`mailto:${c.email}`}
+          allowMailto
+          renderInvalidAsText
+          className="inline-flex items-center gap-1 text-2xs text-slate-600 dark:text-zinc-300 hover:text-accent"
+          onClick={stopPropagationHandler}
+        >
+          <Mail className="w-3 h-3 text-slate-400 dark:text-faint" />
+          <span>{c.email}</span>
+        </SafeExternalLink>
+      </td>
+      <td className="px-3 py-2 text-xs">
+        {c.empresa ? (
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-slate-700 dark:text-zinc-300 border border-line text-2xs">
+            <Building className="w-2.5 h-2.5 text-slate-400 dark:text-muted" />
+            {c.empresa}
+          </span>
+        ) : (
+          <span className="text-slate-400 dark:text-faint">—</span>
+        )}
+      </td>
+      <td className="px-3 py-2">
+        <span className="px-1.5 py-0.5 rounded text-2xs font-medium bg-raised dark:bg-inset text-slate-600 dark:text-zinc-300 border border-line">
+          {c.fuente || 'WEB'}
+        </span>
+      </td>
+      <td className="px-3 py-2 text-2xs text-slate-500 dark:text-muted tabular-nums">{formatDate(c.created_at)}</td>
+      <td className="px-3 py-2 text-right">
+        <Link
+          to={`/contactos/${c.id}`}
+          onClick={stopPropagationHandler}
+          className="inline-flex items-center gap-0.5 text-2xs text-slate-500 dark:text-muted hover:text-accent font-medium"
+        >
+          <span>Ver</span>
+          <ChevronRight className="w-3 h-3" />
+        </Link>
+      </td>
+    </tr>
+  );
+});
+
 export function ContactosList() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 250);
   const [sortField, setSortField] = useState<'nombre' | 'created_at' | 'empresa'>('created_at');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
@@ -25,18 +103,36 @@ export function ContactosList() {
     isLoading,
     isError,
     refetch,
-  } = useContactos(searchTerm, { paginated: true, pageSize: 50 });
-  const { openQuickCreate } = useCRM();
+  } = useContactos(debouncedSearchTerm, { paginated: true, pageSize: 50 });
+  const { openQuickCreate } = useCRMActions();
   const { canWrite } = useAuth();
 
-  const handleSort = (field: 'nombre' | 'created_at' | 'empresa') => {
-    if (sortField === field) {
-      setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortField(field);
+  const handleSort = useCallback((field: 'nombre' | 'created_at' | 'empresa') => {
+    setSortField(prevField => {
+      if (prevField === field) {
+        setSortOrder(prevOrder => (prevOrder === 'asc' ? 'desc' : 'asc'));
+        return prevField;
+      }
       setSortOrder('asc');
+      return field;
+    });
+  }, []);
+
+  const handleCreateContact = useCallback(() => {
+    if (canWrite) openQuickCreate('contacto');
+  }, [canWrite, openQuickCreate]);
+
+  const handleEmptyAction = useCallback(() => {
+    if (searchTerm) {
+      setSearchTerm('');
+    } else if (canWrite) {
+      openQuickCreate('contacto');
     }
-  };
+  }, [searchTerm, canWrite, openQuickCreate]);
+
+  const handleRowClick = useCallback((id: string) => {
+    navigate(`/contactos/${id}`);
+  }, [navigate]);
 
   const sorted = useMemo(() => {
     if (sortField === 'created_at') {
@@ -82,7 +178,7 @@ export function ContactosList() {
             {totalDisplayCount} contactos
           </span>
           <button
-            onClick={() => canWrite && openQuickCreate('contacto')}
+            onClick={handleCreateContact}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Crear nuevo contacto'}
             className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-md transition-colors cursor-pointer"
@@ -116,7 +212,7 @@ export function ContactosList() {
               : 'Registra un cliente o prospecto para iniciar el seguimiento unificado.'
           }
           actionText={searchTerm ? 'Limpiar búsqueda' : canWrite ? 'Crear Contacto' : undefined}
-          onAction={() => (searchTerm ? setSearchTerm('') : canWrite && openQuickCreate('contacto'))}
+          onAction={handleEmptyAction}
         />
       ) : (
         <div className="bg-surface border border-line rounded-lg overflow-hidden">
@@ -158,71 +254,7 @@ export function ContactosList() {
               </thead>
               <tbody className="divide-y divide-line">
                 {sorted.map((c: Contacto) => (
-                  <tr
-                    key={c.id}
-                    onClick={() => navigate(`/contactos/${c.id}`)}
-                    className="hover:bg-inset/70 dark:hover:bg-surface-hover transition-colors group cursor-pointer"
-                  >
-                    <td className="px-3 py-2">
-                      <Link
-                        to={`/contactos/${c.id}`}
-                        onClick={e => e.stopPropagation()}
-                        className="flex items-center gap-2.5"
-                      >
-                        <div
-                          className={`w-6.5 h-6.5 rounded-md bg-gradient-to-tr ${getAvatarColor(
-                            c.nombre
-                          )} flex items-center justify-center text-white text-3xs font-semibold shrink-0`}
-                        >
-                          {getInitials(c.nombre)}
-                        </div>
-                        <div>
-                          <div className="font-semibold text-slate-900 dark:text-white group-hover:text-accent transition-colors text-xs">
-                            {c.nombre}
-                          </div>
-                          <div className="text-2xs text-slate-500 dark:text-muted">{c.empresa || 'Particular'}</div>
-                        </div>
-                      </Link>
-                    </td>
-                    <td className="px-3 py-2">
-                      <SafeExternalLink
-                        href={`mailto:${c.email}`}
-                        allowMailto
-                        renderInvalidAsText
-                        className="inline-flex items-center gap-1 text-2xs text-slate-600 dark:text-zinc-300 hover:text-accent"
-                        onClick={e => e.stopPropagation()}
-                      >
-                        <Mail className="w-3 h-3 text-slate-400 dark:text-faint" />
-                        <span>{c.email}</span>
-                      </SafeExternalLink>
-                    </td>
-                    <td className="px-3 py-2 text-xs">
-                      {c.empresa ? (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-raised dark:bg-inset text-slate-700 dark:text-zinc-300 border border-line text-2xs">
-                          <Building className="w-2.5 h-2.5 text-slate-400 dark:text-muted" />
-                          {c.empresa}
-                        </span>
-                      ) : (
-                        <span className="text-slate-400 dark:text-faint">—</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2">
-                      <span className="px-1.5 py-0.5 rounded text-2xs font-medium bg-raised dark:bg-inset text-slate-600 dark:text-zinc-300 border border-line">
-                        {c.fuente || 'WEB'}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 text-2xs text-slate-500 dark:text-muted tabular-nums">{formatDate(c.created_at)}</td>
-                    <td className="px-3 py-2 text-right">
-                      <Link
-                        to={`/contactos/${c.id}`}
-                        onClick={e => e.stopPropagation()}
-                        className="inline-flex items-center gap-0.5 text-2xs text-slate-500 dark:text-muted hover:text-accent font-medium"
-                      >
-                        <span>Ver</span>
-                        <ChevronRight className="w-3 h-3" />
-                      </Link>
-                    </td>
-                  </tr>
+                  <ContactoTableRow key={c.id} contacto={c} onNavigate={handleRowClick} />
                 ))}
               </tbody>
             </table>

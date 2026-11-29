@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef, useDeferredValue } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useEmpresas } from '../../hooks/useEmpresas';
 import { useContactos } from '../../hooks/useContactos';
@@ -13,7 +13,7 @@ import { SafeExternalLink } from '../shared/SafeExternalLink';
 import { KpiGrid, KpiCard } from '../shared/KpiCard';
 import { ColorBadge } from '../shared/ColorBadge';
 import { useAuth } from '../../context/AuthContext';
-import { useCRM } from '../../context/CRMContext';
+import { useCRMActions } from '../../context/CRMContext';
 import { useCardHover } from '../../hooks/useCardHover';
 import { Empresa, Contacto, Negocio, Proyecto } from '../../types/crm';
 import { formatCurrencyTotals, formatDate, escapeCsvCell, getEmpresaAvatarColor } from '../../lib/utils';
@@ -41,9 +41,292 @@ import {
 type ViewMode = 'grid' | 'table';
 type SortField = 'nombre_asc' | 'nombre_desc' | 'pipeline_desc' | 'contactos_desc' | 'recientes';
 
+type CurrencyEntry = { amount: number; currency: string };
+
+interface EnrichedEmpresa extends Empresa {
+  contacts: Contacto[];
+  deals: Negocio[];
+  projects: Proyecto[];
+  pipelineValue: number;
+  wonValue: number;
+  projectsValue: number;
+  pipelineEntries: CurrencyEntry[];
+  wonEntries: CurrencyEntry[];
+  projectsEntries: CurrencyEntry[];
+  createdAtMs: number;
+  pipelineFormatted: string;
+  wonFormatted: string;
+  projectsFormatted: string;
+}
+
+const stopPropagationHandler = (e: React.MouseEvent) => e.stopPropagation();
+
+interface EmpresaItemProps {
+  empresa: EnrichedEmpresa;
+  canWrite: boolean;
+  canDelete: boolean;
+  onOpenDetail: (empresa: Empresa) => void;
+  onEdit: (empresa: Empresa) => void;
+  onDelete: (id: string, name: string, createdBy?: string | null) => void;
+}
+
+const EmpresaGridCard = React.memo(function EmpresaGridCard({
+  empresa,
+  cardHover,
+  canWrite,
+  canDelete,
+  onOpenDetail,
+  onEdit,
+  onDelete,
+}: EmpresaItemProps & { cardHover: string }) {
+  return (
+    <div
+      onClick={() => onOpenDetail(empresa)}
+      className={`${cardHover} group relative flex flex-col justify-between p-3 rounded-lg bg-surface border border-line hover:border-line-strong cursor-pointer`}
+    >
+      <div>
+        {/* Card Header */}
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className={`w-9 h-9 rounded-md border flex items-center justify-center font-semibold text-xs shrink-0 uppercase ${getEmpresaAvatarColor(empresa.nombre)}`}>
+              {empresa.nombre.substring(0, 2)}
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-tight group-hover:text-accent transition-colors truncate">
+                {empresa.nombre}
+              </h3>
+              <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                {empresa.industria && (
+                  <ColorBadge tone="sky">
+                    {empresa.industria}
+                  </ColorBadge>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Action buttons */}
+          <div
+            className="flex items-center gap-0.5 opacity-80 group-hover:opacity-100 transition-opacity shrink-0"
+            onClick={stopPropagationHandler}
+          >
+            <button
+              onClick={() => onOpenDetail(empresa)}
+              className="p-1 rounded-md text-slate-400 hover:text-accent hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer"
+              title="Ver Ficha 360°"
+            >
+              <Eye className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onEdit(empresa)}
+              disabled={!canWrite}
+              className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar Empresa'}
+            >
+              <Edit2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onDelete(empresa.id, empresa.nombre, empresa.created_by)}
+              disabled={!canDelete}
+              className="p-1 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              title={!canDelete ? 'Solo el administrador o el creador puede eliminar este registro' : 'Eliminar Empresa'}
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Details and Contact Channels */}
+        <div className="mt-3 flex flex-col items-start gap-1 text-xs text-slate-600 dark:text-muted">
+          {empresa.dominio && (
+            <SafeExternalLink
+              href={empresa.dominio}
+              assumeHttpsIfMissingProtocol
+              onClick={stopPropagationHandler}
+              className="inline-flex items-center gap-1.5 max-w-full min-w-0 hover:text-accent hover:underline transition-colors"
+            >
+              <Globe className="w-3 h-3 shrink-0 text-sky-600/80 dark:text-sky-400/80" />
+              <span className="truncate min-w-0">{empresa.dominio.replace(/^https?:\/\//, '')}</span>
+              <ExternalLink className="w-2.5 h-2.5 shrink-0 opacity-60" />
+            </SafeExternalLink>
+          )}
+          {empresa.telefono && (
+            <SafeExternalLink
+              href={`tel:${empresa.telefono}`}
+              allowTel
+              renderInvalidAsText
+              onClick={stopPropagationHandler}
+              className="inline-flex items-center gap-1.5 max-w-full min-w-0 hover:text-accent hover:underline transition-colors tabular-nums"
+            >
+              <Phone className="w-3 h-3 shrink-0 text-emerald-600/80 dark:text-emerald-400/80" />
+              <span className="truncate min-w-0">{empresa.telefono}</span>
+            </SafeExternalLink>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom Badges / Metrics */}
+      <div className="mt-3 pt-2.5 border-t border-line flex items-center justify-between text-2xs">
+        <div className="flex items-center gap-3 tabular-nums">
+          <span
+            className="flex items-center gap-1 text-slate-500 dark:text-muted"
+            title="Contactos vinculados"
+          >
+            <Users className="w-3 h-3 text-sky-600 dark:text-sky-400" />
+            <strong className="text-slate-800 dark:text-zinc-200 font-semibold">{empresa.contacts.length}</strong>
+          </span>
+          <span
+            className="flex items-center gap-1 text-slate-500 dark:text-muted"
+            title="Oportunidades comerciales"
+          >
+            <Target className="w-3 h-3 text-accent" />
+            <strong className="text-slate-800 dark:text-zinc-200 font-semibold">{empresa.deals.length}</strong>
+          </span>
+          <span
+            className="flex items-center gap-1 text-slate-500 dark:text-muted"
+            title="Proyectos técnicos"
+          >
+            <Code2 className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+            <strong className="text-slate-800 dark:text-zinc-200 font-semibold">{empresa.projects.length}</strong>
+          </span>
+        </div>
+
+        {empresa.pipelineValue > 0 ? (
+          <span className="font-semibold text-slate-900 dark:text-white tabular-nums">
+            {empresa.pipelineFormatted}
+          </span>
+        ) : empresa.wonValue > 0 ? (
+          <span className="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+            {empresa.wonFormatted}
+          </span>
+        ) : (
+          <span className="text-2xs text-slate-400 dark:text-faint">Sin pipeline activo</span>
+        )}
+      </div>
+    </div>
+  );
+});
+
+const EmpresaTableRow = React.memo(function EmpresaTableRow({
+  empresa,
+  canWrite,
+  canDelete,
+  onOpenDetail,
+  onEdit,
+  onDelete,
+}: EmpresaItemProps) {
+  return (
+    <tr
+      onClick={() => onOpenDetail(empresa)}
+      className="hover:bg-inset/70 dark:hover:bg-surface-hover transition-colors cursor-pointer group"
+    >
+      {/* Empresa & Dominio */}
+      <td className="py-2 px-3">
+        <div className="flex items-center gap-2.5">
+          <div className={`w-7 h-7 rounded-md border flex items-center justify-center font-semibold text-2xs shrink-0 uppercase ${getEmpresaAvatarColor(empresa.nombre)}`}>
+            {empresa.nombre.substring(0, 2)}
+          </div>
+          <div>
+            <div className="font-semibold text-slate-900 dark:text-white group-hover:text-accent transition-colors">
+              {empresa.nombre}
+            </div>
+            {empresa.dominio && (
+              <span className="text-2xs text-slate-400 dark:text-muted block truncate max-w-[160px]">
+                {empresa.dominio.replace(/^https?:\/\//, '')}
+              </span>
+            )}
+          </div>
+        </div>
+      </td>
+
+      {/* Industria */}
+      <td className="py-2 px-3">
+        <span className="font-medium text-slate-700 dark:text-zinc-200">
+          {empresa.industria || '—'}
+        </span>
+      </td>
+
+      {/* Contactos */}
+      <td className="py-2 px-3 text-center tabular-nums">
+        <span className="inline-flex items-center gap-1 text-slate-800 dark:text-zinc-200 font-medium">
+          <Users className="w-3 h-3 text-sky-600 dark:text-sky-400" />
+          {empresa.contacts.length}
+        </span>
+      </td>
+
+      {/* Pipeline */}
+      <td className="py-2 px-3 tabular-nums">
+        {empresa.pipelineValue > 0 ? (
+          <div>
+            <span className="font-semibold text-slate-900 dark:text-white">
+              {empresa.pipelineFormatted}
+            </span>
+            <span className="text-2xs text-slate-400 dark:text-muted block">
+              {empresa.deals.length} trato{empresa.deals.length !== 1 ? 's' : ''}
+            </span>
+          </div>
+        ) : (
+          <span className="text-slate-400 dark:text-faint">—</span>
+        )}
+      </td>
+
+      {/* Proyectos */}
+      <td className="py-2 px-3 tabular-nums">
+        {empresa.projects.length > 0 ? (
+          <div>
+            <span className="font-semibold text-slate-900 dark:text-white">
+              {empresa.projectsFormatted}
+            </span>
+            <span className="text-2xs text-slate-400 dark:text-muted block">
+              {empresa.projects.length} activo{empresa.projects.length !== 1 ? 's' : ''}
+            </span>
+          </div>
+        ) : (
+          <span className="text-slate-400 dark:text-faint">—</span>
+        )}
+      </td>
+
+      {/* Teléfono */}
+      <td className="py-2 px-3 text-slate-500 dark:text-muted tabular-nums">
+        <span>{empresa.telefono || '—'}</span>
+      </td>
+
+      {/* Acciones */}
+      <td className="py-2 px-3 text-right" onClick={stopPropagationHandler}>
+        <div className="flex items-center justify-end gap-1">
+          <button
+            onClick={() => onOpenDetail(empresa)}
+            className="p-1 rounded-md text-slate-400 hover:text-accent hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer"
+            title="Ver Ficha 360°"
+          >
+            <Eye className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => onEdit(empresa)}
+            disabled={!canWrite}
+            className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar'}
+          >
+            <Edit2 className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => onDelete(empresa.id, empresa.nombre, empresa.created_by)}
+            disabled={!canDelete}
+            className="p-1 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            title={!canDelete ? 'Solo el administrador o el creador puede eliminar este registro' : 'Eliminar'}
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+});
+
 export function EmpresasList() {
   const cardHover = useCardHover();
   const [searchTerm, setSearchTerm] = useState('');
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [selectedSector, setSelectedSector] = useState<string>('todos');
   const [selectedStatus, setSelectedStatus] = useState<string>('todos');
   const [sortOrder, setSortOrder] = useState<SortField>('nombre_asc');
@@ -70,9 +353,9 @@ export function EmpresasList() {
   const { allContactos } = useContactos();
   const { negocios } = useNegocios();
   const { proyectos } = useProyectos();
-  const { allDocumentos } = useDocumentos();
+  const { allDocumentos } = useDocumentos({ enabled: isDetailModalOpen });
   const { canWrite, canDeleteRecord } = useAuth();
-  const { openQuickCreate, setSelectedEmpresa } = useCRM();
+  const { openQuickCreate, setSelectedEmpresa } = useCRMActions();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const paramEmpresaId = searchParams.get('empresaId');
@@ -80,14 +363,16 @@ export function EmpresasList() {
     () => (paramEmpresaId ? allEmpresas.find(e => e.id === paramEmpresaId) || null : null),
     [allEmpresas, paramEmpresaId]
   );
-  const [handledEmpresaParam, setHandledEmpresaParam] = useState<string | null>(null);
-  if (paramEmpresa && handledEmpresaParam !== paramEmpresa.id) {
-    setHandledEmpresaParam(paramEmpresa.id);
-    setSelectedEmpresaForDetail(paramEmpresa);
-    setIsDetailModalOpen(true);
-  } else if (!paramEmpresaId && handledEmpresaParam !== null) {
-    setHandledEmpresaParam(null);
-  }
+  const handledEmpresaParamRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (paramEmpresa && handledEmpresaParamRef.current !== paramEmpresa.id) {
+      handledEmpresaParamRef.current = paramEmpresa.id;
+      setSelectedEmpresaForDetail(paramEmpresa);
+      setIsDetailModalOpen(true);
+    } else if (!paramEmpresaId && handledEmpresaParamRef.current !== null) {
+      handledEmpresaParamRef.current = null;
+    }
+  }, [paramEmpresa, paramEmpresaId]);
 
   const activeDetailEmpresa = useMemo(
     () =>
@@ -112,7 +397,7 @@ export function EmpresasList() {
   }, [allEmpresas]);
 
   // Empresas con métricas calculadas (indexación O(E + C + N + P))
-  const enrichedEmpresas = useMemo(() => {
+  const enrichedEmpresas = useMemo<EnrichedEmpresa[]>(() => {
     const contactsByEmpresaId = new Map<string, Contacto[]>();
     const contactsByEmpresaName = new Map<string, Contacto[]>();
     for (const c of activeContactos) {
@@ -215,8 +500,8 @@ export function EmpresasList() {
       }
       projectsByEmpresaName.get(empresaNameLower)?.forEach(pushProject);
 
-      const pipelineEntries: Array<{ amount: number; currency: string }> = [];
-      const wonEntries: Array<{ amount: number; currency: string }> = [];
+      const pipelineEntries: CurrencyEntry[] = [];
+      const wonEntries: CurrencyEntry[] = [];
       let pipelineValue = 0;
       let wonValue = 0;
       for (const d of deals) {
@@ -230,7 +515,7 @@ export function EmpresasList() {
         }
       }
 
-      const projectsEntries: Array<{ amount: number; currency: string }> = [];
+      const projectsEntries: CurrencyEntry[] = [];
       let projectsValue = 0;
       for (const p of projects) {
         const amount = p.presupuesto_total || p.valor_estimado || 0;
@@ -261,11 +546,11 @@ export function EmpresasList() {
 
   // Filtrado y Ordenamiento
   const filteredEmpresas = useMemo(() => {
+    const query = deferredSearchTerm.trim().toLowerCase();
     return enrichedEmpresas
       .filter(empresa => {
         // Search Term
-        if (searchTerm.trim()) {
-          const query = searchTerm.toLowerCase();
+        if (query) {
           const matchesName = empresa.nombre.toLowerCase().includes(query);
           const matchesIndustria = (empresa.industria || '').toLowerCase().includes(query);
           const matchesSector = (empresa.sector || '').toLowerCase().includes(query);
@@ -318,27 +603,27 @@ export function EmpresasList() {
             return 0;
         }
       });
-  }, [enrichedEmpresas, searchTerm, selectedSector, selectedStatus, sortOrder]);
+  }, [enrichedEmpresas, deferredSearchTerm, selectedSector, selectedStatus, sortOrder]);
 
   // Handlers
-  const handleEdit = (empresa: Empresa) => {
+  const handleEdit = useCallback((empresa: Empresa) => {
     if (!canWrite) return;
     setSelectedEmpresaForEdit(empresa);
     setIsEditModalOpen(true);
-  };
+  }, [canWrite]);
 
-  const handleCreate = () => {
+  const handleCreate = useCallback(() => {
     if (!canWrite) return;
     setSelectedEmpresaForEdit(null);
     setIsEditModalOpen(true);
-  };
+  }, [canWrite]);
 
-  const handleOpenDetail = (empresa: Empresa) => {
+  const handleOpenDetail = useCallback((empresa: Empresa) => {
     setSelectedEmpresaForDetail(empresa);
     setIsDetailModalOpen(true);
-  };
+  }, []);
 
-  const handleDeleteRequest = (id: string, name: string, createdBy?: string | null) => {
+  const handleDeleteRequest = useCallback((id: string, name: string, createdBy?: string | null) => {
     const ownerId = createdBy !== undefined ? createdBy : allEmpresas.find(e => e.id === id)?.created_by;
     if (!canDeleteRecord(ownerId)) return;
     setDeleteConfirmation({
@@ -346,9 +631,9 @@ export function EmpresasList() {
       empresaId: id,
       empresaNombre: name,
     });
-  };
+  }, [allEmpresas, canDeleteRecord]);
 
-  const handleConfirmDelete = async () => {
+  const handleConfirmDelete = useCallback(async () => {
     if (!deleteConfirmation.empresaId) return;
     const target = allEmpresas.find(e => e.id === deleteConfirmation.empresaId);
     if (!canDeleteRecord(target?.created_by)) return;
@@ -357,10 +642,10 @@ export function EmpresasList() {
     if (selectedEmpresaForDetail?.id === deleteConfirmation.empresaId) {
       setIsDetailModalOpen(false);
     }
-  };
+  }, [allEmpresas, canDeleteRecord, deleteConfirmation.empresaId, deleteEmpresa, selectedEmpresaForDetail?.id]);
 
   // Exportar a CSV
-  const handleExportCSV = () => {
+  const handleExportCSV = useCallback(() => {
     if (filteredEmpresas.length === 0) return;
 
     const headers = [
@@ -411,14 +696,63 @@ export function EmpresasList() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-  };
+  }, [filteredEmpresas]);
+
+  const handleClearFilters = useCallback(() => {
+    setSearchTerm('');
+    setSelectedSector('todos');
+    setSelectedStatus('todos');
+  }, []);
+
+  const handleCloseEditModal = useCallback(() => {
+    setIsEditModalOpen(false);
+  }, []);
+
+  const handleCloseDetailModal = useCallback(() => {
+    setIsDetailModalOpen(false);
+    if (paramEmpresaId) {
+      setSearchParams(
+        prev => {
+          const next = new URLSearchParams(prev);
+          next.delete('empresaId');
+          return next;
+        },
+        { replace: true }
+      );
+    }
+  }, [paramEmpresaId, setSearchParams]);
+
+  const handleEditFromDetail = useCallback((emp: Empresa) => {
+    setIsDetailModalOpen(false);
+    handleEdit(emp);
+  }, [handleEdit]);
+
+  const handleDeleteFromDetail = useCallback((id: string, name: string) => {
+    handleDeleteRequest(id, name);
+  }, [handleDeleteRequest]);
+
+  const handleQuickCreateContactFromDetail = useCallback((empresaId: string) => {
+    setIsDetailModalOpen(false);
+    setSelectedEmpresa?.(empresaId);
+    openQuickCreate('contacto', { empresaId });
+  }, [openQuickCreate, setSelectedEmpresa]);
+
+  const handleQuickCreateDealFromDetail = useCallback((empresaId: string) => {
+    setIsDetailModalOpen(false);
+    setSelectedEmpresa?.(empresaId);
+    openQuickCreate('negocio', { empresaId });
+  }, [openQuickCreate, setSelectedEmpresa]);
+
+  const handleCloseDeleteModal = useCallback(() => {
+    setDeleteConfirmation({ isOpen: false, empresaId: null, empresaNombre: '' });
+  }, []);
 
   // Corporate Global Metrics (grouped by currency)
   const totalEmpresas = allEmpresas.length;
   const { totalPipelineFormatted, totalWonFormatted, totalProjectsFormatted } = useMemo(() => {
-    const pipeline: Array<{ amount: number; currency: string }> = [];
-    const won: Array<{ amount: number; currency: string }> = [];
-    const proj: Array<{ amount: number; currency: string }> = [];
+    const pipeline: CurrencyEntry[] = [];
+    const won: CurrencyEntry[] = [];
+    const proj: CurrencyEntry[] = [];
     for (const e of enrichedEmpresas) {
       for (const entry of e.pipelineEntries) pipeline.push(entry);
       for (const entry of e.wonEntries) won.push(entry);
@@ -592,11 +926,7 @@ export function EmpresasList() {
               Mostrando <strong>{filteredEmpresas.length}</strong> de {allEmpresas.length} empresas
             </span>
             <button
-              onClick={() => {
-                setSearchTerm('');
-                setSelectedSector('todos');
-                setSelectedStatus('todos');
-              }}
+              onClick={handleClearFilters}
               className="text-accent hover:underline flex items-center gap-1 font-medium cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -644,135 +974,18 @@ export function EmpresasList() {
       ) : viewMode === 'grid' ? (
         /* GRID VIEW */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          {filteredEmpresas.map(empresa => {
-            return (
-              <div
-                key={empresa.id}
-                onClick={() => handleOpenDetail(empresa)}
-                className={`${cardHover} group relative flex flex-col justify-between p-3 rounded-lg bg-surface border border-line hover:border-line-strong cursor-pointer`}
-              >
-                <div>
-                  {/* Card Header */}
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={`w-9 h-9 rounded-md border flex items-center justify-center font-semibold text-xs shrink-0 uppercase ${getEmpresaAvatarColor(empresa.nombre)}`}>
-                        {empresa.nombre.substring(0, 2)}
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-tight group-hover:text-accent transition-colors truncate">
-                          {empresa.nombre}
-                        </h3>
-                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                          {empresa.industria && (
-                            <ColorBadge tone="sky">
-                              {empresa.industria}
-                            </ColorBadge>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Action buttons */}
-                    <div
-                      className="flex items-center gap-0.5 opacity-80 group-hover:opacity-100 transition-opacity shrink-0"
-                      onClick={e => e.stopPropagation()}
-                    >
-                      <button
-                        onClick={() => handleOpenDetail(empresa)}
-                        className="p-1 rounded-md text-slate-400 hover:text-accent hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer"
-                        title="Ver Ficha 360°"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => handleEdit(empresa)}
-                        disabled={!canWrite}
-                        className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                        title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar Empresa'}
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteRequest(empresa.id, empresa.nombre, empresa.created_by)}
-                        disabled={!canDeleteRecord(empresa.created_by)}
-                        className="p-1 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                        title={!canDeleteRecord(empresa.created_by) ? 'Solo el administrador o el creador puede eliminar este registro' : 'Eliminar Empresa'}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Details and Contact Channels */}
-                  <div className="mt-3 flex flex-col items-start gap-1 text-xs text-slate-600 dark:text-muted">
-                    {empresa.dominio && (
-                      <SafeExternalLink
-                        href={empresa.dominio}
-                        assumeHttpsIfMissingProtocol
-                        onClick={e => e.stopPropagation()}
-                        className="inline-flex items-center gap-1.5 max-w-full min-w-0 hover:text-accent hover:underline transition-colors"
-                      >
-                        <Globe className="w-3 h-3 shrink-0 text-sky-600/80 dark:text-sky-400/80" />
-                        <span className="truncate min-w-0">{empresa.dominio.replace(/^https?:\/\//, '')}</span>
-                        <ExternalLink className="w-2.5 h-2.5 shrink-0 opacity-60" />
-                      </SafeExternalLink>
-                    )}
-                    {empresa.telefono && (
-                      <SafeExternalLink
-                        href={`tel:${empresa.telefono}`}
-                        allowTel
-                        renderInvalidAsText
-                        onClick={e => e.stopPropagation()}
-                        className="inline-flex items-center gap-1.5 max-w-full min-w-0 hover:text-accent hover:underline transition-colors tabular-nums"
-                      >
-                        <Phone className="w-3 h-3 shrink-0 text-emerald-600/80 dark:text-emerald-400/80" />
-                        <span className="truncate min-w-0">{empresa.telefono}</span>
-                      </SafeExternalLink>
-                    )}
-                  </div>
-                </div>
-
-                {/* Bottom Badges / Metrics */}
-                <div className="mt-3 pt-2.5 border-t border-line flex items-center justify-between text-2xs">
-                  <div className="flex items-center gap-3 tabular-nums">
-                    <span
-                      className="flex items-center gap-1 text-slate-500 dark:text-muted"
-                      title="Contactos vinculados"
-                    >
-                      <Users className="w-3 h-3 text-sky-600 dark:text-sky-400" />
-                      <strong className="text-slate-800 dark:text-zinc-200 font-semibold">{empresa.contacts.length}</strong>
-                    </span>
-                    <span
-                      className="flex items-center gap-1 text-slate-500 dark:text-muted"
-                      title="Oportunidades comerciales"
-                    >
-                      <Target className="w-3 h-3 text-accent" />
-                      <strong className="text-slate-800 dark:text-zinc-200 font-semibold">{empresa.deals.length}</strong>
-                    </span>
-                    <span
-                      className="flex items-center gap-1 text-slate-500 dark:text-muted"
-                      title="Proyectos técnicos"
-                    >
-                      <Code2 className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
-                      <strong className="text-slate-800 dark:text-zinc-200 font-semibold">{empresa.projects.length}</strong>
-                    </span>
-                  </div>
-
-                  {empresa.pipelineValue > 0 ? (
-                    <span className="font-semibold text-slate-900 dark:text-white tabular-nums">
-                      {empresa.pipelineFormatted}
-                    </span>
-                  ) : empresa.wonValue > 0 ? (
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                      {empresa.wonFormatted}
-                    </span>
-                  ) : (
-                    <span className="text-2xs text-slate-400 dark:text-faint">Sin pipeline activo</span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+          {filteredEmpresas.map(empresa => (
+            <EmpresaGridCard
+              key={empresa.id}
+              empresa={empresa}
+              cardHover={cardHover}
+              canWrite={canWrite}
+              canDelete={canDeleteRecord(empresa.created_by)}
+              onOpenDetail={handleOpenDetail}
+              onEdit={handleEdit}
+              onDelete={handleDeleteRequest}
+            />
+          ))}
         </div>
       ) : (
         /* TABLE VIEW */
@@ -792,111 +1005,15 @@ export function EmpresasList() {
               </thead>
               <tbody className="divide-y divide-line">
                 {filteredEmpresas.map(empresa => (
-                  <tr
+                  <EmpresaTableRow
                     key={empresa.id}
-                    onClick={() => handleOpenDetail(empresa)}
-                    className="hover:bg-inset/70 dark:hover:bg-surface-hover transition-colors cursor-pointer group"
-                  >
-                    {/* Empresa & Dominio */}
-                    <td className="py-2 px-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className={`w-7 h-7 rounded-md border flex items-center justify-center font-semibold text-2xs shrink-0 uppercase ${getEmpresaAvatarColor(empresa.nombre)}`}>
-                          {empresa.nombre.substring(0, 2)}
-                        </div>
-                        <div>
-                          <div className="font-semibold text-slate-900 dark:text-white group-hover:text-accent transition-colors">
-                            {empresa.nombre}
-                          </div>
-                          {empresa.dominio && (
-                            <span className="text-2xs text-slate-400 dark:text-muted block truncate max-w-[160px]">
-                              {empresa.dominio.replace(/^https?:\/\//, '')}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Industria */}
-                    <td className="py-2 px-3">
-                      <span className="font-medium text-slate-700 dark:text-zinc-200">
-                        {empresa.industria || '—'}
-                      </span>
-                    </td>
-
-                    {/* Contactos */}
-                    <td className="py-2 px-3 text-center tabular-nums">
-                      <span className="inline-flex items-center gap-1 text-slate-800 dark:text-zinc-200 font-medium">
-                        <Users className="w-3 h-3 text-sky-600 dark:text-sky-400" />
-                        {empresa.contacts.length}
-                      </span>
-                    </td>
-
-                    {/* Pipeline */}
-                    <td className="py-2 px-3 tabular-nums">
-                      {empresa.pipelineValue > 0 ? (
-                        <div>
-                          <span className="font-semibold text-slate-900 dark:text-white">
-                            {empresa.pipelineFormatted}
-                          </span>
-                          <span className="text-2xs text-slate-400 dark:text-muted block">
-                            {empresa.deals.length} trato{empresa.deals.length !== 1 ? 's' : ''}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-slate-400 dark:text-faint">—</span>
-                      )}
-                    </td>
-
-                    {/* Proyectos */}
-                    <td className="py-2 px-3 tabular-nums">
-                      {empresa.projects.length > 0 ? (
-                        <div>
-                          <span className="font-semibold text-slate-900 dark:text-white">
-                            {empresa.projectsFormatted}
-                          </span>
-                          <span className="text-2xs text-slate-400 dark:text-muted block">
-                            {empresa.projects.length} activo{empresa.projects.length !== 1 ? 's' : ''}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-slate-400 dark:text-faint">—</span>
-                      )}
-                    </td>
-
-                    {/* Teléfono */}
-                    <td className="py-2 px-3 text-slate-500 dark:text-muted tabular-nums">
-                      <span>{empresa.telefono || '—'}</span>
-                    </td>
-
-                    {/* Acciones */}
-                    <td className="py-2 px-3 text-right" onClick={e => e.stopPropagation()}>
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          onClick={() => handleOpenDetail(empresa)}
-                          className="p-1 rounded-md text-slate-400 hover:text-accent hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer"
-                          title="Ver Ficha 360°"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => handleEdit(empresa)}
-                          disabled={!canWrite}
-                          className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                          title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : 'Editar'}
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteRequest(empresa.id, empresa.nombre, empresa.created_by)}
-                          disabled={!canDeleteRecord(empresa.created_by)}
-                          className="p-1 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                          title={!canDeleteRecord(empresa.created_by) ? 'Solo el administrador o el creador puede eliminar este registro' : 'Eliminar'}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+                    empresa={empresa}
+                    canWrite={canWrite}
+                    canDelete={canDeleteRecord(empresa.created_by)}
+                    onOpenDetail={handleOpenDetail}
+                    onEdit={handleEdit}
+                    onDelete={handleDeleteRequest}
+                  />
                 ))}
               </tbody>
             </table>
@@ -907,44 +1024,19 @@ export function EmpresasList() {
       {/* Modal de Creación / Edición */}
       <EmpresaModal
         isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
+        onClose={handleCloseEditModal}
         empresa={selectedEmpresaForEdit}
       />
 
       {/* Modal de Detalle 360° */}
       <EmpresaDetalleModal
         isOpen={isDetailModalOpen}
-        onClose={() => {
-          setIsDetailModalOpen(false);
-          if (paramEmpresaId) {
-            setSearchParams(
-              prev => {
-                const next = new URLSearchParams(prev);
-                next.delete('empresaId');
-                return next;
-              },
-              { replace: true }
-            );
-          }
-        }}
+        onClose={handleCloseDetailModal}
         empresa={activeDetailEmpresa}
-        onEdit={emp => {
-          setIsDetailModalOpen(false);
-          handleEdit(emp);
-        }}
-        onDelete={(id, name) => {
-          handleDeleteRequest(id, name);
-        }}
-        onOpenQuickCreateContact={empresaId => {
-          setIsDetailModalOpen(false);
-          setSelectedEmpresa?.(empresaId);
-          openQuickCreate('contacto', { empresaId });
-        }}
-        onOpenQuickCreateDeal={empresaId => {
-          setIsDetailModalOpen(false);
-          setSelectedEmpresa?.(empresaId);
-          openQuickCreate('negocio', { empresaId });
-        }}
+        onEdit={handleEditFromDetail}
+        onDelete={handleDeleteFromDetail}
+        onOpenQuickCreateContact={handleQuickCreateContactFromDetail}
+        onOpenQuickCreateDeal={handleQuickCreateDealFromDetail}
         contactos={activeContactos}
         negocios={negocios}
         proyectos={proyectos}
@@ -954,7 +1046,7 @@ export function EmpresasList() {
       {/* Modal de Confirmación de Borrado Seguro */}
       <ConfirmationModal
         isOpen={deleteConfirmation.isOpen}
-        onClose={() => setDeleteConfirmation({ isOpen: false, empresaId: null, empresaNombre: '' })}
+        onClose={handleCloseDeleteModal}
         onConfirm={handleConfirmDelete}
         title="¿Eliminar Cuenta / Empresa?"
         description={`¿Estás seguro de que deseas eliminar la empresa "${deleteConfirmation.empresaNombre}"? Los contactos y negocios vinculados mantendrán su historial pero perderán la asociación corporativa.`}

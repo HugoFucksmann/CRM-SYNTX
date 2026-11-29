@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useNotifications } from '../../hooks/useNotifications';
 import { useAuth } from '../../context/AuthContext';
@@ -18,6 +18,25 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+
+function getAlertIcon(tipo: string) {
+  switch (tipo) {
+    case 'tarea_vencida':
+      return <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />;
+    case 'tarea_hoy':
+      return <Clock className="w-4 h-4 text-amber-400 shrink-0" />;
+    case 'reunion_hoy':
+      return <Video className="w-4 h-4 text-indigo-400 shrink-0" />;
+    case 'negocio_estancado':
+      return <Clock className="w-4 h-4 text-accent-400 shrink-0" />;
+    case 'presupuesto_pendiente':
+      return <FileText className="w-4 h-4 text-blue-400 shrink-0" />;
+    case 'automatizacion_trigger':
+      return <Zap className="w-4 h-4 text-accent shrink-0" />;
+    default:
+      return <Bell className="w-4 h-4 text-zinc-400 shrink-0" />;
+  }
+}
 
 export function NotificationCenter() {
   const [isOpen, setIsOpen] = useState(false);
@@ -55,39 +74,30 @@ export function NotificationCenter() {
     [alertas, filter]
   );
 
-  const getAlertIcon = (tipo: string, _prioridad: string) => {
-    switch (tipo) {
-      case 'tarea_vencida':
-        return <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />;
-      case 'tarea_hoy':
-        return <Clock className="w-4 h-4 text-amber-400 shrink-0" />;
-      case 'reunion_hoy':
-        return <Video className="w-4 h-4 text-indigo-400 shrink-0" />;
-      case 'negocio_estancado':
-        return <Clock className="w-4 h-4 text-accent-400 shrink-0" />;
-      case 'presupuesto_pendiente':
-        return <FileText className="w-4 h-4 text-blue-400 shrink-0" />;
-      case 'automatizacion_trigger':
-        return <Zap className="w-4 h-4 text-accent shrink-0" />;
-      default:
-        return <Bell className="w-4 h-4 text-zinc-400 shrink-0" />;
-    }
-  };
+  const handleAlertClick = useCallback(
+    (alerta: AlertaNotificacion) => {
+      markAsRead(alerta.id);
+      if (alerta.link) {
+        navigate(alerta.link);
+        setIsOpen(false);
+      }
+    },
+    [markAsRead, navigate]
+  );
 
-  const handleAlertClick = (alerta: AlertaNotificacion) => {
-    markAsRead(alerta.id);
-    if (alerta.link) {
-      navigate(alerta.link);
-      setIsOpen(false);
-    }
-  };
+  const handleQuickCompleteTask = useCallback(
+    async (e: React.MouseEvent, tareaId: string, alertId: string) => {
+      e.stopPropagation();
+      if (!canWrite) return;
+      markAsRead(alertId);
+      await toggleComplete({ id: tareaId, completed: true });
+    },
+    [canWrite, markAsRead, toggleComplete]
+  );
 
-  const handleQuickCompleteTask = async (e: React.MouseEvent, tareaId: string, alertId: string) => {
-    e.stopPropagation();
-    if (!canWrite) return;
-    markAsRead(alertId);
-    await toggleComplete({ id: tareaId, completed: true });
-  };
+  const handleMarkAllAsRead = useCallback(() => {
+    markAllAsRead(alertas.map(a => a.id));
+  }, [alertas, markAllAsRead]);
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -127,7 +137,7 @@ export function NotificationCenter() {
             <div className="flex items-center gap-1">
               {unreadCount > 0 && (
                 <button
-                  onClick={() => markAllAsRead(alertas.map(a => a.id))}
+                  onClick={handleMarkAllAsRead}
                   className="text-2xs text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 px-2 py-0.5 rounded bg-raised dark:bg-inset hover:bg-surface-hover border border-line transition-colors cursor-pointer"
                   title="Marcar todas como leídas"
                 >
@@ -182,7 +192,7 @@ export function NotificationCenter() {
                       : 'hover:bg-inset dark:hover:bg-surface-hover text-slate-500 dark:text-zinc-400 opacity-85'
                   }`}
                 >
-                  <div className="mt-0.5">{getAlertIcon(alerta.tipo, alerta.prioridad)}</div>
+                  <div className="mt-0.5">{getAlertIcon(alerta.tipo)}</div>
 
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center justify-between gap-1">

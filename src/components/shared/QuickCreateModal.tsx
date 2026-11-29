@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useCRM } from '../../context/CRMContext';
+import { useCRMModalState, useCRMActions } from '../../context/CRMContext';
 import { X, Building2, Users, Target, CheckSquare, FileText, CalendarDays } from 'lucide-react';
 import { QuickCreateEmpresaForm } from './quick-create/QuickCreateEmpresaForm';
 import { QuickCreateContactForm } from './quick-create/QuickCreateContactForm';
@@ -13,12 +13,11 @@ export function QuickCreateModal() {
   const navigate = useNavigate();
   const {
     quickCreateType,
-    closeQuickCreate,
     selectedContactForModal,
     selectedDealForModal,
     selectedEmpresaForModal,
-    openQuickCreate,
-  } = useCRM();
+  } = useCRMModalState();
+  const { closeQuickCreate, openQuickCreate } = useCRMActions();
 
   if (!quickCreateType) return null;
 
@@ -127,7 +126,7 @@ export function QuickCreateModal() {
           )}
           {(quickCreateType === 'negocio' || quickCreateType === 'proyecto') && (
             <QuickCreateDealForm
-              key={`${selectedContactForModal || ''}-${selectedEmpresaForModal || ''}`}
+              key={`${quickCreateType}-${selectedContactForModal || ''}-${selectedEmpresaForModal || ''}`}
               onClose={closeQuickCreate}
               defaultContactId={selectedContactForModal || undefined}
               defaultEmpresaId={selectedEmpresaForModal || undefined}

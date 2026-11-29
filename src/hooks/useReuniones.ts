@@ -186,16 +186,30 @@ export function useReuniones(filters?: {
     },
   });
 
-  return {
-    reuniones: filteredReuniones,
-    allReuniones: allMergedReuniones,
-    isLoading: manualQuery.isLoading,
-    isError: manualQuery.isError,
-    error: manualQuery.error,
-    refetch: manualQuery.refetch,
-    saveReunion: saveMutation.mutateAsync,
-    isSaving: saveMutation.isPending,
-    deleteReunion: deleteMutation.mutateAsync,
-    isDeleting: deleteMutation.isPending,
-  };
+  return useMemo(
+    () => ({
+      reuniones: filteredReuniones,
+      allReuniones: allMergedReuniones,
+      isLoading: manualQuery.isLoading,
+      isError: manualQuery.isError,
+      error: manualQuery.error,
+      refetch: manualQuery.refetch,
+      saveReunion: saveMutation.mutateAsync,
+      isSaving: saveMutation.isPending,
+      deleteReunion: deleteMutation.mutateAsync,
+      isDeleting: deleteMutation.isPending,
+    }),
+    [
+      filteredReuniones,
+      allMergedReuniones,
+      manualQuery.isLoading,
+      manualQuery.isError,
+      manualQuery.error,
+      manualQuery.refetch,
+      saveMutation.mutateAsync,
+      saveMutation.isPending,
+      deleteMutation.mutateAsync,
+      deleteMutation.isPending,
+    ]
+  );
 }

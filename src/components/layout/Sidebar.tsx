@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
-import { useCRM } from '../../context/CRMContext';
+import { useCRMSidebar, useCRMTheme, useCRMActions } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
 import { useMensajes } from '../../hooks/useMensajes';
 import { useTareas } from '../../hooks/useTareas';
@@ -36,7 +36,9 @@ type NavItem = {
 };
 
 export function Sidebar() {
-  const { sidebarCollapsed, toggleSidebar, openQuickCreate, theme, toggleTheme } = useCRM();
+  const { sidebarCollapsed, toggleSidebar } = useCRMSidebar();
+  const { theme, toggleTheme } = useCRMTheme();
+  const { openQuickCreate } = useCRMActions();
   const { canWrite } = useAuth();
   const { conversaciones } = useMensajes();
   const { tareas } = useTareas();

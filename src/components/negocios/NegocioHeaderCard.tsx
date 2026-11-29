@@ -76,7 +76,7 @@ interface NegocioHeaderCardProps {
   onRequestStageChange: (st: EtapaNegocio) => void;
 }
 
-export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
+export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = React.memo(({
   negocio,
   isVentas,
   isVentasGanado,
@@ -444,4 +444,4 @@ export const NegocioHeaderCard: React.FC<NegocioHeaderCardProps> = ({
       </div>
     </>
   );
-};
+});

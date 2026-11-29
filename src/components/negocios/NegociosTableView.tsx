@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useDeferredValue } from 'react';
 import { Link } from 'react-router-dom';
 import { Negocio, PipelineTipo, EtapaNegocio, StageGateConfirmPayload } from '../../types/crm';
 import { useNegocios } from '../../hooks/useNegocios';
@@ -22,8 +22,8 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
   const isVentas = pipeline === 'ventas';
   const archivadoParam = archivadoFilter === 'activos' ? false : archivadoFilter === 'archivados' ? true : 'todas';
 
-  const ventasHook = useNegocios({ archivado: archivadoParam });
-  const desarrolloHook = useProyectos({ archivado: archivadoParam });
+  const ventasHook = useNegocios({ archivado: archivadoParam, enabled: isVentas });
+  const desarrolloHook = useProyectos({ archivado: archivadoParam, enabled: !isVentas });
 
   const rawNegociosList = isVentas
     ? (archivadoFilter === 'activos' ? ventasHook.negocios : archivadoFilter === 'archivados' ? ventasHook.negociosArchivados : ventasHook.allNegocios)
@@ -36,10 +36,10 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
   const isError = isVentas ? ventasHook.isError : desarrolloHook.isError;
   const error = isVentas ? ventasHook.error : desarrolloHook.error;
   const refetch = isVentas ? ventasHook.refetch : desarrolloHook.refetch;
-  const { contactos } = useContactos();
   const { perfiles } = usePerfiles();
   const { canWrite } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [stageFilter, setStageFilter] = useState<string>('todas');
   const [ownerFilter, setOwnerFilter] = useState<string>('todos');
   const [sortField, setSortField] = useState<'nombre_proyecto' | 'created_at' | 'etapa'>('created_at');
@@ -64,6 +64,8 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
     targetEtapa: EtapaNegocio;
   } | null>(null);
 
+  const { allContactos: contactos } = useContactos('', { enabled: Boolean(pendingTransition) });
+
   const stages = pipeline === 'ventas' ? ETAPAS_VENTAS_ORDEN : ETAPAS_DESARROLLO_ORDEN;
   const stageOptions = useMemo(
     () => stages.map(st => ({ id: st, label: getEtapaConfig(st).label })),
@@ -71,7 +73,7 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
   );
 
   const filtered = useMemo(() => {
-    const term = searchTerm ? normalizeString(searchTerm) : '';
+    const term = deferredSearchTerm ? normalizeString(deferredSearchTerm) : '';
     return negocios.filter(n => {
       if (stageFilter !== 'todas' && n.etapa !== stageFilter) return false;
       const ownerName = n.responsable_nombre || n.responsable || '';
@@ -87,7 +89,7 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
         normalizeString(ownerName).includes(term)
       );
     });
-  }, [negocios, stageFilter, ownerFilter, searchTerm]);
+  }, [negocios, stageFilter, ownerFilter, deferredSearchTerm]);
 
   const sorted = useMemo(() => {
     if (sortField === 'created_at') {
@@ -111,14 +113,17 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
     });
   }, [filtered, sortField, sortOrder]);
 
-  const handleSort = (field: 'nombre_proyecto' | 'created_at' | 'etapa') => {
-    if (sortField === field) {
-      setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortField(field);
-      setSortOrder('asc');
-    }
-  };
+  const handleSort = useCallback(
+    (field: 'nombre_proyecto' | 'created_at' | 'etapa') => {
+      if (sortField === field) {
+        setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'));
+      } else {
+        setSortField(field);
+        setSortOrder('asc');
+      }
+    },
+    [sortField]
+  );
 
   const handleStageSelectChange = useCallback(
     (negocio: Negocio, newEtapa: EtapaNegocio) => {
@@ -132,55 +137,65 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
     setPendingTransition(null);
   }, []);
 
-  const handleConfirmStageGate = async (payload: StageGateConfirmPayload) => {
-    if (!pendingTransition) return;
-    const targetId = payload.negocioId || payload.proyectoId || pendingTransition.negocio.id;
+  const handleRetry = useCallback(() => {
+    void refetch();
+  }, [refetch]);
 
-    // 1. Update deal metadata if needed
-    const updates: Partial<Negocio> = {};
-    if (payload.contactoId && payload.contactoId !== pendingTransition.negocio.contacto_id) {
-      updates.contacto_id = payload.contactoId;
-    }
-    if (payload.nombreProyectoNuevo && payload.nombreProyectoNuevo !== pendingTransition.negocio.nombre_proyecto) {
-      updates.nombre_proyecto = payload.nombreProyectoNuevo;
-    }
-    if (payload.valorEstimado !== undefined) {
-      updates.valor_estimado = payload.valorEstimado;
-    }
-    if (payload.moneda) {
-      updates.moneda = payload.moneda;
-    }
-    if (payload.fechaInicio) {
-      updates.fecha_inicio = payload.fechaInicio;
-    }
-    if (payload.motivoPerdida) {
-      updates.motivo_perdida = payload.motivoPerdida;
-    }
+  const handleConfirmStageGate = useCallback(
+    async (payload: StageGateConfirmPayload) => {
+      if (!pendingTransition) return;
+      const targetId = payload.negocioId || payload.proyectoId || pendingTransition.negocio.id;
 
-    if (Object.keys(updates).length > 0) {
-      await updateNegocio({ id: targetId, ...updates });
-    }
+      // 1. Update deal metadata if needed
+      const updates: Partial<Negocio> = {};
+      if (payload.contactoId && payload.contactoId !== pendingTransition.negocio.contacto_id) {
+        updates.contacto_id = payload.contactoId;
+      }
+      if (payload.nombreProyectoNuevo && payload.nombreProyectoNuevo !== pendingTransition.negocio.nombre_proyecto) {
+        updates.nombre_proyecto = payload.nombreProyectoNuevo;
+      }
+      if (
+        payload.valorEstimado !== undefined &&
+        payload.valorEstimado !== Number(pendingTransition.negocio.valor_estimado ?? 0)
+      ) {
+        updates.valor_estimado = payload.valorEstimado;
+      }
+      if (payload.moneda && payload.moneda !== (pendingTransition.negocio.moneda || 'USD')) {
+        updates.moneda = payload.moneda;
+      }
+      if (payload.fechaInicio) {
+        updates.fecha_inicio = payload.fechaInicio;
+      }
+      if (payload.motivoPerdida) {
+        updates.motivo_perdida = payload.motivoPerdida;
+      }
 
-    // 2. Change stage with automation rules
-    await changeEtapa({
-      negocioId: targetId,
-      nuevaEtapa: payload.nuevaEtapa,
-      etapaAnterior: payload.etapaAnterior,
-      motivo: payload.motivoPerdida || payload.motivoTransicion || 'Cambio desde vista tabla con validación Stage-Gate',
-      contactoId: payload.contactoId,
-      valorEstimado: payload.valorEstimado,
-      moneda: payload.moneda,
-      fechaInicio: payload.fechaInicio,
-      motivoPerdida: payload.motivoPerdida,
-      documentoId: payload.documentoId,
-      presupuestoId: payload.presupuestoId,
-      nombreProyectoNuevo: payload.nombreProyectoNuevo,
-      crearDocumentoPresupuesto: payload.crearDocumentoPresupuesto,
-      customEmailOptions: payload.customEmailOptions,
-    });
+      if (Object.keys(updates).length > 0) {
+        await updateNegocio({ id: targetId, ...updates });
+      }
 
-    setPendingTransition(null);
-  };
+      // 2. Change stage with automation rules
+      await changeEtapa({
+        negocioId: targetId,
+        nuevaEtapa: payload.nuevaEtapa,
+        etapaAnterior: payload.etapaAnterior,
+        motivo: payload.motivoPerdida || payload.motivoTransicion || 'Cambio desde vista tabla con validación Stage-Gate',
+        contactoId: payload.contactoId,
+        valorEstimado: payload.valorEstimado,
+        moneda: payload.moneda,
+        fechaInicio: payload.fechaInicio,
+        motivoPerdida: payload.motivoPerdida,
+        documentoId: payload.documentoId,
+        presupuestoId: payload.presupuestoId,
+        nombreProyectoNuevo: payload.nombreProyectoNuevo,
+        crearDocumentoPresupuesto: payload.crearDocumentoPresupuesto,
+        customEmailOptions: payload.customEmailOptions,
+      });
+
+      setPendingTransition(null);
+    },
+    [pendingTransition, updateNegocio, changeEtapa]
+  );
 
   return (
     <div className="space-y-2.5">
@@ -188,7 +203,7 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
         <QueryErrorBanner
           title={isVentas ? 'No se pudieron cargar las oportunidades.' : 'No se pudieron cargar los proyectos.'}
           error={error}
-          onRetry={() => refetch()}
+          onRetry={handleRetry}
         />
       )}
 

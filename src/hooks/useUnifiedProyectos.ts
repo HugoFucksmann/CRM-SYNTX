@@ -141,9 +141,12 @@ export function useUnifiedProyectos() {
     refetchNegocios();
   }, [refetchProyectos, refetchNegocios]);
 
-  return {
-    allProyectosYNegocios,
-    isLoading,
-    refetch,
-  };
+  return useMemo(
+    () => ({
+      allProyectosYNegocios,
+      isLoading,
+      refetch,
+    }),
+    [allProyectosYNegocios, isLoading, refetch]
+  );
 }

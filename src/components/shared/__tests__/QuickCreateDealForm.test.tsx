@@ -51,6 +51,7 @@ vi.mock('../../../context/AuthContext', () => ({
 
 vi.mock('../../../context/CRMContext', () => ({
   useCRM: () => ({ openQuickCreate: mockOpenQuickCreate }),
+  useCRMActions: () => ({ openQuickCreate: mockOpenQuickCreate }),
 }));
 
 import { QuickCreateDealForm } from '../quick-create/QuickCreateDealForm';

@@ -84,13 +84,14 @@ vi.mock('../../hooks/useContactos', () => ({
   }),
 }));
 
-import { ToastProvider, useToast } from '../ToastContext';
+import { ToastProvider, useToast, useToastState } from '../ToastContext';
 import { RealtimeIndicator } from '../../components/layout/RealtimeIndicator';
 import { LoginPage } from '../../pages/LoginPage';
 import { PlantillasAutomaticasTab } from '../../components/plantillas/PlantillasAutomaticasTab';
 
 function ToastHarness() {
-  const { toasts, showToast, removeToast } = useToast();
+  const toasts = useToastState();
+  const { showToast, removeToast } = useToast();
   return (
     <div>
       <span data-testid="toast-count">{toasts.length}</span>

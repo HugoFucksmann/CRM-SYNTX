@@ -7,28 +7,59 @@ interface QuickCreateContextOptions {
   empresaId?: string;
 }
 
-interface CRMContextValue {
+type QuickCreateType =
+  | 'empresa'
+  | 'contacto'
+  | 'proyecto'
+  | 'negocio'
+  | 'tarea'
+  | 'nota'
+  | 'actividad'
+  | 'reunion'
+  | 'llamada'
+  | 'documento'
+  | null;
+
+interface CRMThemeContextValue {
   theme: 'dark' | 'light';
   toggleTheme: () => void;
   setTheme: (theme: 'dark' | 'light') => void;
+}
+
+interface CRMSidebarContextValue {
   sidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean | ((prev: boolean) => boolean)) => void;
   toggleSidebar: () => void;
-  quickCreateType: 'empresa' | 'contacto' | 'proyecto' | 'negocio' | 'tarea' | 'nota' | 'actividad' | 'reunion' | 'llamada' | 'documento' | null;
-  openQuickCreate: (
-    type: 'empresa' | 'contacto' | 'proyecto' | 'negocio' | 'tarea' | 'nota' | 'actividad' | 'reunion' | 'llamada' | 'documento',
-    context?: QuickCreateContextOptions
-  ) => void;
-  closeQuickCreate: () => void;
+}
+
+interface CRMModalStateContextValue {
+  quickCreateType: QuickCreateType;
   selectedContactForModal?: string;
   selectedDealForModal?: string;
   selectedEmpresaForModal?: string;
-  setSelectedContacto?: (id: string | undefined) => void;
-  setSelectedDeal?: (id: string | undefined) => void;
-  setSelectedEmpresa?: (id: string | undefined) => void;
 }
 
-const CRMContext = createContext<CRMContextValue | null>(null);
+interface CRMActionsContextValue {
+  openQuickCreate: (
+    type: Exclude<QuickCreateType, null>,
+    context?: QuickCreateContextOptions
+  ) => void;
+  closeQuickCreate: () => void;
+  setSelectedContacto: (id: string | undefined) => void;
+  setSelectedDeal: (id: string | undefined) => void;
+  setSelectedEmpresa: (id: string | undefined) => void;
+}
+
+interface CRMContextValue
+  extends CRMThemeContextValue,
+    CRMSidebarContextValue,
+    CRMModalStateContextValue,
+    CRMActionsContextValue {}
+
+const CRMThemeContext = createContext<CRMThemeContextValue | null>(null);
+const CRMSidebarContext = createContext<CRMSidebarContextValue | null>(null);
+const CRMModalStateContext = createContext<CRMModalStateContextValue | null>(null);
+const CRMActionsContext = createContext<CRMActionsContextValue | null>(null);
 
 export function CRMProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<'dark' | 'light'>(() => {
@@ -63,7 +94,7 @@ export function CRMProvider({ children }: { children: React.ReactNode }) {
     return safeGetStorageJson<boolean>('crm_sidebar_collapsed', false);
   });
 
-  const [quickCreateType, setQuickCreateType] = useState<CRMContextValue['quickCreateType']>(null);
+  const [quickCreateType, setQuickCreateType] = useState<QuickCreateType>(null);
   const [selectedContactForModal, setSelectedContactForModal] = useState<string | undefined>(undefined);
   const [selectedDealForModal, setSelectedDealForModal] = useState<string | undefined>(undefined);
   const [selectedEmpresaForModal, setSelectedEmpresaForModal] = useState<string | undefined>(undefined);
@@ -80,7 +111,7 @@ export function CRMProvider({ children }: { children: React.ReactNode }) {
     setSidebarCollapsed(prev => !prev);
   }, [setSidebarCollapsed]);
 
-  const openQuickCreate: CRMContextValue['openQuickCreate'] = useCallback((type, context) => {
+  const openQuickCreate: CRMActionsContextValue['openQuickCreate'] = useCallback((type, context) => {
     if (context !== undefined) {
       setSelectedContactForModal(context.contactId);
       setSelectedDealForModal(context.dealId);
@@ -108,50 +139,94 @@ export function CRMProvider({ children }: { children: React.ReactNode }) {
     setSelectedEmpresaForModal(undefined);
   }, []);
 
-  const value = useMemo<CRMContextValue>(
+  const themeValue = useMemo<CRMThemeContextValue>(
+    () => ({ theme, toggleTheme, setTheme }),
+    [theme, toggleTheme, setTheme]
+  );
+
+  const sidebarValue = useMemo<CRMSidebarContextValue>(
+    () => ({ sidebarCollapsed, setSidebarCollapsed, toggleSidebar }),
+    [sidebarCollapsed, setSidebarCollapsed, toggleSidebar]
+  );
+
+  const modalStateValue = useMemo<CRMModalStateContextValue>(
     () => ({
-      theme,
-      toggleTheme,
-      setTheme,
-      sidebarCollapsed,
-      setSidebarCollapsed,
-      toggleSidebar,
       quickCreateType,
-      openQuickCreate,
-      closeQuickCreate,
       selectedContactForModal,
       selectedDealForModal,
       selectedEmpresaForModal,
+    }),
+    [quickCreateType, selectedContactForModal, selectedDealForModal, selectedEmpresaForModal]
+  );
+
+  const actionsValue = useMemo<CRMActionsContextValue>(
+    () => ({
+      openQuickCreate,
+      closeQuickCreate,
       setSelectedContacto,
       setSelectedDeal,
       setSelectedEmpresa,
     }),
-    [
-      theme,
-      toggleTheme,
-      setTheme,
-      sidebarCollapsed,
-      setSidebarCollapsed,
-      toggleSidebar,
-      quickCreateType,
-      openQuickCreate,
-      closeQuickCreate,
-      selectedContactForModal,
-      selectedDealForModal,
-      selectedEmpresaForModal,
-      setSelectedContacto,
-      setSelectedDeal,
-      setSelectedEmpresa,
-    ]
+    [openQuickCreate, closeQuickCreate, setSelectedContacto, setSelectedDeal, setSelectedEmpresa]
   );
 
-  return <CRMContext.Provider value={value}>{children}</CRMContext.Provider>;
+  return (
+    <CRMActionsContext.Provider value={actionsValue}>
+      <CRMThemeContext.Provider value={themeValue}>
+        <CRMSidebarContext.Provider value={sidebarValue}>
+          <CRMModalStateContext.Provider value={modalStateValue}>
+            {children}
+          </CRMModalStateContext.Provider>
+        </CRMSidebarContext.Provider>
+      </CRMThemeContext.Provider>
+    </CRMActionsContext.Provider>
+  );
 }
 
-export function useCRM() {
-  const context = useContext(CRMContext);
+export function useCRMTheme() {
+  const context = useContext(CRMThemeContext);
   if (!context) {
-    throw new Error('useCRM must be used within a CRMProvider');
+    throw new Error('useCRMTheme must be used within a CRMProvider');
   }
   return context;
+}
+
+export function useCRMSidebar() {
+  const context = useContext(CRMSidebarContext);
+  if (!context) {
+    throw new Error('useCRMSidebar must be used within a CRMProvider');
+  }
+  return context;
+}
+
+export function useCRMModalState() {
+  const context = useContext(CRMModalStateContext);
+  if (!context) {
+    throw new Error('useCRMModalState must be used within a CRMProvider');
+  }
+  return context;
+}
+
+export function useCRMActions() {
+  const context = useContext(CRMActionsContext);
+  if (!context) {
+    throw new Error('useCRMActions must be used within a CRMProvider');
+  }
+  return context;
+}
+
+export function useCRM(): CRMContextValue {
+  const themeCtx = useCRMTheme();
+  const sidebarCtx = useCRMSidebar();
+  const modalStateCtx = useCRMModalState();
+  const actionsCtx = useCRMActions();
+  return useMemo<CRMContextValue>(
+    () => ({
+      ...themeCtx,
+      ...sidebarCtx,
+      ...modalStateCtx,
+      ...actionsCtx,
+    }),
+    [themeCtx, sidebarCtx, modalStateCtx, actionsCtx]
+  );
 }

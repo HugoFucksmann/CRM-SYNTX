@@ -178,18 +178,34 @@ export function useEmpresas(searchTerm: string = '', options?: { enabled?: boole
     },
   });
 
-  return {
-    empresas: filteredEmpresas,
-    allEmpresas: empresas,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    error: query.error,
-    refetch: query.refetch,
-    createEmpresa: createMutation.mutateAsync,
-    isCreating: createMutation.isPending,
-    updateEmpresa: updateMutation.mutateAsync,
-    isUpdating: updateMutation.isPending,
-    deleteEmpresa: deleteMutation.mutateAsync,
-    isDeleting: deleteMutation.isPending,
-  };
+  return useMemo(
+    () => ({
+      empresas: filteredEmpresas,
+      allEmpresas: empresas,
+      isLoading: query.isLoading,
+      isError: query.isError,
+      error: query.error,
+      refetch: query.refetch,
+      createEmpresa: createMutation.mutateAsync,
+      isCreating: createMutation.isPending,
+      updateEmpresa: updateMutation.mutateAsync,
+      isUpdating: updateMutation.isPending,
+      deleteEmpresa: deleteMutation.mutateAsync,
+      isDeleting: deleteMutation.isPending,
+    }),
+    [
+      filteredEmpresas,
+      empresas,
+      query.isLoading,
+      query.isError,
+      query.error,
+      query.refetch,
+      createMutation.mutateAsync,
+      createMutation.isPending,
+      updateMutation.mutateAsync,
+      updateMutation.isPending,
+      deleteMutation.mutateAsync,
+      deleteMutation.isPending,
+    ]
+  );
 }

@@ -1,10 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback, useDeferredValue } from 'react';
 import { useProyectos } from '../../hooks/useProyectos';
 import { useNegocios } from '../../hooks/useNegocios';
 import { useTareas } from '../../hooks/useTareas';
 import { useAuth } from '../../context/AuthContext';
 import { getStageReferenceDate } from '../../constants/pipelines';
-import { Proyecto } from '../../types/crm';
+import { Proyecto, Tarea } from '../../types/crm';
 import { formatDate, formatCurrency } from '../../lib/utils';
 import { StageBadge } from '../shared/StageBadge';
 import { ConfirmationModal } from '../shared/ConfirmationModal';
@@ -64,6 +64,7 @@ function MantenimientoArchivadosContent({
 
   // Search and filters
   const [searchTerm, setSearchTerm] = useState('');
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [pipelineFilter, setPipelineFilter] = useState<'todos' | 'ventas' | 'desarrollo'>('todos');
 
   // Selected items for bulk operations
@@ -116,28 +117,28 @@ function MantenimientoArchivadosContent({
   const selectedTareasSet = useMemo(() => new Set(selectedTareasIds), [selectedTareasIds]);
 
   const filteredProyectosArchivados = useMemo(() => {
-    const term = searchTerm ? searchTerm.toLowerCase() : '';
+    const term = deferredSearchTerm ? deferredSearchTerm.toLowerCase() : '';
     return proyectosArchivados.filter(p => {
       if (pipelineFilter !== 'todos' && p.pipeline !== pipelineFilter) return false;
-      if (!searchTerm) return true;
+      if (!term) return true;
       return (
         p.nombre_proyecto.toLowerCase().includes(term) ||
         p.contacto?.nombre?.toLowerCase().includes(term) ||
         p.contacto?.empresa?.toLowerCase().includes(term)
       );
     });
-  }, [proyectosArchivados, pipelineFilter, searchTerm]);
+  }, [proyectosArchivados, pipelineFilter, deferredSearchTerm]);
 
   const filteredTareasArchivadas = useMemo(() => {
-    const term = searchTerm ? searchTerm.toLowerCase() : '';
+    const term = deferredSearchTerm ? deferredSearchTerm.toLowerCase() : '';
     return tareasArchivadas.filter(t => {
-      if (!searchTerm) return true;
+      if (!term) return true;
       return (
         t.titulo.toLowerCase().includes(term) ||
         t.descripcion?.toLowerCase().includes(term)
       );
     });
-  }, [tareasArchivadas, searchTerm]);
+  }, [tareasArchivadas, deferredSearchTerm]);
 
   // Purge preview calculation
   const cutoffDate = useMemo(() => {
@@ -163,97 +164,152 @@ function MantenimientoArchivadosContent({
   }, [tareasArchivadas, cutoffDate]);
 
   // Selection handlers
-  const handleToggleSelectProyecto = (id: string) => {
+  const handleToggleSelectProyecto = useCallback((id: string) => {
     setSelectedProyectosIds(prev =>
       prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
     );
-  };
+  }, []);
 
-  const handleSelectAllProyectos = () => {
-    if (selectedProyectosIds.length === filteredProyectosArchivados.length) {
-      setSelectedProyectosIds([]);
-    } else {
-      setSelectedProyectosIds(filteredProyectosArchivados.map(p => p.id));
-    }
-  };
+  const handleSelectAllProyectos = useCallback(() => {
+    setSelectedProyectosIds(prev =>
+      prev.length === filteredProyectosArchivados.length
+        ? []
+        : filteredProyectosArchivados.map(p => p.id)
+    );
+  }, [filteredProyectosArchivados]);
 
-  const handleToggleSelectTarea = (id: string) => {
+  const handleToggleSelectTarea = useCallback((id: string) => {
     setSelectedTareasIds(prev =>
       prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
     );
-  };
+  }, []);
 
-  const handleSelectAllTareas = () => {
-    if (selectedTareasIds.length === filteredTareasArchivadas.length) {
-      setSelectedTareasIds([]);
-    } else {
-      setSelectedTareasIds(filteredTareasArchivadas.map(t => t.id));
-    }
-  };
+  const handleSelectAllTareas = useCallback(() => {
+    setSelectedTareasIds(prev =>
+      prev.length === filteredTareasArchivadas.length
+        ? []
+        : filteredTareasArchivadas.map(t => t.id)
+    );
+  }, [filteredTareasArchivadas]);
 
   // Bulk actions - Projects & Deals
-  const handleRestaurarSeleccionadosProyectos = async () => {
+  const handleRestaurarSeleccionadosProyectos = useCallback(async () => {
     if (selectedProyectosIds.length === 0) return;
-    await toggleMultiplesArchivadoProyectos({ ids: selectedProyectosIds, archivado: false });
-    setSelectedProyectosIds([]);
-  };
+    try {
+      await toggleMultiplesArchivadoProyectos({ ids: selectedProyectosIds, archivado: false });
+      setSelectedProyectosIds([]);
+    } catch {
+      // Toast handled by mutation onError
+    }
+  }, [selectedProyectosIds, toggleMultiplesArchivadoProyectos]);
 
-  const handleEliminarSeleccionadosProyectos = (idsOverride?: string[]) => {
-    const targetIds = idsOverride ?? selectedProyectosIds;
-    if (targetIds.length === 0) return;
-    setConfirmModal({
-      isOpen: true,
-      title: targetIds.length === 1
-        ? '¿Eliminar proyecto permanentemente?'
-        : `¿Eliminar ${targetIds.length} proyectos permanentemente?`,
-      description: `Esta acción es IRREVERSIBLE. Se eliminarán permanentemente de la base de datos ${targetIds.length === 1 ? 'el proyecto seleccionado' : `los ${targetIds.length} proyectos seleccionados`} junto con todas sus tareas asociadas y documentos.`,
-      confirmText: 'Sí, eliminar permanentemente',
-      variant: 'danger',
-      onConfirm: async () => {
-        try {
-          await deleteMultipleProyectos({ ids: targetIds, eliminarTareas: true });
-          setSelectedProyectosIds(prev => prev.filter(id => !targetIds.includes(id)));
-        } catch {
-          // Toast error already handled by mutation onError
-        } finally {
-          setConfirmModal(prev => ({ ...prev, isOpen: false }));
-        }
-      },
-    });
-  };
+  const handleRestaurarProyecto = useCallback(
+    async (id: string) => {
+      try {
+        await toggleMultiplesArchivadoProyectos({ ids: [id], archivado: false });
+        setSelectedProyectosIds(prev => prev.filter(item => item !== id));
+      } catch {
+        // Toast handled by mutation onError
+      }
+    },
+    [toggleMultiplesArchivadoProyectos]
+  );
+
+  const handleEliminarSeleccionadosProyectos = useCallback(
+    (idsOverride?: string[]) => {
+      const targetIds = idsOverride ?? selectedProyectosIds;
+      if (targetIds.length === 0) return;
+      setConfirmModal({
+        isOpen: true,
+        title:
+          targetIds.length === 1
+            ? '¿Eliminar proyecto permanentemente?'
+            : `¿Eliminar ${targetIds.length} proyectos permanentemente?`,
+        description: `Esta acción es IRREVERSIBLE. Se eliminarán permanentemente de la base de datos ${targetIds.length === 1 ? 'el proyecto seleccionado' : `los ${targetIds.length} proyectos seleccionados`} junto con todas sus tareas asociadas y documentos.`,
+        confirmText: 'Sí, eliminar permanentemente',
+        variant: 'danger',
+        onConfirm: async () => {
+          try {
+            await deleteMultipleProyectos({ ids: targetIds, eliminarTareas: true });
+            setSelectedProyectosIds(prev => prev.filter(id => !targetIds.includes(id)));
+          } catch {
+            // Toast error already handled by mutation onError
+          } finally {
+            setConfirmModal(prev => ({ ...prev, isOpen: false }));
+          }
+        },
+      });
+    },
+    [selectedProyectosIds, deleteMultipleProyectos]
+  );
+
+  const handleEliminarProyecto = useCallback(
+    (id: string) => {
+      handleEliminarSeleccionadosProyectos([id]);
+    },
+    [handleEliminarSeleccionadosProyectos]
+  );
 
   // Bulk actions - Tasks
-  const handleRestaurarSeleccionadasTareas = async () => {
-    await toggleMultiplesArchivadoTareas({ ids: selectedTareasIds, archivado: false });
-    setSelectedTareasIds([]);
-  };
+  const handleRestaurarSeleccionadasTareas = useCallback(async () => {
+    if (selectedTareasIds.length === 0) return;
+    try {
+      await toggleMultiplesArchivadoTareas({ ids: selectedTareasIds, archivado: false });
+      setSelectedTareasIds([]);
+    } catch {
+      // Toast handled by mutation onError
+    }
+  }, [selectedTareasIds, toggleMultiplesArchivadoTareas]);
 
-  const handleEliminarSeleccionadasTareas = (idsOverride?: string[]) => {
-    const targetIds = idsOverride ?? selectedTareasIds;
-    if (targetIds.length === 0) return;
-    setConfirmModal({
-      isOpen: true,
-      title: targetIds.length === 1
-        ? '¿Eliminar tarea permanentemente?'
-        : `¿Eliminar ${targetIds.length} tareas permanentemente?`,
-      description: `Esta acción es IRREVERSIBLE. Se eliminarán permanentemente ${targetIds.length === 1 ? 'la tarea seleccionada' : `${targetIds.length} tareas seleccionadas`}.`,
-      confirmText: 'Sí, eliminar permanentemente',
-      variant: 'danger',
-      onConfirm: async () => {
-        try {
-          await deleteMultipleTareas(targetIds);
-          setSelectedTareasIds(prev => prev.filter(id => !targetIds.includes(id)));
-        } catch {
-          // Toast error already handled by mutation onError
-        } finally {
-          setConfirmModal(prev => ({ ...prev, isOpen: false }));
-        }
-      },
-    });
-  };
+  const handleRestaurarTarea = useCallback(
+    async (id: string) => {
+      try {
+        await toggleTareaArchivado({ id, archivado: false });
+        setSelectedTareasIds(prev => prev.filter(item => item !== id));
+      } catch {
+        // Toast handled by mutation onError
+      }
+    },
+    [toggleTareaArchivado]
+  );
+
+  const handleEliminarSeleccionadasTareas = useCallback(
+    (idsOverride?: string[]) => {
+      const targetIds = idsOverride ?? selectedTareasIds;
+      if (targetIds.length === 0) return;
+      setConfirmModal({
+        isOpen: true,
+        title:
+          targetIds.length === 1
+            ? '¿Eliminar tarea permanentemente?'
+            : `¿Eliminar ${targetIds.length} tareas permanentemente?`,
+        description: `Esta acción es IRREVERSIBLE. Se eliminarán permanentemente ${targetIds.length === 1 ? 'la tarea seleccionada' : `${targetIds.length} tareas seleccionadas`}.`,
+        confirmText: 'Sí, eliminar permanentemente',
+        variant: 'danger',
+        onConfirm: async () => {
+          try {
+            await deleteMultipleTareas(targetIds);
+            setSelectedTareasIds(prev => prev.filter(id => !targetIds.includes(id)));
+          } catch {
+            // Toast error already handled by mutation onError
+          } finally {
+            setConfirmModal(prev => ({ ...prev, isOpen: false }));
+          }
+        },
+      });
+    },
+    [selectedTareasIds, deleteMultipleTareas]
+  );
+
+  const handleEliminarTarea = useCallback(
+    (id: string) => {
+      handleEliminarSeleccionadasTareas([id]);
+    },
+    [handleEliminarSeleccionadasTareas]
+  );
 
   // Purge execution
-  const handleEjecutarPurga = () => {
+  const handleEjecutarPurga = useCallback(() => {
     const totalRegistros = proyectosParaPurgar.length + tareasParaPurgar.length;
     setConfirmModal({
       isOpen: true,
@@ -271,7 +327,11 @@ function MantenimientoArchivadosContent({
         }
       },
     });
-  };
+  }, [proyectosParaPurgar.length, tareasParaPurgar.length, purgaDias, purgarArchivados]);
+
+  const handleCloseConfirmModal = useCallback(() => {
+    setConfirmModal(prev => ({ ...prev, isOpen: false }));
+  }, []);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
@@ -458,69 +518,16 @@ function MantenimientoArchivadosContent({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
-                      {filteredProyectosArchivados.map(p => {
-                        const isSelected = selectedProyectosSet.has(p.id);
-                        return (
-                          <tr
-                            key={p.id}
-                            className={`hover:bg-surface-hover transition-colors ${
-                              isSelected ? 'bg-accent/5' : ''
-                            }`}
-                          >
-                            <td className="px-3 py-2">
-                              <input
-                                type="checkbox"
-                                checked={isSelected}
-                                onChange={() => handleToggleSelectProyecto(p.id)}
-                                className="rounded border-line-strong text-accent focus:ring-accent"
-                              />
-                            </td>
-                            <td className="px-3 py-2">
-                              <div className="font-medium text-slate-900 dark:text-white truncate max-w-xs">
-                                {p.nombre_proyecto}
-                              </div>
-                              <div className="text-2xs text-slate-500 dark:text-zinc-400 truncate">
-                                {p.contacto?.nombre || 'Sin contacto'} {p.contacto?.empresa ? `• ${p.contacto.empresa}` : ''}
-                              </div>
-                            </td>
-                            <td className="px-3 py-2">
-                              <div className="flex items-center gap-1.5">
-                                <span className="px-1.5 py-0.5 rounded text-2xs bg-inset border border-line text-slate-600 dark:text-zinc-400">
-                                  {p.pipeline === 'desarrollo' ? 'Dev' : 'Ventas'}
-                                </span>
-                                <StageBadge etapa={p.etapa} size="sm" />
-                              </div>
-                            </td>
-                            <td className="px-3 py-2 text-slate-700 dark:text-zinc-300">
-                              {p.valor_estimado ? formatCurrency(p.valor_estimado, p.moneda || 'USD') : '-'}
-                            </td>
-                            <td className="px-3 py-2 text-2xs text-slate-500 dark:text-zinc-400">
-                              {formatDate(p.archived_at || getStageReferenceDate(p))}
-                            </td>
-                            <td className="px-3 py-2 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
-                                <button
-                                  onClick={() => toggleMultiplesArchivadoProyectos({ ids: [p.id], archivado: false })}
-                                  className="px-2 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:text-accent bg-inset hover:bg-surface-hover border border-line rounded-md transition-colors cursor-pointer"
-                                  title="Restaurar a tablero activo"
-                                >
-                                  <span className="flex items-center gap-1">
-                                    <RotateCcw className="w-3 h-3" />
-                                    <span>Restaurar</span>
-                                  </span>
-                                </button>
-                                <button
-                                  onClick={() => handleEliminarSeleccionadosProyectos([p.id])}
-                                  className="p-1 text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
-                                  title="Eliminar permanentemente"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
+                      {filteredProyectosArchivados.map(p => (
+                        <ArchivedProyectoRow
+                          key={p.id}
+                          proyecto={p}
+                          isSelected={selectedProyectosSet.has(p.id)}
+                          onToggleSelect={handleToggleSelectProyecto}
+                          onRestore={handleRestaurarProyecto}
+                          onDelete={handleEliminarProyecto}
+                        />
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -601,75 +608,16 @@ function MantenimientoArchivadosContent({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
-                      {filteredTareasArchivadas.map(t => {
-                        const isSelected = selectedTareasSet.has(t.id);
-                        return (
-                          <tr
-                            key={t.id}
-                            className={`hover:bg-surface-hover transition-colors ${
-                              isSelected ? 'bg-accent/5' : ''
-                            }`}
-                          >
-                            <td className="px-3 py-2">
-                              <input
-                                type="checkbox"
-                                checked={isSelected}
-                                onChange={() => handleToggleSelectTarea(t.id)}
-                                className="rounded border-line-strong text-accent focus:ring-accent"
-                              />
-                            </td>
-                            <td className="px-3 py-2">
-                              <div className="font-medium text-slate-900 dark:text-white truncate max-w-sm">
-                                {t.titulo}
-                              </div>
-                              {t.descripcion && (
-                                <p className="text-2xs text-slate-500 dark:text-zinc-400 truncate max-w-sm">
-                                  {t.descripcion}
-                                </p>
-                              )}
-                            </td>
-                            <td className="px-3 py-2">
-                              <span
-                                className={`px-1.5 py-0.5 rounded text-2xs font-medium capitalize ${
-                                  t.prioridad === 'urgente'
-                                    ? 'bg-rose-500/15 text-rose-500 border border-rose-500/30'
-                                    : t.prioridad === 'alta'
-                                    ? 'bg-rose-500/10 text-rose-500 border border-rose-500/25'
-                                    : t.prioridad === 'media'
-                                    ? 'bg-amber-500/10 text-amber-500 border border-amber-500/25'
-                                    : 'bg-inset text-slate-600 dark:text-zinc-400 border border-line'
-                                }`}
-                              >
-                                {t.prioridad}
-                              </span>
-                            </td>
-                            <td className="px-3 py-2 text-2xs">
-                              <span className="capitalize text-slate-600 dark:text-zinc-400">{t.estado}</span>
-                            </td>
-                            <td className="px-3 py-2 text-2xs text-slate-500 dark:text-zinc-400">
-                              {formatDate(t.archived_at || t.fecha_completado || t.created_at)}
-                            </td>
-                            <td className="px-3 py-2 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
-                                <button
-                                  onClick={() => toggleTareaArchivado({ id: t.id, archivado: false })}
-                                  className="px-2 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:text-accent bg-inset hover:bg-surface-hover border border-line rounded-md transition-colors cursor-pointer"
-                                  title="Restaurar tarea"
-                                >
-                                  Restaurar
-                                </button>
-                                <button
-                                  onClick={() => handleEliminarSeleccionadasTareas([t.id])}
-                                  className="p-1 text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
-                                  title="Eliminar permanentemente"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
+                      {filteredTareasArchivadas.map(t => (
+                        <ArchivedTareaRow
+                          key={t.id}
+                          tarea={t}
+                          isSelected={selectedTareasSet.has(t.id)}
+                          onToggleSelect={handleToggleSelectTarea}
+                          onRestore={handleRestaurarTarea}
+                          onDelete={handleEliminarTarea}
+                        />
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -820,7 +768,7 @@ function MantenimientoArchivadosContent({
       {confirmModal.isOpen && (
         <ConfirmationModal
           isOpen={confirmModal.isOpen}
-          onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
+          onClose={handleCloseConfirmModal}
           onConfirm={confirmModal.onConfirm}
           title={confirmModal.title}
           description={confirmModal.description}
@@ -831,3 +779,141 @@ function MantenimientoArchivadosContent({
     </div>
   );
 }
+
+const ArchivedProyectoRow = React.memo(function ArchivedProyectoRow({
+  proyecto: p,
+  isSelected,
+  onToggleSelect,
+  onRestore,
+  onDelete,
+}: {
+  proyecto: Proyecto;
+  isSelected: boolean;
+  onToggleSelect: (id: string) => void;
+  onRestore: (id: string) => void;
+  onDelete: (id: string) => void;
+}) {
+  return (
+    <tr className={`hover:bg-surface-hover transition-colors ${isSelected ? 'bg-accent/5' : ''}`}>
+      <td className="px-3 py-2">
+        <input
+          type="checkbox"
+          checked={isSelected}
+          onChange={() => onToggleSelect(p.id)}
+          className="rounded border-line-strong text-accent focus:ring-accent"
+        />
+      </td>
+      <td className="px-3 py-2">
+        <div className="font-medium text-slate-900 dark:text-white truncate max-w-xs">{p.nombre_proyecto}</div>
+        <div className="text-2xs text-slate-500 dark:text-zinc-400 truncate">
+          {p.contacto?.nombre || 'Sin contacto'} {p.contacto?.empresa ? `• ${p.contacto.empresa}` : ''}
+        </div>
+      </td>
+      <td className="px-3 py-2">
+        <div className="flex items-center gap-1.5">
+          <span className="px-1.5 py-0.5 rounded text-2xs bg-inset border border-line text-slate-600 dark:text-zinc-400">
+            {p.pipeline === 'desarrollo' ? 'Dev' : 'Ventas'}
+          </span>
+          <StageBadge etapa={p.etapa} size="sm" />
+        </div>
+      </td>
+      <td className="px-3 py-2 text-slate-700 dark:text-zinc-300">
+        {p.valor_estimado ? formatCurrency(p.valor_estimado, p.moneda || 'USD') : '-'}
+      </td>
+      <td className="px-3 py-2 text-2xs text-slate-500 dark:text-zinc-400">
+        {formatDate(p.archived_at || getStageReferenceDate(p))}
+      </td>
+      <td className="px-3 py-2 text-right">
+        <div className="flex items-center justify-end gap-1.5">
+          <button
+            onClick={() => onRestore(p.id)}
+            className="px-2 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:text-accent bg-inset hover:bg-surface-hover border border-line rounded-md transition-colors cursor-pointer"
+            title="Restaurar a tablero activo"
+          >
+            <span className="flex items-center gap-1">
+              <RotateCcw className="w-3 h-3" />
+              <span>Restaurar</span>
+            </span>
+          </button>
+          <button
+            onClick={() => onDelete(p.id)}
+            className="p-1 text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+            title="Eliminar permanentemente"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+});
+
+const ArchivedTareaRow = React.memo(function ArchivedTareaRow({
+  tarea: t,
+  isSelected,
+  onToggleSelect,
+  onRestore,
+  onDelete,
+}: {
+  tarea: Tarea;
+  isSelected: boolean;
+  onToggleSelect: (id: string) => void;
+  onRestore: (id: string) => void;
+  onDelete: (id: string) => void;
+}) {
+  return (
+    <tr className={`hover:bg-surface-hover transition-colors ${isSelected ? 'bg-accent/5' : ''}`}>
+      <td className="px-3 py-2">
+        <input
+          type="checkbox"
+          checked={isSelected}
+          onChange={() => onToggleSelect(t.id)}
+          className="rounded border-line-strong text-accent focus:ring-accent"
+        />
+      </td>
+      <td className="px-3 py-2">
+        <div className="font-medium text-slate-900 dark:text-white truncate max-w-sm">{t.titulo}</div>
+        {t.descripcion && <p className="text-2xs text-slate-500 dark:text-zinc-400 truncate max-w-sm">{t.descripcion}</p>}
+      </td>
+      <td className="px-3 py-2">
+        <span
+          className={`px-1.5 py-0.5 rounded text-2xs font-medium capitalize ${
+            t.prioridad === 'urgente'
+              ? 'bg-rose-500/15 text-rose-500 border border-rose-500/30'
+              : t.prioridad === 'alta'
+              ? 'bg-rose-500/10 text-rose-500 border border-rose-500/25'
+              : t.prioridad === 'media'
+              ? 'bg-amber-500/10 text-amber-500 border border-amber-500/25'
+              : 'bg-inset text-slate-600 dark:text-zinc-400 border border-line'
+          }`}
+        >
+          {t.prioridad}
+        </span>
+      </td>
+      <td className="px-3 py-2 text-2xs">
+        <span className="capitalize text-slate-600 dark:text-zinc-400">{t.estado}</span>
+      </td>
+      <td className="px-3 py-2 text-2xs text-slate-500 dark:text-zinc-400">
+        {formatDate(t.archived_at || t.fecha_completado || t.created_at)}
+      </td>
+      <td className="px-3 py-2 text-right">
+        <div className="flex items-center justify-end gap-1.5">
+          <button
+            onClick={() => onRestore(t.id)}
+            className="px-2 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:text-accent bg-inset hover:bg-surface-hover border border-line rounded-md transition-colors cursor-pointer"
+            title="Restaurar tarea"
+          >
+            Restaurar
+          </button>
+          <button
+            onClick={() => onDelete(t.id)}
+            className="p-1 text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+            title="Eliminar permanentemente"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+});

@@ -81,6 +81,7 @@ vi.mock('../../../hooks/usePerfiles', () => ({
 }));
 vi.mock('../../../context/CRMContext', () => ({
   useCRM: () => ({ openQuickCreate: mockOpenQuickCreate }),
+  useCRMActions: () => ({ openQuickCreate: mockOpenQuickCreate, setSelectedContacto: vi.fn(), setSelectedDeal: vi.fn() }),
 }));
 vi.mock('../../../context/AuthContext', () => ({
   useAuth: () => ({

@@ -33,7 +33,16 @@ export default tseslint.config(
         'error',
         {
           allowConstantExport: true,
-          allowExportNames: ['useAuth', 'useCRM', 'useToast'],
+          allowExportNames: [
+            'useAuth',
+            'useCRM',
+            'useCRMTheme',
+            'useCRMSidebar',
+            'useCRMModalState',
+            'useCRMActions',
+            'useToast',
+            'useToastState',
+          ],
         },
       ],
       'no-empty': ['error', { allowEmptyCatch: true }],

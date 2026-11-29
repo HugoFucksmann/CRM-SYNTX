@@ -253,24 +253,49 @@ export function useContactos(
     },
   });
 
-  return {
-    contactos: filteredContactos,
-    allContactos: contactos,
-    totalCount,
-    hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
-    isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
-    loadMore,
-    isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
-    isError: isPaginated ? infiniteQuery.isError : query.isError,
-    error: isPaginated ? infiniteQuery.error : query.error,
-    refetch: isPaginated ? infiniteQuery.refetch : query.refetch,
-    createContacto: createMutation.mutateAsync,
-    isCreating: createMutation.isPending,
-    updateContacto: updateMutation.mutateAsync,
-    isUpdating: updateMutation.isPending,
-    deleteContacto: deleteMutation.mutateAsync,
-    isDeleting: deleteMutation.isPending,
-  };
+  return useMemo(
+    () => ({
+      contactos: filteredContactos,
+      allContactos: contactos,
+      totalCount,
+      hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
+      isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
+      loadMore,
+      isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
+      isError: isPaginated ? infiniteQuery.isError : query.isError,
+      error: isPaginated ? infiniteQuery.error : query.error,
+      refetch: isPaginated ? infiniteQuery.refetch : query.refetch,
+      createContacto: createMutation.mutateAsync,
+      isCreating: createMutation.isPending,
+      updateContacto: updateMutation.mutateAsync,
+      isUpdating: updateMutation.isPending,
+      deleteContacto: deleteMutation.mutateAsync,
+      isDeleting: deleteMutation.isPending,
+    }),
+    [
+      filteredContactos,
+      contactos,
+      totalCount,
+      isPaginated,
+      infiniteQuery.hasNextPage,
+      infiniteQuery.isFetchingNextPage,
+      loadMore,
+      infiniteQuery.isLoading,
+      query.isLoading,
+      infiniteQuery.isError,
+      query.isError,
+      infiniteQuery.error,
+      query.error,
+      infiniteQuery.refetch,
+      query.refetch,
+      createMutation.mutateAsync,
+      createMutation.isPending,
+      updateMutation.mutateAsync,
+      updateMutation.isPending,
+      deleteMutation.mutateAsync,
+      deleteMutation.isPending,
+    ]
+  );
 }
 
 export function useContactoDetalle(id?: string) {

@@ -12,6 +12,7 @@ vi.mock('../../context/AuthContext', () => ({
 
 vi.mock('../../context/CRMContext', () => ({
   useCRM: () => ({ openQuickCreate: vi.fn(), setSelectedContacto: vi.fn() }),
+  useCRMActions: () => ({ openQuickCreate: vi.fn(), setSelectedContacto: vi.fn() }),
 }));
 
 vi.mock('../../context/ToastContext', () => ({

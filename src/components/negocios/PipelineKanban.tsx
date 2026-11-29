@@ -15,13 +15,117 @@ import { StageGateModal } from './StageGateModal';
 import { useNegocios } from '../../hooks/useNegocios';
 import { useProyectos } from '../../hooks/useProyectos';
 import { useContactos } from '../../hooks/useContactos';
-import { useCRM } from '../../context/CRMContext';
+import { useCRMActions } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { safeGetStorage, safeSetStorage } from '../../lib/utils';
 import { Plus, Columns2, Columns, ShieldCheck } from 'lucide-react';
 
 const DraggableComponent = Draggable as unknown as React.ComponentType<DraggableProps>;
+const EMPTY_STAGE_LIST: Array<Negocio | Proyecto> = [];
+
+interface KanbanStageColumnProps {
+  stageId: EtapaNegocio;
+  stageNegocios: Array<Negocio | Proyecto>;
+  isDoubleColumn: boolean;
+  canWrite: boolean;
+  onQuickCreate: () => void;
+}
+
+const KanbanStageColumn = React.memo(function KanbanStageColumn({
+  stageId,
+  stageNegocios,
+  isDoubleColumn,
+  canWrite,
+  onQuickCreate,
+}: KanbanStageColumnProps) {
+  const config = getEtapaConfig(stageId);
+
+  return (
+    <div
+      className={`bg-raised/70 dark:bg-page border border-line rounded-lg flex flex-col max-h-[calc(100vh-160px)] shrink-0 transition-all duration-200 ${
+        isDoubleColumn
+          ? 'w-[410px] min-w-[380px] max-w-[470px]'
+          : 'flex-1 min-w-[232px] max-w-[310px]'
+      }`}
+    >
+      {/* Column Header */}
+      <div className="px-2.5 py-2 border-b border-line flex items-center justify-between bg-surface/60 dark:bg-transparent rounded-t-lg">
+        <div className="flex items-center gap-1.5 truncate">
+          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: config.color }} />
+          <span className="font-semibold text-xs text-slate-900 dark:text-white tracking-tight truncate">
+            {config.label}
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="px-1.5 py-0.5 rounded text-3xs font-medium bg-surface dark:bg-inset text-slate-600 dark:text-zinc-300 border border-line tabular-nums">
+            {stageNegocios.length}
+          </span>
+        </div>
+      </div>
+
+      {/* Droppable Stage Area */}
+      <Droppable droppableId={stageId}>
+        {(provided, snapshot) => (
+          <div
+            ref={provided.innerRef}
+            {...provided.droppableProps}
+            className={`flex-1 p-2 overflow-y-auto custom-scrollbar min-h-[120px] transition-colors rounded-b-lg ${
+              isDoubleColumn
+                ? 'grid grid-cols-2 gap-1.5 content-start'
+                : 'space-y-1.5'
+            } ${
+              snapshot.isDraggingOver ? 'bg-accent/5 border-accent/30' : ''
+            }`}
+          >
+            {stageNegocios.map((negocio, index) => (
+              <DraggableComponent key={negocio.id} draggableId={negocio.id} index={index} isDragDisabled={!canWrite}>
+                {(dragProvided: DraggableProvided, dragSnapshot: DraggableStateSnapshot) => (
+                  <div
+                    ref={dragProvided.innerRef}
+                    {...dragProvided.draggableProps}
+                    {...dragProvided.dragHandleProps}
+                    className={isDoubleColumn ? 'col-span-1' : ''}
+                  >
+                    <NegocioCard
+                      negocio={negocio}
+                      isDragging={dragSnapshot.isDragging}
+                      compact={isDoubleColumn}
+                    />
+                  </div>
+                )}
+              </DraggableComponent>
+            ))}
+            {provided.placeholder}
+
+            {stageNegocios.length === 0 && !snapshot.isDraggingOver && (
+              <div
+                className={`py-6 text-center text-2xs text-slate-400 dark:text-faint border border-dashed border-line rounded-md ${
+                  isDoubleColumn ? 'col-span-2' : ''
+                }`}
+              >
+                Sin proyectos en esta etapa
+              </div>
+            )}
+          </div>
+        )}
+      </Droppable>
+
+      {/* Column Footer / Quick Add */}
+      <div className="p-1 border-t border-line bg-surface/40 dark:bg-transparent rounded-b-lg">
+        <button
+          onClick={onQuickCreate}
+          disabled={!canWrite}
+          title={canWrite ? 'Crear proyecto' : 'Solo lectura: tu rol no permite modificar datos'}
+          className="w-full py-1 flex items-center justify-center gap-1 text-xs text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover/50 dark:hover:bg-surface-hover rounded-md transition-colors font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+        >
+          <Plus className="w-3 h-3 text-accent" />
+          <span>Proyecto</span>
+        </button>
+      </div>
+    </div>
+  );
+});
 
 interface PipelineKanbanProps {
   pipeline: PipelineTipo;
@@ -35,8 +139,8 @@ export function PipelineKanban({
   onToggleDoubleColumns,
 }: PipelineKanbanProps) {
   const isVentas = pipeline === 'ventas';
-  const ventasHook = useNegocios();
-  const desarrolloHook = useProyectos();
+  const ventasHook = useNegocios({ enabled: isVentas });
+  const desarrolloHook = useProyectos({ enabled: !isVentas });
 
   const negocios: Array<Negocio | Proyecto> = isVentas ? ventasHook.negocios : desarrolloHook.proyectos;
   const changeEtapa = isVentas ? ventasHook.changeEtapa : desarrolloHook.changeEtapa;
@@ -45,8 +149,7 @@ export function PipelineKanban({
   const isError = isVentas ? ventasHook.isError : desarrolloHook.isError;
   const error = isVentas ? ventasHook.error : desarrolloHook.error;
   const refetch = isVentas ? ventasHook.refetch : desarrolloHook.refetch;
-  const { allContactos } = useContactos();
-  const { openQuickCreate } = useCRM();
+  const { openQuickCreate } = useCRMActions();
   const { canWrite } = useAuth();
 
   // Stage Gate Modal state
@@ -62,21 +165,32 @@ export function PipelineKanban({
     sourceEtapa: '',
   });
 
+  const { allContactos } = useContactos('', { enabled: stageGateModalState.isOpen });
+
   const [internalDoubleColumns, setInternalDoubleColumns] = useState<boolean>(() => {
     return safeGetStorage('crm_kanban_double_columns') === 'true';
   });
 
   const isDoubleColumn = externalDoubleColumns !== undefined ? externalDoubleColumns : internalDoubleColumns;
 
-  const handleToggle = (newVal: boolean) => {
+  const handleToggle = useCallback(() => {
+    const newVal = !isDoubleColumn;
     setInternalDoubleColumns(newVal);
     safeSetStorage('crm_kanban_double_columns', String(newVal));
     if (onToggleDoubleColumns) {
       onToggleDoubleColumns(newVal);
     }
-  };
+  }, [isDoubleColumn, onToggleDoubleColumns]);
 
-  const stages = pipeline === 'ventas' ? ETAPAS_VENTAS_ORDEN : ETAPAS_DESARROLLO_ORDEN;
+  const handleQuickCreateInColumn = useCallback(() => {
+    openQuickCreate(isVentas ? 'negocio' : 'proyecto');
+  }, [openQuickCreate, isVentas]);
+
+  const handleRetry = useCallback(() => {
+    void refetch();
+  }, [refetch]);
+
+  const stages = isVentas ? ETAPAS_VENTAS_ORDEN : ETAPAS_DESARROLLO_ORDEN;
 
   const negociosByStage = useMemo(() => {
     const grouped = new Map<string, Array<Negocio | Proyecto>>();
@@ -91,6 +205,14 @@ export function PipelineKanban({
     return grouped;
   }, [negocios]);
 
+  const negociosById = useMemo(() => {
+    const map = new Map<string, Negocio | Proyecto>();
+    for (const n of negocios) {
+      map.set(n.id, n);
+    }
+    return map;
+  }, [negocios]);
+
   const onDragEnd = useCallback(
     (result: DropResult) => {
       if (!canWrite) return;
@@ -100,7 +222,7 @@ export function PipelineKanban({
 
       const sourceStage = source.droppableId as EtapaNegocio;
       const destStage = destination.droppableId as EtapaNegocio;
-      const negocio = negocios.find(n => n.id === draggableId);
+      const negocio = negociosById.get(draggableId);
 
       if (!negocio) return;
 
@@ -112,57 +234,65 @@ export function PipelineKanban({
         sourceEtapa: sourceStage,
       });
     },
-    [canWrite, negocios]
+    [canWrite, negociosById]
   );
 
   const handleCloseStageGate = useCallback(() => {
     setStageGateModalState({ isOpen: false, negocio: null, targetEtapa: null, sourceEtapa: '' });
   }, []);
 
-  const handleConfirmStageGate = useCallback(async (payload: StageGateConfirmPayload) => {
-    const targetId = payload.negocioId || payload.proyectoId;
-    if (!targetId) return;
+  const handleConfirmStageGate = useCallback(
+    async (payload: StageGateConfirmPayload) => {
+      const targetId = payload.negocioId || payload.proyectoId;
+      if (!targetId) return;
 
-    // If contact, project name, value or currency were updated during stage gate, sync them
-    const updateData: Partial<Negocio & Proyecto> & { id: string } = { id: targetId };
-    let hasUpdates = false;
-    if (payload.contactoId) {
-      updateData.contacto_id = payload.contactoId;
-      hasUpdates = true;
-    }
-    if (payload.nombreProyectoNuevo) {
-      updateData.nombre_proyecto = payload.nombreProyectoNuevo;
-      hasUpdates = true;
-    }
-    if (payload.valorEstimado !== undefined) {
-      updateData.valor_estimado = payload.valorEstimado;
-      hasUpdates = true;
-    }
-    if (payload.moneda) {
-      updateData.moneda = payload.moneda;
-      hasUpdates = true;
-    }
-    if (hasUpdates) {
-      await updateItem(updateData);
-    }
+      const currentNegocio = negociosById.get(targetId);
 
-    await changeEtapa({
-      negocioId: targetId,
-      nuevaEtapa: payload.nuevaEtapa,
-      etapaAnterior: payload.etapaAnterior,
-      motivo: payload.motivoTransicion || payload.motivoPerdida,
-      contactoId: payload.contactoId,
-      valorEstimado: payload.valorEstimado,
-      moneda: payload.moneda,
-      fechaInicio: payload.fechaInicio,
-      motivoPerdida: payload.motivoPerdida,
-      documentoId: payload.documentoId,
-      presupuestoId: payload.presupuestoId,
-      nombreProyectoNuevo: payload.nombreProyectoNuevo,
-      crearDocumentoPresupuesto: payload.crearDocumentoPresupuesto,
-      customEmailOptions: payload.customEmailOptions,
-    });
-  }, [changeEtapa, updateItem]);
+      // Only update fields that actually changed to avoid redundant DB PATCH + duplicate toast
+      const updateData: Partial<Negocio & Proyecto> & { id: string } = { id: targetId };
+      let hasUpdates = false;
+      if (payload.contactoId && payload.contactoId !== currentNegocio?.contacto_id) {
+        updateData.contacto_id = payload.contactoId;
+        hasUpdates = true;
+      }
+      if (payload.nombreProyectoNuevo && payload.nombreProyectoNuevo !== currentNegocio?.nombre_proyecto) {
+        updateData.nombre_proyecto = payload.nombreProyectoNuevo;
+        hasUpdates = true;
+      }
+      if (
+        payload.valorEstimado !== undefined &&
+        payload.valorEstimado !== Number(currentNegocio?.valor_estimado ?? 0)
+      ) {
+        updateData.valor_estimado = payload.valorEstimado;
+        hasUpdates = true;
+      }
+      if (payload.moneda && payload.moneda !== (currentNegocio?.moneda || 'USD')) {
+        updateData.moneda = payload.moneda;
+        hasUpdates = true;
+      }
+      if (hasUpdates) {
+        await updateItem(updateData);
+      }
+
+      await changeEtapa({
+        negocioId: targetId,
+        nuevaEtapa: payload.nuevaEtapa,
+        etapaAnterior: payload.etapaAnterior,
+        motivo: payload.motivoTransicion || payload.motivoPerdida,
+        contactoId: payload.contactoId,
+        valorEstimado: payload.valorEstimado,
+        moneda: payload.moneda,
+        fechaInicio: payload.fechaInicio,
+        motivoPerdida: payload.motivoPerdida,
+        documentoId: payload.documentoId,
+        presupuestoId: payload.presupuestoId,
+        nombreProyectoNuevo: payload.nombreProyectoNuevo,
+        crearDocumentoPresupuesto: payload.crearDocumentoPresupuesto,
+        customEmailOptions: payload.customEmailOptions,
+      });
+    },
+    [changeEtapa, updateItem, negociosById]
+  );
 
   return (
     <div className="space-y-2 w-full">
@@ -183,7 +313,7 @@ export function PipelineKanban({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => handleToggle(!isDoubleColumn)}
+            onClick={handleToggle}
             id="kanban-double-column-toggle"
             className={`flex items-center gap-2 px-2.5 py-1 rounded-md border transition-colors cursor-pointer select-none font-medium text-xs ${
               isDoubleColumn
@@ -219,102 +349,22 @@ export function PipelineKanban({
         <QueryErrorBanner
           title={isVentas ? 'No se pudieron cargar las oportunidades.' : 'No se pudieron cargar los proyectos.'}
           error={error}
-          onRetry={() => refetch()}
+          onRetry={handleRetry}
         />
       )}
 
       <DragDropContext onDragEnd={onDragEnd}>
         <div className="flex gap-2.5 overflow-x-auto pb-3 pt-0.5 custom-scrollbar min-h-[calc(100vh-160px)] items-start w-full">
-          {stages.map(stageId => {
-            const config = getEtapaConfig(stageId);
-            const stageNegocios = negociosByStage.get(stageId) || [];
-
-            return (
-              <div
-                key={stageId}
-                className={`bg-raised/70 dark:bg-page border border-line rounded-lg flex flex-col max-h-[calc(100vh-160px)] shrink-0 transition-all duration-200 ${
-                  isDoubleColumn
-                    ? 'w-[410px] min-w-[380px] max-w-[470px]'
-                    : 'flex-1 min-w-[232px] max-w-[310px]'
-                }`}
-              >
-                {/* Column Header */}
-                <div className="px-2.5 py-2 border-b border-line flex items-center justify-between bg-surface/60 dark:bg-transparent rounded-t-lg">
-                  <div className="flex items-center gap-1.5 truncate">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: config.color }} />
-                    <span className="font-semibold text-xs text-slate-900 dark:text-white tracking-tight truncate">
-                      {config.label}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="px-1.5 py-0.5 rounded text-3xs font-medium bg-surface dark:bg-inset text-slate-600 dark:text-zinc-300 border border-line tabular-nums">
-                      {stageNegocios.length}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Droppable Stage Area */}
-                <Droppable droppableId={stageId}>
-                  {(provided, snapshot) => (
-                    <div
-                      ref={provided.innerRef}
-                      {...provided.droppableProps}
-                      className={`flex-1 p-2 overflow-y-auto custom-scrollbar min-h-[120px] transition-colors rounded-b-lg ${
-                        isDoubleColumn
-                          ? 'grid grid-cols-2 gap-1.5 content-start'
-                          : 'space-y-1.5'
-                      } ${
-                        snapshot.isDraggingOver ? 'bg-accent/5 border-accent/30' : ''
-                      }`}
-                    >
-                      {stageNegocios.map((negocio, index) => (
-                          <DraggableComponent key={negocio.id} draggableId={negocio.id} index={index} isDragDisabled={!canWrite}>
-                            {(dragProvided: DraggableProvided, dragSnapshot: DraggableStateSnapshot) => (
-                              <div
-                                ref={dragProvided.innerRef}
-                                {...dragProvided.draggableProps}
-                                {...dragProvided.dragHandleProps}
-                                className={isDoubleColumn ? 'col-span-1' : ''}
-                              >
-                                <NegocioCard
-                                  negocio={negocio}
-                                  isDragging={dragSnapshot.isDragging}
-                                  compact={isDoubleColumn}
-                                />
-                              </div>
-                            )}
-                          </DraggableComponent>
-                      ))}
-                      {provided.placeholder}
-
-                      {stageNegocios.length === 0 && !snapshot.isDraggingOver && (
-                        <div
-                          className={`py-6 text-center text-2xs text-slate-400 dark:text-faint border border-dashed border-line rounded-md ${
-                            isDoubleColumn ? 'col-span-2' : ''
-                          }`}
-                        >
-                          Sin proyectos en esta etapa
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </Droppable>
-
-                {/* Column Footer / Quick Add */}
-                <div className="p-1 border-t border-line bg-surface/40 dark:bg-transparent rounded-b-lg">
-                  <button
-                    onClick={() => openQuickCreate('negocio')}
-                    disabled={!canWrite}
-                    title={canWrite ? 'Crear proyecto' : 'Solo lectura: tu rol no permite modificar datos'}
-                    className="w-full py-1 flex items-center justify-center gap-1 text-xs text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover/50 dark:hover:bg-surface-hover rounded-md transition-colors font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-                  >
-                    <Plus className="w-3 h-3 text-accent" />
-                    <span>Proyecto</span>
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+          {stages.map(stageId => (
+            <KanbanStageColumn
+              key={stageId}
+              stageId={stageId}
+              stageNegocios={negociosByStage.get(stageId) || EMPTY_STAGE_LIST}
+              isDoubleColumn={isDoubleColumn}
+              canWrite={canWrite}
+              onQuickCreate={handleQuickCreateInColumn}
+            />
+          ))}
         </div>
       </DragDropContext>
 

@@ -23,11 +23,13 @@ export function pruneReadNotificationIds(
   return merged.slice(merged.length - maxEntries);
 }
 
+const PRIORITY_WEIGHT: Record<string, number> = { urgente: 4, alta: 3, media: 2, baja: 1 };
+
 export function useNotifications() {
   const { tareas, toggleComplete } = useTareas();
   const { reuniones } = useReuniones();
   const { negocios } = useNegocios();
-  const { documentos } = useDocumentos();
+  const { documentos } = useDocumentos({ includeRelations: false });
 
   const [readIds, setReadIds] = useState<string[]>(() => {
     const parsed = safeGetStorageJson<unknown>(READ_NOTIFICATIONS_KEY, []);
@@ -156,8 +158,6 @@ export function useNotifications() {
   const activeAlertIds = useMemo(() => new Set(rawAlertas.map(a => a.id)), [rawAlertas]);
 
   const allAlertas: AlertaNotificacion[] = useMemo(() => {
-    const priorityWeight: Record<string, number> = { urgente: 4, alta: 3, media: 2, baja: 1 };
-
     return rawAlertas
       .map(alert => ({
         ...alert,
@@ -165,7 +165,7 @@ export function useNotifications() {
       }))
       .sort((a, b) => {
         if (a.leida !== b.leida) return a.leida ? 1 : -1;
-        const weightDiff = (priorityWeight[b.prioridad] || 0) - (priorityWeight[a.prioridad] || 0);
+        const weightDiff = (PRIORITY_WEIGHT[b.prioridad] || 0) - (PRIORITY_WEIGHT[a.prioridad] || 0);
         if (weightDiff !== 0) return weightDiff;
         const tb = new Date(b.fecha).getTime();
         const ta = new Date(a.fecha).getTime();
@@ -208,12 +208,15 @@ export function useNotifications() {
     [allAlertas]
   );
 
-  return {
-    alertas: allAlertas,
-    unreadCount,
-    markAsRead,
-    markAllAsRead,
-    clearAllNotifications,
-    toggleComplete,
-  };
+  return useMemo(
+    () => ({
+      alertas: allAlertas,
+      unreadCount,
+      markAsRead,
+      markAllAsRead,
+      clearAllNotifications,
+      toggleComplete,
+    }),
+    [allAlertas, unreadCount, markAsRead, markAllAsRead, clearAllNotifications, toggleComplete]
+  );
 }

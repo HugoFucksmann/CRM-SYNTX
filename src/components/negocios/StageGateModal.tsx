@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { Negocio, Proyecto, EtapaNegocio, Contacto, StageGateConfirmPayload } from '../../types/crm';
 import { getEtapaConfig } from '../../constants/pipelines';
 import { getStageEmailDetails } from '../../lib/automations';
@@ -115,9 +115,10 @@ function StageGateModalContent({
   const [motivoPerdida, setMotivoPerdida] = useState<string>(negocio.motivo_perdida || '');
   const [motivoPreset, setMotivoPreset] = useState<string>('');
 
-  // Fetch documents for this contact / deal
+  // Fetch documents for this contact / deal without triggering redundant full-table relation hooks
   const { documentos: clientDocumentos } = useDocumentos({
     contactoId: selectedContactoId || negocio.contacto_id || undefined,
+    includeRelations: false,
   });
 
   const availablePresupuestos = useMemo(
@@ -134,39 +135,45 @@ function StageGateModalContent({
   }, [allContactos]);
 
   // Current active contact
-  const activeContact =
-    contactosMap.get(selectedContactoId || negocio.contacto_id || '') || negocio.contacto;
-
-  const initialEmailPreview = computeStageEmailPreview(
-    activeContact,
-    nombreProyectoNuevo.trim() || negocio.nombre_proyecto,
-    targetEtapa,
-    negocio.pipeline
+  const activeContact = useMemo(
+    () => contactosMap.get(selectedContactoId || negocio.contacto_id || '') || negocio.contacto,
+    [contactosMap, selectedContactoId, negocio.contacto_id, negocio.contacto]
   );
 
-  // Email Preview and Controls (re-synced during render when contact/project name changes)
-  const [emailSyncKey, setEmailSyncKey] = useState(
-    () => `${activeContact?.id || ''}:${activeContact?.email || ''}:${nombreProyectoNuevo}`
+  const defaultEmailPreview = useMemo(
+    () =>
+      computeStageEmailPreview(
+        activeContact,
+        nombreProyectoNuevo.trim() || negocio.nombre_proyecto,
+        targetEtapa,
+        negocio.pipeline
+      ),
+    [activeContact, nombreProyectoNuevo, negocio.nombre_proyecto, targetEtapa, negocio.pipeline]
   );
-  const [sendEmail, setSendEmail] = useState<boolean>(initialEmailPreview.send);
+
+  // Email Preview and Controls (auto-tracks defaultEmailPreview unless user manually overrides)
+  const [customSendEmail, setCustomSendEmail] = useState<boolean | null>(null);
   const [isEditingEmail, setIsEditingEmail] = useState<boolean>(false);
-  const [emailSubject, setEmailSubject] = useState<string>(initialEmailPreview.subject);
-  const [emailBody, setEmailBody] = useState<string>(initialEmailPreview.body);
-  const hasEmailTemplate = initialEmailPreview.hasTemplate;
+  const [customEmailSubject, setCustomEmailSubject] = useState<string | null>(null);
+  const [customEmailBody, setCustomEmailBody] = useState<string | null>(null);
 
-  const nextEmailSyncKey = `${activeContact?.id || ''}:${activeContact?.email || ''}:${nombreProyectoNuevo}`;
-  if (emailSyncKey !== nextEmailSyncKey) {
-    setEmailSyncKey(nextEmailSyncKey);
-    const updatedPreview = computeStageEmailPreview(
-      activeContact,
-      nombreProyectoNuevo.trim() || negocio.nombre_proyecto,
-      targetEtapa,
-      negocio.pipeline
-    );
-    setEmailSubject(updatedPreview.subject);
-    setEmailBody(updatedPreview.body);
-    setSendEmail(updatedPreview.send);
-  }
+  const hasEmailTemplate = defaultEmailPreview.hasTemplate;
+  const emailSubject = customEmailSubject ?? defaultEmailPreview.subject;
+  const emailBody = customEmailBody ?? defaultEmailPreview.body;
+  const sendEmail = activeContact?.email ? (customSendEmail ?? defaultEmailPreview.send) : false;
+
+  const handleContactoChange = useCallback((nextContactId: string) => {
+    setSelectedContactoId(nextContactId);
+    setCustomSendEmail(null);
+    setCustomEmailSubject(null);
+    setCustomEmailBody(null);
+  }, []);
+
+  const handleProjectNameChange = useCallback((nextName: string) => {
+    setNombreProyectoNuevo(nextName);
+    setCustomEmailSubject(null);
+    setCustomEmailBody(null);
+  }, []);
 
   // Validation state
   const [formErrors, setFormErrors] = useState<string[]>([]);
@@ -186,19 +193,22 @@ function StageGateModalContent({
   const hasMissingStartDate = requiresStartDate && !fechaInicio;
   const hasMissingReason = requiresReason && !motivoPerdida.trim() && !motivoPreset;
 
-  const handleSelectBudgetDoc = (docId: string) => {
-    setSelectedDocId(docId);
-    if (docId) {
-      setCrearDocumentoPresupuesto(false);
-      const doc = availablePresupuestos.find(d => d.id === docId);
-      if (doc) {
-        setValorEstimado(doc.total !== null && doc.total !== undefined ? String(doc.total) : '');
-        setMoneda((doc.moneda as 'USD' | 'EUR' | 'ARS') || 'USD');
+  const handleSelectBudgetDoc = useCallback(
+    (docId: string) => {
+      setSelectedDocId(docId);
+      if (docId) {
+        setCrearDocumentoPresupuesto(false);
+        const doc = availablePresupuestos.find(d => d.id === docId);
+        if (doc) {
+          setValorEstimado(doc.total !== null && doc.total !== undefined ? String(doc.total) : '');
+          setMoneda((doc.moneda as 'USD' | 'EUR' | 'ARS') || 'USD');
+        }
+      } else {
+        setCrearDocumentoPresupuesto(true);
       }
-    } else {
-      setCrearDocumentoPresupuesto(true);
-    }
-  };
+    },
+    [availablePresupuestos]
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -368,7 +378,7 @@ function StageGateModalContent({
             <input
               type="text"
               value={nombreProyectoNuevo}
-              onChange={e => setNombreProyectoNuevo(e.target.value)}
+              onChange={e => handleProjectNameChange(e.target.value)}
               placeholder="Ej. Rediseño App Móvil & Webhook API"
               className="w-full bg-surface dark:bg-page border border-line-strong text-sm text-slate-900 dark:text-white rounded-md px-3.5 py-2.5 focus:outline-hidden focus:border-accent/70 font-sans font-medium"
             />
@@ -400,7 +410,7 @@ function StageGateModalContent({
 
             <select
               value={selectedContactoId}
-              onChange={e => setSelectedContactoId(e.target.value)}
+              onChange={e => handleContactoChange(e.target.value)}
               className={`w-full bg-surface dark:bg-page border text-sm text-slate-900 dark:text-white rounded-md px-3.5 py-2.5 focus:outline-hidden focus:border-accent/70 font-sans ${
                 hasMissingContact ? 'border-rose-500/60 ring-1 ring-rose-500/30' : 'border-line-strong'
               }`}
@@ -580,7 +590,7 @@ function StageGateModalContent({
                     <input
                       type="checkbox"
                       checked={sendEmail}
-                      onChange={e => setSendEmail(e.target.checked)}
+                      onChange={e => setCustomSendEmail(e.target.checked)}
                       className="sr-only"
                     />
                     <div
@@ -609,7 +619,7 @@ function StageGateModalContent({
                       <span>Destinatario: <strong className="text-slate-900 dark:text-white">{activeContact.nombre}</strong> &lt;{activeContact.email}&gt;</span>
                       <button
                         type="button"
-                        onClick={() => setIsEditingEmail(!isEditingEmail)}
+                        onClick={() => setIsEditingEmail(prev => !prev)}
                         className="text-xs text-accent hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <Sliders className="w-3 h-3" />
@@ -624,7 +634,7 @@ function StageGateModalContent({
                           <input
                             type="text"
                             value={emailSubject}
-                            onChange={e => setEmailSubject(e.target.value)}
+                            onChange={e => setCustomEmailSubject(e.target.value)}
                             className="w-full bg-inset dark:bg-surface border border-line-strong text-sm text-slate-900 dark:text-white rounded-md px-3.5 py-2.5 mt-1 focus:outline-hidden focus:border-accent/70"
                           />
                         </div>
@@ -633,7 +643,7 @@ function StageGateModalContent({
                           <textarea
                             rows={5}
                             value={emailBody}
-                            onChange={e => setEmailBody(e.target.value)}
+                            onChange={e => setCustomEmailBody(e.target.value)}
                             className="w-full bg-inset dark:bg-surface border border-line-strong text-sm text-slate-900 dark:text-white rounded-md p-3 mt-1 focus:outline-hidden focus:border-accent/70 font-sans leading-relaxed"
                           />
                         </div>

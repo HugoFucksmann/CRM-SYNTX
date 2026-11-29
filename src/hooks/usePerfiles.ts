@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { Perfil } from '../types/crm';
@@ -21,18 +22,22 @@ export async function fetchPerfiles(): Promise<Perfil[]> {
 
 const EMPTY_PERFILES: Perfil[] = [];
 
-export function usePerfiles() {
+export function usePerfiles(options?: { enabled?: boolean }) {
   const query = useQuery({
     queryKey: ['perfiles'],
     queryFn: fetchPerfiles,
     staleTime: 1000 * 60 * 10, // 10 minutes
+    enabled: options?.enabled ?? true,
   });
 
-  return {
-    perfiles: query.data || EMPTY_PERFILES,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    error: query.error,
-    refetch: query.refetch,
-  };
+  return useMemo(
+    () => ({
+      perfiles: query.data || EMPTY_PERFILES,
+      isLoading: query.isLoading,
+      isError: query.isError,
+      error: query.error,
+      refetch: query.refetch,
+    }),
+    [query.data, query.isLoading, query.isError, query.error, query.refetch]
+  );
 }

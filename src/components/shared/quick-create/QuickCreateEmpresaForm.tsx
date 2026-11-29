@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useEmpresas } from '../../../hooks/useEmpresas';
-import { useCRM } from '../../../context/CRMContext';
+import { useCRMActions } from '../../../context/CRMContext';
 import { Building2, Tag, Globe, Phone } from 'lucide-react';
 
 interface QuickCreateEmpresaFormProps {
@@ -8,8 +8,8 @@ interface QuickCreateEmpresaFormProps {
 }
 
 export function QuickCreateEmpresaForm({ onClose }: QuickCreateEmpresaFormProps) {
-  const { createEmpresa, isCreating } = useEmpresas();
-  const { closeQuickCreate } = useCRM();
+  const { createEmpresa, isCreating } = useEmpresas('', { enabled: false });
+  const { closeQuickCreate } = useCRMActions();
   const handleClose = onClose || closeQuickCreate;
 
   const [nombre, setNombre] = useState('');
@@ -25,14 +25,18 @@ export function QuickCreateEmpresaForm({ onClose }: QuickCreateEmpresaFormProps)
       ? dominio.trim().replace(/^https?:\/\//, '').split('/')[0]
       : undefined;
 
-    await createEmpresa({
-      nombre: nombre.trim(),
-      industria: industria.trim() || undefined,
-      dominio: cleanDomain,
-      telefono: telefono.trim() || undefined,
-    });
+    try {
+      await createEmpresa({
+        nombre: nombre.trim(),
+        industria: industria.trim() || undefined,
+        dominio: cleanDomain,
+        telefono: telefono.trim() || undefined,
+      });
 
-    handleClose();
+      handleClose();
+    } catch {
+      // Toast manejado por el hook; mantenemos el modal abierto para reintentar
+    }
   };
 
   return (

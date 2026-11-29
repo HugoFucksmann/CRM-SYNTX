@@ -7,7 +7,7 @@ import { useMensajes } from '../../hooks/useMensajes';
 import { useReuniones } from '../../hooks/useReuniones';
 import { useTareas } from '../../hooks/useTareas';
 import { useNotas } from '../../hooks/useNotas';
-import { useCRM } from '../../context/CRMContext';
+import { useCRMActions } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
 import { StageBadge } from '../shared/StageBadge';
 import { ChannelBadge } from '../shared/ChannelBadge';
@@ -42,6 +42,19 @@ const TASK_PRIORITY_RANK: Record<string, number> = {
   baja: 1,
 };
 
+const renderPriorityBadge = (prioridad: string) => {
+  switch (prioridad) {
+    case 'urgente':
+      return <span className="px-1.5 py-0.5 rounded text-3xs font-medium text-rose-700 dark:text-rose-300 border border-rose-500/30">Urgente</span>;
+    case 'alta':
+      return <span className="px-1.5 py-0.5 rounded text-3xs font-medium text-rose-700 dark:text-rose-300 border border-rose-400/25">Alta</span>;
+    case 'media':
+      return <span className="px-1.5 py-0.5 rounded text-3xs font-medium text-amber-700 dark:text-amber-300 border border-amber-400/25">Media</span>;
+    default:
+      return <span className="px-1.5 py-0.5 rounded text-3xs font-medium bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400 border border-line">Baja</span>;
+  }
+};
+
 export function DashboardView() {
   const navigate = useNavigate();
   const contactosQuery = useContactos();
@@ -58,7 +71,7 @@ export function DashboardView() {
   const { allReuniones } = reunionesQuery;
   const { tareas, toggleComplete } = tareasQuery;
   const { allNotas } = notasQuery;
-  const { openQuickCreate } = useCRM();
+  const { openQuickCreate } = useCRMActions();
   const { canWrite } = useAuth();
 
   const failedDashboardQueries = useMemo(
@@ -72,14 +85,30 @@ export function DashboardView() {
         tareasQuery,
         notasQuery,
       ].filter(q => q.isError),
+    // Depend only on error flags & refetch handlers to avoid recomputing when data loads normally
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      contactosQuery,
-      negociosQuery,
-      proyectosQuery,
-      mensajesQuery,
-      reunionesQuery,
-      tareasQuery,
-      notasQuery,
+      contactosQuery.isError,
+      contactosQuery.error,
+      contactosQuery.refetch,
+      negociosQuery.isError,
+      negociosQuery.error,
+      negociosQuery.refetch,
+      proyectosQuery.isError,
+      proyectosQuery.error,
+      proyectosQuery.refetch,
+      mensajesQuery.isError,
+      mensajesQuery.error,
+      mensajesQuery.refetch,
+      reunionesQuery.isError,
+      reunionesQuery.error,
+      reunionesQuery.refetch,
+      tareasQuery.isError,
+      tareasQuery.error,
+      tareasQuery.refetch,
+      notasQuery.isError,
+      notasQuery.error,
+      notasQuery.refetch,
     ]
   );
   const hasDashboardError = failedDashboardQueries.length > 0;
@@ -87,6 +116,10 @@ export function DashboardView() {
   const handleRetryDashboard = useCallback(() => {
     failedDashboardQueries.forEach(q => q.refetch());
   }, [failedDashboardQueries]);
+
+  const handleCreateContacto = useCallback(() => openQuickCreate('contacto'), [openQuickCreate]);
+  const handleCreateNegocio = useCallback(() => openQuickCreate('negocio'), [openQuickCreate]);
+  const handleCreateTarea = useCallback(() => openQuickCreate('tarea'), [openQuickCreate]);
 
   // Metrics (active, non-archived records only)
   const totalContactos = useMemo(
@@ -202,19 +235,6 @@ export function DashboardView() {
     [navigate]
   );
 
-  const getPriorityBadge = (prioridad: string) => {
-    switch (prioridad) {
-      case 'urgente':
-        return <span className="px-1.5 py-0.5 rounded text-3xs font-medium text-rose-700 dark:text-rose-300 border border-rose-500/30">Urgente</span>;
-      case 'alta':
-        return <span className="px-1.5 py-0.5 rounded text-3xs font-medium text-rose-700 dark:text-rose-300 border border-rose-400/25">Alta</span>;
-      case 'media':
-        return <span className="px-1.5 py-0.5 rounded text-3xs font-medium text-amber-700 dark:text-amber-300 border border-amber-400/25">Media</span>;
-      default:
-        return <span className="px-1.5 py-0.5 rounded text-3xs font-medium bg-raised dark:bg-inset text-slate-600 dark:text-zinc-400 border border-line">Baja</span>;
-    }
-  };
-
   return (
     <div className="space-y-3">
       {/* Top Banner / Actions Bar */}
@@ -224,7 +244,7 @@ export function DashboardView() {
         {/* Quick Action buttons */}
         <div className="flex flex-wrap items-center gap-1.5">
           <button
-            onClick={() => openQuickCreate('contacto')}
+            onClick={handleCreateContacto}
             disabled={!canWrite}
             title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
             className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-accent hover:bg-accent-hover rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent"
@@ -233,7 +253,7 @@ export function DashboardView() {
             <span>Contacto</span>
           </button>
           <button
-            onClick={() => openQuickCreate('negocio')}
+            onClick={handleCreateNegocio}
             disabled={!canWrite}
             title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
             className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-surface hover:bg-surface-hover border border-line rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -242,7 +262,7 @@ export function DashboardView() {
             <span>Proyecto</span>
           </button>
           <button
-            onClick={() => openQuickCreate('tarea')}
+            onClick={handleCreateTarea}
             disabled={!canWrite}
             title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
             className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 bg-surface hover:bg-surface-hover border border-line rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -540,7 +560,7 @@ export function DashboardView() {
               </div>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => openQuickCreate('tarea')}
+                  onClick={handleCreateTarea}
                   disabled={!canWrite}
                   title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
                   className="text-2xs font-medium text-accent hover:underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline"
@@ -579,7 +599,7 @@ export function DashboardView() {
                           {t.titulo}
                         </span>
                       </div>
-                      {getPriorityBadge(t.prioridad)}
+                      {renderPriorityBadge(t.prioridad)}
                     </div>
 
                     {t.fecha_vencimiento && (

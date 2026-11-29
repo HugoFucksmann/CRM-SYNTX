@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { Empresa, Contacto, Negocio, Proyecto, Documento } from '../../types/crm';
 import { formatCurrency, formatCurrencyTotals, formatDate, getEmpresaAvatarColor } from '../../lib/utils';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
@@ -116,6 +116,7 @@ function EmpresaDetalleModalContent({
   const { canWrite, canDeleteRecord } = useAuth();
 
   const canDeleteEmpresa = canDeleteRecord(empresa.created_by);
+  const handleClosePreview = useCallback(() => setPreviewDoc(null), []);
 
   const {
     relatedContacts,
@@ -795,7 +796,7 @@ function EmpresaDetalleModalContent({
 
       <PDFPreviewModal
         isOpen={Boolean(previewDoc)}
-        onClose={() => setPreviewDoc(null)}
+        onClose={handleClosePreview}
         documento={previewDoc}
         canWrite={canWrite}
       />

@@ -13,7 +13,7 @@ interface QuickCreateContactFormProps {
 
 export function QuickCreateContactForm({ onClose, defaultEmpresaId }: QuickCreateContactFormProps) {
   const { user } = useAuth();
-  const { createContacto, isCreating } = useContactos();
+  const { createContacto, isCreating } = useContactos('', { enabled: false });
   const { allEmpresas } = useEmpresas();
   const { perfiles, isLoading: isLoadingPerfiles, isError: isErrorPerfiles } = usePerfiles();
 
@@ -51,19 +51,23 @@ export function QuickCreateContactForm({ onClose, defaultEmpresaId }: QuickCreat
     const selectedEmpresaObj = allEmpresas.find(emp => emp.id === empresaId);
     const empresaFinal = selectedEmpresaObj ? selectedEmpresaObj.nombre : (empresaCustom.trim() || null);
 
-    await createContacto({
-      nombre: nombre.trim(),
-      email: email.trim(),
-      telefono: telefono.trim() || null,
-      cargo: cargo.trim() || null,
-      empresa_id: empresaId || null,
-      empresa: empresaFinal,
-      fuente: fuente.trim() || null,
-      responsable_id: resolvedRespId,
-      responsable_nombre: resolvedRespNombre,
-      recibir_emails_etapas: recibirEmailsEtapas,
-    });
-    onClose();
+    try {
+      await createContacto({
+        nombre: nombre.trim(),
+        email: email.trim(),
+        telefono: telefono.trim() || null,
+        cargo: cargo.trim() || null,
+        empresa_id: empresaId || null,
+        empresa: empresaFinal,
+        fuente: fuente.trim() || null,
+        responsable_id: resolvedRespId,
+        responsable_nombre: resolvedRespNombre,
+        recibir_emails_etapas: recibirEmailsEtapas,
+      });
+      onClose();
+    } catch {
+      // Toast manejado por el hook; mantenemos el modal abierto para reintentar
+    }
   };
 
   return (

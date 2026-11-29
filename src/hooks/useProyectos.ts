@@ -287,7 +287,9 @@ export function useProyectos(
       if (!targetId) throw new Error('ID de proyecto no especificado');
 
       const currentProyectos = queryClient.getQueryData<Proyecto[]>(['proyectos']) ?? [];
-      const existing = currentProyectos.find(p => p.id === targetId);
+      const existing =
+        currentProyectos.find(p => p.id === targetId) ??
+        queryClient.getQueryData<Proyecto>(['proyecto', targetId]);
       const nuevaEtapa = params.nuevaEtapa;
 
       const updatePayload: Record<string, unknown> = {
@@ -514,35 +516,64 @@ export function useProyectos(
     },
   });
 
-  return {
-    proyectos,
-    proyectosArchivados,
-    allProyectos,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    error: query.error,
-    refetch: query.refetch,
-    createProyecto: createMutation.mutateAsync,
-    isCreating: createMutation.isPending,
-    updateProyecto: updateMutation.mutateAsync,
-    isUpdating: updateMutation.isPending,
-    changeEtapa: changeEtapaMutation.mutateAsync,
-    isChangingEtapa: changeEtapaMutation.isPending,
-    iniciarDesarrollo: iniciarDesarrollo.mutateAsync,
-    isIniciandoDesarrollo: iniciarDesarrollo.isPending,
-    convertirPresupuestoEnGanado: iniciarDesarrollo.mutateAsync,
-    isConvertingPresupuesto: iniciarDesarrollo.isPending,
-    toggleArchivado: toggleArchivado.mutateAsync,
-    isTogglingArchivado: toggleArchivado.isPending,
-    toggleMultiplesArchivado: toggleMultiplesArchivado.mutateAsync,
-    isTogglingMultiples: toggleMultiplesArchivado.isPending,
-    deleteProyecto: deleteMutation.mutateAsync,
-    isDeleting: deleteMutation.isPending,
-    deleteMultipleProyectos: deleteMultipleProyectos.mutateAsync,
-    isDeletingMultiple: deleteMultipleProyectos.isPending,
-    purgarArchivados: purgarMutation.mutateAsync,
-    isPurgando: purgarMutation.isPending,
-  };
+  return useMemo(
+    () => ({
+      proyectos,
+      proyectosArchivados,
+      allProyectos,
+      isLoading: query.isLoading,
+      isError: query.isError,
+      error: query.error,
+      refetch: query.refetch,
+      createProyecto: createMutation.mutateAsync,
+      isCreating: createMutation.isPending,
+      updateProyecto: updateMutation.mutateAsync,
+      isUpdating: updateMutation.isPending,
+      changeEtapa: changeEtapaMutation.mutateAsync,
+      isChangingEtapa: changeEtapaMutation.isPending,
+      iniciarDesarrollo: iniciarDesarrollo.mutateAsync,
+      isIniciandoDesarrollo: iniciarDesarrollo.isPending,
+      convertirPresupuestoEnGanado: iniciarDesarrollo.mutateAsync,
+      isConvertingPresupuesto: iniciarDesarrollo.isPending,
+      toggleArchivado: toggleArchivado.mutateAsync,
+      isTogglingArchivado: toggleArchivado.isPending,
+      toggleMultiplesArchivado: toggleMultiplesArchivado.mutateAsync,
+      isTogglingMultiples: toggleMultiplesArchivado.isPending,
+      deleteProyecto: deleteMutation.mutateAsync,
+      isDeleting: deleteMutation.isPending,
+      deleteMultipleProyectos: deleteMultipleProyectos.mutateAsync,
+      isDeletingMultiple: deleteMultipleProyectos.isPending,
+      purgarArchivados: purgarMutation.mutateAsync,
+      isPurgando: purgarMutation.isPending,
+    }),
+    [
+      proyectos,
+      proyectosArchivados,
+      allProyectos,
+      query.isLoading,
+      query.isError,
+      query.error,
+      query.refetch,
+      createMutation.mutateAsync,
+      createMutation.isPending,
+      updateMutation.mutateAsync,
+      updateMutation.isPending,
+      changeEtapaMutation.mutateAsync,
+      changeEtapaMutation.isPending,
+      iniciarDesarrollo.mutateAsync,
+      iniciarDesarrollo.isPending,
+      toggleArchivado.mutateAsync,
+      toggleArchivado.isPending,
+      toggleMultiplesArchivado.mutateAsync,
+      toggleMultiplesArchivado.isPending,
+      deleteMutation.mutateAsync,
+      deleteMutation.isPending,
+      deleteMultipleProyectos.mutateAsync,
+      deleteMultipleProyectos.isPending,
+      purgarMutation.mutateAsync,
+      purgarMutation.isPending,
+    ]
+  );
 }
 
 export function useProyectoDetalle(id?: string) {

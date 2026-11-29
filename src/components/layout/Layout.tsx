@@ -4,14 +4,14 @@ import { Sidebar } from './Sidebar';
 import { TopHeader } from './TopHeader';
 import { ToastContainer } from '../shared/ToastContainer';
 import { QuickCreateModal } from '../shared/QuickCreateModal';
-import { useCRM } from '../../context/CRMContext';
+import { useCRMSidebar } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
 import { useRealtime } from '../../hooks/useRealtime';
 import { ensurePlantillasAutomaticasLoaded } from '../../hooks/usePlantillasAutomaticas';
 
 export function Layout() {
   const location = useLocation();
-  const { sidebarCollapsed } = useCRM();
+  const { sidebarCollapsed } = useCRMSidebar();
   const { session } = useAuth();
   // Enable Supabase Realtime subscriptions only when an authenticated session is active
   useRealtime(Boolean(session));
