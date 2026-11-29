@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { safeGetStorage, safeGetStorageJson, safeSetStorage, safeSetStorageJson } from '../lib/utils';
 
 interface QuickCreateContextOptions {
@@ -51,13 +51,13 @@ export function CRMProvider({ children }: { children: React.ReactNode }) {
     safeSetStorage('crm_theme', theme);
   }, [theme]);
 
-  const setTheme = (newTheme: 'dark' | 'light') => {
+  const setTheme = useCallback((newTheme: 'dark' | 'light') => {
     setThemeState(newTheme);
-  };
+  }, []);
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setThemeState(prev => (prev === 'dark' ? 'light' : 'dark'));
-  };
+  }, []);
 
   const [sidebarCollapsed, setSidebarCollapsedState] = useState<boolean>(() => {
     return safeGetStorageJson<boolean>('crm_sidebar_collapsed', false);
@@ -68,69 +68,84 @@ export function CRMProvider({ children }: { children: React.ReactNode }) {
   const [selectedDealForModal, setSelectedDealForModal] = useState<string | undefined>(undefined);
   const [selectedEmpresaForModal, setSelectedEmpresaForModal] = useState<string | undefined>(undefined);
 
-  const setSidebarCollapsed = (value: boolean | ((prev: boolean) => boolean)) => {
+  const setSidebarCollapsed = useCallback((value: boolean | ((prev: boolean) => boolean)) => {
     setSidebarCollapsedState(prev => {
       const next = typeof value === 'function' ? value(prev) : value;
       safeSetStorageJson('crm_sidebar_collapsed', next);
       return next;
     });
-  };
+  }, []);
 
-  const toggleSidebar = () => {
+  const toggleSidebar = useCallback(() => {
     setSidebarCollapsed(prev => !prev);
-  };
+  }, [setSidebarCollapsed]);
 
-  const openQuickCreate: CRMContextValue['openQuickCreate'] = (type, context) => {
+  const openQuickCreate: CRMContextValue['openQuickCreate'] = useCallback((type, context) => {
     if (context !== undefined) {
       setSelectedContactForModal(context.contactId);
       setSelectedDealForModal(context.dealId);
       setSelectedEmpresaForModal(context.empresaId);
     }
     setQuickCreateType(type);
-  };
+  }, []);
 
-  const setSelectedContacto = (id: string | undefined) => {
+  const setSelectedContacto = useCallback((id: string | undefined) => {
     setSelectedContactForModal(id);
-  };
+  }, []);
 
-  const setSelectedDeal = (id: string | undefined) => {
+  const setSelectedDeal = useCallback((id: string | undefined) => {
     setSelectedDealForModal(id);
-  };
+  }, []);
 
-  const setSelectedEmpresa = (id: string | undefined) => {
+  const setSelectedEmpresa = useCallback((id: string | undefined) => {
     setSelectedEmpresaForModal(id);
-  };
+  }, []);
 
-  const closeQuickCreate = () => {
+  const closeQuickCreate = useCallback(() => {
     setQuickCreateType(null);
     setSelectedContactForModal(undefined);
     setSelectedDealForModal(undefined);
     setSelectedEmpresaForModal(undefined);
-  };
+  }, []);
 
-  return (
-    <CRMContext.Provider
-      value={{
-        theme,
-        toggleTheme,
-        setTheme,
-        sidebarCollapsed,
-        setSidebarCollapsed,
-        toggleSidebar,
-        quickCreateType,
-        openQuickCreate,
-        closeQuickCreate,
-        selectedContactForModal,
-        selectedDealForModal,
-        selectedEmpresaForModal,
-        setSelectedContacto,
-        setSelectedDeal,
-        setSelectedEmpresa,
-      }}
-    >
-      {children}
-    </CRMContext.Provider>
+  const value = useMemo<CRMContextValue>(
+    () => ({
+      theme,
+      toggleTheme,
+      setTheme,
+      sidebarCollapsed,
+      setSidebarCollapsed,
+      toggleSidebar,
+      quickCreateType,
+      openQuickCreate,
+      closeQuickCreate,
+      selectedContactForModal,
+      selectedDealForModal,
+      selectedEmpresaForModal,
+      setSelectedContacto,
+      setSelectedDeal,
+      setSelectedEmpresa,
+    }),
+    [
+      theme,
+      toggleTheme,
+      setTheme,
+      sidebarCollapsed,
+      setSidebarCollapsed,
+      toggleSidebar,
+      quickCreateType,
+      openQuickCreate,
+      closeQuickCreate,
+      selectedContactForModal,
+      selectedDealForModal,
+      selectedEmpresaForModal,
+      setSelectedContacto,
+      setSelectedDeal,
+      setSelectedEmpresa,
+    ]
   );
+
+  return <CRMContext.Provider value={value}>{children}</CRMContext.Provider>;
 }
 
 export function useCRM() {

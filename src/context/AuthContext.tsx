@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { QueryClientContext } from '@tanstack/react-query';
 import { supabase } from '../lib/supabaseClient';
 import { Session, User } from '@supabase/supabase-js';
@@ -221,7 +221,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [applySession, clearClientData]);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     authRequestIdRef.current += 1;
     blockingSignOutRef.current = false;
     setIsPasswordRecovery(false);
@@ -236,16 +236,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setSession(null);
     setUser(null);
     setPerfil(null);
-  };
+  }, [clearClientData]);
 
-  const clearPasswordRecovery = () => {
+  const clearPasswordRecovery = useCallback(() => {
     setIsPasswordRecovery(false);
-  };
+  }, []);
 
-  const clearAuthBlockError = () => {
+  const clearAuthBlockError = useCallback(() => {
     setAuthBlockError(null);
     setAuthBlockDetail(null);
-  };
+  }, []);
 
   const rol = normalizeUserRole(perfil?.rol);
   const isAdmin = rol === 'admin';
@@ -265,30 +265,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [user, rol]
   );
 
-  return (
-    <AuthContext.Provider
-      value={{
-        session,
-        user,
-        perfil,
-        rol,
-        isAdmin,
-        isAgent,
-        isViewer,
-        canWrite,
-        canDeleteRecord,
-        loading,
-        isPasswordRecovery,
-        authBlockError,
-        authBlockDetail,
-        clearAuthBlockError,
-        clearPasswordRecovery,
-        signOut,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo<AuthContextType>(
+    () => ({
+      session,
+      user,
+      perfil,
+      rol,
+      isAdmin,
+      isAgent,
+      isViewer,
+      canWrite,
+      canDeleteRecord,
+      loading,
+      isPasswordRecovery,
+      authBlockError,
+      authBlockDetail,
+      clearAuthBlockError,
+      clearPasswordRecovery,
+      signOut,
+    }),
+    [
+      session,
+      user,
+      perfil,
+      rol,
+      isAdmin,
+      isAgent,
+      isViewer,
+      canWrite,
+      canDeleteRecord,
+      loading,
+      isPasswordRecovery,
+      authBlockError,
+      authBlockDetail,
+      clearAuthBlockError,
+      clearPasswordRecovery,
+      signOut,
+    ]
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {

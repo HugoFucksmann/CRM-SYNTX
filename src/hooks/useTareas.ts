@@ -1,3 +1,4 @@
+import { useMemo, useCallback } from 'react';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Tarea, EstadoTarea, PrioridadTarea } from '../types/crm';
 import {
@@ -20,6 +21,8 @@ import {
   removeFromPaginatedCacheRecord,
 } from '../lib/paginationCache';
 import { useToast } from '../context/ToastContext';
+
+const EMPTY_TAREAS: Tarea[] = [];
 
 function patchTareasQueriesUpsert(queryClient: ReturnType<typeof useQueryClient>, saved: Tarea) {
   const queries = queryClient.getQueriesData<unknown>({ queryKey: ['tareas'] });
@@ -83,21 +86,30 @@ export function useTareas(filters?: {
   const pageSize = filters?.pageSize ?? DEFAULT_PAGE_SIZE;
 
   const targetProjId = filters?.proyectoId || filters?.negocioId;
-  const scopedEntityIds = Array.from(
-    new Set([...(filters?.entityIds || []), ...(targetProjId ? [targetProjId] : [])].filter(Boolean))
+  const entityIdsKey = filters?.entityIds?.filter(Boolean).join('|') || '';
+  const scopedEntityIds = useMemo(
+    () =>
+      Array.from(
+        new Set([...(entityIdsKey ? entityIdsKey.split('|') : []), ...(targetProjId ? [targetProjId] : [])])
+      ),
+    [entityIdsKey, targetProjId]
   );
   const hasScopedEntities = scopedEntityIds.length > 0;
-  const storageFilter: { contactoId?: string; entityId?: string; entityIds?: string[] } | undefined =
-    filters?.contactoId || hasScopedEntities
-      ? {
-          contactoId: filters?.contactoId,
-          ...(scopedEntityIds.length === 1
-            ? { entityId: scopedEntityIds[0] }
-            : hasScopedEntities
-              ? { entityIds: scopedEntityIds }
-              : {}),
-        }
-      : undefined;
+  const filterContactoId = filters?.contactoId;
+  const filterEstado = filters?.estado;
+  const filterPrioridad = filters?.prioridad;
+
+  const storageFilter = useMemo<{ contactoId?: string; entityId?: string; entityIds?: string[] } | undefined>(() => {
+    if (!filterContactoId && !hasScopedEntities) return undefined;
+    return {
+      contactoId: filterContactoId,
+      ...(scopedEntityIds.length === 1
+        ? { entityId: scopedEntityIds[0] }
+        : hasScopedEntities
+          ? { entityIds: scopedEntityIds }
+          : {}),
+    };
+  }, [filterContactoId, hasScopedEntities, scopedEntityIds]);
 
   const archivadoFilter = filters?.archivado !== undefined ? filters.archivado : false;
 
@@ -125,8 +137,8 @@ export function useTareas(filters?: {
         contactoId: storageFilter?.contactoId ?? null,
         entityId: storageFilter?.entityId ?? null,
         entityIds: storageFilter?.entityIds ?? null,
-        estado: filters?.estado ?? 'todas',
-        prioridad: filters?.prioridad ?? 'todas',
+        estado: filterEstado ?? 'todas',
+        prioridad: filterPrioridad ?? 'todas',
         archivado: archivadoFilter,
         searchTerm: (filters?.searchTerm || '').trim(),
         pageSize,
@@ -137,8 +149,8 @@ export function useTareas(filters?: {
       getTareasPaginated(
         {
           ...storageFilter,
-          estado: filters?.estado,
-          prioridad: filters?.prioridad,
+          estado: filterEstado,
+          prioridad: filterPrioridad,
           archivado: archivadoFilter,
           searchTerm: filters?.searchTerm,
         },
@@ -149,29 +161,38 @@ export function useTareas(filters?: {
     enabled: isEnabled && isPaginated,
   });
 
-  const allTareas = isPaginated
-    ? flattenPaginatedPages(infiniteQuery.data?.pages)
-    : query.data || [];
+  const allTareas = useMemo(
+    () => (isPaginated ? flattenPaginatedPages(infiniteQuery.data?.pages) : query.data || EMPTY_TAREAS),
+    [isPaginated, infiniteQuery.data?.pages, query.data]
+  );
 
-  const filteredTareas = allTareas.filter(t => {
-    if (filters?.contactoId && t.contacto_id !== filters.contactoId) return false;
-    if (hasScopedEntities) {
-      const matchesProj = Boolean(t.proyecto_id && scopedEntityIds.includes(t.proyecto_id));
-      const matchesNeg = Boolean(t.negocio_id && scopedEntityIds.includes(t.negocio_id));
-      if (!matchesProj && !matchesNeg) return false;
-    }
-    if (filters?.estado && filters.estado !== 'todas' && t.estado !== filters.estado) return false;
-    if (filters?.prioridad && filters.prioridad !== 'todas' && t.prioridad !== filters.prioridad) return false;
-    if (archivadoFilter !== 'todas') {
-      const isArchived = Boolean(t.archivado);
-      if (isArchived !== archivadoFilter) return false;
-    }
-    return true;
-  });
+  const filteredTareas = useMemo(() => {
+    return allTareas.filter(t => {
+      if (filterContactoId && t.contacto_id !== filterContactoId) return false;
+      if (hasScopedEntities) {
+        const matchesProj = Boolean(t.proyecto_id && scopedEntityIds.includes(t.proyecto_id));
+        const matchesNeg = Boolean(t.negocio_id && scopedEntityIds.includes(t.negocio_id));
+        if (!matchesProj && !matchesNeg) return false;
+      }
+      if (filterEstado && filterEstado !== 'todas' && t.estado !== filterEstado) return false;
+      if (filterPrioridad && filterPrioridad !== 'todas' && t.prioridad !== filterPrioridad) return false;
+      if (archivadoFilter !== 'todas') {
+        const isArchived = Boolean(t.archivado);
+        if (isArchived !== archivadoFilter) return false;
+      }
+      return true;
+    });
+  }, [allTareas, filterContactoId, hasScopedEntities, scopedEntityIds, filterEstado, filterPrioridad, archivadoFilter]);
 
   const totalCount = isPaginated
     ? getPaginatedTotalCount(infiniteQuery.data?.pages, filteredTareas.length)
     : filteredTareas.length;
+
+  const fetchNextPage = infiniteQuery.fetchNextPage;
+  const loadMore = useCallback(
+    () => (isPaginated ? fetchNextPage() : Promise.resolve(undefined)),
+    [isPaginated, fetchNextPage]
+  );
 
   const saveMutation = useMutation({
     mutationFn: async (tarea: Partial<Tarea>) => {
@@ -322,7 +343,7 @@ export function useTareas(filters?: {
     totalCount,
     hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
     isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
-    loadMore: isPaginated ? () => infiniteQuery.fetchNextPage() : async () => undefined,
+    loadMore,
     isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
     isError: isPaginated ? infiniteQuery.isError : query.isError,
     error: isPaginated ? infiniteQuery.error : query.error,

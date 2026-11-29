@@ -1,3 +1,4 @@
+import { useMemo, useCallback } from 'react';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Actividad, TipoActividad } from '../types/crm';
 import {
@@ -9,6 +10,8 @@ import {
 import { DEFAULT_PAGE_SIZE } from '../services/serviceHelpers';
 import { flattenPaginatedPages, getPaginatedTotalCount } from '../lib/paginationCache';
 import { useToast } from '../context/ToastContext';
+
+const EMPTY_ACTIVIDADES: Actividad[] = [];
 
 export function useActividades(filters?: {
   contactoId?: string;
@@ -28,21 +31,29 @@ export function useActividades(filters?: {
   const pageSize = filters?.pageSize ?? DEFAULT_PAGE_SIZE;
 
   const targetProjId = filters?.proyectoId || filters?.negocioId;
-  const scopedEntityIds = Array.from(
-    new Set([...(filters?.entityIds || []), ...(targetProjId ? [targetProjId] : [])].filter(Boolean))
+  const entityIdsKey = filters?.entityIds?.filter(Boolean).join('|') || '';
+  const scopedEntityIds = useMemo(
+    () =>
+      Array.from(
+        new Set([...(entityIdsKey ? entityIdsKey.split('|') : []), ...(targetProjId ? [targetProjId] : [])])
+      ),
+    [entityIdsKey, targetProjId]
   );
   const hasScopedEntities = scopedEntityIds.length > 0;
-  const storageFilter: { contactoId?: string; entityId?: string; entityIds?: string[] } | undefined =
-    filters?.contactoId || hasScopedEntities
-      ? {
-          contactoId: filters?.contactoId,
-          ...(scopedEntityIds.length === 1
-            ? { entityId: scopedEntityIds[0] }
-            : hasScopedEntities
-              ? { entityIds: scopedEntityIds }
-              : {}),
-        }
-      : undefined;
+  const filterContactoId = filters?.contactoId;
+  const filterTipo = filters?.tipo;
+
+  const storageFilter = useMemo<{ contactoId?: string; entityId?: string; entityIds?: string[] } | undefined>(() => {
+    if (!filterContactoId && !hasScopedEntities) return undefined;
+    return {
+      contactoId: filterContactoId,
+      ...(scopedEntityIds.length === 1
+        ? { entityId: scopedEntityIds[0] }
+        : hasScopedEntities
+          ? { entityIds: scopedEntityIds }
+          : {}),
+    };
+  }, [filterContactoId, hasScopedEntities, scopedEntityIds]);
 
   const query = useQuery<Actividad[]>({
     queryKey: storageFilter
@@ -86,24 +97,33 @@ export function useActividades(filters?: {
     enabled: isEnabled && isPaginated,
   });
 
-  const allActividades = isPaginated
-    ? flattenPaginatedPages(infiniteQuery.data?.pages)
-    : query.data || [];
+  const allActividades = useMemo(
+    () => (isPaginated ? flattenPaginatedPages(infiniteQuery.data?.pages) : query.data || EMPTY_ACTIVIDADES),
+    [isPaginated, infiniteQuery.data?.pages, query.data]
+  );
 
-  const filteredActividades = allActividades.filter(a => {
-    if (filters?.contactoId && a.contacto_id !== filters.contactoId) return false;
-    if (hasScopedEntities) {
-      const matchesProj = Boolean(a.proyecto_id && scopedEntityIds.includes(a.proyecto_id));
-      const matchesNeg = Boolean(a.negocio_id && scopedEntityIds.includes(a.negocio_id));
-      if (!matchesProj && !matchesNeg) return false;
-    }
-    if (filters?.tipo && filters.tipo !== 'todos' && a.tipo !== filters.tipo) return false;
-    return true;
-  });
+  const filteredActividades = useMemo(() => {
+    return allActividades.filter(a => {
+      if (filterContactoId && a.contacto_id !== filterContactoId) return false;
+      if (hasScopedEntities) {
+        const matchesProj = Boolean(a.proyecto_id && scopedEntityIds.includes(a.proyecto_id));
+        const matchesNeg = Boolean(a.negocio_id && scopedEntityIds.includes(a.negocio_id));
+        if (!matchesProj && !matchesNeg) return false;
+      }
+      if (filterTipo && filterTipo !== 'todos' && a.tipo !== filterTipo) return false;
+      return true;
+    });
+  }, [allActividades, filterContactoId, hasScopedEntities, scopedEntityIds, filterTipo]);
 
   const totalCount = isPaginated
     ? getPaginatedTotalCount(infiniteQuery.data?.pages, filteredActividades.length)
     : filteredActividades.length;
+
+  const fetchNextPage = infiniteQuery.fetchNextPage;
+  const loadMore = useCallback(
+    () => (isPaginated ? fetchNextPage() : Promise.resolve(undefined)),
+    [isPaginated, fetchNextPage]
+  );
 
   const saveMutation = useMutation({
     mutationFn: async (actividad: Partial<Actividad>) => {
@@ -149,7 +169,7 @@ export function useActividades(filters?: {
     totalCount,
     hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
     isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
-    loadMore: isPaginated ? () => infiniteQuery.fetchNextPage() : async () => undefined,
+    loadMore,
     isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
     isError: isPaginated ? infiniteQuery.isError : query.isError,
     error: isPaginated ? infiniteQuery.error : query.error,

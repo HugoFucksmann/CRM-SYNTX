@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { Empresa } from '../types/crm';
@@ -6,6 +7,7 @@ import { useToast } from '../context/ToastContext';
 
 const EMPRESAS_SELECT_COLS =
   'id, nombre, dominio, industria, sector, tamano, cif_nif, sitio_web, email_general, direccion, ciudad, pais, telefono, notas, created_by, updated_by, created_at, updated_at';
+const EMPTY_EMPRESAS: Empresa[] = [];
 
 export async function fetchEmpresas(): Promise<Empresa[]> {
   if (!isSupabaseConfigured) {
@@ -35,12 +37,12 @@ export function useEmpresas(searchTerm: string = '', options?: { enabled?: boole
     enabled: options?.enabled ?? true,
   });
 
-  const empresas = query.data || [];
+  const empresas = query.data || EMPTY_EMPRESAS;
 
-  const filteredEmpresas = empresas.filter(e => {
-    if (!searchTerm) return true;
+  const filteredEmpresas = useMemo(() => {
+    if (!searchTerm) return empresas;
     const term = normalizeString(searchTerm);
-    return (
+    return empresas.filter(e => (
       normalizeString(e.nombre).includes(term) ||
       (e.dominio && normalizeString(e.dominio).includes(term)) ||
       (e.industria && normalizeString(e.industria).includes(term)) ||
@@ -50,8 +52,8 @@ export function useEmpresas(searchTerm: string = '', options?: { enabled?: boole
       (e.pais && normalizeString(e.pais).includes(term)) ||
       (e.email_general && normalizeString(e.email_general).includes(term)) ||
       (e.telefono && normalizeString(e.telefono).includes(term))
-    );
-  });
+    ));
+  }, [empresas, searchTerm]);
 
   const createMutation = useMutation({
     mutationFn: async (nueva: Partial<Empresa> & { nombre: string }) => {

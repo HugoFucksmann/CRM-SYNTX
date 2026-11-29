@@ -25,7 +25,7 @@ interface NegocioCardProps {
   compact?: boolean;
 }
 
-export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCardProps) {
+export const NegocioCard = React.memo(function NegocioCard({ negocio, isDragging, compact = false }: NegocioCardProps) {
   const navigate = useNavigate();
   const cardHover = useCardHover({ disabled: Boolean(isDragging) });
   const stageTimestamp = getStageReferenceDate(negocio);
@@ -221,5 +221,5 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
       </div>
     </div>
   );
-}
+});
 

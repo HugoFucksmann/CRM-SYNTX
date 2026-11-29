@@ -1,7 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { Contacto, Plantilla } from '../../types/crm';
 import { normalizeString } from '../../lib/utils';
 import { filterSlashTemplates, InboxEntityLink, renderInboxTemplate } from './inboxHelpers';
+
+const MAX_INBOX_DRAFTS = 30;
 
 interface UseInboxComposerOptions {
   templatesPool: Plantilla[];
@@ -46,7 +48,24 @@ export function useInboxComposer({
   if (draftKey !== selectedContactoId) {
     const restored = selectedContactoId ? drafts[selectedContactoId] : undefined;
     if (draftKey) {
-      setDrafts((prev) => ({ ...prev, [draftKey]: { asunto, contenido } }));
+      const hasContent = Boolean(asunto.trim() || contenido.trim());
+      setDrafts((prev) => {
+        if (!hasContent) {
+          if (!(draftKey in prev)) return prev;
+          const next = { ...prev };
+          delete next[draftKey];
+          return next;
+        }
+        const next = { ...prev };
+        delete next[draftKey];
+        next[draftKey] = { asunto, contenido };
+        const keys = Object.keys(next);
+        while (keys.length > MAX_INBOX_DRAFTS) {
+          const oldest = keys.shift();
+          if (oldest) delete next[oldest];
+        }
+        return next;
+      });
     }
     setDraftKey(selectedContactoId);
     setSlashQuery(null);
@@ -62,38 +81,58 @@ export function useInboxComposer({
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const pendingTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const resizeRafRef = useRef<number | null>(null);
 
-  const scheduleTimeout = (cb: () => void, ms: number) => {
+  const scheduleTimeout = useCallback((cb: () => void, ms: number) => {
     const timer = setTimeout(() => {
       pendingTimersRef.current.delete(timer);
       cb();
     }, ms);
     pendingTimersRef.current.add(timer);
-  };
+  }, []);
 
   useEffect(() => {
     const timers = pendingTimersRef.current;
     return () => {
       timers.forEach((timer) => clearTimeout(timer));
       timers.clear();
+      if (resizeRafRef.current !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(resizeRafRef.current);
+        resizeRafRef.current = null;
+      }
     };
   }, []);
 
-  const adjustTextareaHeight = () => {
+  const adjustTextareaHeight = useCallback(() => {
     const el = textareaRef.current;
-    if (el) {
-      el.style.height = 'auto';
-      const maxHeight = Math.max(240, Math.round(window.innerHeight * 0.45));
-      const newHeight = Math.max(120, Math.min(el.scrollHeight, maxHeight));
-      el.style.height = `${newHeight}px`;
+    if (!el) return;
+    el.style.height = 'auto';
+    const maxHeight = Math.max(240, Math.round(window.innerHeight * 0.45));
+    const newHeight = Math.max(120, Math.min(el.scrollHeight, maxHeight));
+    const targetPx = `${newHeight}px`;
+    if (el.style.height !== targetPx) {
+      el.style.height = targetPx;
     }
-  };
+  }, []);
 
   useEffect(() => {
-    adjustTextareaHeight();
-  }, [contenido]);
+    if (typeof requestAnimationFrame === 'function') {
+      if (resizeRafRef.current !== null) {
+        cancelAnimationFrame(resizeRafRef.current);
+      }
+      resizeRafRef.current = requestAnimationFrame(() => {
+        resizeRafRef.current = null;
+        adjustTextareaHeight();
+      });
+    } else {
+      adjustTextareaHeight();
+    }
+  }, [contenido, adjustTextareaHeight]);
 
-  const matchingSlashTemplates = filterSlashTemplates(templatesPool, slashQuery);
+  const matchingSlashTemplates = useMemo(
+    () => filterSlashTemplates(templatesPool, slashQuery),
+    [templatesPool, slashQuery]
+  );
 
   const applyTemplate = (p: Plantilla, slashMatchLength?: number, slashStartIndex?: number) => {
     const { body: replacedBody, subject } = renderInboxTemplate(p, activeContact, fallbackProyecto);
@@ -176,6 +215,12 @@ export function useInboxComposer({
       });
       setAsunto('');
       setContenido('');
+      setDrafts((prev) => {
+        if (!(selectedContactoId in prev)) return prev;
+        const next = { ...prev };
+        delete next[selectedContactoId];
+        return next;
+      });
       scheduleTimeout(() => adjustTextareaHeight(), 50);
     } catch {
       // Error toast handled in useMensajes

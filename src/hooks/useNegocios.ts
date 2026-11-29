@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { Negocio, EtapaNegocio, ChangeEtapaParams } from '../types/crm';
@@ -8,6 +9,8 @@ import { saveDocumentoStorage } from '../services/documentosService';
 import { archivarProyectoEnCascadaStorage } from '../services/mantenimientoService';
 import { convertDealToProjectWorkflow } from '../lib/projectConversion';
 import { fetchContactos } from './useContactos';
+
+const EMPTY_NEGOCIOS: Negocio[] = [];
 
 export async function fetchNegocios(): Promise<Negocio[]> {
   if (!isSupabaseConfigured) {
@@ -76,35 +79,42 @@ export function useNegocios(
     enabled: filter.enabled ?? true,
   });
 
-  const allNegocios = query.data || [];
+  const allNegocios = query.data || EMPTY_NEGOCIOS;
+  const filterContactoId = filter.contactoId;
+  const filterEmpresaId = filter.empresaId;
+  const filterEtapa = filter.etapa;
+  const filterSearchTerm = filter.searchTerm;
+  const filterArchivado = filter.archivado;
 
-  const filteredNegocios = allNegocios.filter(negocio => {
-    if (filter.contactoId && negocio.contacto_id !== filter.contactoId) return false;
-    if (filter.empresaId && negocio.empresa_id !== filter.empresaId) return false;
-    if (filter.etapa && filter.etapa !== 'todas' && negocio.etapa !== filter.etapa) return false;
+  const filteredNegocios = useMemo(() => {
+    const term = filterSearchTerm ? normalizeString(filterSearchTerm) : '';
+    return allNegocios.filter(negocio => {
+      if (filterContactoId && negocio.contacto_id !== filterContactoId) return false;
+      if (filterEmpresaId && negocio.empresa_id !== filterEmpresaId) return false;
+      if (filterEtapa && filterEtapa !== 'todas' && negocio.etapa !== filterEtapa) return false;
 
-    if (filter.searchTerm) {
-      const term = normalizeString(filter.searchTerm);
-      const nombre = normalizeString(negocio.nombre_proyecto || '');
-      const cliente = normalizeString(negocio.contacto?.nombre || '');
-      const empresa = normalizeString(negocio.contacto?.empresa || negocio.empresa?.nombre || '');
-      const etapa = normalizeString(negocio.etapa || '');
-      if (!nombre.includes(term) && !cliente.includes(term) && !empresa.includes(term) && !etapa.includes(term)) {
-        return false;
+      if (term) {
+        const nombre = normalizeString(negocio.nombre_proyecto || '');
+        const cliente = normalizeString(negocio.contacto?.nombre || '');
+        const empresa = normalizeString(negocio.contacto?.empresa || negocio.empresa?.nombre || '');
+        const etapa = normalizeString(negocio.etapa || '');
+        if (!nombre.includes(term) && !cliente.includes(term) && !empresa.includes(term) && !etapa.includes(term)) {
+          return false;
+        }
       }
-    }
 
-    if (filter.archivado !== undefined && filter.archivado !== 'todas') {
-      const isArchived = Boolean(negocio.archivado);
-      if (isArchived !== filter.archivado) return false;
-    }
+      if (filterArchivado !== undefined && filterArchivado !== 'todas') {
+        const isArchived = Boolean(negocio.archivado);
+        if (isArchived !== filterArchivado) return false;
+      }
 
-    return true;
-  });
+      return true;
+    });
+  }, [allNegocios, filterContactoId, filterEmpresaId, filterEtapa, filterSearchTerm, filterArchivado]);
 
   // Active / Archived filters
-  const negocios = filteredNegocios.filter(n => !n.archivado);
-  const negociosArchivados = filteredNegocios.filter(n => n.archivado);
+  const negocios = useMemo(() => filteredNegocios.filter(n => !n.archivado), [filteredNegocios]);
+  const negociosArchivados = useMemo(() => filteredNegocios.filter(n => n.archivado), [filteredNegocios]);
 
   const createMutation = useMutation({
     mutationFn: async (nuevo: Partial<Negocio> & { nombre_proyecto: string }) => {

@@ -1,3 +1,4 @@
+import { useMemo, useCallback } from 'react';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient, QueryClient } from '@tanstack/react-query';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { Mensaje, ConversacionInbox, CanalMensaje, DireccionMensaje, Proyecto, Negocio, Contacto } from '../types/crm';
@@ -10,6 +11,8 @@ import { invokeSendEmailEdge } from '../services/emailService';
 import { getMensajesPaginated, registrarLlamadaYActividad } from '../services/mensajesService';
 import { DEFAULT_PAGE_SIZE, PaginatedResult } from '../services/serviceHelpers';
 import { flattenPaginatedPages, getPaginatedTotalCount } from '../lib/paginationCache';
+
+const EMPTY_MENSAJES: Mensaje[] = [];
 
 async function getCachedOrFetch<T>(
   queryClient: QueryClient,
@@ -157,64 +160,84 @@ export function useMensajes(
     enabled: isEnabled && isPaginated,
   });
 
-  const allMensajes = isPaginated
-    ? flattenPaginatedPages(infiniteQuery.data?.pages)
-    : query.data || [];
+  const allMensajes = useMemo(
+    () => (isPaginated ? flattenPaginatedPages(infiniteQuery.data?.pages) : query.data || EMPTY_MENSAJES),
+    [isPaginated, infiniteQuery.data?.pages, query.data]
+  );
 
   const totalCount = isPaginated
     ? getPaginatedTotalCount(infiniteQuery.data?.pages, allMensajes.length)
     : allMensajes.length;
 
   // Filter for specific contact if requested
-  const mensajesContacto = contactoIdFilter !== undefined
-    ? allMensajes.filter(m => (contactoIdFilter === null ? m.contacto_id === null : m.contacto_id === contactoIdFilter))
-    : allMensajes;
+  const mensajesContacto = useMemo(
+    () =>
+      contactoIdFilter !== undefined
+        ? allMensajes.filter(m =>
+            contactoIdFilter === null ? m.contacto_id === null : m.contacto_id === contactoIdFilter
+          )
+        : allMensajes,
+    [allMensajes, contactoIdFilter]
+  );
 
-  // Group into conversations for Inbox
-  const conversationsMap = new Map<string, ConversacionInbox>();
+  // Group into conversations for Inbox (compute timestamps once per message)
+  const conversacions = useMemo(() => {
+    const conversationsMap = new Map<string, { conv: ConversacionInbox; latestTs: number }>();
 
-  for (const m of allMensajes) {
-    const key = m.contacto_id || '__no_contact__';
-    const metaProjId = typeof m.metadata?.proyecto_id === 'string' ? m.metadata.proyecto_id : null;
-    const metaNegId = typeof m.metadata?.negocio_id === 'string' ? m.metadata.negocio_id : null;
-    const msgProjId = m.proyecto_id || metaProjId || m.negocio_id || metaNegId || null;
-    const msgProj = m.proyecto || null;
+    for (const m of allMensajes) {
+      const key = m.contacto_id || '__no_contact__';
+      const metaProjId = typeof m.metadata?.proyecto_id === 'string' ? m.metadata.proyecto_id : null;
+      const metaNegId = typeof m.metadata?.negocio_id === 'string' ? m.metadata.negocio_id : null;
+      const msgProjId = m.proyecto_id || metaProjId || m.negocio_id || metaNegId || null;
+      const msgProj = m.proyecto || null;
+      const msgTs = new Date(m.created_at).getTime();
 
-    if (!conversationsMap.has(key)) {
-      conversationsMap.set(key, {
-        contactoId: m.contacto_id || null,
-        contacto: m.contacto || null,
-        proyectoId: msgProjId,
-        proyecto: msgProj,
-        ultimoMensaje: m,
-        totalMensajes: 1,
-        pendienteRespuesta: m.direccion === 'inbound',
-        canales: [m.canal as CanalMensaje],
-      });
-    } else {
-      const conv = conversationsMap.get(key)!;
-      conv.totalMensajes += 1;
-      if (!conv.canales.includes(m.canal as CanalMensaje)) {
-        conv.canales.push(m.canal as CanalMensaje);
-      }
-      if (msgProjId && !conv.proyectoId) {
-        conv.proyectoId = msgProjId;
-        conv.proyecto = msgProj;
-      }
-      // If any message is newer, update latest
-      if (new Date(m.created_at).getTime() >= new Date(conv.ultimoMensaje.created_at).getTime()) {
-        conv.ultimoMensaje = m;
-        conv.pendienteRespuesta = m.direccion === 'inbound';
-        if (msgProjId) {
+      const existingEntry = conversationsMap.get(key);
+      if (!existingEntry) {
+        conversationsMap.set(key, {
+          conv: {
+            contactoId: m.contacto_id || null,
+            contacto: m.contacto || null,
+            proyectoId: msgProjId,
+            proyecto: msgProj,
+            ultimoMensaje: m,
+            totalMensajes: 1,
+            pendienteRespuesta: m.direccion === 'inbound',
+            canales: [m.canal as CanalMensaje],
+          },
+          latestTs: msgTs,
+        });
+      } else {
+        const { conv, latestTs } = existingEntry;
+        conv.totalMensajes += 1;
+        if (!conv.canales.includes(m.canal as CanalMensaje)) {
+          conv.canales.push(m.canal as CanalMensaje);
+        }
+        if (msgProjId && !conv.proyectoId) {
           conv.proyectoId = msgProjId;
           conv.proyecto = msgProj;
         }
+        if (msgTs >= latestTs) {
+          existingEntry.latestTs = msgTs;
+          conv.ultimoMensaje = m;
+          conv.pendienteRespuesta = m.direccion === 'inbound';
+          if (msgProjId) {
+            conv.proyectoId = msgProjId;
+            conv.proyecto = msgProj;
+          }
+        }
       }
     }
-  }
 
-  const conversacions = Array.from(conversationsMap.values()).sort(
-    (a, b) => new Date(b.ultimoMensaje.created_at).getTime() - new Date(a.ultimoMensaje.created_at).getTime()
+    return Array.from(conversationsMap.values())
+      .sort((a, b) => b.latestTs - a.latestTs)
+      .map(entry => entry.conv);
+  }, [allMensajes]);
+
+  const fetchNextPage = infiniteQuery.fetchNextPage;
+  const loadMore = useCallback(
+    () => (isPaginated ? fetchNextPage() : Promise.resolve(undefined)),
+    [isPaginated, fetchNextPage]
   );
 
   // Send Email via Edge Function (passes proyecto_id if selected)
@@ -563,7 +586,7 @@ export function useMensajes(
     totalCount,
     hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
     isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
-    loadMore: isPaginated ? () => infiniteQuery.fetchNextPage() : async () => undefined,
+    loadMore,
     isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
     isError: isPaginated ? infiniteQuery.isError : query.isError,
     error: isPaginated ? infiniteQuery.error : query.error,

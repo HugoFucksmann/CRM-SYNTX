@@ -4,6 +4,9 @@ class SoundEffects {
 
   private getContext(): AudioContext | null {
     try {
+      if (this.ctx && this.ctx.state === 'closed') {
+        this.ctx = null;
+      }
       if (!this.ctx && typeof window !== 'undefined') {
         const win = window as unknown as {
           AudioContext?: typeof AudioContext;
@@ -43,6 +46,15 @@ class SoundEffects {
       osc.connect(gain);
       gain.connect(ctx.destination);
 
+      osc.onended = () => {
+        try {
+          osc.disconnect();
+          gain.disconnect();
+        } catch {
+          // Ignore already-disconnected nodes
+        }
+      };
+
       osc.start(now);
       osc.stop(now + 0.35);
     } catch {
@@ -70,10 +82,29 @@ class SoundEffects {
       osc.connect(gain);
       gain.connect(ctx.destination);
 
+      osc.onended = () => {
+        try {
+          osc.disconnect();
+          gain.disconnect();
+        } catch {
+          // Ignore already-disconnected nodes
+        }
+      };
+
       osc.start(now);
       osc.stop(now + 0.4);
     } catch {
       // Graceful fallback
+    }
+  }
+
+  close() {
+    if (this.ctx) {
+      const current = this.ctx;
+      this.ctx = null;
+      if (current.state !== 'closed') {
+        current.close().catch(() => {});
+      }
     }
   }
 }

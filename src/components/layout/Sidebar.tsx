@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useCRM } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
@@ -41,47 +41,56 @@ export function Sidebar() {
   const { conversaciones } = useMensajes();
   const { tareas } = useTareas();
 
-  const unreadCount = conversaciones.filter(c => c.pendienteRespuesta).length;
-  const pendingTasksCount = tareas.filter(isTaskOpen).length;
+  const unreadCount = useMemo(
+    () => conversaciones.reduce((acc, c) => (c.pendienteRespuesta ? acc + 1 : acc), 0),
+    [conversaciones]
+  );
+  const pendingTasksCount = useMemo(
+    () => tareas.reduce((acc, t) => (isTaskOpen(t) ? acc + 1 : acc), 0),
+    [tareas]
+  );
 
-  const sections: { label: string | null; items: NavItem[] }[] = [
-    {
-      label: null,
-      items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, exact: true }],
-    },
-    {
-      label: 'Clientes',
-      items: [
-        { to: '/empresas', label: 'Empresas', icon: Building2 },
-        { to: '/contactos', label: 'Contactos', icon: Users },
-      ],
-    },
-    {
-      label: 'Pipelines',
-      items: [
-        { to: '/pipeline-ventas', label: 'Ventas', icon: Target },
-        { to: '/pipeline-desarrollo', label: 'Desarrollo', icon: Code2 },
-      ],
-    },
-    {
-      label: 'Trabajo',
-      items: [
-        { to: '/inbox', label: 'Inbox', icon: Inbox, badge: unreadCount },
-        { to: '/agenda', label: 'Agenda', icon: CalendarDays },
-        { to: '/tareas', label: 'Tareas', icon: CheckSquare, badge: pendingTasksCount },
-        { to: '/notas', label: 'Notas y llamadas', icon: StickyNote },
-      ],
-    },
-    {
-      label: 'Más',
-      items: [
-        { to: '/plantillas', label: 'Plantillas', icon: Wand2 },
-        { to: '/documentos', label: 'Cotizaciones', icon: FileText },
-        { to: '/actividades', label: 'Timeline', icon: Activity },
-        { to: '/analiticas', label: 'Analíticas', icon: BarChart3 },
-      ],
-    },
-  ];
+  const sections: { label: string | null; items: NavItem[] }[] = useMemo(
+    () => [
+      {
+        label: null,
+        items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, exact: true }],
+      },
+      {
+        label: 'Clientes',
+        items: [
+          { to: '/empresas', label: 'Empresas', icon: Building2 },
+          { to: '/contactos', label: 'Contactos', icon: Users },
+        ],
+      },
+      {
+        label: 'Pipelines',
+        items: [
+          { to: '/pipeline-ventas', label: 'Ventas', icon: Target },
+          { to: '/pipeline-desarrollo', label: 'Desarrollo', icon: Code2 },
+        ],
+      },
+      {
+        label: 'Trabajo',
+        items: [
+          { to: '/inbox', label: 'Inbox', icon: Inbox, badge: unreadCount },
+          { to: '/agenda', label: 'Agenda', icon: CalendarDays },
+          { to: '/tareas', label: 'Tareas', icon: CheckSquare, badge: pendingTasksCount },
+          { to: '/notas', label: 'Notas y llamadas', icon: StickyNote },
+        ],
+      },
+      {
+        label: 'Más',
+        items: [
+          { to: '/plantillas', label: 'Plantillas', icon: Wand2 },
+          { to: '/documentos', label: 'Cotizaciones', icon: FileText },
+          { to: '/actividades', label: 'Timeline', icon: Activity },
+          { to: '/analiticas', label: 'Analíticas', icon: BarChart3 },
+        ],
+      },
+    ],
+    [unreadCount, pendingTasksCount]
+  );
 
   const themeButton = (
     <button

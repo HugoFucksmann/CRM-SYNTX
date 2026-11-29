@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { generateUUID } from '../lib/utils';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
@@ -66,11 +66,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const info = useCallback((message: string, title?: string) => showToast(message, 'info', title), [showToast]);
   const warning = useCallback((message: string, title?: string) => showToast(message, 'warning', title), [showToast]);
 
-  return (
-    <ToastContext.Provider value={{ toasts, showToast, removeToast, success, error, info, warning }}>
-      {children}
-    </ToastContext.Provider>
+  const value = useMemo<ToastContextValue>(
+    () => ({ toasts, showToast, removeToast, success, error, info, warning }),
+    [toasts, showToast, removeToast, success, error, info, warning]
   );
+
+  return <ToastContext.Provider value={value}>{children}</ToastContext.Provider>;
 }
 
 export function useToast() {

@@ -127,20 +127,29 @@ export function useReuniones(filters?: {
   }, [manualQuery.data, allContactos, allNegocios, allProyectos, negocios]);
 
   const targetProjId = filters?.proyectoId || filters?.negocioId;
-  const scopedEntityIds = Array.from(
-    new Set([...(filters?.entityIds || []), ...(targetProjId ? [targetProjId] : [])].filter(Boolean))
+  const entityIdsKey = filters?.entityIds?.filter(Boolean).join('|') || '';
+  const scopedEntityIds = useMemo(
+    () =>
+      Array.from(
+        new Set([...(entityIdsKey ? entityIdsKey.split('|') : []), ...(targetProjId ? [targetProjId] : [])])
+      ),
+    [entityIdsKey, targetProjId]
   );
   const hasScopedEntities = scopedEntityIds.length > 0;
+  const filterContactoId = filters?.contactoId;
 
-  const filteredReuniones = allMergedReuniones.filter(r => {
-    if (filters?.contactoId && r.contacto_id !== filters.contactoId) return false;
-    if (hasScopedEntities) {
-      const matchesProj = Boolean(r.proyecto_id && scopedEntityIds.includes(r.proyecto_id));
-      const matchesNeg = Boolean(r.negocio_id && scopedEntityIds.includes(r.negocio_id));
-      if (!matchesProj && !matchesNeg) return false;
-    }
-    return true;
-  });
+  const filteredReuniones = useMemo(() => {
+    if (!filterContactoId && !hasScopedEntities) return allMergedReuniones;
+    return allMergedReuniones.filter(r => {
+      if (filterContactoId && r.contacto_id !== filterContactoId) return false;
+      if (hasScopedEntities) {
+        const matchesProj = Boolean(r.proyecto_id && scopedEntityIds.includes(r.proyecto_id));
+        const matchesNeg = Boolean(r.negocio_id && scopedEntityIds.includes(r.negocio_id));
+        if (!matchesProj && !matchesNeg) return false;
+      }
+      return true;
+    });
+  }, [allMergedReuniones, filterContactoId, hasScopedEntities, scopedEntityIds]);
 
   const saveMutation = useMutation({
     mutationFn: async (reunion: Partial<Reunion>) => {

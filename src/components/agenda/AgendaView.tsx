@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useReuniones } from '../../hooks/useReuniones';
 import { useCRM } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
@@ -94,30 +94,59 @@ export function AgendaView() {
     }
   };
 
-  const now = new Date();
-  const validReuniones = allReuniones.filter(r => !isNaN(new Date(r.fecha_inicio).getTime()));
-  const proximas = validReuniones.filter(r => new Date(r.fecha_inicio) >= now);
-  const pasadas = validReuniones.filter(r => new Date(r.fecha_inicio) < now).reverse();
-
-  const filteredProximas = proximas.filter(r => (filterType === 'todas' ? true : r.tipo === filterType));
-  const filteredPasadas = pasadas.filter(r => (filterType === 'todas' ? true : r.tipo === filterType));
-
-  const filteredAll = validReuniones.filter(r => (filterType === 'todas' ? true : r.tipo === filterType));
+  const { filteredProximas, filteredPasadas, filteredAll } = useMemo(() => {
+    const now = new Date();
+    const valid = allReuniones.filter(r => !isNaN(new Date(r.fecha_inicio).getTime()));
+    const byType = filterType === 'todas' ? valid : valid.filter(r => r.tipo === filterType);
+    const proximasList: Reunion[] = [];
+    const pasadasList: Reunion[] = [];
+    for (const r of byType) {
+      if (new Date(r.fecha_inicio) >= now) {
+        proximasList.push(r);
+      } else {
+        pasadasList.push(r);
+      }
+    }
+    pasadasList.reverse();
+    return {
+      filteredProximas: proximasList,
+      filteredPasadas: pasadasList,
+      filteredAll: byType,
+    };
+  }, [allReuniones, filterType]);
 
   // Calendar logic
-  const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
-  const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay();
-  // Adjust so Monday is 0 (optional, standard is Sunday=0)
-  // Let's stick to Sunday = 0 for simplicity.
+  const currentYear = currentDate.getFullYear();
+  const currentMonth = currentDate.getMonth();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
 
-  const prevMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
-  const nextMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+  const meetingsByDay = useMemo(() => {
+    const map = new Map<number, Array<{ reunion: Reunion; timeStr: string }>>();
+    for (const r of filteredAll) {
+      const d = new Date(r.fecha_inicio);
+      if (isNaN(d.getTime())) continue;
+      if (d.getFullYear() !== currentYear || d.getMonth() !== currentMonth) continue;
+      const day = d.getDate();
+      const timeStr = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      const existing = map.get(day);
+      if (existing) {
+        existing.push({ reunion: r, timeStr });
+      } else {
+        map.set(day, [{ reunion: r, timeStr }]);
+      }
+    }
+    return map;
+  }, [filteredAll, currentYear, currentMonth]);
 
-  const monthName = currentDate.toLocaleString('es-ES', { month: 'long' }) + ' ' + currentDate.getFullYear();
+  const prevMonth = () => setCurrentDate(new Date(currentYear, currentMonth - 1, 1));
+  const nextMonth = () => setCurrentDate(new Date(currentYear, currentMonth + 1, 1));
+
+  const monthName = currentDate.toLocaleString('es-ES', { month: 'long' }) + ' ' + currentYear;
 
   const renderGrid = () => {
     const days = [];
-    const todayStr = now.toDateString();
+    const todayStr = new Date().toDateString();
 
     // Padding for previous month
     for (let i = 0; i < firstDayOfMonth; i++) {
@@ -125,13 +154,9 @@ export function AgendaView() {
     }
 
     for (let day = 1; day <= daysInMonth; day++) {
-      const cellDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+      const cellDate = new Date(currentYear, currentMonth, day);
       const isToday = cellDate.toDateString() === todayStr;
-
-      const dayReuniones = filteredAll.filter(r => {
-        const d = new Date(r.fecha_inicio);
-        return !isNaN(d.getTime()) && d.getDate() === day && d.getMonth() === currentDate.getMonth() && d.getFullYear() === currentDate.getFullYear();
-      });
+      const dayReuniones = meetingsByDay.get(day) || [];
 
       days.push(
         <div key={day} className={`h-24 sm:h-28 p-1.5 border-r border-b border-line relative overflow-y-auto custom-scrollbar ${isToday ? 'bg-accent/5' : 'bg-surface'}`}>
@@ -139,20 +164,16 @@ export function AgendaView() {
             {day}
           </span>
           <div className="mt-1 flex flex-col gap-1">
-            {dayReuniones.map(r => {
-              const d = new Date(r.fecha_inicio);
-              const timeStr = isNaN(d.getTime()) ? '--:--' : d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-              return (
-                <div
-                  key={r.id}
-                  onClick={() => setSelectedMeeting(r)}
-                  className="text-2xs leading-tight px-1.5 py-1 rounded bg-inset border border-line hover:border-line-strong transition-colors cursor-pointer text-slate-800 dark:text-zinc-200 truncate"
-                  title={r.titulo}
-                >
-                  <span className="text-accent tabular-nums">{timeStr}</span> {cleanMeetingTitle(r.titulo)}
-                </div>
-              );
-            })}
+            {dayReuniones.map(({ reunion: r, timeStr }) => (
+              <div
+                key={r.id}
+                onClick={() => setSelectedMeeting(r)}
+                className="text-2xs leading-tight px-1.5 py-1 rounded bg-inset border border-line hover:border-line-strong transition-colors cursor-pointer text-slate-800 dark:text-zinc-200 truncate"
+                title={r.titulo}
+              >
+                <span className="text-accent tabular-nums">{timeStr}</span> {cleanMeetingTitle(r.titulo)}
+              </div>
+            ))}
           </div>
         </div>
       );

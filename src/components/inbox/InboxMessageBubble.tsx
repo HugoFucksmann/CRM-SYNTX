@@ -19,6 +19,7 @@ type InboxEntity = UnifiedProyectoNegocio | Negocio | Proyecto;
 interface InboxMessageBubbleProps {
   mensaje: Mensaje;
   allProyectosYNegocios: InboxEntity[];
+  proyectosByRefId?: ReadonlyMap<string, InboxEntity>;
   canWrite: boolean;
   isRetryingEmail: boolean;
   onRetryEmail: (mensaje: Mensaje) => void;
@@ -27,9 +28,10 @@ interface InboxMessageBubbleProps {
   onCopy: (text: string) => void;
 }
 
-export function InboxMessageBubble({
+export const InboxMessageBubble = React.memo(function InboxMessageBubble({
   mensaje: m,
   allProyectosYNegocios,
+  proyectosByRefId,
   canWrite,
   isRetryingEmail,
   onRetryEmail,
@@ -42,7 +44,8 @@ export function InboxMessageBubble({
   const msgProj =
     m.proyecto ||
     (msgRefId
-      ? allProyectosYNegocios.find(p => p.id === msgRefId || ('negocio_id' in p && p.negocio_id === msgRefId))
+      ? proyectosByRefId?.get(msgRefId) ||
+        allProyectosYNegocios.find(p => p.id === msgRefId || ('negocio_id' in p && p.negocio_id === msgRefId))
       : null);
   const msgStatus = m.status || (isOutbound ? 'enviado' : undefined);
   const isDeliveryFailed = isOutbound && m.canal === 'email' && m.metadata?.envio_real === false;
@@ -164,4 +167,4 @@ export function InboxMessageBubble({
       </div>
     </div>
   );
-}
+});

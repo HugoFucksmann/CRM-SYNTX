@@ -15,7 +15,7 @@ import { ColorBadge } from '../shared/ColorBadge';
 import { useAuth } from '../../context/AuthContext';
 import { useCRM } from '../../context/CRMContext';
 import { useCardHover } from '../../hooks/useCardHover';
-import { Empresa } from '../../types/crm';
+import { Empresa, Contacto, Negocio, Proyecto } from '../../types/crm';
 import { formatCurrencyTotals, formatDate, escapeCsvCell, getEmpresaAvatarColor } from '../../lib/utils';
 import {
   Building2,
@@ -111,40 +111,134 @@ export function EmpresasList() {
     return Array.from(set).sort();
   }, [allEmpresas]);
 
-  // Empresas con métricas calculadas
+  // Empresas con métricas calculadas (indexación O(E + C + N + P))
   const enrichedEmpresas = useMemo(() => {
+    const contactsByEmpresaId = new Map<string, Contacto[]>();
+    const contactsByEmpresaName = new Map<string, Contacto[]>();
+    for (const c of activeContactos) {
+      if (c.empresa_id) {
+        const list = contactsByEmpresaId.get(c.empresa_id);
+        if (list) list.push(c);
+        else contactsByEmpresaId.set(c.empresa_id, [c]);
+      }
+      if (c.empresa) {
+        const key = c.empresa.toLowerCase();
+        const list = contactsByEmpresaName.get(key);
+        if (list) list.push(c);
+        else contactsByEmpresaName.set(key, [c]);
+      }
+    }
+
+    const dealsByEmpresaId = new Map<string, Negocio[]>();
+    const dealsByContactoId = new Map<string, Negocio[]>();
+    const dealsByEmpresaName = new Map<string, Negocio[]>();
+    for (const n of negocios) {
+      if (n.empresa_id) {
+        const list = dealsByEmpresaId.get(n.empresa_id);
+        if (list) list.push(n);
+        else dealsByEmpresaId.set(n.empresa_id, [n]);
+      }
+      if (n.contacto_id) {
+        const list = dealsByContactoId.get(n.contacto_id);
+        if (list) list.push(n);
+        else dealsByContactoId.set(n.contacto_id, [n]);
+      }
+      if (n.contacto?.empresa) {
+        const key = n.contacto.empresa.toLowerCase();
+        const list = dealsByEmpresaName.get(key);
+        if (list) list.push(n);
+        else dealsByEmpresaName.set(key, [n]);
+      }
+    }
+
+    const projectsByEmpresaId = new Map<string, Proyecto[]>();
+    const projectsByContactoId = new Map<string, Proyecto[]>();
+    const projectsByEmpresaName = new Map<string, Proyecto[]>();
+    for (const p of proyectos) {
+      if (p.empresa_id) {
+        const list = projectsByEmpresaId.get(p.empresa_id);
+        if (list) list.push(p);
+        else projectsByEmpresaId.set(p.empresa_id, [p]);
+      }
+      if (p.contacto_id) {
+        const list = projectsByContactoId.get(p.contacto_id);
+        if (list) list.push(p);
+        else projectsByContactoId.set(p.contacto_id, [p]);
+      }
+      if (p.contacto?.empresa) {
+        const key = p.contacto.empresa.toLowerCase();
+        const list = projectsByEmpresaName.get(key);
+        if (list) list.push(p);
+        else projectsByEmpresaName.set(key, [p]);
+      }
+    }
+
     return allEmpresas.map(empresa => {
-      const contacts = activeContactos.filter(
-        c => c.empresa_id === empresa.id || (c.empresa && c.empresa.toLowerCase() === empresa.nombre.toLowerCase())
-      );
-      const contactIds = new Set(contacts.map(c => c.id));
+      const empresaNameLower = empresa.nombre.toLowerCase();
 
-      const deals = negocios.filter(
-        n => n.empresa_id === empresa.id || (n.contacto_id && contactIds.has(n.contacto_id)) || (n.contacto?.empresa && n.contacto.empresa.toLowerCase() === empresa.nombre.toLowerCase())
-      );
+      const contacts: Contacto[] = [];
+      const contactIds = new Set<string>();
+      const pushContact = (c: Contacto) => {
+        if (!contactIds.has(c.id)) {
+          contactIds.add(c.id);
+          contacts.push(c);
+        }
+      };
+      contactsByEmpresaId.get(empresa.id)?.forEach(pushContact);
+      contactsByEmpresaName.get(empresaNameLower)?.forEach(pushContact);
 
-      const projects = proyectos.filter(
-        p => p.empresa_id === empresa.id || (p.contacto_id && contactIds.has(p.contacto_id)) || (p.contacto?.empresa && p.contacto.empresa.toLowerCase() === empresa.nombre.toLowerCase())
-      );
+      const deals: Negocio[] = [];
+      const seenDealIds = new Set<string>();
+      const pushDeal = (d: Negocio) => {
+        if (!seenDealIds.has(d.id)) {
+          seenDealIds.add(d.id);
+          deals.push(d);
+        }
+      };
+      dealsByEmpresaId.get(empresa.id)?.forEach(pushDeal);
+      for (const cid of contactIds) {
+        dealsByContactoId.get(cid)?.forEach(pushDeal);
+      }
+      dealsByEmpresaName.get(empresaNameLower)?.forEach(pushDeal);
 
-      const pipelineEntries = deals.map(d => ({
-        amount: d.valor || d.valor_estimado || 0,
-        currency: d.moneda || 'USD',
-      }));
-      const wonEntries = deals
-        .filter(d => d.etapa === 'ganado')
-        .map(d => ({
-          amount: d.valor || d.valor_estimado || 0,
-          currency: d.moneda || 'USD',
-        }));
-      const projectsEntries = projects.map(p => ({
-        amount: p.presupuesto_total || p.valor_estimado || 0,
-        currency: p.moneda || 'USD',
-      }));
+      const projects: Proyecto[] = [];
+      const seenProjectIds = new Set<string>();
+      const pushProject = (p: Proyecto) => {
+        if (!seenProjectIds.has(p.id)) {
+          seenProjectIds.add(p.id);
+          projects.push(p);
+        }
+      };
+      projectsByEmpresaId.get(empresa.id)?.forEach(pushProject);
+      for (const cid of contactIds) {
+        projectsByContactoId.get(cid)?.forEach(pushProject);
+      }
+      projectsByEmpresaName.get(empresaNameLower)?.forEach(pushProject);
 
-      const pipelineValue = pipelineEntries.reduce((acc, x) => acc + x.amount, 0);
-      const wonValue = wonEntries.reduce((acc, x) => acc + x.amount, 0);
-      const projectsValue = projectsEntries.reduce((acc, x) => acc + x.amount, 0);
+      const pipelineEntries: Array<{ amount: number; currency: string }> = [];
+      const wonEntries: Array<{ amount: number; currency: string }> = [];
+      let pipelineValue = 0;
+      let wonValue = 0;
+      for (const d of deals) {
+        const amount = d.valor || d.valor_estimado || 0;
+        const entry = { amount, currency: d.moneda || 'USD' };
+        pipelineEntries.push(entry);
+        pipelineValue += amount;
+        if (d.etapa === 'ganado') {
+          wonEntries.push(entry);
+          wonValue += amount;
+        }
+      }
+
+      const projectsEntries: Array<{ amount: number; currency: string }> = [];
+      let projectsValue = 0;
+      for (const p of projects) {
+        const amount = p.presupuesto_total || p.valor_estimado || 0;
+        projectsEntries.push({ amount, currency: p.moneda || 'USD' });
+        projectsValue += amount;
+      }
+
+      const createdAtMs = empresa.created_at ? new Date(empresa.created_at).getTime() || 0 : 0;
 
       return {
         ...empresa,
@@ -157,6 +251,7 @@ export function EmpresasList() {
         pipelineEntries,
         wonEntries,
         projectsEntries,
+        createdAtMs,
         pipelineFormatted: formatCurrencyTotals(pipelineEntries),
         wonFormatted: formatCurrencyTotals(wonEntries),
         projectsFormatted: formatCurrencyTotals(projectsEntries),
@@ -218,7 +313,7 @@ export function EmpresasList() {
           case 'contactos_desc':
             return b.contacts.length - a.contacts.length;
           case 'recientes':
-            return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+            return b.createdAtMs - a.createdAtMs;
           default:
             return 0;
         }
@@ -320,9 +415,21 @@ export function EmpresasList() {
 
   // Corporate Global Metrics (grouped by currency)
   const totalEmpresas = allEmpresas.length;
-  const totalPipelineFormatted = formatCurrencyTotals(enrichedEmpresas.flatMap(e => e.pipelineEntries));
-  const totalWonFormatted = formatCurrencyTotals(enrichedEmpresas.flatMap(e => e.wonEntries));
-  const totalProjectsFormatted = formatCurrencyTotals(enrichedEmpresas.flatMap(e => e.projectsEntries));
+  const { totalPipelineFormatted, totalWonFormatted, totalProjectsFormatted } = useMemo(() => {
+    const pipeline: Array<{ amount: number; currency: string }> = [];
+    const won: Array<{ amount: number; currency: string }> = [];
+    const proj: Array<{ amount: number; currency: string }> = [];
+    for (const e of enrichedEmpresas) {
+      for (const entry of e.pipelineEntries) pipeline.push(entry);
+      for (const entry of e.wonEntries) won.push(entry);
+      for (const entry of e.projectsEntries) proj.push(entry);
+    }
+    return {
+      totalPipelineFormatted: formatCurrencyTotals(pipeline),
+      totalWonFormatted: formatCurrencyTotals(won),
+      totalProjectsFormatted: formatCurrencyTotals(proj),
+    };
+  }, [enrichedEmpresas]);
 
   const isFiltered = searchTerm || selectedSector !== 'todos' || selectedStatus !== 'todos';
 

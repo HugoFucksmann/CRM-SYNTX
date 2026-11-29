@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   usePlantillasAutomaticas,
 } from '../../hooks/usePlantillasAutomaticas';
@@ -91,10 +91,24 @@ export function PlantillasAutomaticasTab() {
     setShowResetModal(false);
   };
 
-  const ventasCount = allPlantillas.filter(p => p.pipeline === 'ventas').length;
-  const desarrolloCount = allPlantillas.filter(p => p.pipeline === 'desarrollo').length;
-  const emailActivasCount = allPlantillas.filter(p => p.activa !== false).length;
-  const tareasActivasCount = allPlantillas.filter(p => p.tarea_activa === true).length;
+  const { ventasCount, desarrolloCount, emailActivasCount, tareasActivasCount } = useMemo(() => {
+    let ventas = 0;
+    let desarrollo = 0;
+    let emails = 0;
+    let tareas = 0;
+    for (const p of allPlantillas) {
+      if (p.pipeline === 'ventas') ventas += 1;
+      else if (p.pipeline === 'desarrollo') desarrollo += 1;
+      if (p.activa !== false) emails += 1;
+      if (p.tarea_activa === true) tareas += 1;
+    }
+    return {
+      ventasCount: ventas,
+      desarrolloCount: desarrollo,
+      emailActivasCount: emails,
+      tareasActivasCount: tareas,
+    };
+  }, [allPlantillas]);
 
   return (
     <div className="space-y-3">

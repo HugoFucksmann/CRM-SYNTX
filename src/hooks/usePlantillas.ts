@@ -1,9 +1,12 @@
+import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plantilla, CategoriaPlantilla, CanalMensaje } from '../types/crm';
 import { getPlantillasStorage, savePlantillaStorage, deletePlantillaStorage } from '../services/plantillasService';
 import { useToast } from '../context/ToastContext';
 import { normalizeString } from '../lib/utils';
 import { DEFAULT_CRM_LINKS } from '../constants/links';
+
+const EMPTY_PLANTILLAS: Plantilla[] = [];
 
 export interface TemplateContextVars {
   nombre?: string;
@@ -66,25 +69,30 @@ export function usePlantillas(filters?: {
     enabled: filters?.enabled ?? true,
   });
 
-  const allPlantillas = query.data || [];
+  const allPlantillas = query.data || EMPTY_PLANTILLAS;
+  const filterCategoria = filters?.categoria;
+  const filterCanal = filters?.canal;
+  const filterSearchTerm = filters?.searchTerm;
 
-  const filteredPlantillas = allPlantillas.filter(p => {
-    if (filters?.categoria && filters.categoria !== 'todas' && p.categoria !== filters.categoria) {
-      return false;
-    }
-    if (filters?.canal && filters.canal !== 'todos' && p.canal !== filters.canal && p.canal !== 'general') {
-      return false;
-    }
-    if (filters?.searchTerm && filters.searchTerm.trim() !== '') {
-      const term = normalizeString(filters.searchTerm);
-      const inTitle = normalizeString(p.titulo).includes(term);
-      const inContent = normalizeString(p.contenido).includes(term);
-      const inSubject = p.asunto ? normalizeString(p.asunto).includes(term) : false;
-      const inShortcut = p.atajo ? normalizeString(p.atajo).includes(term) : false;
-      return inTitle || inContent || inSubject || inShortcut;
-    }
-    return true;
-  });
+  const filteredPlantillas = useMemo(() => {
+    const term = filterSearchTerm && filterSearchTerm.trim() !== '' ? normalizeString(filterSearchTerm) : '';
+    return allPlantillas.filter(p => {
+      if (filterCategoria && filterCategoria !== 'todas' && p.categoria !== filterCategoria) {
+        return false;
+      }
+      if (filterCanal && filterCanal !== 'todos' && p.canal !== filterCanal && p.canal !== 'general') {
+        return false;
+      }
+      if (term) {
+        const inTitle = normalizeString(p.titulo).includes(term);
+        const inContent = normalizeString(p.contenido).includes(term);
+        const inSubject = p.asunto ? normalizeString(p.asunto).includes(term) : false;
+        const inShortcut = p.atajo ? normalizeString(p.atajo).includes(term) : false;
+        return inTitle || inContent || inSubject || inShortcut;
+      }
+      return true;
+    });
+  }, [allPlantillas, filterCategoria, filterCanal, filterSearchTerm]);
 
   const saveMutation = useMutation({
     mutationFn: async (plantilla: Partial<Plantilla>) => {

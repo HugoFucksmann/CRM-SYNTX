@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useProyectos } from '../../hooks/useProyectos';
 import { useNegocios } from '../../hooks/useNegocios';
@@ -51,12 +51,15 @@ export function SLAPanelView() {
   const { openQuickCreate } = useCRM();
   const { canWrite } = useAuth();
 
-  const failedSLAHooks = [proyectosHook, negociosHook, contactosHook].filter(h => h.isError);
+  const failedSLAHooks = useMemo(
+    () => [proyectosHook, negociosHook, contactosHook].filter(h => h.isError),
+    [proyectosHook, negociosHook, contactosHook]
+  );
   const hasSLAError = failedSLAHooks.length > 0;
   const firstSLAError = failedSLAHooks[0]?.error;
-  const handleRetrySLA = () => {
+  const handleRetrySLA = useCallback(() => {
     failedSLAHooks.forEach(h => h.refetch());
-  };
+  }, [failedSLAHooks]);
   const mergedNegocios = useMemo(() => {
     const activeProjs = allProyectos.filter(p => !p.archivado);
     const activeNegs = allNegocios.filter(n => !n.archivado);
@@ -153,17 +156,38 @@ export function SLAPanelView() {
   }, [dealsWithSLA, riskFilter, sortOrder]);
 
   // Summary Metrics
-  const totalActivos = dealsWithSLA.length;
-  const totalVencidos = dealsWithSLA.filter(d => d.status === 'vencido').length;
-  const totalAdvertencia = dealsWithSLA.filter(d => d.status === 'advertencia').length;
-  const totalATiempo = dealsWithSLA.filter(d => d.status === 'a_tiempo').length;
-
-  const cumplimientoPorcentaje = totalActivos > 0 ? Math.round((totalATiempo / totalActivos) * 100) : 100;
-  const valorEnRiesgoText = formatCurrencyTotals(
-    dealsWithSLA
-      .filter(d => d.status === 'vencido')
-      .map(d => ({ amount: d.valor_estimado, currency: d.moneda }))
-  );
+  const {
+    totalActivos,
+    totalVencidos,
+    totalAdvertencia,
+    totalATiempo,
+    cumplimientoPorcentaje,
+    valorEnRiesgoText,
+  } = useMemo(() => {
+    let vencidos = 0;
+    let advertencia = 0;
+    let aTiempo = 0;
+    const riskEntries: Array<{ amount: number | null | undefined; currency?: string | null }> = [];
+    for (const d of dealsWithSLA) {
+      if (d.status === 'vencido') {
+        vencidos += 1;
+        riskEntries.push({ amount: d.valor_estimado, currency: d.moneda });
+      } else if (d.status === 'advertencia') {
+        advertencia += 1;
+      } else {
+        aTiempo += 1;
+      }
+    }
+    const activos = dealsWithSLA.length;
+    return {
+      totalActivos: activos,
+      totalVencidos: vencidos,
+      totalAdvertencia: advertencia,
+      totalATiempo: aTiempo,
+      cumplimientoPorcentaje: activos > 0 ? Math.round((aTiempo / activos) * 100) : 100,
+      valorEnRiesgoText: formatCurrencyTotals(riskEntries),
+    };
+  }, [dealsWithSLA]);
 
   // Stage Breakdown & Bottleneck Calculation
   const stageStats = useMemo(() => {

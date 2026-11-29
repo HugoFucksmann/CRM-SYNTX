@@ -23,6 +23,7 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpen(false);
@@ -31,8 +32,14 @@ export function RealtimeIndicator({ placement = 'sidebar', collapsed = false }: 
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    return () => {
       if (syncTimerRef.current) {
         clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
       }
     };
   }, []);

@@ -54,44 +54,109 @@ export const isFileSystemAccessSupported = (): boolean => {
   return typeof window !== 'undefined' && 'showDirectoryPicker' in window;
 };
 
+function closeDBSafely(db: IDBDatabase | null) {
+  if (!db) return;
+  try {
+    db.close();
+  } catch {
+    // ignore close errors
+  }
+}
+
 // Store directory handle in IndexedDB
 export async function setStoredDirectoryHandle(handle: LocalDirectoryHandle): Promise<void> {
   const db = await getDB();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).put(handle, HANDLE_KEY);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
+    try {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(handle, HANDLE_KEY);
+      tx.oncomplete = () => {
+        closeDBSafely(db);
+        resolve();
+      };
+      tx.onerror = () => {
+        const err = tx.error;
+        closeDBSafely(db);
+        reject(err);
+      };
+      tx.onabort = () => {
+        const err = tx.error;
+        closeDBSafely(db);
+        reject(err || new Error('IndexedDB transaction aborted'));
+      };
+    } catch (err) {
+      closeDBSafely(db);
+      reject(err);
+    }
   });
 }
 
 // Retrieve stored directory handle from IndexedDB
 export async function getStoredDirectoryHandle(): Promise<LocalDirectoryHandle | null> {
+  let db: IDBDatabase | null = null;
   try {
-    const db = await getDB();
-    return new Promise(resolve => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).get(HANDLE_KEY);
-      req.onsuccess = () => resolve((req.result as LocalDirectoryHandle | undefined) || null);
-      req.onerror = () => resolve(null);
+    db = await getDB();
+    const activeDb = db;
+    return await new Promise(resolve => {
+      let result: LocalDirectoryHandle | null = null;
+      try {
+        const tx = activeDb.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(HANDLE_KEY);
+        req.onsuccess = () => {
+          result = (req.result as LocalDirectoryHandle | undefined) || null;
+        };
+        tx.oncomplete = () => {
+          closeDBSafely(activeDb);
+          resolve(result);
+        };
+        tx.onerror = () => {
+          closeDBSafely(activeDb);
+          resolve(null);
+        };
+        tx.onabort = () => {
+          closeDBSafely(activeDb);
+          resolve(null);
+        };
+      } catch {
+        closeDBSafely(activeDb);
+        resolve(null);
+      }
     });
   } catch {
+    closeDBSafely(db);
     return null;
   }
 }
 
 // Remove stored directory handle
 export async function clearStoredDirectoryHandle(): Promise<void> {
+  let db: IDBDatabase | null = null;
   try {
-    const db = await getDB();
-    return new Promise(resolve => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(HANDLE_KEY);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+    db = await getDB();
+    const activeDb = db;
+    return await new Promise(resolve => {
+      try {
+        const tx = activeDb.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(HANDLE_KEY);
+        tx.oncomplete = () => {
+          closeDBSafely(activeDb);
+          resolve();
+        };
+        tx.onerror = () => {
+          closeDBSafely(activeDb);
+          resolve();
+        };
+        tx.onabort = () => {
+          closeDBSafely(activeDb);
+          resolve();
+        };
+      } catch {
+        closeDBSafely(activeDb);
+        resolve();
+      }
     });
   } catch {
-    // ignore
+    closeDBSafely(db);
   }
 }
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { useTareas } from './useTareas';
 import { useReuniones } from './useReuniones';
 import { useNegocios } from './useNegocios';
@@ -41,6 +41,7 @@ export function useNotifications() {
   const rawAlertas: Omit<AlertaNotificacion, 'leida'>[] = useMemo(() => {
     const alerts: Omit<AlertaNotificacion, 'leida'>[] = [];
     const now = new Date();
+    const nowIsoFallback = now.toISOString();
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
     // 1. Tareas Vencidas
@@ -126,7 +127,7 @@ export function useNotifications() {
           tipo: 'presupuesto_pendiente',
           titulo: `Presupuesto enviado: ${d.numero_documento} (${d.titulo})`,
           descripcion: `Total: ${d.moneda} ${d.total || 0}. Esperando respuesta del cliente.`,
-          fecha: d.fecha_emision || d.created_at || new Date().toISOString(),
+          fecha: d.fecha_emision || d.created_at || nowIsoFallback,
           prioridad: 'media',
           link: '/documentos',
           metadata: { docId: d.id },
@@ -142,7 +143,7 @@ export function useNotifications() {
         tipo: 'automatizacion_trigger',
         titulo: `⚡ Trigger ejecutado: ${log.nombre_proyecto || 'Proyecto'}`,
         descripcion: log.mensaje || `Transición a ${log.etapa_nueva}. Tareas creadas automáticamente.`,
-        fecha: log.timestamp || new Date().toISOString(),
+        fecha: log.timestamp || nowIsoFallback,
         prioridad: 'baja',
         link: log.negocio_id ? `/negocios/${log.negocio_id}` : '/tareas',
         metadata: log,
@@ -172,31 +173,40 @@ export function useNotifications() {
       });
   }, [rawAlertas, readIdsSet]);
 
-  const markAsRead = (id: string) => {
-    setReadIds(prev => {
-      if (prev.includes(id) && prev.every(existing => activeAlertIds.has(existing)) && prev.length <= MAX_READ_NOTIFICATIONS) {
-        return prev;
-      }
-      const next = pruneReadNotificationIds(prev, [id], activeAlertIds);
-      safeSetStorageJson(READ_NOTIFICATIONS_KEY, next);
-      return next;
-    });
-  };
+  const markAsRead = useCallback(
+    (id: string) => {
+      setReadIds(prev => {
+        if (prev.includes(id) && prev.every(existing => activeAlertIds.has(existing)) && prev.length <= MAX_READ_NOTIFICATIONS) {
+          return prev;
+        }
+        const next = pruneReadNotificationIds(prev, [id], activeAlertIds);
+        safeSetStorageJson(READ_NOTIFICATIONS_KEY, next);
+        return next;
+      });
+    },
+    [activeAlertIds]
+  );
 
-  const markAllAsRead = (ids: string[]) => {
-    setReadIds(prev => {
-      const next = pruneReadNotificationIds(prev, ids, activeAlertIds);
-      safeSetStorageJson(READ_NOTIFICATIONS_KEY, next);
-      return next;
-    });
-  };
+  const markAllAsRead = useCallback(
+    (ids: string[]) => {
+      setReadIds(prev => {
+        const next = pruneReadNotificationIds(prev, ids, activeAlertIds);
+        safeSetStorageJson(READ_NOTIFICATIONS_KEY, next);
+        return next;
+      });
+    },
+    [activeAlertIds]
+  );
 
-  const clearAllNotifications = () => {
+  const clearAllNotifications = useCallback(() => {
     const allCurrentIds = allAlertas.map(a => a.id);
     markAllAsRead(allCurrentIds);
-  };
+  }, [allAlertas, markAllAsRead]);
 
-  const unreadCount = allAlertas.filter(a => !a.leida).length;
+  const unreadCount = useMemo(
+    () => allAlertas.reduce((acc, a) => (a.leida ? acc : acc + 1), 0),
+    [allAlertas]
+  );
 
   return {
     alertas: allAlertas,

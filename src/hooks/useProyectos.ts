@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import {
@@ -17,6 +18,8 @@ import {
 import { convertDealToProjectWorkflow } from '../lib/projectConversion';
 import { fetchContactos } from './useContactos';
 import { fetchNegocios } from './useNegocios';
+
+const EMPTY_PROYECTOS: Proyecto[] = [];
 
 export async function fetchProyectos(): Promise<Proyecto[]> {
   if (!isSupabaseConfigured) {
@@ -89,35 +92,43 @@ export function useProyectos(
     enabled: filter.enabled ?? true,
   });
 
-  const allProyectos = query.data || [];
+  const allProyectos = query.data || EMPTY_PROYECTOS;
+  const filterContactoId = filter.contactoId;
+  const filterEmpresaId = filter.empresaId;
+  const filterNegocioId = filter.negocioId;
+  const filterEtapa = filter.etapa;
+  const filterSearchTerm = filter.searchTerm;
+  const filterArchivado = filter.archivado;
 
-  const filteredProyectos = allProyectos.filter(proyecto => {
-    if (filter.contactoId && proyecto.contacto_id !== filter.contactoId) return false;
-    if (filter.empresaId && proyecto.empresa_id !== filter.empresaId) return false;
-    if (filter.negocioId && proyecto.negocio_id !== filter.negocioId) return false;
-    if (filter.etapa && filter.etapa !== 'todas' && proyecto.etapa !== filter.etapa) return false;
+  const filteredProyectos = useMemo(() => {
+    const term = filterSearchTerm ? normalizeString(filterSearchTerm) : '';
+    return allProyectos.filter(proyecto => {
+      if (filterContactoId && proyecto.contacto_id !== filterContactoId) return false;
+      if (filterEmpresaId && proyecto.empresa_id !== filterEmpresaId) return false;
+      if (filterNegocioId && proyecto.negocio_id !== filterNegocioId) return false;
+      if (filterEtapa && filterEtapa !== 'todas' && proyecto.etapa !== filterEtapa) return false;
 
-    if (filter.searchTerm) {
-      const term = normalizeString(filter.searchTerm);
-      const nombre = normalizeString(proyecto.nombre || proyecto.nombre_proyecto || '');
-      const cliente = normalizeString(proyecto.contacto?.nombre || '');
-      const empresa = normalizeString(proyecto.contacto?.empresa || proyecto.empresa?.nombre || '');
-      const etapa = normalizeString(proyecto.etapa || '');
-      if (!nombre.includes(term) && !cliente.includes(term) && !empresa.includes(term) && !etapa.includes(term)) {
-        return false;
+      if (term) {
+        const nombre = normalizeString(proyecto.nombre || proyecto.nombre_proyecto || '');
+        const cliente = normalizeString(proyecto.contacto?.nombre || '');
+        const empresa = normalizeString(proyecto.contacto?.empresa || proyecto.empresa?.nombre || '');
+        const etapa = normalizeString(proyecto.etapa || '');
+        if (!nombre.includes(term) && !cliente.includes(term) && !empresa.includes(term) && !etapa.includes(term)) {
+          return false;
+        }
       }
-    }
 
-    if (filter.archivado !== undefined && filter.archivado !== 'todas') {
-      const isArchived = Boolean(proyecto.archivado);
-      if (isArchived !== filter.archivado) return false;
-    }
+      if (filterArchivado !== undefined && filterArchivado !== 'todas') {
+        const isArchived = Boolean(proyecto.archivado);
+        if (isArchived !== filterArchivado) return false;
+      }
 
-    return true;
-  });
+      return true;
+    });
+  }, [allProyectos, filterContactoId, filterEmpresaId, filterNegocioId, filterEtapa, filterSearchTerm, filterArchivado]);
 
-  const proyectos = filteredProyectos.filter(p => !p.archivado);
-  const proyectosArchivados = filteredProyectos.filter(p => p.archivado);
+  const proyectos = useMemo(() => filteredProyectos.filter(p => !p.archivado), [filteredProyectos]);
+  const proyectosArchivados = useMemo(() => filteredProyectos.filter(p => p.archivado), [filteredProyectos]);
 
   const createMutation = useMutation({
     mutationFn: async (nuevo: Partial<Proyecto> & { nombre_proyecto?: string; nombre?: string }) => {

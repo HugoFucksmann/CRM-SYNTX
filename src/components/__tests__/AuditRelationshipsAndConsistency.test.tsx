@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import type { Conversacion, Empresa, Tarea } from '../../types/crm';
+import type { ConversacionInbox, Empresa, Tarea } from '../../types/crm';
 
 const {
   mockNavigate,
@@ -11,7 +11,7 @@ const {
   mockTareasData,
 } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
-  mockDashboardConversaciones: { current: [] as Conversacion[] },
+  mockDashboardConversaciones: { current: [] as ConversacionInbox[] },
   mockEmpresasData: { current: [] as Empresa[] },
   mockTareasData: { current: [] as Tarea[] },
 }));
@@ -175,17 +175,17 @@ describe('Auditoría de relaciones entre componentes y consistencia de vistas', 
           empresa: 'Acme',
           created_at: '2026-11-10T10:00:00Z',
         },
-        mensajes: [],
+        totalMensajes: 1,
+        canales: ['email'],
         ultimoMensaje: {
           id: 'm-1',
           contacto_id: 'c-99',
           canal: 'email',
-          direccion: 'entrante',
+          direccion: 'inbound',
           contenido: '¿Me envían el presupuesto?',
-          fecha: '2026-11-10T10:00:00Z',
+          created_at: '2026-11-10T10:00:00Z',
         },
         pendienteRespuesta: true,
-        noLeidos: 1,
       },
     ];
 

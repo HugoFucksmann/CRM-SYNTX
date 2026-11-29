@@ -1,3 +1,4 @@
+import { useMemo, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   PlantillaAutomaticaEtapa,
@@ -725,22 +726,26 @@ export function usePlantillasAutomaticas(filters?: {
   });
 
   const allPlantillas = query.data || DEFAULT_PLANTILLAS_AUTOMATICAS;
+  const filterPipeline = filters?.pipeline;
+  const filterSearchTerm = filters?.searchTerm;
 
-  const filteredPlantillas = allPlantillas.filter(p => {
-    if (filters?.pipeline && filters.pipeline !== 'todos' && p.pipeline !== filters.pipeline) {
-      return false;
-    }
-    if (filters?.searchTerm && filters.searchTerm.trim() !== '') {
-      const term = normalizeString(filters.searchTerm);
-      const inName = normalizeString(p.nombreEtapa).includes(term);
-      const inSubject = normalizeString(p.asunto).includes(term);
-      const inContent = normalizeString(p.contenido).includes(term);
-      const inDesc = normalizeString(p.descripcion).includes(term);
-      const inTrigger = normalizeString(p.disparador).includes(term);
-      return inName || inSubject || inContent || inDesc || inTrigger;
-    }
-    return true;
-  });
+  const filteredPlantillas = useMemo(() => {
+    const term = filterSearchTerm && filterSearchTerm.trim() !== '' ? normalizeString(filterSearchTerm) : '';
+    return allPlantillas.filter(p => {
+      if (filterPipeline && filterPipeline !== 'todos' && p.pipeline !== filterPipeline) {
+        return false;
+      }
+      if (term) {
+        const inName = normalizeString(p.nombreEtapa).includes(term);
+        const inSubject = normalizeString(p.asunto).includes(term);
+        const inContent = normalizeString(p.contenido).includes(term);
+        const inDesc = normalizeString(p.descripcion).includes(term);
+        const inTrigger = normalizeString(p.disparador).includes(term);
+        return inName || inSubject || inContent || inDesc || inTrigger;
+      }
+      return true;
+    });
+  }, [allPlantillas, filterPipeline, filterSearchTerm]);
 
   const saveMutation = useMutation({
     mutationFn: async ({ plantilla }: { plantilla: PlantillaAutomaticaEtapa; successMessage?: string }) => {
@@ -768,41 +773,52 @@ export function usePlantillasAutomaticas(filters?: {
     },
   });
 
-  const savePlantillaAutomatica = async (plantilla: PlantillaAutomaticaEtapa) => {
-    return saveMutation.mutateAsync({ plantilla });
-  };
+  const saveMutateAsync = saveMutation.mutateAsync;
 
-  const toggleActiva = async (etapa: EtapaNegocio, pipeline?: PipelineTipo) => {
-    const target = allPlantillas.find(
-      p => p.etapa === etapa && (!pipeline || p.pipeline === pipeline)
-    );
-    if (!target) return;
-    const updated: PlantillaAutomaticaEtapa = {
-      ...target,
-      activa: !target.activa,
-      updated_at: new Date().toISOString(),
-    };
-    await saveMutation.mutateAsync({
-      plantilla: updated,
-      successMessage: `Envío automático de email para "${target.nombreEtapa}" ${updated.activa ? 'activado' : 'pausado'}`,
-    });
-  };
+  const savePlantillaAutomatica = useCallback(
+    async (plantilla: PlantillaAutomaticaEtapa) => {
+      return saveMutateAsync({ plantilla });
+    },
+    [saveMutateAsync]
+  );
 
-  const toggleTareaActiva = async (etapa: EtapaNegocio, pipeline?: PipelineTipo) => {
-    const target = allPlantillas.find(
-      p => p.etapa === etapa && (!pipeline || p.pipeline === pipeline)
-    );
-    if (!target) return;
-    const updated: PlantillaAutomaticaEtapa = {
-      ...target,
-      tarea_activa: target.tarea_activa === false ? true : false,
-      updated_at: new Date().toISOString(),
-    };
-    await saveMutation.mutateAsync({
-      plantilla: updated,
-      successMessage: `Tarea automática para "${target.nombreEtapa}" ${updated.tarea_activa ? 'activada' : 'pausada'}`,
-    });
-  };
+  const toggleActiva = useCallback(
+    async (etapa: EtapaNegocio, pipeline?: PipelineTipo) => {
+      const target = allPlantillas.find(
+        p => p.etapa === etapa && (!pipeline || p.pipeline === pipeline)
+      );
+      if (!target) return;
+      const updated: PlantillaAutomaticaEtapa = {
+        ...target,
+        activa: !target.activa,
+        updated_at: new Date().toISOString(),
+      };
+      await saveMutateAsync({
+        plantilla: updated,
+        successMessage: `Envío automático de email para "${target.nombreEtapa}" ${updated.activa ? 'activado' : 'pausado'}`,
+      });
+    },
+    [allPlantillas, saveMutateAsync]
+  );
+
+  const toggleTareaActiva = useCallback(
+    async (etapa: EtapaNegocio, pipeline?: PipelineTipo) => {
+      const target = allPlantillas.find(
+        p => p.etapa === etapa && (!pipeline || p.pipeline === pipeline)
+      );
+      if (!target) return;
+      const updated: PlantillaAutomaticaEtapa = {
+        ...target,
+        tarea_activa: target.tarea_activa === false ? true : false,
+        updated_at: new Date().toISOString(),
+      };
+      await saveMutateAsync({
+        plantilla: updated,
+        successMessage: `Tarea automática para "${target.nombreEtapa}" ${updated.tarea_activa ? 'activada' : 'pausada'}`,
+      });
+    },
+    [allPlantillas, saveMutateAsync]
+  );
 
   return {
     plantillas: filteredPlantillas,

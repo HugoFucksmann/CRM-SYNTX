@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useDocumentos } from '../../hooks/useDocumentos';
 import { useContactos } from '../../hooks/useContactos';
 import { useProyectos } from '../../hooks/useProyectos';
@@ -161,24 +161,40 @@ export function DocumentosView() {
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; titulo: string } | null>(null);
   const [isDeletingDoc, setIsDeletingDoc] = useState(false);
 
-  const activePreviewDoc = previewDoc
-    ? allDocumentos.find(d => d.id === previewDoc.id) ||
-      summaryDocumentos.find(d => d.id === previewDoc.id) ||
+  const activePreviewDoc = useMemo(
+    () =>
       previewDoc
-    : null;
+        ? allDocumentos.find(d => d.id === previewDoc.id) ||
+          summaryDocumentos.find(d => d.id === previewDoc.id) ||
+          previewDoc
+        : null,
+    [previewDoc, allDocumentos, summaryDocumentos]
+  );
 
-  const canConvertDocToWon = (doc: Documento | null): boolean =>
-    Boolean(
-      doc &&
-        ['presupuesto', 'propuesta'].includes(doc.tipo) &&
-        doc.negocio_id &&
-        doc.negocio?.etapa !== 'ganado' &&
-        doc.negocio?.etapa !== 'perdido' &&
-        doc.negocio?.pipeline !== 'desarrollo' &&
-        !doc.proyecto_id &&
-        !doc.proyecto &&
-        !allProyectos.some(p => p.id === doc.negocio_id || p.negocio_id === doc.negocio_id)
-    );
+  const projectIdSet = useMemo(() => {
+    const ids = new Set<string>();
+    for (const p of allProyectos) {
+      ids.add(p.id);
+      if (p.negocio_id) ids.add(p.negocio_id);
+    }
+    return ids;
+  }, [allProyectos]);
+
+  const canConvertDocToWon = useCallback(
+    (doc: Documento | null): boolean =>
+      Boolean(
+        doc &&
+          ['presupuesto', 'propuesta'].includes(doc.tipo) &&
+          doc.negocio_id &&
+          doc.negocio?.etapa !== 'ganado' &&
+          doc.negocio?.etapa !== 'perdido' &&
+          doc.negocio?.pipeline !== 'desarrollo' &&
+          !doc.proyecto_id &&
+          !doc.proyecto &&
+          !projectIdSet.has(doc.negocio_id)
+      ),
+    [projectIdSet]
+  );
 
   const handleConvertirPresupuesto = async (doc: Documento) => {
     if (!doc.negocio_id) {
@@ -202,14 +218,21 @@ export function DocumentosView() {
   };
 
   // Filter documents by Contact & Estado
-  const displayedDocumentos = documentos.filter(doc => {
-    if (selectedContactoFilter !== 'todos' && doc.contacto_id !== selectedContactoFilter) return false;
-    if (selectedEstadoFilter !== 'todos' && normalizeDocumentoEstado(doc.estado) !== selectedEstadoFilter) return false;
-    return true;
-  });
+  const displayedDocumentos = useMemo(
+    () =>
+      documentos.filter(doc => {
+        if (selectedContactoFilter !== 'todos' && doc.contacto_id !== selectedContactoFilter) return false;
+        if (selectedEstadoFilter !== 'todos' && normalizeDocumentoEstado(doc.estado) !== selectedEstadoFilter) return false;
+        return true;
+      }),
+    [documentos, selectedContactoFilter, selectedEstadoFilter]
+  );
 
   // Calculate high-level commercial metrics grouped by currency (D-04.2: presupuesto + propuesta)
-  const docMetrics = calculateDocumentMetrics(summaryDocumentos);
+  const docMetrics = useMemo(
+    () => calculateDocumentMetrics(summaryDocumentos),
+    [summaryDocumentos]
+  );
   const {
     totalCotizadoText,
     totalAprobadoText,
@@ -218,6 +241,21 @@ export function DocumentosView() {
     pendientesCount,
     approvalRate,
   } = docMetrics;
+
+  const tabCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      todos: summaryDocumentos.length,
+      cloud_links: 0,
+    };
+    for (const d of summaryDocumentos) {
+      if (d.tipo === 'adjunto_supabase' || d.tipo === 'adjunto_drive' || d.tipo === 'enlace') {
+        counts.cloud_links += 1;
+      } else {
+        counts[d.tipo] = (counts[d.tipo] || 0) + 1;
+      }
+    }
+    return counts;
+  }, [summaryDocumentos]);
 
   const handleOpenCreate = (tipo: TipoDocumento = 'presupuesto', contactoId?: string) => {
     setEditingDoc(null);
@@ -373,12 +411,7 @@ export function DocumentosView() {
           {TABS.map(tab => {
             const TabIcon = tab.icon;
             const isActive = selectedTab === tab.id;
-            const count =
-              tab.id === 'todos'
-                ? summaryDocumentos.length
-                : tab.id === 'cloud_links'
-                ? summaryDocumentos.filter(d => ['adjunto_supabase', 'adjunto_drive', 'enlace'].includes(d.tipo)).length
-                : summaryDocumentos.filter(d => d.tipo === tab.id).length;
+            const count = tabCounts[tab.id] || 0;
             return (
               <button
                 key={tab.id}

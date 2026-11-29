@@ -1,3 +1,4 @@
+import { useMemo, useCallback } from 'react';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { Contacto } from '../types/crm';
@@ -6,6 +7,8 @@ import { getContactosPaginated } from '../services/contactosService';
 import { DEFAULT_PAGE_SIZE } from '../services/serviceHelpers';
 import { flattenPaginatedPages, getPaginatedTotalCount } from '../lib/paginationCache';
 import { useToast } from '../context/ToastContext';
+
+const EMPTY_CONTACTOS: Contacto[] = [];
 
 export async function fetchContactos(): Promise<Contacto[]> {
   if (!isSupabaseConfigured) {
@@ -70,29 +73,37 @@ export function useContactos(
     enabled: isEnabled && isPaginated,
   });
 
-  const pagedContactos = flattenPaginatedPages(infiniteQuery.data?.pages);
-  const unpagedContactos = query.data || [];
+  const pagedContactos = useMemo(
+    () => flattenPaginatedPages(infiniteQuery.data?.pages),
+    [infiniteQuery.data?.pages]
+  );
+  const unpagedContactos = query.data || EMPTY_CONTACTOS;
   const contactos = isPaginated ? pagedContactos : unpagedContactos;
 
-  const filteredContactos = isPaginated
-    ? pagedContactos
-    : unpagedContactos.filter(c => {
-        if (!searchTerm) return true;
-        const term = normalizeString(searchTerm);
-        return (
-          normalizeString(c.nombre).includes(term) ||
-          normalizeString(c.email).includes(term) ||
-          (c.empresa && normalizeString(c.empresa).includes(term)) ||
-          (c.empresa_rel?.nombre && normalizeString(c.empresa_rel.nombre).includes(term)) ||
-          (c.cargo && normalizeString(c.cargo).includes(term)) ||
-          (c.telefono && normalizeString(c.telefono).includes(term)) ||
-          (c.fuente && normalizeString(c.fuente).includes(term))
-        );
-      });
+  const filteredContactos = useMemo(() => {
+    if (isPaginated) return pagedContactos;
+    if (!searchTerm) return unpagedContactos;
+    const term = normalizeString(searchTerm);
+    return unpagedContactos.filter(c => (
+      normalizeString(c.nombre).includes(term) ||
+      normalizeString(c.email).includes(term) ||
+      (c.empresa && normalizeString(c.empresa).includes(term)) ||
+      (c.empresa_rel?.nombre && normalizeString(c.empresa_rel.nombre).includes(term)) ||
+      (c.cargo && normalizeString(c.cargo).includes(term)) ||
+      (c.telefono && normalizeString(c.telefono).includes(term)) ||
+      (c.fuente && normalizeString(c.fuente).includes(term))
+    ));
+  }, [isPaginated, pagedContactos, unpagedContactos, searchTerm]);
 
   const totalCount = isPaginated
     ? getPaginatedTotalCount(infiniteQuery.data?.pages, pagedContactos.length)
     : filteredContactos.length;
+
+  const fetchNextPage = infiniteQuery.fetchNextPage;
+  const loadMore = useCallback(
+    () => (isPaginated ? fetchNextPage() : Promise.resolve(undefined)),
+    [isPaginated, fetchNextPage]
+  );
 
   const createMutation = useMutation({
     mutationFn: async (nuevoContacto: Partial<Contacto> & { nombre: string; email: string }) => {
@@ -248,7 +259,7 @@ export function useContactos(
     totalCount,
     hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
     isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
-    loadMore: isPaginated ? () => infiniteQuery.fetchNextPage() : async () => undefined,
+    loadMore,
     isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
     isError: isPaginated ? infiniteQuery.isError : query.isError,
     error: isPaginated ? infiniteQuery.error : query.error,

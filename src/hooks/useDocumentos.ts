@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useCallback } from 'react';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Documento, TipoDocumento } from '../types/crm';
 import {
@@ -39,21 +39,31 @@ export function useDocumentos(filters?: {
   const { allProyectos } = useProyectos({ enabled: isEnabled });
 
   const targetProjectId = filters?.proyectoId || filters?.negocioId;
-  const scopedEntityIds = Array.from(
-    new Set([...(filters?.entityIds || []), ...(targetProjectId ? [targetProjectId] : [])].filter(Boolean))
+  const entityIdsKey = filters?.entityIds?.filter(Boolean).join('|') || '';
+  const scopedEntityIds = useMemo(
+    () =>
+      Array.from(
+        new Set([...(entityIdsKey ? entityIdsKey.split('|') : []), ...(targetProjectId ? [targetProjectId] : [])])
+      ),
+    [entityIdsKey, targetProjectId]
   );
   const hasScopedEntities = scopedEntityIds.length > 0;
-  const scopedFilter =
-    filters?.contactoId || hasScopedEntities
-      ? {
-          contactoId: filters?.contactoId,
-          ...(scopedEntityIds.length === 1
-            ? { entityId: scopedEntityIds[0] }
-            : hasScopedEntities
-              ? { entityIds: scopedEntityIds }
-              : {}),
-        }
-      : undefined;
+  const filterContactoId = filters?.contactoId;
+  const filterTipo = filters?.tipo;
+  const filterEstado = filters?.estado;
+  const filterSearchTerm = filters?.searchTerm;
+
+  const scopedFilter = useMemo<{ contactoId?: string; entityId?: string; entityIds?: string[] } | undefined>(() => {
+    if (!filterContactoId && !hasScopedEntities) return undefined;
+    return {
+      contactoId: filterContactoId,
+      ...(scopedEntityIds.length === 1
+        ? { entityId: scopedEntityIds[0] }
+        : hasScopedEntities
+          ? { entityIds: scopedEntityIds }
+          : {}),
+    };
+  }, [filterContactoId, hasScopedEntities, scopedEntityIds]);
 
   const query = useQuery({
     queryKey: [
@@ -141,47 +151,57 @@ export function useDocumentos(filters?: {
     });
   }, [rawDocumentos, contactos, allNegocios, allProyectos]);
 
-  const filteredDocumentos = allDocumentos.filter(doc => {
-    if (filters?.contactoId && doc.contacto_id !== filters.contactoId) return false;
-    if (hasScopedEntities) {
-      const matchesProj = Boolean(doc.proyecto_id && scopedEntityIds.includes(doc.proyecto_id));
-      const matchesNeg = Boolean(doc.negocio_id && scopedEntityIds.includes(doc.negocio_id));
-      if (!matchesProj && !matchesNeg) return false;
-    }
+  const filteredDocumentos = useMemo(() => {
+    const term = !isPaginated && filterSearchTerm && filterSearchTerm.trim() !== ''
+      ? normalizeString(filterSearchTerm)
+      : '';
+    return allDocumentos.filter(doc => {
+      if (filterContactoId && doc.contacto_id !== filterContactoId) return false;
+      if (hasScopedEntities) {
+        const matchesProj = Boolean(doc.proyecto_id && scopedEntityIds.includes(doc.proyecto_id));
+        const matchesNeg = Boolean(doc.negocio_id && scopedEntityIds.includes(doc.negocio_id));
+        if (!matchesProj && !matchesNeg) return false;
+      }
 
-    if (filters?.tipo && filters.tipo !== 'todos') {
-      if (filters.tipo === 'documentos_comerciales') {
-        if (!['presupuesto', 'propuesta', 'brief', 'contrato', 'factura'].includes(doc.tipo)) return false;
-      } else if (filters.tipo === 'cloud_links') {
-        if (!['adjunto_supabase', 'adjunto_drive', 'enlace'].includes(doc.tipo)) return false;
-      } else if (filters.tipo === 'supabase_storage') {
-        if (!doc.storage_path && doc.tipo !== 'adjunto_supabase') return false;
-      } else if (doc.tipo !== filters.tipo) {
+      if (filterTipo && filterTipo !== 'todos') {
+        if (filterTipo === 'documentos_comerciales') {
+          if (!['presupuesto', 'propuesta', 'brief', 'contrato', 'factura'].includes(doc.tipo)) return false;
+        } else if (filterTipo === 'cloud_links') {
+          if (!['adjunto_supabase', 'adjunto_drive', 'enlace'].includes(doc.tipo)) return false;
+        } else if (filterTipo === 'supabase_storage') {
+          if (!doc.storage_path && doc.tipo !== 'adjunto_supabase') return false;
+        } else if (doc.tipo !== filterTipo) {
+          return false;
+        }
+      }
+
+      if (filterEstado && filterEstado !== 'todos' && doc.estado !== filterEstado) {
         return false;
       }
-    }
 
-    if (filters?.estado && filters.estado !== 'todos' && doc.estado !== filters.estado) {
-      return false;
-    }
+      if (term) {
+        const inTitle = normalizeString(doc.titulo).includes(term);
+        const inNumber = normalizeString(doc.numero_documento).includes(term);
+        const inContact = doc.contacto?.nombre ? normalizeString(doc.contacto.nombre).includes(term) : false;
+        const inCompany = doc.contacto?.empresa ? normalizeString(doc.contacto.empresa).includes(term) : false;
+        const inDeal = doc.negocio?.nombre_proyecto ? normalizeString(doc.negocio.nombre_proyecto).includes(term) : false;
+        const inStorage = doc.storage_path ? normalizeString(doc.storage_path).includes(term) : false;
+        return inTitle || inNumber || inContact || inCompany || inDeal || inStorage;
+      }
 
-    if (!isPaginated && filters?.searchTerm && filters.searchTerm.trim() !== '') {
-      const term = normalizeString(filters.searchTerm);
-      const inTitle = normalizeString(doc.titulo).includes(term);
-      const inNumber = normalizeString(doc.numero_documento).includes(term);
-      const inContact = doc.contacto?.nombre ? normalizeString(doc.contacto.nombre).includes(term) : false;
-      const inCompany = doc.contacto?.empresa ? normalizeString(doc.contacto.empresa).includes(term) : false;
-      const inDeal = doc.negocio?.nombre_proyecto ? normalizeString(doc.negocio.nombre_proyecto).includes(term) : false;
-      const inStorage = doc.storage_path ? normalizeString(doc.storage_path).includes(term) : false;
-      return inTitle || inNumber || inContact || inCompany || inDeal || inStorage;
-    }
-
-    return true;
-  });
+      return true;
+    });
+  }, [allDocumentos, filterContactoId, hasScopedEntities, scopedEntityIds, filterTipo, filterEstado, filterSearchTerm, isPaginated]);
 
   const totalCount = isPaginated
     ? getPaginatedTotalCount(infiniteQuery.data?.pages, filteredDocumentos.length)
     : filteredDocumentos.length;
+
+  const fetchNextPage = infiniteQuery.fetchNextPage;
+  const loadMore = useCallback(
+    () => (isPaginated ? fetchNextPage() : Promise.resolve(undefined)),
+    [isPaginated, fetchNextPage]
+  );
 
   const saveMutation = useMutation({
     mutationFn: async (doc: Partial<Documento>) => {
@@ -228,23 +248,8 @@ export function useDocumentos(filters?: {
   // Estadísticas rápidas unificadas (D-04.2: presupuesto + propuesta)
   const docMetrics = useMemo(() => calculateDocumentMetrics(allDocumentos), [allDocumentos]);
 
-  return {
-    documentos: filteredDocumentos,
-    allDocumentos,
-    totalCount,
-    hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
-    isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
-    loadMore: isPaginated ? () => infiniteQuery.fetchNextPage() : async () => undefined,
-    isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
-    isError: isPaginated ? infiniteQuery.isError : query.isError,
-    error: isPaginated ? infiniteQuery.error : query.error,
-    refetch: isPaginated ? infiniteQuery.refetch : query.refetch,
-    saveDocumento: saveMutation.mutateAsync,
-    deleteDocumento: deleteMutation.mutateAsync,
-    updateEstado: updateEstadoMutation.mutateAsync,
-    isSaving: saveMutation.isPending,
-    isDeleting: deleteMutation.isPending,
-    stats: {
+  const stats = useMemo(
+    () => ({
       totalCotizado: docMetrics.totalCotizado,
       totalAprobado: docMetrics.totalAprobado,
       totalCotizadoText: docMetrics.totalCotizadoText,
@@ -256,6 +261,26 @@ export function useDocumentos(filters?: {
       approvalRate: docMetrics.approvalRate,
       totalDocumentos: docMetrics.totalDocumentos,
       totalCloudLinks: docMetrics.cloudLinksCount,
-    },
+    }),
+    [docMetrics]
+  );
+
+  return {
+    documentos: filteredDocumentos,
+    allDocumentos,
+    totalCount,
+    hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
+    isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
+    loadMore,
+    isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
+    isError: isPaginated ? infiniteQuery.isError : query.isError,
+    error: isPaginated ? infiniteQuery.error : query.error,
+    refetch: isPaginated ? infiniteQuery.refetch : query.refetch,
+    saveDocumento: saveMutation.mutateAsync,
+    deleteDocumento: deleteMutation.mutateAsync,
+    updateEstado: updateEstadoMutation.mutateAsync,
+    isSaving: saveMutation.isPending,
+    isDeleting: deleteMutation.isPending,
+    stats,
   };
 }

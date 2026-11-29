@@ -130,20 +130,32 @@ export function ChartsView() {
   const [searchParams] = useSearchParams();
   const [isMantenimientoOpen, setIsMantenimientoOpen] = useState(false);
 
-  const failedChartsHooks = [
-    proyectosHook,
-    negociosHook,
-    contactosHook,
-    mensajesHook,
-    tareasHook,
-    documentosHook,
-    reunionesHook,
-  ].filter(h => h.isError);
+  const failedChartsHooks = useMemo(
+    () =>
+      [
+        proyectosHook,
+        negociosHook,
+        contactosHook,
+        mensajesHook,
+        tareasHook,
+        documentosHook,
+        reunionesHook,
+      ].filter(h => h.isError),
+    [
+      proyectosHook,
+      negociosHook,
+      contactosHook,
+      mensajesHook,
+      tareasHook,
+      documentosHook,
+      reunionesHook,
+    ]
+  );
   const hasChartsError = failedChartsHooks.length > 0;
   const firstChartsError = failedChartsHooks[0]?.error;
-  const handleRetryCharts = () => {
+  const handleRetryCharts = useCallback(() => {
     failedChartsHooks.forEach(h => h.refetch());
-  };
+  }, [failedChartsHooks]);
 
   // Top Tab State: 'metricas' | 'sla'
   const tabParam = searchParams.get('tab');
@@ -242,21 +254,66 @@ export function ChartsView() {
     });
   }, [activeNegociosRaw, pipelineFilter, selectedContactoId, isWithinPeriod]);
   const ventasUnicasCount = ventasFunnelFiltered.length;
-  const devUnicosCount = filteredNegocios.filter(n => n.pipeline === 'desarrollo').length;
-  const ganados = ventasOutcomesFiltered.filter(n => n.etapa === 'ganado').length;
-  const perdidos = ventasOutcomesFiltered.filter(n => n.etapa === 'perdido').length;
-  const cerrados = ganados + perdidos;
-  const winRate = cerrados > 0 ? Math.round((ganados / cerrados) * 100) : 0;
+  const { devUnicosCount, devActiveCount } = useMemo(() => {
+    let total = 0;
+    let active = 0;
+    for (const n of filteredNegocios) {
+      if (n.pipeline === 'desarrollo') {
+        total += 1;
+        if (n.etapa !== 'finalizado') active += 1;
+      }
+    }
+    return { devUnicosCount: total, devActiveCount: active };
+  }, [filteredNegocios]);
+
+  const { ganados, perdidos, winRate } = useMemo(() => {
+    let won = 0;
+    let lost = 0;
+    for (const n of ventasOutcomesFiltered) {
+      if (n.etapa === 'ganado') won += 1;
+      else if (n.etapa === 'perdido') lost += 1;
+    }
+    const closed = won + lost;
+    return {
+      ganados: won,
+      perdidos: lost,
+      winRate: closed > 0 ? Math.round((won / closed) * 100) : 0,
+    };
+  }, [ventasOutcomesFiltered]);
 
   // 3. Task Health (canceladas excluidas de pendientes y del denominador)
-  const activeTasks = filterActiveTasks(filteredTareas);
-  const tareasCompletadas = activeTasks.filter(t => t.estado === 'completada').length;
-  const tareasPendientes = activeTasks.filter(t => isTaskOpen(t));
-  const nowTime = new Date().getTime();
-  const tareasVencidas = tareasPendientes.filter(
-    t => t.fecha_vencimiento && new Date(t.fecha_vencimiento).getTime() < nowTime
-  ).length;
-  const taskRate = calculateTaskCompletionRate(filteredTareas);
+  const [nowTime] = useState(() => Date.now());
+  const { activeTasks, tareasCompletadas, tareasVencidas, taskRate } = useMemo(() => {
+    const active = filterActiveTasks(filteredTareas);
+    let completed = 0;
+    let overdue = 0;
+    for (const t of active) {
+      if (t.estado === 'completada') {
+        completed += 1;
+      } else if (isTaskOpen(t) && t.fecha_vencimiento) {
+        const dueMs = new Date(t.fecha_vencimiento).getTime();
+        if (!isNaN(dueMs) && dueMs < nowTime) {
+          overdue += 1;
+        }
+      }
+    }
+    return {
+      activeTasks: active,
+      tareasCompletadas: completed,
+      tareasVencidas: overdue,
+      taskRate: calculateTaskCompletionRate(filteredTareas),
+    };
+  }, [filteredTareas, nowTime]);
+
+  const { inboundMensajesCount, outboundMensajesCount } = useMemo(() => {
+    let inbound = 0;
+    let outbound = 0;
+    for (const m of filteredMensajes) {
+      if (m.direccion === 'inbound') inbound += 1;
+      else if (m.direccion === 'outbound') outbound += 1;
+    }
+    return { inboundMensajesCount: inbound, outboundMensajesCount: outbound };
+  }, [filteredMensajes]);
 
   // 4. Funnel Data for Sales Pipeline (matches ventasUnicasCount)
   const funnelData = useMemo(() => {
@@ -638,7 +695,7 @@ export function ChartsView() {
                 {filteredMensajes.length}
               </div>
               <div className="text-2xs text-cyan-600 dark:text-cyan-400 font-medium truncate">
-                {filteredMensajes.filter(m => m.direccion === 'inbound').length} in / {filteredMensajes.filter(m => m.direccion === 'outbound').length} out
+                {inboundMensajesCount} in / {outboundMensajesCount} out
               </div>
             </div>
           </div>
@@ -795,7 +852,7 @@ export function ChartsView() {
                   </h3>
                 </div>
                 <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
-                  {filteredNegocios.filter(n => n.pipeline === 'desarrollo').length} proyectos
+                  {devUnicosCount} proyectos
                 </span>
               </div>
 
@@ -826,7 +883,7 @@ export function ChartsView() {
               <div className="flex items-center justify-between pt-2 border-t border-line text-2xs text-slate-500 dark:text-zinc-400 tabular-nums">
                 <span>En ejecución activa:</span>
                 <span className="font-semibold text-cyan-600 dark:text-cyan-400">
-                  {filteredNegocios.filter(n => n.pipeline === 'desarrollo' && n.etapa !== 'finalizado').length}
+                  {devActiveCount}
                 </span>
               </div>
             </div>

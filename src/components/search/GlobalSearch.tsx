@@ -209,6 +209,11 @@ export function GlobalSearch() {
   const { reuniones } = useReuniones({ enabled: isOpen });
   const { plantillas } = usePlantillas({ enabled: isOpen });
 
+  const isOpenRef = useRef(isOpen);
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+
   // Keyboard shortcut Cmd+K or Ctrl+K
   useEffect(() => {
     let focusTimer: ReturnType<typeof setTimeout> | undefined;
@@ -216,9 +221,13 @@ export function GlobalSearch() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsOpen(true);
-        focusTimer = setTimeout(() => inputRef.current?.focus(), 50);
+        if (focusTimer) clearTimeout(focusTimer);
+        focusTimer = setTimeout(() => {
+          focusTimer = undefined;
+          inputRef.current?.focus();
+        }, 50);
       }
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape' && isOpenRef.current) {
         setIsOpen(false);
       }
     };
@@ -227,7 +236,7 @@ export function GlobalSearch() {
       window.removeEventListener('keydown', handleKeyDown);
       if (focusTimer) clearTimeout(focusTimer);
     };
-  }, [isOpen]);
+  }, []);
 
   // Close on outside click
   useEffect(() => {

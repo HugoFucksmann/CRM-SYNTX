@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { usePlantillas, renderTemplateText } from '../../hooks/usePlantillas';
 import { usePlantillasAutomaticas } from '../../hooks/usePlantillasAutomaticas';
 import { useContactos } from '../../hooks/useContactos';
@@ -113,47 +113,30 @@ export function PlantillasView() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Selected contact data for preview
-  const previewContact = contactos.find(c => c.id === selectedContactoId) || contactos[0];
-  const allDealsAndProjects = [...negocios, ...proyectos];
-  const previewDeal =
-    allDealsAndProjects.find(
-      item =>
-        item.contacto_id === previewContact?.id ||
-        item.cliente_id === previewContact?.id
-    ) ||
-    negocios[0] ||
-    proyectos[0];
+  const previewContact = useMemo(
+    () => contactos.find(c => c.id === selectedContactoId) || contactos[0],
+    [contactos, selectedContactoId]
+  );
+  const allDealsAndProjects = useMemo(
+    () => [...negocios, ...proyectos],
+    [negocios, proyectos]
+  );
+  const previewDeal = useMemo(
+    () =>
+      allDealsAndProjects.find(
+        item =>
+          item.contacto_id === previewContact?.id ||
+          item.cliente_id === previewContact?.id
+      ) ||
+      negocios[0] ||
+      proyectos[0],
+    [allDealsAndProjects, previewContact?.id, negocios, proyectos]
+  );
 
   const activePlantilla = selectedPlantillaForPreview || plantillas[0] || allPlantillas[0];
 
-  const renderedPreview = activePlantilla
-    ? renderTemplateText(activePlantilla.contenido || '', {
-        nombre: previewContact?.nombre || 'Martín Rodríguez',
-        empresa: previewContact?.empresa || 'Apex Labs',
-        email: previewContact?.email || 'martin@apexlabs.com',
-        proyecto: previewDeal?.nombre_proyecto || 'Desarrollo App & Plataforma Web',
-        calcom_link: DEFAULT_CRM_LINKS.calcom_link,
-        link_reunion: DEFAULT_CRM_LINKS.link_reunion,
-        drive_link: DEFAULT_CRM_LINKS.drive_link,
-        cloud_storage_link: 'https://supabase.com/dashboard/project/storage/documentos/Apex_Labs',
-        storage_link: 'https://supabase.com/dashboard/project/storage/documentos/Apex_Labs',
-      })
-    : '';
-
-  const renderedSubject =
-    activePlantilla?.asunto
-      ? renderTemplateText(activePlantilla.asunto, {
-          nombre: previewContact?.nombre || 'Martín Rodríguez',
-          empresa: previewContact?.empresa || 'Apex Labs',
-          proyecto: previewDeal?.nombre_proyecto || 'Desarrollo App & Plataforma Web',
-        })
-      : '';
-
-  // Vista previa del mail (plantilla guardada o borrador del editor)
-  const [emailPreview, setEmailPreview] = useState<EmailPreviewData | null>(null);
-
-  const openEmailPreview = (draft: { titulo?: string; asunto?: string | null; cuerpo?: string | null }) => {
-    const vars = {
+  const previewTemplateVars = useMemo(
+    () => ({
       nombre: previewContact?.nombre || 'Martín Rodríguez',
       empresa: previewContact?.empresa || 'Apex Labs',
       email: previewContact?.email || 'martin@apexlabs.com',
@@ -163,16 +146,53 @@ export function PlantillasView() {
       drive_link: DEFAULT_CRM_LINKS.drive_link,
       cloud_storage_link: 'https://supabase.com/dashboard/project/storage/documentos/Apex_Labs',
       storage_link: 'https://supabase.com/dashboard/project/storage/documentos/Apex_Labs',
-    };
-    setEmailPreview({
-      titulo: draft.titulo,
-      asunto: draft.asunto ? renderTemplateText(draft.asunto, vars) : '',
-      cuerpo: renderTemplateText(draft.cuerpo || '', vars),
-      recipientName: vars.nombre,
-      recipientEmail: vars.email,
-      projectRef: previewDeal?.nombre_proyecto || '',
-    });
-  };
+    }),
+    [previewContact?.nombre, previewContact?.empresa, previewContact?.email, previewDeal?.nombre_proyecto]
+  );
+
+  const renderedPreview = useMemo(
+    () => (activePlantilla ? renderTemplateText(activePlantilla.contenido || '', previewTemplateVars) : ''),
+    [activePlantilla, previewTemplateVars]
+  );
+
+  const renderedSubject = useMemo(
+    () =>
+      activePlantilla?.asunto
+        ? renderTemplateText(activePlantilla.asunto, {
+            nombre: previewTemplateVars.nombre,
+            empresa: previewTemplateVars.empresa,
+            proyecto: previewTemplateVars.proyecto,
+          })
+        : '',
+    [activePlantilla, previewTemplateVars]
+  );
+
+  const categoriaCounts = useMemo(() => {
+    const counts: Record<string, number> = { todas: allPlantillas.length };
+    for (const p of allPlantillas) {
+      if (p.categoria) {
+        counts[p.categoria] = (counts[p.categoria] || 0) + 1;
+      }
+    }
+    return counts;
+  }, [allPlantillas]);
+
+  // Vista previa del mail (plantilla guardada o borrador del editor)
+  const [emailPreview, setEmailPreview] = useState<EmailPreviewData | null>(null);
+
+  const openEmailPreview = useCallback(
+    (draft: { titulo?: string; asunto?: string | null; cuerpo?: string | null }) => {
+      setEmailPreview({
+        titulo: draft.titulo,
+        asunto: draft.asunto ? renderTemplateText(draft.asunto, previewTemplateVars) : '',
+        cuerpo: renderTemplateText(draft.cuerpo || '', previewTemplateVars),
+        recipientName: previewTemplateVars.nombre,
+        recipientEmail: previewTemplateVars.email,
+        projectRef: previewDeal?.nombre_proyecto || '',
+      });
+    },
+    [previewTemplateVars, previewDeal?.nombre_proyecto]
+  );
 
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -328,10 +348,7 @@ export function PlantillasView() {
             <div className="flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none tabular-nums">
               {CATEGORIA_TABS.map(tab => {
                 const isSelected = selectedCategoria === tab.id;
-                const count =
-                  tab.id === 'todas'
-                    ? allPlantillas.length
-                    : allPlantillas.filter(p => p.categoria === tab.id).length;
+                const count = categoriaCounts[tab.id] || 0;
 
                 return (
                   <button

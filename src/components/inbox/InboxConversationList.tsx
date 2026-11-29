@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Search,
   Plus,
@@ -42,7 +42,7 @@ interface InboxConversationListProps {
   onSelectContact: (contact: Contacto) => void;
 }
 
-export function InboxConversationList({
+export const InboxConversationList = React.memo(function InboxConversationList({
   conversaciones,
   filteredConversations,
   otherMatchingContacts,
@@ -64,6 +64,16 @@ export function InboxConversationList({
   onSelectConversation,
   onSelectContact,
 }: InboxConversationListProps) {
+  const proyectoByContactoId = useMemo(() => {
+    const map = new Map<string, InboxEntity>();
+    for (const p of allProyectosYNegocios) {
+      if (p.contacto_id && !map.has(p.contacto_id)) {
+        map.set(p.contacto_id, p);
+      }
+    }
+    return map;
+  }, [allProyectosYNegocios]);
+
   return (
     <div className="w-full md:w-80 lg:w-88 border-r border-line flex flex-col bg-surface dark:bg-page shrink-0 h-full min-h-0">
       {/* Header & Search */}
@@ -156,7 +166,8 @@ export function InboxConversationList({
               const isSelected = c.contactoId === selectedContactoId;
               const isPending = c.pendienteRespuesta;
               const title = c.contacto?.nombre || 'Mensajes sin contacto';
-              const proj = c.proyecto || allProyectosYNegocios.find(p => p.contacto_id === c.contactoId);
+              const proj =
+                c.proyecto || (c.contactoId ? proyectoByContactoId.get(c.contactoId) : undefined);
 
               return (
                 <div
@@ -269,4 +280,4 @@ export function InboxConversationList({
       )}
     </div>
   );
-}
+});

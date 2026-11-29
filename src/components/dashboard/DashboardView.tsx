@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useContactos } from '../../hooks/useContactos';
 import { useNegocios } from '../../hooks/useNegocios';
@@ -35,6 +35,13 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 
+const TASK_PRIORITY_RANK: Record<string, number> = {
+  urgente: 4,
+  alta: 3,
+  media: 2,
+  baja: 1,
+};
+
 export function DashboardView() {
   const navigate = useNavigate();
   const contactosQuery = useContactos();
@@ -54,77 +61,146 @@ export function DashboardView() {
   const { openQuickCreate } = useCRM();
   const { canWrite } = useAuth();
 
-  const failedDashboardQueries = [
-    contactosQuery,
-    negociosQuery,
-    proyectosQuery,
-    mensajesQuery,
-    reunionesQuery,
-    tareasQuery,
-    notasQuery,
-  ].filter(q => q.isError);
+  const failedDashboardQueries = useMemo(
+    () =>
+      [
+        contactosQuery,
+        negociosQuery,
+        proyectosQuery,
+        mensajesQuery,
+        reunionesQuery,
+        tareasQuery,
+        notasQuery,
+      ].filter(q => q.isError),
+    [
+      contactosQuery,
+      negociosQuery,
+      proyectosQuery,
+      mensajesQuery,
+      reunionesQuery,
+      tareasQuery,
+      notasQuery,
+    ]
+  );
   const hasDashboardError = failedDashboardQueries.length > 0;
   const firstDashboardError = failedDashboardQueries[0]?.error;
-  const handleRetryDashboard = () => {
+  const handleRetryDashboard = useCallback(() => {
     failedDashboardQueries.forEach(q => q.refetch());
-  };
+  }, [failedDashboardQueries]);
 
   // Metrics (active, non-archived records only)
-  const activeContactos = contactos.filter(c => !c.archivado);
-  const totalContactos = activeContactos.length;
-  const totalVentasActivas = negocios.filter(n => n.etapa !== 'ganado' && n.etapa !== 'perdido').length;
-  const totalVentasGanadas = negocios.filter(n => n.etapa === 'ganado').length;
-  const totalDesarrolloActivo = proyectos.filter(p => p.etapa !== 'finalizado').length;
-  const totalPendientesInbox = conversaciones.filter(c => c.pendienteRespuesta).length;
+  const totalContactos = useMemo(
+    () => contactos.reduce((count, c) => (!c.archivado ? count + 1 : count), 0),
+    [contactos]
+  );
 
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const { totalVentasActivas, totalVentasGanadas } = useMemo(() => {
+    let activas = 0;
+    let ganadas = 0;
+    for (const n of negocios) {
+      if (n.etapa === 'ganado') ganadas += 1;
+      else if (n.etapa !== 'perdido') activas += 1;
+    }
+    return { totalVentasActivas: activas, totalVentasGanadas: ganadas };
+  }, [negocios]);
+
+  const totalDesarrolloActivo = useMemo(
+    () => proyectos.reduce((count, p) => (p.etapa !== 'finalizado' ? count + 1 : count), 0),
+    [proyectos]
+  );
+
+  const pendingInboxConversations = useMemo(
+    () => conversaciones.filter(c => c.pendienteRespuesta),
+    [conversaciones]
+  );
+  const totalPendientesInbox = pendingInboxConversations.length;
+  const pendingInboxPreview = useMemo(
+    () => pendingInboxConversations.slice(0, 3),
+    [pendingInboxConversations]
+  );
 
   // SLA Alerts Calculation (Ventas + Desarrollo activos sin doble conteo)
-  const projectLinkedIds = new Set<string>();
-  proyectos.forEach(p => {
-    projectLinkedIds.add(p.id);
-    if (p.negocio_id) projectLinkedIds.add(p.negocio_id);
-  });
-  const negociosActivos = negocios.filter(
-    n => n.etapa !== 'ganado' && n.etapa !== 'perdido' && n.etapa !== 'finalizado' && !projectLinkedIds.has(n.id)
+  const overdueDeals = useMemo(() => {
+    const projectLinkedIds = new Set<string>();
+    for (const p of proyectos) {
+      projectLinkedIds.add(p.id);
+      if (p.negocio_id) projectLinkedIds.add(p.negocio_id);
+    }
+    const result = [];
+    for (const n of negocios) {
+      if (
+        n.etapa !== 'ganado' &&
+        n.etapa !== 'perdido' &&
+        n.etapa !== 'finalizado' &&
+        !projectLinkedIds.has(n.id) &&
+        getStageSLAStatus(n.etapa, getStageReferenceDate(n)).isExceeded
+      ) {
+        result.push(n);
+      }
+    }
+    for (const p of proyectos) {
+      if (
+        p.etapa !== 'finalizado' &&
+        p.etapa !== 'ganado' &&
+        p.etapa !== 'perdido' &&
+        getStageSLAStatus(p.etapa, getStageReferenceDate(p)).isExceeded
+      ) {
+        result.push(p);
+      }
+    }
+    return result;
+  }, [negocios, proyectos]);
+
+  const proximasReuniones = useMemo(() => {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const validWithMs = allReuniones
+      .map(r => ({ reunion: r, ms: new Date(r.fecha_inicio).getTime() }))
+      .filter(entry => !isNaN(entry.ms));
+
+    const upcomingOrToday = validWithMs
+      .filter(entry => entry.ms >= startOfToday)
+      .sort((a, b) => a.ms - b.ms);
+
+    const chosen =
+      upcomingOrToday.length > 0
+        ? upcomingOrToday.slice(0, 3)
+        : [...validWithMs].sort((a, b) => b.ms - a.ms).slice(0, 3);
+
+    return chosen.map(entry => entry.reunion);
+  }, [allReuniones]);
+
+  const tareasPendientes = useMemo(
+    () =>
+      tareas
+        .filter(t => isTaskOpen(t))
+        .sort((a, b) => (TASK_PRIORITY_RANK[b.prioridad] || 0) - (TASK_PRIORITY_RANK[a.prioridad] || 0))
+        .slice(0, 4),
+    [tareas]
   );
-  const proyectosActivos = proyectos.filter(
-    p => p.etapa !== 'finalizado' && p.etapa !== 'ganado' && p.etapa !== 'perdido'
+
+  const ultimosNegocios = useMemo(
+    () =>
+      negocios
+        .map(n => {
+          const ts = new Date(n.created_at).getTime();
+          return { negocio: n, ts: isNaN(ts) ? 0 : ts };
+        })
+        .sort((a, b) => b.ts - a.ts)
+        .slice(0, 5)
+        .map(entry => entry.negocio),
+    [negocios]
   );
-  const overdueDeals = [...negociosActivos, ...proyectosActivos].filter(item => {
-    return getStageSLAStatus(item.etapa, getStageReferenceDate(item)).isExceeded;
-  });
 
-  const validReuniones = allReuniones.filter(r => !isNaN(new Date(r.fecha_inicio).getTime()));
-  const upcomingOrToday = validReuniones
-    .filter(r => new Date(r.fecha_inicio).getTime() >= startOfToday)
-    .sort((a, b) => new Date(a.fecha_inicio).getTime() - new Date(b.fecha_inicio).getTime());
+  const ultimasActividades = useMemo(() => allNotas.slice(0, 4), [allNotas]);
 
-  const proximasReuniones = upcomingOrToday.length > 0
-    ? upcomingOrToday.slice(0, 3)
-    : [...validReuniones].sort((a, b) => new Date(b.fecha_inicio).getTime() - new Date(a.fecha_inicio).getTime()).slice(0, 3);
-
-  const priorityRank: Record<string, number> = { urgente: 4, alta: 3, media: 2, baja: 1 };
-  const tareasPendientes = tareas
-    .filter(t => isTaskOpen(t))
-    .sort((a, b) => (priorityRank[b.prioridad] || 0) - (priorityRank[a.prioridad] || 0))
-    .slice(0, 4);
-
-  const ultimosNegocios = [...negocios]
-    .sort((a, b) => {
-      const tb = new Date(b.created_at).getTime();
-      const ta = new Date(a.created_at).getTime();
-      return (isNaN(tb) ? 0 : tb) - (isNaN(ta) ? 0 : ta);
-    })
-    .slice(0, 5);
-
-  const ultimasActividades = allNotas.slice(0, 4);
-
-  const handleOpenConversation = (contacto: string | { id?: string } | null | undefined) => {
-    const id = typeof contacto === 'string' ? contacto : contacto?.id;
-    navigate(id ? `/inbox?contactoId=${encodeURIComponent(id)}` : '/inbox');
-  };
+  const handleOpenConversation = useCallback(
+    (contacto: string | { id?: string } | null | undefined) => {
+      const id = typeof contacto === 'string' ? contacto : contacto?.id;
+      navigate(id ? `/inbox?contactoId=${encodeURIComponent(id)}` : '/inbox');
+    },
+    [navigate]
+  );
 
   const getPriorityBadge = (prioridad: string) => {
     switch (prioridad) {
@@ -302,16 +378,13 @@ export function DashboardView() {
               </Link>
             </div>
 
-            {conversaciones.filter(c => c.pendienteRespuesta).length === 0 ? (
+            {pendingInboxPreview.length === 0 ? (
               <div className="py-3 text-center text-xs text-slate-400 dark:text-muted">
                 Todo al día. No hay mensajes entrantes pendientes.
               </div>
             ) : (
               <div className="divide-y divide-line">
-                {conversaciones
-                  .filter(c => c.pendienteRespuesta)
-                  .slice(0, 3)
-                  .map(c => (
+                {pendingInboxPreview.map(c => (
                     <div
                       key={c.contactoId || '__no_id__'}
                       className="py-2 first:pt-1 last:pb-0.5 hover:bg-inset/50 rounded-md px-1.5 -mx-1.5 transition-colors"

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchProyectos } from './useProyectos';
 import { fetchNegocios } from './useNegocios';
@@ -134,12 +134,16 @@ export function useUnifiedProyectos() {
     return result.sort((a, b) => a.nombre_proyecto.localeCompare(b.nombre_proyecto));
   }, [proyectosQuery.data, negociosQuery.data]);
 
+  const refetchProyectos = proyectosQuery.refetch;
+  const refetchNegocios = negociosQuery.refetch;
+  const refetch = useCallback(() => {
+    refetchProyectos();
+    refetchNegocios();
+  }, [refetchProyectos, refetchNegocios]);
+
   return {
     allProyectosYNegocios,
     isLoading,
-    refetch: () => {
-      proyectosQuery.refetch();
-      negociosQuery.refetch();
-    },
+    refetch,
   };
 }

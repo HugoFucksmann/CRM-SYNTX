@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useNotifications } from '../../hooks/useNotifications';
 import { useAuth } from '../../context/AuthContext';
@@ -44,12 +44,16 @@ export function NotificationCenter() {
     };
   }, [isOpen]);
 
-  const filteredAlertas = alertas.filter(a => {
-    if (filter === 'urgentes') return a.prioridad === 'urgente' || a.prioridad === 'alta';
-    if (filter === 'tareas') return a.tipo === 'tarea_vencida' || a.tipo === 'tarea_hoy';
-    if (filter === 'reuniones') return a.tipo === 'reunion_hoy';
-    return true;
-  });
+  const filteredAlertas = useMemo(
+    () =>
+      alertas.filter(a => {
+        if (filter === 'urgentes') return a.prioridad === 'urgente' || a.prioridad === 'alta';
+        if (filter === 'tareas') return a.tipo === 'tarea_vencida' || a.tipo === 'tarea_hoy';
+        if (filter === 'reuniones') return a.tipo === 'reunion_hoy';
+        return true;
+      }),
+    [alertas, filter]
+  );
 
   const getAlertIcon = (tipo: string, _prioridad: string) => {
     switch (tipo) {
