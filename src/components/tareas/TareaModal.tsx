@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Tarea, EstadoTarea, PrioridadTarea, TipoTarea, Contacto, Negocio } from '../../types/crm';
 import { useAuth } from '../../context/AuthContext';
 import { resolveEntityLinkIds, UnifiedProyectoNegocio } from '../../hooks/useUnifiedProyectos';
@@ -31,7 +31,7 @@ function getInitialNegocioId(
   );
 }
 
-export function TareaModal(props: TareaModalProps) {
+export const TareaModal = React.memo(function TareaModal(props: TareaModalProps) {
   if (!props.isOpen) return null;
   const key = `${props.initialData?.id ?? 'new'}:${props.initialData?.updated_at ?? ''}`;
   return (
@@ -45,7 +45,7 @@ export function TareaModal(props: TareaModalProps) {
       isSaving={props.isSaving}
     />
   );
-}
+});
 
 function TareaModalContent({
   onClose,
@@ -56,6 +56,14 @@ function TareaModalContent({
   isSaving = false,
 }: Omit<TareaModalProps, 'isOpen'>) {
   const { user } = useAuth();
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const [titulo, setTitulo] = useState(initialData?.titulo || '');
   const [descripcion, setDescripcion] = useState(initialData?.descripcion || '');
   const [estado, setEstado] = useState<EstadoTarea>(initialData?.estado || 'pendiente');
@@ -84,21 +92,27 @@ function TareaModalContent({
       parsedDue.setHours(12, 0, 0, 0);
     }
 
-    await onSave({
-      ...(initialData?.id ? { id: initialData.id } : {}),
-      titulo: titulo.trim(),
-      descripcion: descripcion.trim(),
-      estado,
-      prioridad,
-      tipo_tarea: tipoTarea,
-      responsable: initialData?.responsable || user?.email || null,
-      responsable_id: sanitizeUUID(initialData?.responsable_id ?? user?.id),
-      fecha_vencimiento: parsedDue ? parsedDue.toISOString() : null,
-      contacto_id: contactoId || null,
-      ...linkIds,
-    });
+    try {
+      await onSave({
+        ...(initialData?.id ? { id: initialData.id } : {}),
+        titulo: titulo.trim(),
+        descripcion: descripcion.trim(),
+        estado,
+        prioridad,
+        tipo_tarea: tipoTarea,
+        responsable: initialData?.responsable || user?.email || null,
+        responsable_id: sanitizeUUID(initialData?.responsable_id ?? user?.id),
+        fecha_vencimiento: parsedDue ? parsedDue.toISOString() : null,
+        contacto_id: contactoId || null,
+        ...linkIds,
+      });
 
-    onClose();
+      if (isMountedRef.current) {
+        onClose();
+      }
+    } catch {
+      // Error toast handled in useTareas; keep modal open
+    }
   };
 
   const fieldClass =

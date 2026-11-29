@@ -1,7 +1,8 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useTareas } from '../../hooks/useTareas';
 import { useContactos } from '../../hooks/useContactos';
 import { useUnifiedProyectos } from '../../hooks/useUnifiedProyectos';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { EstadoTarea, PrioridadTarea, Tarea } from '../../types/crm';
 import { normalizeString, parseLocalDate, isTaskOpen, isTaskClosed, safeGetStorage, safeSetStorage } from '../../lib/utils';
 import { calculateTaskCompletionRate, filterActiveTasks } from '../../lib/documentMetrics';
@@ -17,9 +18,25 @@ import { CheckSquare, Plus, Search, List, LayoutGrid } from 'lucide-react';
 
 type ViewMode = 'lista' | 'grid';
 
+const PRIORITY_ORDER: Record<PrioridadTarea, number> = {
+  urgente: 0,
+  alta: 1,
+  media: 2,
+  baja: 3,
+};
+
 export function TareasView() {
   const { canWrite, canDeleteRecord } = useAuth();
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 200);
   const [categoryFilter, setCategoryFilter] = useState<TaskCategoryFilter>('todas');
   const [statusFilter, setStatusFilter] = useState<EstadoTarea | 'todas'>('todas');
   const [priorityFilter, setPriorityFilter] = useState<PrioridadTarea | 'todas'>('todas');
@@ -46,7 +63,7 @@ export function TareasView() {
   } = useTareas({
     estado: statusFilter,
     prioridad: priorityFilter,
-    searchTerm,
+    searchTerm: debouncedSearchTerm,
     paginated: true,
     pageSize: 50,
   });
@@ -60,16 +77,22 @@ export function TareasView() {
     return saved === 'grid' ? 'grid' : 'lista';
   });
 
-  const handleViewModeChange = (mode: ViewMode) => {
+  const handleViewModeChange = useCallback((mode: ViewMode) => {
     setViewMode(mode);
     safeSetStorage('crm_tareas_view_mode', mode);
-  };
+  }, []);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTarea, setEditingTarea] = useState<Tarea | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set());
   const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
+
+  const tareasByIdMap = useMemo(() => {
+    const map = new Map<string, Tarea>();
+    tareas.forEach(t => map.set(t.id, t));
+    return map;
+  }, [tareas]);
 
   const handleToggleSelect = useCallback((id: string) => {
     setSelectedTaskIds(prev => {
@@ -81,40 +104,46 @@ export function TareasView() {
   }, []);
 
   const handleBulkComplete = useCallback(async () => {
-    const pendingIds = Array.from(selectedTaskIds).filter(id => {
-      const t = tareas.find(x => x.id === id);
-      return isTaskOpen(t);
-    });
-    if (pendingIds.length > 0) {
-      await updateMultipleTareas({
-        ids: pendingIds,
-        updates: {
-          estado: 'completada',
-          completed_at: new Date().toISOString(),
-        },
-        successMessage: `${pendingIds.length} tareas completadas`,
-      });
+    const pendingIds = Array.from(selectedTaskIds).filter(id => isTaskOpen(tareasByIdMap.get(id)));
+    try {
+      if (pendingIds.length > 0) {
+        await updateMultipleTareas({
+          ids: pendingIds,
+          updates: {
+            estado: 'completada',
+            completed_at: new Date().toISOString(),
+          },
+          successMessage: `${pendingIds.length} tareas completadas`,
+        });
+      }
+      if (isMountedRef.current) {
+        setSelectedTaskIds(new Set());
+      }
+    } catch {
+      // Error toast handled in useTareas
     }
-    setSelectedTaskIds(new Set());
-  }, [selectedTaskIds, tareas, updateMultipleTareas]);
+  }, [selectedTaskIds, tareasByIdMap, updateMultipleTareas]);
 
   const handleBulkPostpone = useCallback(async () => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const tomorrowDate = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
-    const pendingIds = Array.from(selectedTaskIds).filter(id => {
-      const t = tareas.find(x => x.id === id);
-      return isTaskOpen(t);
-    });
-    if (pendingIds.length > 0) {
-      await updateMultipleTareas({
-        ids: pendingIds,
-        updates: { fecha_vencimiento: tomorrowDate },
-        successMessage: `${pendingIds.length} tareas pospuestas a mañana`,
-      });
+    const pendingIds = Array.from(selectedTaskIds).filter(id => isTaskOpen(tareasByIdMap.get(id)));
+    try {
+      if (pendingIds.length > 0) {
+        await updateMultipleTareas({
+          ids: pendingIds,
+          updates: { fecha_vencimiento: tomorrowDate },
+          successMessage: `${pendingIds.length} tareas pospuestas a mañana`,
+        });
+      }
+      if (isMountedRef.current) {
+        setSelectedTaskIds(new Set());
+      }
+    } catch {
+      // Error toast handled in useTareas
     }
-    setSelectedTaskIds(new Set());
-  }, [selectedTaskIds, tareas, updateMultipleTareas]);
+  }, [selectedTaskIds, tareasByIdMap, updateMultipleTareas]);
 
   const contactosMap = useMemo(() => {
     const map = new Map<string, (typeof allContactos)[0]>();
@@ -190,15 +219,15 @@ export function TareasView() {
 
   const canBulkDelete = useMemo(() => {
     if (selectedTaskIds.size === 0) return false;
-    return Array.from(selectedTaskIds).every(tid => canDeleteRecord(tareas.find(x => x.id === tid)?.created_by));
-  }, [selectedTaskIds, canDeleteRecord, tareas]);
+    return Array.from(selectedTaskIds).every(tid => canDeleteRecord(tareasByIdMap.get(tid)?.created_by));
+  }, [selectedTaskIds, canDeleteRecord, tareasByIdMap]);
 
   const filteredTareas = useMemo(() => {
     const now = new Date();
     const todayStart = new Date(now);
     todayStart.setHours(0, 0, 0, 0);
     const todayStartMs = todayStart.getTime();
-    const term = searchTerm ? normalizeString(searchTerm) : '';
+    const term = debouncedSearchTerm ? normalizeString(debouncedSearchTerm) : '';
 
     const list = tareas.filter(t => {
       if (categoryFilter === 'hoy') {
@@ -246,8 +275,7 @@ export function TareasView() {
       });
     }
     if (sortBy === 'prioridad') {
-      const pOrder: Record<PrioridadTarea, number> = { urgente: 0, alta: 1, media: 2, baja: 3 };
-      return list.sort((a, b) => pOrder[a.prioridad] - pOrder[b.prioridad]);
+      return list.sort((a, b) => PRIORITY_ORDER[a.prioridad] - PRIORITY_ORDER[b.prioridad]);
     }
     const createdMap = new Map<string, number>();
     for (const item of list) {
@@ -255,19 +283,53 @@ export function TareasView() {
       createdMap.set(item.id, Number.isNaN(t) ? 0 : t);
     }
     return list.sort((a, b) => (createdMap.get(b.id) ?? 0) - (createdMap.get(a.id) ?? 0));
-  }, [tareas, categoryFilter, statusFilter, priorityFilter, searchTerm, sortBy, contactosMap, negociosMap]);
+  }, [tareas, categoryFilter, statusFilter, priorityFilter, debouncedSearchTerm, sortBy, contactosMap, negociosMap]);
 
   const handleToggleComplete = useCallback(
     (id: string, completed: boolean) => toggleComplete({ id, completed }),
     [toggleComplete]
   );
 
+  const handleOpenCreate = useCallback(() => {
+    setEditingTarea(null);
+    setIsModalOpen(true);
+  }, []);
+
   const handleEditTarea = useCallback((t: Tarea) => {
     setEditingTarea(t);
     setIsModalOpen(true);
   }, []);
 
+  const handleCloseModal = useCallback(() => setIsModalOpen(false), []);
+  const handleCloseDelete = useCallback(() => setDeleteTargetId(null), []);
+  const handleConfirmDelete = useCallback(async () => {
+    if (!deleteTargetId) return;
+    try {
+      await deleteTarea(deleteTargetId);
+      if (isMountedRef.current) {
+        setDeleteTargetId(null);
+      }
+    } catch {
+      // Error toast handled in useTareas; keep modal open
+    }
+  }, [deleteTargetId, deleteTarea]);
+
   const handleOpenBulkDelete = useCallback(() => setShowBulkDeleteModal(true), []);
+  const handleCloseBulkDelete = useCallback(() => setShowBulkDeleteModal(false), []);
+  const handleConfirmBulkDelete = useCallback(async () => {
+    const ids = Array.from(selectedTaskIds);
+    try {
+      if (ids.length > 0) {
+        await deleteMultipleTareas(ids);
+      }
+      if (isMountedRef.current) {
+        setSelectedTaskIds(new Set());
+        setShowBulkDeleteModal(false);
+      }
+    } catch {
+      // Error toast handled in useTareas; keep modal open
+    }
+  }, [selectedTaskIds, deleteMultipleTareas]);
 
   const totalDisplayCount = totalCount ?? tareas.length;
 
@@ -313,10 +375,7 @@ export function TareasView() {
           </div>
 
           <button
-            onClick={() => {
-              setEditingTarea(null);
-              setIsModalOpen(true);
-            }}
+            onClick={handleOpenCreate}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-md transition-colors cursor-pointer"
@@ -401,16 +460,13 @@ export function TareasView() {
               No se encontraron tareas
             </h3>
             <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
-              {searchTerm || statusFilter !== 'todas' || priorityFilter !== 'todas'
+              {debouncedSearchTerm || statusFilter !== 'todas' || priorityFilter !== 'todas'
                 ? 'Prueba ajustando los filtros de búsqueda o el estado seleccionado.'
                 : 'No tienes tareas registradas actualmente. Crea la primera para comenzar.'}
             </p>
           </div>
           <button
-            onClick={() => {
-              setEditingTarea(null);
-              setIsModalOpen(true);
-            }}
+            onClick={handleOpenCreate}
             disabled={!canWrite}
             title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed rounded-md transition-colors cursor-pointer"
@@ -453,7 +509,7 @@ export function TareasView() {
 
       <TareaModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={handleCloseModal}
         onSave={saveTarea}
         initialData={editingTarea}
         contactos={activeContactos}
@@ -463,12 +519,8 @@ export function TareasView() {
 
       <ConfirmationModal
         isOpen={Boolean(deleteTargetId)}
-        onClose={() => setDeleteTargetId(null)}
-        onConfirm={async () => {
-          if (!deleteTargetId) return;
-          await deleteTarea(deleteTargetId);
-          setDeleteTargetId(null);
-        }}
+        onClose={handleCloseDelete}
+        onConfirm={handleConfirmDelete}
         title="¿Eliminar Tarea?"
         message="Esta acción no se puede deshacer. La tarea será eliminada permanentemente del sistema."
         confirmText="Eliminar Tarea"
@@ -478,15 +530,8 @@ export function TareasView() {
 
       <ConfirmationModal
         isOpen={showBulkDeleteModal}
-        onClose={() => setShowBulkDeleteModal(false)}
-        onConfirm={async () => {
-          const ids = Array.from(selectedTaskIds);
-          if (ids.length > 0) {
-            await deleteMultipleTareas(ids);
-          }
-          setSelectedTaskIds(new Set());
-          setShowBulkDeleteModal(false);
-        }}
+        onClose={handleCloseBulkDelete}
+        onConfirm={handleConfirmBulkDelete}
         title="¿Eliminar tareas seleccionadas?"
         message={`Se eliminarán permanentemente ${selectedTaskIds.size} tareas seleccionadas. Esta acción no se puede deshacer.`}
         confirmText="Eliminar Seleccionadas"

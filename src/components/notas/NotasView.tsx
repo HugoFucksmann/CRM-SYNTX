@@ -1,9 +1,11 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useNotas } from '../../hooks/useNotas';
 import { useContactos } from '../../hooks/useContactos';
 import { useUnifiedProyectos, resolveEntityLinkIds } from '../../hooks/useUnifiedProyectos';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useAuth } from '../../context/AuthContext';
-import { Nota, TipoNota } from '../../types/crm';
+import { Contacto, Nota, TipoNota } from '../../types/crm';
+import type { UnifiedProyectoNegocio } from '../../hooks/useUnifiedProyectos';
 import { formatTimeAgo, normalizeString, sanitizeUUID } from '../../lib/utils';
 import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
@@ -28,6 +30,185 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+const VALID_USER_NOTE_TYPES = new Set<string>(['nota', 'llamada', 'seguimiento']);
+
+const TIPO_STYLES: Record<'nota' | 'llamada' | 'seguimiento', { icon: React.ReactNode; badge: string; tone: BadgeTone }> = {
+  llamada: {
+    icon: <Phone className="w-3.5 h-3.5 shrink-0" />,
+    badge: 'Llamada',
+    tone: 'purple',
+  },
+  seguimiento: {
+    icon: <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />,
+    badge: 'Seguimiento',
+    tone: 'emerald',
+  },
+  nota: {
+    icon: <FileText className="w-3.5 h-3.5 shrink-0" />,
+    badge: 'Nota Interna',
+    tone: 'accent',
+  },
+};
+
+function getTipoStyle(tipo?: string) {
+  if (tipo === 'llamada') return TIPO_STYLES.llamada;
+  if (tipo === 'seguimiento') return TIPO_STYLES.seguimiento;
+  return TIPO_STYLES.nota;
+}
+
+interface NotaCardProps {
+  nota: Nota;
+  contact: Pick<Contacto, 'id' | 'nombre'> | null | undefined;
+  deal: Pick<UnifiedProyectoNegocio, 'id' | 'nombre_proyecto'> | null | undefined;
+  canWrite: boolean;
+  canDelete: boolean;
+  cardHover: string;
+  onTogglePin: (nota: Nota) => void;
+  onEdit: (nota: Nota) => void;
+  onDelete: (id: string) => void;
+}
+
+const NotaCard = React.memo(function NotaCard({
+  nota,
+  contact,
+  deal,
+  canWrite,
+  canDelete,
+  cardHover,
+  onTogglePin,
+  onEdit,
+  onDelete,
+}: NotaCardProps) {
+  const style = getTipoStyle(nota.tipo);
+
+  return (
+    <div
+      className={`${cardHover} bg-surface border border-line hover:border-line-strong rounded-lg p-3 flex flex-col justify-between transition-colors group relative`}
+    >
+      <div>
+        {/* Top line with badge and date */}
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <ColorBadge tone={style.tone} icon={style.icon}>
+              {style.badge}
+            </ColorBadge>
+            {nota.tipo === 'llamada' && nota.direccion && (
+              <span className="text-2xs font-medium text-muted">
+                · {nota.direccion === 'entrante' || nota.direccion === 'inbound' ? 'Entrante' : 'Saliente'}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {nota.is_pinned && (
+              <Pin className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+            )}
+            <div className="flex items-center gap-1 text-2xs text-faint tabular-nums">
+              <Clock className="w-3 h-3" />
+              <span>{formatTimeAgo(nota.fecha || nota.created_at)}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Title */}
+        <h3 className="text-xs font-semibold text-slate-900 dark:text-white leading-snug mb-1.5 pr-6">
+          {nota.titulo}
+        </h3>
+
+        {/* Content */}
+        {nota.descripcion ? (
+          <p className="text-xs text-muted whitespace-pre-line line-clamp-4 leading-relaxed mb-2.5">
+            {nota.descripcion}
+          </p>
+        ) : (
+          <p className="text-xs italic text-faint mb-2.5">
+            Sin descripción adicional.
+          </p>
+        )}
+      </div>
+
+      {/* Footer: Relations & Actions */}
+      <div className="pt-2.5 border-t border-line mt-1 flex flex-col gap-1.5">
+        {nota.responsable && (
+          <div className="text-2xs text-faint flex items-center gap-1">
+            <User className="w-3 h-3" />
+            Añadido por: {nota.responsable}
+          </div>
+        )}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 overflow-hidden text-2xs">
+            {contact && (
+              <Link
+                to={`/contactos/${contact.id}`}
+                className="flex items-center gap-1 text-muted hover:text-accent truncate"
+                title={contact.nombre}
+              >
+                <User className="w-3 h-3 shrink-0 text-sky-600/80 dark:text-sky-400/80" />
+                <span className="truncate max-w-[100px]">{contact.nombre}</span>
+              </Link>
+            )}
+
+            {deal && (
+              <Link
+                to={`/negocios/${deal.id}`}
+                className="flex items-center gap-1 text-muted hover:text-accent truncate"
+                title={deal.nombre_proyecto}
+              >
+                <Target className="w-3 h-3 shrink-0 text-accent/80" />
+                <span className="truncate max-w-[100px]">{deal.nombre_proyecto}</span>
+              </Link>
+            )}
+
+            {!contact && !deal && (
+              <span className="text-2xs text-faint">
+                General
+              </span>
+            )}
+          </div>
+
+          {/* Edit / Delete / Pin Buttons */}
+          <div className="flex items-center gap-0.5 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
+            <button
+              onClick={() => onTogglePin(nota)}
+              disabled={!canWrite}
+              className={`p-1 rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${nota.is_pinned ? 'text-amber-500 bg-amber-500/10 hover:bg-amber-500/20' : 'text-faint hover:text-amber-500 hover:bg-amber-500/10 dark:hover:bg-surface-hover'}`}
+              title={
+                canWrite
+                  ? nota.is_pinned
+                    ? 'Desanclar nota'
+                    : 'Anclar nota'
+                  : 'Solo lectura: tu rol no permite modificar datos'
+              }
+            >
+              <Pin className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onEdit(nota)}
+              disabled={!canWrite}
+              className="p-1 rounded-md text-faint hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              title={canWrite ? 'Editar nota' : 'Solo lectura: tu rol no permite modificar datos'}
+            >
+              <Edit2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onDelete(nota.id)}
+              disabled={!canDelete}
+              className="p-1 rounded-md text-faint hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              title={
+                canDelete
+                  ? 'Eliminar nota'
+                  : 'Solo el administrador o el creador puede eliminar este registro'
+              }
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
 export function NotasView() {
   const cardHover = useCardHover();
   const { allNotas, isError, error: notasError, refetch, saveNota, deleteNota, isSaving, isDeleting } = useNotas();
@@ -35,7 +216,16 @@ export function NotasView() {
   const { allProyectosYNegocios } = useUnifiedProyectos();
   const { user, canWrite, canDeleteRecord } = useAuth();
 
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 200);
   const [tipoFilter, setTipoFilter] = useState<'todos' | 'nota' | 'llamada' | 'seguimiento'>('todos');
   const [editingNota, setEditingNota] = useState<Nota | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -70,7 +260,9 @@ export function NotasView() {
   const handleSaveNotaModal = useCallback(
     async (payload: Parameters<typeof saveNota>[0]) => {
       await saveNota(payload);
-      setIsModalOpen(false);
+      if (isMountedRef.current) {
+        setIsModalOpen(false);
+      }
     },
     [saveNota]
   );
@@ -79,13 +271,33 @@ export function NotasView() {
     setIsModalOpen(false);
   }, []);
 
+  const handleCloseDelete = useCallback(() => {
+    setDeleteTargetId(null);
+  }, []);
+
+  const handleConfirmDelete = useCallback(async () => {
+    if (!deleteTargetId) return;
+    try {
+      await deleteNota(deleteTargetId);
+      if (isMountedRef.current) {
+        setDeleteTargetId(null);
+      }
+    } catch {
+      // Error toast handled in useNotas; keep modal open
+    }
+  }, [deleteTargetId, deleteNota]);
+
+  const handleSelectTodos = useCallback(() => setTipoFilter('todos'), []);
+  const handleSelectNota = useCallback(() => setTipoFilter('nota'), []);
+  const handleSelectLlamada = useCallback(() => setTipoFilter('llamada'), []);
+  const handleSelectSeguimiento = useCallback(() => setTipoFilter('seguimiento'), []);
+
   // Only human-created notes, calls, or follow-ups belong in "Notas y Llamadas"
   // Exclude system logs such as triggers, automated stage emails, and system activity logs
   const userNotesOnly = useMemo(() => {
     return allNotas.filter(nota => {
       // Must be an expected human note type
-      const validTypes = ['nota', 'llamada', 'seguimiento'];
-      if (nota.tipo && !validTypes.includes(nota.tipo)) {
+      if (nota.tipo && !VALID_USER_NOTE_TYPES.has(nota.tipo)) {
         return false;
       }
       // Filter out automated trigger prefixes or system titles if stored as note
@@ -104,12 +316,12 @@ export function NotasView() {
 
   // Filter and sort notes
   const filteredNotas = useMemo(() => {
-    const term = searchTerm ? normalizeString(searchTerm) : '';
+    const term = debouncedSearchTerm ? normalizeString(debouncedSearchTerm) : '';
     const filtered = userNotesOnly.filter(nota => {
       if (tipoFilter !== 'todos' && (nota.tipo || 'nota') !== tipoFilter) {
         return false;
       }
-      if (!searchTerm) return true;
+      if (!term) return true;
 
       const inTitle = normalizeString(nota.titulo).includes(term);
       const inDesc = normalizeString(nota.descripcion || '').includes(term);
@@ -136,16 +348,19 @@ export function NotasView() {
       // Then by date descending
       return (tsMap.get(b.id) ?? 0) - (tsMap.get(a.id) ?? 0);
     });
-  }, [userNotesOnly, tipoFilter, searchTerm, contactosMap, negociosMap]);
+  }, [userNotesOnly, tipoFilter, debouncedSearchTerm, contactosMap, negociosMap]);
 
-  const handleTogglePin = async (nota: Nota) => {
-    if (!canWrite) return;
-    try {
-      await saveNota({ ...nota, is_pinned: !nota.is_pinned });
-    } catch (e) {
-      console.error(e);
-    }
-  };
+  const handleTogglePin = useCallback(
+    async (nota: Nota) => {
+      if (!canWrite) return;
+      try {
+        await saveNota({ ...nota, is_pinned: !nota.is_pinned });
+      } catch (e) {
+        console.error(e);
+      }
+    },
+    [canWrite, saveNota]
+  );
 
   // Counts
   const stats = useMemo(() => {
@@ -164,28 +379,6 @@ export function NotasView() {
     }
     return { total, notasCount, llamadasCount, seguimientoCount };
   }, [userNotesOnly]);
-
-  const getTipoStyle = (tipo: string): { icon: React.ReactNode; badge: string; tone: BadgeTone } => {
-    if (tipo === 'llamada') {
-      return {
-        icon: <Phone className="w-3.5 h-3.5 shrink-0" />,
-        badge: 'Llamada',
-        tone: 'purple',
-      };
-    }
-    if (tipo === 'seguimiento') {
-      return {
-        icon: <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />,
-        badge: 'Seguimiento',
-        tone: 'emerald',
-      };
-    }
-    return {
-      icon: <FileText className="w-3.5 h-3.5 shrink-0" />,
-      badge: 'Nota Interna',
-      tone: 'accent',
-    };
-  };
 
   return (
     <div className="space-y-3">
@@ -226,7 +419,7 @@ export function NotasView() {
           tone="sky"
           icon={<Pin />}
           active={tipoFilter === 'todos'}
-          onClick={() => setTipoFilter('todos')}
+          onClick={handleSelectTodos}
         />
         <KpiCard
           label="Notas Internas"
@@ -235,7 +428,7 @@ export function NotasView() {
           tone="accent"
           icon={<FileText />}
           active={tipoFilter === 'nota'}
-          onClick={() => setTipoFilter('nota')}
+          onClick={handleSelectNota}
         />
         <KpiCard
           label="Llamadas"
@@ -244,7 +437,7 @@ export function NotasView() {
           tone="purple"
           icon={<Phone />}
           active={tipoFilter === 'llamada'}
-          onClick={() => setTipoFilter('llamada')}
+          onClick={handleSelectLlamada}
         />
         <KpiCard
           label="Seguimientos"
@@ -253,7 +446,7 @@ export function NotasView() {
           tone="emerald"
           icon={<CheckCircle2 />}
           active={tipoFilter === 'seguimiento'}
-          onClick={() => setTipoFilter('seguimiento')}
+          onClick={handleSelectSeguimiento}
         />
       </KpiGrid>
 
@@ -273,7 +466,7 @@ export function NotasView() {
         {/* Tab Filters */}
         <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto">
           <button
-            onClick={() => setTipoFilter('todos')}
+            onClick={handleSelectTodos}
             className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
               tipoFilter === 'todos'
                 ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
@@ -283,7 +476,7 @@ export function NotasView() {
             Todos ({stats.total})
           </button>
           <button
-            onClick={() => setTipoFilter('nota')}
+            onClick={handleSelectNota}
             className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
               tipoFilter === 'nota'
                 ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
@@ -293,7 +486,7 @@ export function NotasView() {
             Notas ({stats.notasCount})
           </button>
           <button
-            onClick={() => setTipoFilter('llamada')}
+            onClick={handleSelectLlamada}
             className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
               tipoFilter === 'llamada'
                 ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
@@ -303,7 +496,7 @@ export function NotasView() {
             Llamadas ({stats.llamadasCount})
           </button>
           <button
-            onClick={() => setTipoFilter('seguimiento')}
+            onClick={handleSelectSeguimiento}
             className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
               tipoFilter === 'seguimiento'
                 ? 'bg-raised border-line-strong text-slate-900 dark:text-white'
@@ -323,7 +516,7 @@ export function NotasView() {
             No se encontraron notas o minutas
           </h3>
           <p className="text-xs text-muted max-w-sm mx-auto mt-1">
-            {searchTerm || tipoFilter !== 'todos'
+            {debouncedSearchTerm || tipoFilter !== 'todos'
               ? 'Intenta cambiando los filtros o el término de búsqueda.'
               : 'Empieza registrando notas internas o minutas de llamadas con clientes.'}
           </p>
@@ -340,136 +533,22 @@ export function NotasView() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {filteredNotas.map(nota => {
-            const style = getTipoStyle(nota.tipo);
             const contact = nota.contacto || (nota.contacto_id ? contactosMap.get(nota.contacto_id) : null);
             const deal = nota.negocio || (nota.negocio_id ? negociosMap.get(nota.negocio_id) : null);
 
             return (
-              <div
+              <NotaCard
                 key={nota.id}
-                className={`${cardHover} bg-surface border border-line hover:border-line-strong rounded-lg p-3 flex flex-col justify-between transition-colors group relative`}
-              >
-                <div>
-                  {/* Top line with badge and date */}
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <ColorBadge tone={style.tone} icon={style.icon}>
-                        {style.badge}
-                      </ColorBadge>
-                      {nota.tipo === 'llamada' && nota.direccion && (
-                        <span className="text-2xs font-medium text-muted">
-                          · {nota.direccion === 'entrante' || nota.direccion === 'inbound' ? 'Entrante' : 'Saliente'}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      {nota.is_pinned && (
-                        <Pin className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                      )}
-                      <div className="flex items-center gap-1 text-2xs text-faint tabular-nums">
-                        <Clock className="w-3 h-3" />
-                        <span>{formatTimeAgo(nota.fecha || nota.created_at)}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Title */}
-                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white leading-snug mb-1.5 pr-6">
-                    {nota.titulo}
-                  </h3>
-
-                  {/* Content */}
-                  {nota.descripcion ? (
-                    <p className="text-xs text-muted whitespace-pre-line line-clamp-4 leading-relaxed mb-2.5">
-                      {nota.descripcion}
-                    </p>
-                  ) : (
-                    <p className="text-xs italic text-faint mb-2.5">
-                      Sin descripción adicional.
-                    </p>
-                  )}
-                </div>
-
-                {/* Footer: Relations & Actions */}
-                <div className="pt-2.5 border-t border-line mt-1 flex flex-col gap-1.5">
-                  {nota.responsable && (
-                    <div className="text-2xs text-faint flex items-center gap-1">
-                      <User className="w-3 h-3" />
-                      Añadido por: {nota.responsable}
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 overflow-hidden text-2xs">
-                      {contact && (
-                        <Link
-                          to={`/contactos/${contact.id}`}
-                          className="flex items-center gap-1 text-muted hover:text-accent truncate"
-                          title={contact.nombre}
-                        >
-                          <User className="w-3 h-3 shrink-0 text-sky-600/80 dark:text-sky-400/80" />
-                          <span className="truncate max-w-[100px]">{contact.nombre}</span>
-                        </Link>
-                      )}
-
-                      {deal && (
-                        <Link
-                          to={`/negocios/${deal.id}`}
-                          className="flex items-center gap-1 text-muted hover:text-accent truncate"
-                          title={deal.nombre_proyecto}
-                        >
-                          <Target className="w-3 h-3 shrink-0 text-accent/80" />
-                          <span className="truncate max-w-[100px]">{deal.nombre_proyecto}</span>
-                        </Link>
-                      )}
-
-                      {!contact && !deal && (
-                        <span className="text-2xs text-faint">
-                          General
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Edit / Delete / Pin Buttons */}
-                    <div className="flex items-center gap-0.5 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
-                      <button
-                        onClick={() => handleTogglePin(nota)}
-                        disabled={!canWrite}
-                        className={`p-1 rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${nota.is_pinned ? 'text-amber-500 bg-amber-500/10 hover:bg-amber-500/20' : 'text-faint hover:text-amber-500 hover:bg-amber-500/10 dark:hover:bg-surface-hover'}`}
-                        title={
-                          canWrite
-                            ? nota.is_pinned
-                              ? 'Desanclar nota'
-                              : 'Anclar nota'
-                            : 'Solo lectura: tu rol no permite modificar datos'
-                        }
-                      >
-                        <Pin className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => handleOpenEdit(nota)}
-                        disabled={!canWrite}
-                        className="p-1 rounded-md text-faint hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-raised dark:hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                        title={canWrite ? 'Editar nota' : 'Solo lectura: tu rol no permite modificar datos'}
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => setDeleteTargetId(nota.id)}
-                        disabled={!canDeleteRecord(nota.created_by)}
-                        className="p-1 rounded-md text-faint hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                        title={
-                          canDeleteRecord(nota.created_by)
-                            ? 'Eliminar nota'
-                            : 'Solo el administrador o el creador puede eliminar este registro'
-                        }
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                nota={nota}
+                contact={contact}
+                deal={deal}
+                canWrite={canWrite}
+                canDelete={canDeleteRecord(nota.created_by)}
+                cardHover={cardHover}
+                onTogglePin={handleTogglePin}
+                onEdit={handleOpenEdit}
+                onDelete={setDeleteTargetId}
+              />
             );
           })}
         </div>
@@ -493,17 +572,8 @@ export function NotasView() {
       {/* Delete Confirmation */}
       <ConfirmationModal
         isOpen={Boolean(deleteTargetId)}
-        onClose={() => setDeleteTargetId(null)}
-        onConfirm={async () => {
-          if (deleteTargetId) {
-            try {
-              await deleteNota(deleteTargetId);
-              setDeleteTargetId(null);
-            } catch {
-              // Error toast handled in useNotas; keep modal open
-            }
-          }
-        }}
+        onClose={handleCloseDelete}
+        onConfirm={handleConfirmDelete}
         title="Eliminar Nota"
         message="¿Estás seguro de que deseas eliminar este registro de la bitácora? Esta acción no se puede deshacer."
         confirmText="Eliminar Registro"
@@ -525,7 +595,7 @@ interface NotasFormModalProps {
   onSave: (payload: Parameters<ReturnType<typeof useNotas>['saveNota']>[0]) => Promise<void>;
 }
 
-function NotasFormModal({
+const NotasFormModal = React.memo(function NotasFormModal({
   editingNota,
   allContactos,
   allProyectosYNegocios,
@@ -771,4 +841,4 @@ function NotasFormModal({
       </div>
     </div>
   );
-}
+});

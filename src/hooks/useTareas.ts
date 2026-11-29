@@ -95,6 +95,7 @@ export function useTareas(filters?: {
     [entityIdsKey, targetProjId]
   );
   const hasScopedEntities = scopedEntityIds.length > 0;
+  const scopedEntityIdSet = useMemo(() => new Set(scopedEntityIds), [scopedEntityIds]);
   const filterContactoId = filters?.contactoId;
   const filterEstado = filters?.estado;
   const filterPrioridad = filters?.prioridad;
@@ -170,8 +171,8 @@ export function useTareas(filters?: {
     return allTareas.filter(t => {
       if (filterContactoId && t.contacto_id !== filterContactoId) return false;
       if (hasScopedEntities) {
-        const matchesProj = Boolean(t.proyecto_id && scopedEntityIds.includes(t.proyecto_id));
-        const matchesNeg = Boolean(t.negocio_id && scopedEntityIds.includes(t.negocio_id));
+        const matchesProj = Boolean(t.proyecto_id && scopedEntityIdSet.has(t.proyecto_id));
+        const matchesNeg = Boolean(t.negocio_id && scopedEntityIdSet.has(t.negocio_id));
         if (!matchesProj && !matchesNeg) return false;
       }
       if (filterEstado && filterEstado !== 'todas' && t.estado !== filterEstado) return false;
@@ -182,7 +183,7 @@ export function useTareas(filters?: {
       }
       return true;
     });
-  }, [allTareas, filterContactoId, hasScopedEntities, scopedEntityIds, filterEstado, filterPrioridad, archivadoFilter]);
+  }, [allTareas, filterContactoId, hasScopedEntities, scopedEntityIdSet, filterEstado, filterPrioridad, archivadoFilter]);
 
   const totalCount = isPaginated
     ? getPaginatedTotalCount(infiniteQuery.data?.pages, filteredTareas.length)

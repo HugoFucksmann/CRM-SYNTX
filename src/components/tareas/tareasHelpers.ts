@@ -77,8 +77,10 @@ export function getTipoBadge(tipo?: string): { label: string; style: string } {
 export function groupTasksByDate(tareas: Tarea[]) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const todayMs = today.getTime();
   const endOfWeek = new Date(today);
   endOfWeek.setDate(today.getDate() + (7 - today.getDay()));
+  const endOfWeekMs = endOfWeek.getTime();
 
   const groups = {
     hoy: [] as Tarea[],
@@ -87,23 +89,24 @@ export function groupTasksByDate(tareas: Tarea[]) {
     sin_fecha: [] as Tarea[],
   };
 
-  tareas.forEach(t => {
+  for (const t of tareas) {
     const due = parseLocalDate(t.fecha_vencimiento);
     if (!due) {
       groups.sin_fecha.push(t);
-      return;
+      continue;
     }
 
     due.setHours(0, 0, 0, 0);
+    const dueMs = due.getTime();
 
-    if (due.getTime() <= today.getTime()) {
+    if (dueMs <= todayMs) {
       groups.hoy.push(t);
-    } else if (due.getTime() <= endOfWeek.getTime()) {
+    } else if (dueMs <= endOfWeekMs) {
       groups.semana.push(t);
     } else {
       groups.futuro.push(t);
     }
-  });
+  }
 
   return groups;
 }

@@ -40,6 +40,7 @@ export function useNotas(filters?: {
     [entityIdsKey, targetProjId]
   );
   const hasScopedEntities = scopedEntityIds.length > 0;
+  const scopedEntityIdSet = useMemo(() => new Set(scopedEntityIds), [scopedEntityIds]);
   const filterContactoId = filters?.contactoId;
   const filterTipo = filters?.tipo;
 
@@ -108,14 +109,14 @@ export function useNotas(filters?: {
     return allNotas.filter(n => {
       if (filterContactoId && n.contacto_id !== filterContactoId) return false;
       if (hasScopedEntities) {
-        const matchesProj = Boolean(n.proyecto_id && scopedEntityIds.includes(n.proyecto_id));
-        const matchesNeg = Boolean(n.negocio_id && scopedEntityIds.includes(n.negocio_id));
+        const matchesProj = Boolean(n.proyecto_id && scopedEntityIdSet.has(n.proyecto_id));
+        const matchesNeg = Boolean(n.negocio_id && scopedEntityIdSet.has(n.negocio_id));
         if (!matchesProj && !matchesNeg) return false;
       }
       if (filterTipo && filterTipo !== 'todos' && n.tipo !== filterTipo) return false;
       return true;
     });
-  }, [allNotas, filterContactoId, hasScopedEntities, scopedEntityIds, filterTipo]);
+  }, [allNotas, filterContactoId, hasScopedEntities, scopedEntityIdSet, filterTipo]);
 
   const totalCount = isPaginated
     ? getPaginatedTotalCount(infiniteQuery.data?.pages, filteredNotas.length)
