@@ -51,7 +51,7 @@ export function DashboardView() {
   const { allReuniones } = reunionesQuery;
   const { tareas, toggleComplete } = tareasQuery;
   const { allNotas } = notasQuery;
-  const { openQuickCreate, setSelectedContacto } = useCRM();
+  const { openQuickCreate } = useCRM();
   const { canWrite } = useAuth();
 
   const failedDashboardQueries = [
@@ -123,10 +123,7 @@ export function DashboardView() {
 
   const handleOpenConversation = (contacto: string | { id?: string } | null | undefined) => {
     const id = typeof contacto === 'string' ? contacto : contacto?.id;
-    if (id) {
-      setSelectedContacto?.(id);
-    }
-    navigate('/inbox');
+    navigate(id ? `/inbox?contactoId=${encodeURIComponent(id)}` : '/inbox');
   };
 
   const getPriorityBadge = (prioridad: string) => {

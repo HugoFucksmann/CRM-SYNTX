@@ -62,6 +62,7 @@ export function usePlantillas(filters?: {
   const query = useQuery({
     queryKey: ['plantillas'],
     queryFn: getPlantillasStorage,
+    staleTime: 1000 * 30,
     enabled: filters?.enabled ?? true,
   });
 

@@ -44,6 +44,10 @@ const INITIAL_CONTACT_EDIT: ContactoEditFormState = {
 
 export function ContactoDetalle() {
   const { id } = useParams<{ id: string }>();
+  return <ContactoDetalleContent key={id || 'none'} id={id} />;
+}
+
+function ContactoDetalleContent({ id }: { id?: string }) {
   const navigate = useNavigate();
   const { openQuickCreate, setSelectedContacto } = useCRM();
   const { canWrite, canDeleteRecord } = useAuth();
@@ -66,7 +70,7 @@ export function ContactoDetalle() {
   const [downloadingDocId, setDownloadingDocId] = useState<string | null>(null);
 
   const [activeHubTab, setActiveHubTab] = useState<'timeline' | 'tareas' | 'reuniones'>('timeline');
-  const [taskFilter, setTaskFilter] = useState<'todas' | 'pendientes' | 'completadas'>('pendientes');
+  const [taskFilter, setTaskFilter] = useState<'todas' | 'pendientes' | 'completadas'>('todas');
   const [timelineFilter, setTimelineFilter] = useState<'todos' | 'mensajes' | 'actividades' | 'reuniones'>('todos');
 
   const [isEditing, setIsEditing] = useState(false);

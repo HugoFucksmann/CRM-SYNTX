@@ -93,8 +93,8 @@ export function PlantillasView() {
 
   const { contactos } = useContactos();
   const { negocios } = useNegocios();
-  const { allProyectos } = useProyectos();
-  const { success } = useToast();
+  const { proyectos } = useProyectos();
+  const { success, error: toastError } = useToast();
   const { canWrite, canDeleteRecord } = useAuth();
 
   // Modal State
@@ -114,7 +114,7 @@ export function PlantillasView() {
 
   // Selected contact data for preview
   const previewContact = contactos.find(c => c.id === selectedContactoId) || contactos[0];
-  const allDealsAndProjects = [...negocios, ...allProyectos];
+  const allDealsAndProjects = [...negocios, ...proyectos];
   const previewDeal =
     allDealsAndProjects.find(
       item =>
@@ -122,7 +122,7 @@ export function PlantillasView() {
         item.cliente_id === previewContact?.id
     ) ||
     negocios[0] ||
-    allProyectos[0];
+    proyectos[0];
 
   const activePlantilla = selectedPlantillaForPreview || plantillas[0] || allPlantillas[0];
 
@@ -184,17 +184,24 @@ export function PlantillasView() {
     };
   }, []);
 
-  const handleCopy = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    success('Plantilla copiada al portapapeles');
-    if (copyTimerRef.current) {
-      clearTimeout(copyTimerRef.current);
+  const handleCopy = async (text: string, id: string) => {
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard unavailable');
+      }
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      success('Plantilla copiada al portapapeles');
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopiedId(null);
+      }, 2000);
+    } catch {
+      toastError('No se pudo copiar al portapapeles');
     }
-    copyTimerRef.current = setTimeout(() => {
-      copyTimerRef.current = null;
-      setCopiedId(null);
-    }, 2000);
   };
 
   const handleOpenEdit = (p: Plantilla) => {

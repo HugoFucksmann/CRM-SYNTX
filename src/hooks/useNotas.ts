@@ -56,6 +56,7 @@ export function useNotas(filters?: {
         ]
       : ['notas'],
     queryFn: () => getNotasStorage(storageFilter),
+    staleTime: 1000 * 30,
     enabled: isEnabled && !isPaginated,
   });
 
@@ -83,6 +84,7 @@ export function useNotas(filters?: {
         { page: Number(pageParam) || 1, pageSize }
       ),
     getNextPageParam: (lastPage, allPages) => (lastPage.hasMore ? allPages.length + 1 : undefined),
+    staleTime: 1000 * 30,
     enabled: isEnabled && isPaginated,
   });
 

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useEmpresas } from '../../hooks/useEmpresas';
 import { useContactos } from '../../hooks/useContactos';
 import { useNegocios } from '../../hooks/useNegocios';
@@ -12,6 +13,7 @@ import { SafeExternalLink } from '../shared/SafeExternalLink';
 import { KpiGrid, KpiCard } from '../shared/KpiCard';
 import { ColorBadge } from '../shared/ColorBadge';
 import { useAuth } from '../../context/AuthContext';
+import { useCRM } from '../../context/CRMContext';
 import { useCardHover } from '../../hooks/useCardHover';
 import { Empresa } from '../../types/crm';
 import { formatCurrencyTotals, formatDate, escapeCsvCell, getEmpresaAvatarColor } from '../../lib/utils';
@@ -70,6 +72,30 @@ export function EmpresasList() {
   const { proyectos } = useProyectos();
   const { allDocumentos } = useDocumentos();
   const { canWrite, canDeleteRecord } = useAuth();
+  const { openQuickCreate, setSelectedEmpresa } = useCRM();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const paramEmpresaId = searchParams.get('empresaId');
+  const paramEmpresa = useMemo(
+    () => (paramEmpresaId ? allEmpresas.find(e => e.id === paramEmpresaId) || null : null),
+    [allEmpresas, paramEmpresaId]
+  );
+  const [handledEmpresaParam, setHandledEmpresaParam] = useState<string | null>(null);
+  if (paramEmpresa && handledEmpresaParam !== paramEmpresa.id) {
+    setHandledEmpresaParam(paramEmpresa.id);
+    setSelectedEmpresaForDetail(paramEmpresa);
+    setIsDetailModalOpen(true);
+  } else if (!paramEmpresaId && handledEmpresaParam !== null) {
+    setHandledEmpresaParam(null);
+  }
+
+  const activeDetailEmpresa = useMemo(
+    () =>
+      selectedEmpresaForDetail
+        ? allEmpresas.find(e => e.id === selectedEmpresaForDetail.id) || selectedEmpresaForDetail
+        : null,
+    [allEmpresas, selectedEmpresaForDetail]
+  );
 
   const activeContactos = useMemo(
     () => allContactos.filter(c => !c.archivado),
@@ -781,14 +807,36 @@ export function EmpresasList() {
       {/* Modal de Detalle 360° */}
       <EmpresaDetalleModal
         isOpen={isDetailModalOpen}
-        onClose={() => setIsDetailModalOpen(false)}
-        empresa={selectedEmpresaForDetail}
+        onClose={() => {
+          setIsDetailModalOpen(false);
+          if (paramEmpresaId) {
+            setSearchParams(
+              prev => {
+                const next = new URLSearchParams(prev);
+                next.delete('empresaId');
+                return next;
+              },
+              { replace: true }
+            );
+          }
+        }}
+        empresa={activeDetailEmpresa}
         onEdit={emp => {
           setIsDetailModalOpen(false);
           handleEdit(emp);
         }}
         onDelete={(id, name) => {
           handleDeleteRequest(id, name);
+        }}
+        onOpenQuickCreateContact={empresaId => {
+          setIsDetailModalOpen(false);
+          setSelectedEmpresa?.(empresaId);
+          openQuickCreate('contacto', { empresaId });
+        }}
+        onOpenQuickCreateDeal={empresaId => {
+          setIsDetailModalOpen(false);
+          setSelectedEmpresa?.(empresaId);
+          openQuickCreate('negocio', { empresaId });
         }}
         contactos={activeContactos}
         negocios={negocios}

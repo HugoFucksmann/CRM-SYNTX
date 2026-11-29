@@ -49,108 +49,110 @@ export function QuickCreateMeetingForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-3.5 space-y-2.5">
-      <h3 className="text-xs font-semibold text-slate-900 dark:text-white tracking-tight">
-        Agendar Reunión
-      </h3>
-      <div>
-        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
-          Título de la reunión *
-        </label>
-        <input
-          type="text"
-          required
-          value={titulo}
-          onChange={e => setTitulo(e.target.value)}
-          placeholder="Ej. Demo técnica de la plataforma"
-          className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
-        />
-      </div>
-      <div>
-        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
-          Fecha y Hora *
-        </label>
-        <input
-          type="datetime-local"
-          required
-          value={fechaInicio}
-          onChange={e => setFechaInicio(e.target.value)}
-          className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs tabular-nums focus:outline-hidden focus:border-accent/70"
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
+    <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0 overflow-hidden">
+      <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <h3 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
+          Agendar Reunión
+        </h3>
         <div>
-          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
-            Contacto
+          <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1.5">
+            Título de la reunión *
           </label>
-          <select
-            value={contactoId}
-            onChange={e => setContactoId(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
-          >
-            <option value="">-- Opcional --</option>
-            {contactos.map(c => (
-              <option key={c.id} value={c.id}>
-                {c.nombre}
-              </option>
-            ))}
-          </select>
+          <input
+            type="text"
+            required
+            value={titulo}
+            onChange={e => setTitulo(e.target.value)}
+            placeholder="Ej. Demo técnica de la plataforma"
+            className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-sm placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
+          />
         </div>
         <div>
-          <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
-            Proyecto
+          <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1.5">
+            Fecha y Hora *
           </label>
-          <select
-            value={negocioId}
-            onChange={e => setNegocioId(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
-          >
-            <option value="">-- Opcional --</option>
-            {allProyectosYNegocios.map(n => (
-              <option key={n.id} value={n.id}>
-                {n.nombre_proyecto} {n.pipeline === 'desarrollo' ? '(Dev)' : '(Ventas)'}
-              </option>
-            ))}
-          </select>
+          <input
+            type="datetime-local"
+            required
+            value={fechaInicio}
+            onChange={e => setFechaInicio(e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-sm tabular-nums focus:outline-hidden focus:border-accent/70"
+          />
         </div>
-      </div>
-      <div>
-        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
-          Link de videoconferencia (Meet / Zoom / Cal.com)
-        </label>
-        <input
-          type="url"
-          value={link}
-          onChange={e => setLink(e.target.value)}
-          placeholder="https://meet.google.com/abc-defg-hij"
-          className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
-        />
-      </div>
-      <div>
-        <label className="block text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
-          Agenda / Notas de preparación
-        </label>
-        <textarea
-          rows={2}
-          value={notas}
-          onChange={e => setNotas(e.target.value)}
-          placeholder="Objetivos a cubrir, participantes..."
-          className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1.5">
+              Contacto
+            </label>
+            <select
+              value={contactoId}
+              onChange={e => setContactoId(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-accent/70"
+            >
+              <option value="">-- Opcional --</option>
+              {contactos.map(c => (
+                <option key={c.id} value={c.id}>
+                  {c.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1.5">
+              Proyecto
+            </label>
+            <select
+              value={negocioId}
+              onChange={e => setNegocioId(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-accent/70"
+            >
+              <option value="">-- Opcional --</option>
+              {allProyectosYNegocios.map(n => (
+                <option key={n.id} value={n.id}>
+                  {n.nombre_proyecto} {n.pipeline === 'desarrollo' ? '(Dev)' : '(Ventas)'}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1.5">
+            Link de videoconferencia (Meet / Zoom / Cal.com)
+          </label>
+          <input
+            type="url"
+            value={link}
+            onChange={e => setLink(e.target.value)}
+            placeholder="https://meet.google.com/abc-defg-hij"
+            className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-sm placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1.5">
+            Agenda / Notas de preparación
+          </label>
+          <textarea
+            rows={3}
+            value={notas}
+            onChange={e => setNotas(e.target.value)}
+            placeholder="Objetivos a cubrir, participantes..."
+            className="w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-sm placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70 leading-relaxed"
+          />
+        </div>
       </div>
 
-      <div className="flex justify-end gap-2 pt-2 border-t border-line">
+      <div className="px-6 py-3.5 flex justify-end gap-2.5 border-t border-line bg-inset shrink-0">
         <button
           type="button"
           onClick={onClose}
-          className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset border border-line rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
+          className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white bg-surface border border-line rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={isSaving}
-          className="px-3.5 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent-hover rounded-md disabled:opacity-50 transition-colors cursor-pointer"
+          className="px-5 py-2 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-md disabled:opacity-50 transition-colors cursor-pointer"
         >
           {isSaving ? 'Guardando...' : 'Agendar Reunión'}
         </button>

@@ -8,5 +8,6 @@ export function useHistorial(targetIdOrIds?: string | string[]) {
     queryFn: async () => {
       return await getHistorialStorage(targetIdOrIds);
     },
+    staleTime: 1000 * 30,
   });
 }

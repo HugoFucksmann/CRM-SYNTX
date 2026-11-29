@@ -50,6 +50,7 @@ export function TareasView() {
     paginated: true,
     pageSize: 50,
   });
+  const { tareas: summaryTareas } = useTareas();
   const { allContactos } = useContactos();
   const { allProyectosYNegocios } = useUnifiedProyectos();
   const activeContactos = useMemo(() => allContactos.filter(c => !c.archivado), [allContactos]);
@@ -127,22 +128,28 @@ export function TareasView() {
     return map;
   }, [allProyectosYNegocios]);
 
+  const isTodayFocusTask = (t: Tarea) =>
+    isTaskOpen(t) &&
+    (isDueToday(t.fecha_vencimiento) || isOverdue(t.fecha_vencimiento, false) || t.prioridad === 'urgente');
+
   const stats = useMemo(() => {
+    const kpiSource = summaryTareas.length > 0 ? summaryTareas : tareas;
+    const kpiActiveTasks = filterActiveTasks(kpiSource);
     const activeTasks = filterActiveTasks(tareas);
     return {
-      total: activeTasks.length,
-      pendientes: activeTasks.filter(t => t.estado === 'pendiente').length,
-      enProgreso: activeTasks.filter(t => t.estado === 'en_progreso').length,
-      urgentes: activeTasks.filter(t => (t.prioridad === 'urgente' || t.prioridad === 'alta') && isTaskOpen(t)).length,
-      hoyCount: activeTasks.filter(t => isTaskOpen(t) && (isDueToday(t.fecha_vencimiento) || isOverdue(t.fecha_vencimiento, false))).length,
+      total: kpiActiveTasks.length,
+      pendientes: kpiActiveTasks.filter(t => t.estado === 'pendiente').length,
+      enProgreso: kpiActiveTasks.filter(t => t.estado === 'en_progreso').length,
+      urgentes: kpiActiveTasks.filter(t => (t.prioridad === 'urgente' || t.prioridad === 'alta') && isTaskOpen(t)).length,
+      hoyCount: activeTasks.filter(isTodayFocusTask).length,
       comercialCount: activeTasks.filter(t => t.tipo_tarea === 'comercial').length,
       devCount: activeTasks.filter(t => t.tipo_tarea === 'desarrollo').length,
       generalCount: activeTasks.filter(t => !t.tipo_tarea || t.tipo_tarea === 'general').length,
       vencidasCount: activeTasks.filter(t => isOverdue(t.fecha_vencimiento, isTaskClosed(t))).length,
-      completadas: activeTasks.filter(t => t.estado === 'completada').length,
-      porcentajeCompletadas: calculateTaskCompletionRate(tareas),
+      completadas: kpiActiveTasks.filter(t => t.estado === 'completada').length,
+      porcentajeCompletadas: calculateTaskCompletionRate(kpiSource),
     };
-  }, [tareas]);
+  }, [summaryTareas, tareas]);
 
   const canBulkDelete =
     selectedTaskIds.size > 0 &&
@@ -151,9 +158,7 @@ export function TareasView() {
   const filteredTareas = useMemo(() => {
     const list = tareas.filter(t => {
       if (categoryFilter === 'hoy') {
-        const isToday = isDueToday(t.fecha_vencimiento);
-        const isPastDuePending = isOverdue(t.fecha_vencimiento, isTaskClosed(t));
-        if (!isToday && !isPastDuePending && t.prioridad !== 'urgente') return false;
+        if (!isTodayFocusTask(t)) return false;
       } else if (categoryFilter === 'comercial') {
         if (t.tipo_tarea !== 'comercial') return false;
       } else if (categoryFilter === 'desarrollo') {
@@ -370,7 +375,7 @@ export function TareasView() {
         />
       )}
 
-      {filteredTareas.length > 0 && (
+      {(filteredTareas.length > 0 || hasMore) && (
         <LoadMoreBar
           loadedCount={filteredTareas.length}
           totalCount={totalCount}

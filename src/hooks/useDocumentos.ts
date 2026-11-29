@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Documento, TipoDocumento } from '../types/crm';
 import {
@@ -62,6 +63,7 @@ export function useDocumentos(filters?: {
       scopedEntityIds.length > 1 ? scopedEntityIds.join(',') : undefined,
     ],
     queryFn: () => getDocumentosStorage(scopedFilter),
+    staleTime: 1000 * 30,
     enabled: isEnabled && !isPaginated,
   });
 
@@ -91,39 +93,53 @@ export function useDocumentos(filters?: {
         { page: Number(pageParam) || 1, pageSize }
       ),
     getNextPageParam: (lastPage, allPages) => (lastPage.hasMore ? allPages.length + 1 : undefined),
+    staleTime: 1000 * 30,
     enabled: isEnabled && isPaginated,
   });
 
-  const rawDocumentos = isPaginated
-    ? flattenPaginatedPages(infiniteQuery.data?.pages)
-    : query.data || [];
+  const rawDocumentos = useMemo(
+    () => (isPaginated ? flattenPaginatedPages(infiniteQuery.data?.pages) : query.data || []),
+    [isPaginated, infiniteQuery.data?.pages, query.data]
+  );
 
-  // Enriquecer con datos de contacto y proyecto/negocio
-  const allDocumentos: Documento[] = rawDocumentos.map(doc => {
-    const projId = doc.proyecto_id || doc.negocio_id;
-    const contacto =
-      (doc.contacto_id ? contactos.find(c => c.id === doc.contacto_id) : null) ||
-      doc.contacto ||
-      null;
-    const negocio =
-      (doc.negocio_id ? allNegocios.find(n => n.id === doc.negocio_id) : null) ||
-      (projId ? allNegocios.find(n => n.id === projId) : null) ||
-      doc.negocio ||
-      null;
-    const proyecto =
-      (doc.proyecto_id ? allProyectos.find(p => p.id === doc.proyecto_id) : null) ||
-      (doc.negocio_id ? allProyectos.find(p => p.negocio_id === doc.negocio_id || p.id === doc.negocio_id) : null) ||
-      doc.proyecto ||
-      null;
-    return {
-      ...doc,
-      proyecto_id: doc.proyecto_id || null,
-      negocio_id: doc.negocio_id || null,
-      contacto,
-      negocio,
-      proyecto,
-    };
-  });
+  // Enriquecer con datos de contacto y proyecto/negocio usando Maps O(1)
+  const allDocumentos: Documento[] = useMemo(() => {
+    const contactosById = new Map(contactos.map(c => [c.id, c]));
+    const negociosById = new Map(allNegocios.map(n => [n.id, n]));
+    const proyectosById = new Map(allProyectos.map(p => [p.id, p]));
+    const proyectosByNegocioId = new Map<string, (typeof allProyectos)[number]>();
+    for (const p of allProyectos) {
+      if (p.negocio_id && !proyectosByNegocioId.has(p.negocio_id)) {
+        proyectosByNegocioId.set(p.negocio_id, p);
+      }
+    }
+
+    return rawDocumentos.map(doc => {
+      const projId = doc.proyecto_id || doc.negocio_id;
+      const contacto =
+        (doc.contacto_id ? contactosById.get(doc.contacto_id) : null) ||
+        doc.contacto ||
+        null;
+      const negocio =
+        (doc.negocio_id ? negociosById.get(doc.negocio_id) : null) ||
+        (projId ? negociosById.get(projId) : null) ||
+        doc.negocio ||
+        null;
+      const proyecto =
+        (doc.proyecto_id ? proyectosById.get(doc.proyecto_id) : null) ||
+        (doc.negocio_id ? proyectosByNegocioId.get(doc.negocio_id) || proyectosById.get(doc.negocio_id) : null) ||
+        doc.proyecto ||
+        null;
+      return {
+        ...doc,
+        proyecto_id: doc.proyecto_id || null,
+        negocio_id: doc.negocio_id || null,
+        contacto,
+        negocio,
+        proyecto,
+      };
+    });
+  }, [rawDocumentos, contactos, allNegocios, allProyectos]);
 
   const filteredDocumentos = allDocumentos.filter(doc => {
     if (filters?.contactoId && doc.contacto_id !== filters.contactoId) return false;
@@ -210,7 +226,7 @@ export function useDocumentos(filters?: {
   });
 
   // Estadísticas rápidas unificadas (D-04.2: presupuesto + propuesta)
-  const docMetrics = calculateDocumentMetrics(allDocumentos);
+  const docMetrics = useMemo(() => calculateDocumentMetrics(allDocumentos), [allDocumentos]);
 
   return {
     documentos: filteredDocumentos,

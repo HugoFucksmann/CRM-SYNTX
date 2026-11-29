@@ -92,4 +92,14 @@ describe('TareasCollection: toda la tarea es clickeable', () => {
     fireEvent.click(screen.getByText('Enviar propuesta'));
     expect(props.onToggleComplete).not.toHaveBeenCalled();
   });
+
+  it('muestra la barra de acciones masivas también en modo grid cuando hay tareas seleccionadas', () => {
+    const props = setup({
+      viewMode: 'grid',
+      selectedTaskIds: new Set(['t-1']),
+    });
+    expect(screen.getByText('1 tarea seleccionada')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Completar' }));
+    expect(props.onBulkComplete).toHaveBeenCalledTimes(1);
+  });
 });

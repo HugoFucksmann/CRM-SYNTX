@@ -241,43 +241,46 @@ export function TareasCollection({
     );
   };
 
+  const bulkToolbar =
+    selectedTaskIds.size > 0 ? (
+      <div className="flex items-center justify-between p-2.5 bg-inset border border-accent/30 rounded-lg">
+        <span className="text-xs font-semibold text-accent tabular-nums">
+          {selectedTaskIds.size} {selectedTaskIds.size === 1 ? 'tarea seleccionada' : 'tareas seleccionadas'}
+        </span>
+        <div className="flex items-center gap-1.5">
+          <button
+            disabled={!canWrite || isUpdatingMultiple}
+            title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
+            onClick={onBulkPostpone}
+            className="px-2.5 py-1 bg-raised border border-line text-slate-700 dark:text-zinc-300 text-2xs font-medium rounded-md hover:bg-surface-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          >
+            Posponer a mañana
+          </button>
+          <button
+            disabled={!canBulkDelete}
+            title={!canBulkDelete ? 'Solo el administrador o el creador puede eliminar este registro' : undefined}
+            onClick={onOpenBulkDelete}
+            className="px-2.5 py-1 bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-2xs font-medium rounded-md hover:bg-rose-500/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            Eliminar
+          </button>
+          <button
+            disabled={!canWrite || isUpdatingMultiple}
+            title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
+            onClick={onBulkComplete}
+            className="px-2.5 py-1 bg-accent text-white text-2xs font-semibold rounded-md hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            Completar
+          </button>
+        </div>
+      </div>
+    ) : null;
+
   if (viewMode === 'lista') {
     const groupedTasks = groupTasksByDate(tareas);
     return (
       <div className="space-y-3">
-        {selectedTaskIds.size > 0 && (
-          <div className="flex items-center justify-between p-2.5 bg-inset border border-accent/30 rounded-lg">
-            <span className="text-xs font-semibold text-accent tabular-nums">
-              {selectedTaskIds.size} tareas seleccionadas
-            </span>
-            <div className="flex items-center gap-1.5">
-              <button
-                disabled={!canWrite || isUpdatingMultiple}
-                title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-                onClick={onBulkPostpone}
-                className="px-2.5 py-1 bg-raised border border-line text-slate-700 dark:text-zinc-300 text-2xs font-medium rounded-md hover:bg-surface-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-              >
-                Posponer a mañana
-              </button>
-              <button
-                disabled={!canBulkDelete}
-                title={!canBulkDelete ? 'Solo el administrador o el creador puede eliminar este registro' : undefined}
-                onClick={onOpenBulkDelete}
-                className="px-2.5 py-1 bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-2xs font-medium rounded-md hover:bg-rose-500/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              >
-                Eliminar
-              </button>
-              <button
-                disabled={!canWrite || isUpdatingMultiple}
-                title={!canWrite ? 'Solo lectura: tu rol no permite modificar datos' : undefined}
-                onClick={onBulkComplete}
-                className="px-2.5 py-1 bg-accent text-white text-2xs font-semibold rounded-md hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              >
-                Completar
-              </button>
-            </div>
-          </div>
-        )}
+        {bulkToolbar}
 
         {renderGroup('Para Hoy / Vencidas', <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />, groupedTasks.hoy)}
         {renderGroup('Esta Semana', <Calendar className="w-3.5 h-3.5 text-accent" />, groupedTasks.semana)}
@@ -288,13 +291,16 @@ export function TareasCollection({
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+    <div className="space-y-3">
+      {bulkToolbar}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
       {tareas.map(t => {
         const isCompleted = t.estado === 'completada';
         const isClosed = isTaskClosed(t);
         const contact = t.contacto || (t.contacto_id ? contactosMap.get(t.contacto_id) : null);
         const deal = t.negocio || (t.negocio_id ? negociosMap.get(t.negocio_id) : null);
         const overdue = isOverdue(t.fecha_vencimiento, isClosed);
+        const isSelected = selectedTaskIds.has(t.id);
 
         return (
           <div
@@ -303,7 +309,9 @@ export function TareasCollection({
             className={`${cardHover} p-3 rounded-lg border transition-colors flex flex-col justify-between ${
               canWrite ? 'cursor-pointer' : ''
             } ${
-              isCompleted
+              isSelected
+                ? 'bg-inset border-accent/60 ring-1 ring-accent/40'
+                : isCompleted
                 ? 'bg-inset/70 dark:bg-page/60 border-line opacity-75'
                 : 'bg-surface border-line hover:border-line-strong'
             }`}
@@ -425,6 +433,7 @@ export function TareasCollection({
           </div>
         );
       })}
+      </div>
     </div>
   );
 }

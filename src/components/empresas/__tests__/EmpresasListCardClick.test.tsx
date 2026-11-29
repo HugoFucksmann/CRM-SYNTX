@@ -47,6 +47,13 @@ vi.mock('../../../context/AuthContext', () => ({
   }),
 }));
 
+vi.mock('../../../context/CRMContext', () => ({
+  useCRM: () => ({
+    openQuickCreate: vi.fn(),
+    setSelectedEmpresa: vi.fn(),
+  }),
+}));
+
 vi.mock('../EmpresaModal', () => ({
   EmpresaModal: () => null,
 }));
@@ -95,6 +102,16 @@ describe('EmpresasList: hover y clic en cards de empresas', () => {
 
     // Clicking the row container outside the <a> links bubbles to the card and opens Ficha 360
     fireEvent.click(webLink.parentElement!);
+    expect(screen.getByTestId('ficha-360-modal').textContent).toContain('Ficha 360: Acme Corp');
+  });
+
+  it('abre Ficha 360 automáticamente cuando llega ?empresaId=emp-1 en la URL', () => {
+    render(
+      <MemoryRouter initialEntries={['/empresas?empresaId=emp-1']}>
+        <EmpresasList />
+      </MemoryRouter>,
+    );
+
     expect(screen.getByTestId('ficha-360-modal').textContent).toContain('Ficha 360: Acme Corp');
   });
 });

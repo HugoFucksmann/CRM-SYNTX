@@ -45,7 +45,7 @@ export function PlantillasAutomaticasTab() {
     searchTerm,
   });
 
-  const { success } = useToast();
+  const { success, error: toastError } = useToast();
   const { isAdmin } = useAuth();
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -64,7 +64,10 @@ export function PlantillasAutomaticasTab() {
   };
 
   const handleCopy = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
+    if (!navigator.clipboard?.writeText) {
+      toastError('No se pudo copiar al portapapeles');
+      return;
+    }
     setCopiedId(id);
     success('Texto copiado al portapapeles');
     if (copyTimerRef.current) {
@@ -74,6 +77,9 @@ export function PlantillasAutomaticasTab() {
       copyTimerRef.current = null;
       setCopiedId(null);
     }, 2000);
+    navigator.clipboard.writeText(text).catch(() => {
+      toastError('No se pudo copiar al portapapeles');
+    });
   };
 
   const handleReset = () => {

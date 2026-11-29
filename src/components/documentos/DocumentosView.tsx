@@ -161,6 +161,25 @@ export function DocumentosView() {
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; titulo: string } | null>(null);
   const [isDeletingDoc, setIsDeletingDoc] = useState(false);
 
+  const activePreviewDoc = previewDoc
+    ? allDocumentos.find(d => d.id === previewDoc.id) ||
+      summaryDocumentos.find(d => d.id === previewDoc.id) ||
+      previewDoc
+    : null;
+
+  const canConvertDocToWon = (doc: Documento | null): boolean =>
+    Boolean(
+      doc &&
+        ['presupuesto', 'propuesta'].includes(doc.tipo) &&
+        doc.negocio_id &&
+        doc.negocio?.etapa !== 'ganado' &&
+        doc.negocio?.etapa !== 'perdido' &&
+        doc.negocio?.pipeline !== 'desarrollo' &&
+        !doc.proyecto_id &&
+        !doc.proyecto &&
+        !allProyectos.some(p => p.id === doc.negocio_id || p.negocio_id === doc.negocio_id)
+    );
+
   const handleConvertirPresupuesto = async (doc: Documento) => {
     if (!doc.negocio_id) {
       toastError('El presupuesto debe estar asociado a un proyecto para convertirlo en Ganado.');
@@ -653,14 +672,7 @@ export function DocumentosView() {
                   {/* Actions right side */}
                   <div className="flex items-center gap-1.5">
                     {/* Convert to Won button */}
-                    {['presupuesto', 'propuesta'].includes(doc.tipo) &&
-                      Boolean(doc.negocio_id) &&
-                      doc.negocio?.etapa !== 'ganado' &&
-                      doc.negocio?.etapa !== 'perdido' &&
-                      doc.negocio?.pipeline !== 'desarrollo' &&
-                      !doc.proyecto_id &&
-                      !doc.proyecto &&
-                      !allProyectos.some(p => p.id === doc.negocio_id || p.negocio_id === doc.negocio_id) && (
+                    {canConvertDocToWon(doc) && (
                       <button
                         onClick={() => handleConvertirPresupuesto(doc)}
                         disabled={!canWrite || processingDocId === doc.id}
@@ -692,7 +704,7 @@ export function DocumentosView() {
         </div>
       )}
 
-      {displayedDocumentos.length > 0 && (
+      {(displayedDocumentos.length > 0 || hasMore) && (
         <LoadMoreBar
           loadedCount={displayedDocumentos.length}
           totalCount={totalCount}
@@ -719,14 +731,9 @@ export function DocumentosView() {
       <PDFPreviewModal
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
-        documento={previewDoc}
+        documento={activePreviewDoc}
         canWrite={canWrite}
-        onConvertToWon={
-          previewDoc &&
-          allProyectos.some(p => p.id === previewDoc.negocio_id || p.negocio_id === previewDoc.negocio_id)
-            ? undefined
-            : handleConvertirPresupuesto
-        }
+        onConvertToWon={canConvertDocToWon(activePreviewDoc) ? handleConvertirPresupuesto : undefined}
       />
 
       <ConfirmationModal

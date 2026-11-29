@@ -85,9 +85,19 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = ({
           </div>
           <div className="min-w-0">
             <h2 className="text-xs font-semibold text-slate-900 dark:text-white truncate">{contacto.nombre}</h2>
-            <p className="text-2xs text-slate-500 dark:text-muted truncate">
-              {contacto.empresa || 'Sin empresa'}
-            </p>
+            {contacto.empresa_id ? (
+              <Link
+                to={`/empresas?empresaId=${encodeURIComponent(contacto.empresa_id)}`}
+                className="text-2xs text-slate-500 dark:text-muted hover:text-accent hover:underline truncate block"
+                title="Abrir ficha 360° de la empresa"
+              >
+                {contacto.empresa || 'Ver empresa'}
+              </Link>
+            ) : (
+              <p className="text-2xs text-slate-500 dark:text-muted truncate">
+                {contacto.empresa || 'Sin empresa'}
+              </p>
+            )}
           </div>
         </div>
 

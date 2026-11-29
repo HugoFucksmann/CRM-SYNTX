@@ -40,8 +40,12 @@ import {
 
 export function NegocioDetalle() {
   const { id } = useParams<{ id: string }>();
+  return <NegocioDetalleContent key={id || 'none'} id={id} />;
+}
+
+function NegocioDetalleContent({ id }: { id?: string }) {
   const navigate = useNavigate();
-  const { openQuickCreate } = useCRM();
+  const { openQuickCreate, setSelectedContacto, setSelectedDeal } = useCRM();
   const { user, canWrite, canDeleteRecord } = useAuth();
 
   const { data: negocio, isLoading, error } = useProyectoDetalle(id);
@@ -317,6 +321,16 @@ export function NegocioDetalle() {
     setIsDocModalOpen(true);
   };
 
+  const openContextualQuickCreate = (type: 'nota' | 'tarea' | 'reunion') => {
+    const contactId = negocio.contacto_id || undefined;
+    setSelectedContacto?.(contactId);
+    setSelectedDeal?.(negocio.id);
+    openQuickCreate(type, {
+      dealId: negocio.id,
+      contactId,
+    });
+  };
+
   return (
     <div className="space-y-3">
       <NegocioHeaderCard
@@ -398,7 +412,7 @@ export function NegocioDetalle() {
           isSavingActivity={isSavingActivity}
           onAddQuickActivity={handleAddQuickActivity}
           onOpenStartDev={() => setShowStartDevModal(true)}
-          onOpenQuickCreateNota={() => openQuickCreate('nota')}
+          onOpenQuickCreateNota={() => openContextualQuickCreate('nota')}
           onStartEditing={startEditing}
         />
       )}
@@ -425,7 +439,7 @@ export function NegocioDetalle() {
         <NegocioTareasTab
           tareas={tareas}
           canWrite={canWrite}
-          onNewTarea={() => openQuickCreate('tarea')}
+          onNewTarea={() => openContextualQuickCreate('tarea')}
           onToggleComplete={toggleComplete}
         />
       )}
@@ -434,7 +448,7 @@ export function NegocioDetalle() {
         <NegocioReunionesTab
           reuniones={reuniones}
           canWrite={canWrite}
-          onNewReunion={() => openQuickCreate('reunion')}
+          onNewReunion={() => openContextualQuickCreate('reunion')}
         />
       )}
 

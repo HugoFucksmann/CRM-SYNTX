@@ -569,83 +569,85 @@ export function AgendaView() {
 
       {/* Edit Manual Meeting Modal */}
       {editingMeeting && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-surface border border-line rounded-lg shadow-xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-line flex items-center justify-between bg-inset dark:bg-page">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Editar Reunión</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-xs">
+          <div className="w-full max-w-xl bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div className="px-6 py-4 border-b border-line flex items-center justify-between bg-inset dark:bg-page shrink-0">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white">Editar Reunión</h3>
               <button
                 type="button"
                 onClick={() => setEditingMeeting(null)}
-                className="p-1 text-faint hover:text-slate-700 dark:hover:text-white rounded-md cursor-pointer transition-colors"
+                className="p-1.5 text-faint hover:text-slate-700 dark:hover:text-white rounded-md cursor-pointer transition-colors"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4.5 h-4.5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveEdit} className="p-3.5 space-y-2.5 text-xs">
-              <div>
-                <label className="block font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                  Título *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editTitulo}
-                  onChange={e => setEditTitulo(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
-                />
+            <form onSubmit={handleSaveEdit} className="flex-1 flex flex-col min-h-0 overflow-hidden">
+              <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                    Título *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editTitulo}
+                    onChange={e => setEditTitulo(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-md bg-inset border border-line dark:border-line-strong text-sm text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                    Fecha y Hora *
+                  </label>
+                  <input
+                    type="datetime-local"
+                    required
+                    value={editFechaInicio}
+                    onChange={e => setEditFechaInicio(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-md bg-inset border border-line dark:border-line-strong text-sm text-slate-900 dark:text-white tabular-nums focus:outline-hidden focus:border-accent/70"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                    Enlace de videollamada
+                  </label>
+                  <input
+                    type="url"
+                    value={editLink}
+                    onChange={e => setEditLink(e.target.value)}
+                    placeholder="https://meet.google.com/..."
+                    className="w-full px-3.5 py-2.5 rounded-md bg-inset border border-line dark:border-line-strong text-sm text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                    Notas
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={editNotas}
+                    onChange={e => setEditNotas(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-md bg-inset border border-line dark:border-line-strong text-sm text-slate-900 dark:text-white leading-relaxed focus:outline-hidden focus:border-accent/70 resize-y"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                  Fecha y Hora *
-                </label>
-                <input
-                  type="datetime-local"
-                  required
-                  value={editFechaInicio}
-                  onChange={e => setEditFechaInicio(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white tabular-nums focus:outline-hidden focus:border-accent/70"
-                />
-              </div>
-
-              <div>
-                <label className="block font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                  Enlace de videollamada
-                </label>
-                <input
-                  type="url"
-                  value={editLink}
-                  onChange={e => setEditLink(e.target.value)}
-                  placeholder="https://meet.google.com/..."
-                  className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70"
-                />
-              </div>
-
-              <div>
-                <label className="block font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                  Notas
-                </label>
-                <textarea
-                  rows={3}
-                  value={editNotas}
-                  onChange={e => setEditNotas(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line dark:border-line-strong text-slate-900 dark:text-white focus:outline-hidden focus:border-accent/70 resize-none"
-                />
-              </div>
-
-              <div className="pt-2 border-t border-line flex items-center justify-end gap-2">
+              <div className="px-6 py-3.5 border-t border-line bg-inset/40 flex items-center justify-end gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setEditingMeeting(null)}
-                  className="px-3 py-1.5 rounded-md bg-raised dark:bg-inset text-muted hover:text-slate-900 dark:hover:text-white font-medium cursor-pointer transition-colors"
+                  className="px-4 py-2 rounded-md bg-raised dark:bg-inset text-sm text-muted hover:text-slate-900 dark:hover:text-white font-medium cursor-pointer transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving || !editTitulo.trim() || !editFechaInicio}
-                  className="px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 text-white font-semibold cursor-pointer transition-colors"
+                  className="px-4 py-2 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 text-sm text-white font-semibold cursor-pointer transition-colors"
                 >
                   {isSaving ? 'Guardando...' : 'Guardar Cambios'}
                 </button>

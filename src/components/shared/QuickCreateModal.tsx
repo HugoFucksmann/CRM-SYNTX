@@ -16,6 +16,7 @@ export function QuickCreateModal() {
     closeQuickCreate,
     selectedContactForModal,
     selectedDealForModal,
+    selectedEmpresaForModal,
     openQuickCreate,
   } = useCRM();
 
@@ -24,81 +25,81 @@ export function QuickCreateModal() {
   const isNoteTab = quickCreateType === 'nota' || quickCreateType === 'actividad' || quickCreateType === 'llamada';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-lg bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/60 backdrop-blur-xs">
+      <div className="relative w-full max-w-2xl bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header with 6 clear entity switcher tabs */}
-        <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-line bg-inset dark:bg-page">
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-line bg-inset dark:bg-page shrink-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => openQuickCreate('empresa')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 quickCreateType === 'empresa'
                   ? 'bg-surface text-accent border border-line-strong'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <Building2 className="w-3.5 h-3.5" />
+              <Building2 className="w-4 h-4" />
               <span>Empresa</span>
             </button>
             <button
               type="button"
               onClick={() => openQuickCreate('contacto')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 quickCreateType === 'contacto'
                   ? 'bg-surface text-accent border border-line-strong'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <Users className="w-3.5 h-3.5" />
+              <Users className="w-4 h-4" />
               <span>Contacto</span>
             </button>
             <button
               type="button"
               onClick={() => openQuickCreate('proyecto')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 quickCreateType === 'negocio' || quickCreateType === 'proyecto'
                   ? 'bg-surface text-accent border border-line-strong'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <Target className="w-3.5 h-3.5" />
+              <Target className="w-4 h-4" />
               <span>Proyecto</span>
             </button>
             <button
               type="button"
               onClick={() => openQuickCreate('tarea')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 quickCreateType === 'tarea'
                   ? 'bg-surface text-accent border border-line-strong'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <CheckSquare className="w-3.5 h-3.5" />
+              <CheckSquare className="w-4 h-4" />
               <span>Tarea</span>
             </button>
             <button
               type="button"
               onClick={() => openQuickCreate('reunion')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 quickCreateType === 'reunion'
                   ? 'bg-surface text-accent border border-line-strong'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <CalendarDays className="w-3.5 h-3.5" />
+              <CalendarDays className="w-4 h-4" />
               <span>Reunión</span>
             </button>
             <button
               type="button"
               onClick={() => openQuickCreate('nota')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 isNoteTab
                   ? 'bg-surface text-accent border border-line-strong'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <FileText className="w-3.5 h-3.5" />
+              <FileText className="w-4 h-4" />
               <span>Nota / Llamada</span>
             </button>
           </div>
@@ -106,24 +107,30 @@ export function QuickCreateModal() {
           <button
             type="button"
             onClick={closeQuickCreate}
-            className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-md hover:bg-surface-hover transition-colors cursor-pointer ml-2"
+            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-md hover:bg-surface-hover transition-colors cursor-pointer ml-2 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Form Body - Render active subform */}
-        <div className="overflow-y-auto max-h-[calc(90vh-54px)]">
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
           {quickCreateType === 'empresa' && (
             <QuickCreateEmpresaForm onClose={closeQuickCreate} />
           )}
           {quickCreateType === 'contacto' && (
-            <QuickCreateContactForm onClose={closeQuickCreate} />
+            <QuickCreateContactForm
+              key={selectedEmpresaForModal || 'default'}
+              onClose={closeQuickCreate}
+              defaultEmpresaId={selectedEmpresaForModal || undefined}
+            />
           )}
           {(quickCreateType === 'negocio' || quickCreateType === 'proyecto') && (
             <QuickCreateDealForm
+              key={`${selectedContactForModal || ''}-${selectedEmpresaForModal || ''}`}
               onClose={closeQuickCreate}
               defaultContactId={selectedContactForModal || undefined}
+              defaultEmpresaId={selectedEmpresaForModal || undefined}
               initialPipeline={quickCreateType === 'proyecto' ? 'desarrollo' : 'ventas'}
             />
           )}
@@ -150,8 +157,8 @@ export function QuickCreateModal() {
             />
           )}
           {quickCreateType === 'documento' && (
-            <div className="p-4 text-center space-y-2.5">
-              <p className="text-xs text-slate-600 dark:text-zinc-300">
+            <div className="p-6 text-center space-y-3">
+              <p className="text-sm text-slate-600 dark:text-zinc-300">
                 Los documentos y presupuestos detallados se crean desde el módulo de Documentos.
               </p>
               <button
@@ -160,7 +167,7 @@ export function QuickCreateModal() {
                   closeQuickCreate();
                   navigate('/documentos');
                 }}
-                className="px-3.5 py-1.5 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-medium transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-md bg-accent hover:bg-accent-hover text-white text-sm font-medium transition-colors cursor-pointer"
               >
                 Ir a Documentos
               </button>

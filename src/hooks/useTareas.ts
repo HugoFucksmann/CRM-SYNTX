@@ -113,6 +113,7 @@ export function useTareas(filters?: {
         ]
       : ['tareas'],
     queryFn: () => getTareasStorage(storageFilter),
+    staleTime: 1000 * 30,
     enabled: isEnabled && !isPaginated,
   });
 
@@ -144,6 +145,7 @@ export function useTareas(filters?: {
         { page: Number(pageParam) || 1, pageSize }
       ),
     getNextPageParam: (lastPage, allPages) => (lastPage.hasMore ? allPages.length + 1 : undefined),
+    staleTime: 1000 * 30,
     enabled: isEnabled && isPaginated,
   });
 

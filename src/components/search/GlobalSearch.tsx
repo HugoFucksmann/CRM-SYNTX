@@ -279,7 +279,7 @@ export function GlobalSearch() {
           title: emp.nombre,
           subtitle: [emp.industria, emp.dominio, emp.telefono].filter(Boolean).join(' • ') || 'Cuenta B2B en CRM',
           badge: emp.industria || 'Empresa',
-          link: `/empresas`,
+          link: `/empresas?empresaId=${encodeURIComponent(emp.id)}`,
           icon: <Building2 className="w-4 h-4 text-accent" />,
         });
       }
@@ -471,6 +471,8 @@ export function GlobalSearch() {
     return items.slice(0, 18);
   }, [query, allEmpresas, contactos, negocios, proyectos, documentos, tareas, allNotas, allMensajes, reuniones, plantillas]);
 
+  const safeSelectedIndex = searchResults.length > 0 ? Math.min(selectedIndex, searchResults.length - 1) : 0;
+
   // Handle arrow navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
@@ -479,9 +481,9 @@ export function GlobalSearch() {
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setSelectedIndex(prev => (prev > 0 ? prev - 1 : 0));
-    } else if (e.key === 'Enter' && searchResults[selectedIndex]) {
+    } else if (e.key === 'Enter' && searchResults[safeSelectedIndex]) {
       e.preventDefault();
-      handleSelectResult(searchResults[selectedIndex]);
+      handleSelectResult(searchResults[safeSelectedIndex]);
     }
   };
 
@@ -489,6 +491,7 @@ export function GlobalSearch() {
     navigate(item.link);
     setIsOpen(false);
     setQuery('');
+    setSelectedIndex(0);
   };
 
   return (
@@ -520,7 +523,10 @@ export function GlobalSearch() {
 
         {query && (
           <button
-            onClick={() => setQuery('')}
+            onClick={() => {
+              setQuery('');
+              setSelectedIndex(0);
+            }}
             className="absolute right-8 text-slate-400 dark:text-muted hover:text-slate-900 dark:hover:text-white p-0.5 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
@@ -553,7 +559,7 @@ export function GlobalSearch() {
               </div>
             ) : (
               searchResults.map((item, idx) => {
-                const isSelected = idx === selectedIndex;
+                const isSelected = idx === safeSelectedIndex;
                 return (
                   <div
                     key={item.id}

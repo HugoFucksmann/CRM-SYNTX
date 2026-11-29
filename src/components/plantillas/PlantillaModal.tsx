@@ -95,178 +95,184 @@ function PlantillaModalContent({
     }
   };
 
+  const fieldClass =
+    'w-full px-3.5 py-2.5 rounded-md bg-inset border border-line-strong text-slate-900 dark:text-white text-sm placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs">
       <div
         id="plantilla-modal-dialog"
-        className="w-full max-w-2xl bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-3xl bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[92vh]"
       >
         {/* Header */}
-        <div className="px-4 py-3 border-b border-line flex items-center justify-between bg-inset">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-md bg-accent/10 flex items-center justify-center border border-accent/25 text-accent">
-              <Wand2 className="w-3.5 h-3.5" />
+        <div className="px-6 py-4 border-b border-line flex items-center justify-between bg-inset shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-md bg-accent/10 flex items-center justify-center border border-accent/25 text-accent shrink-0">
+              <Wand2 className="w-4.5 h-4.5" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                 {initialData ? 'Editar Plantilla de Respuesta' : 'Nueva Plantilla / Snippet'}
               </h2>
-              <p className="text-2xs text-slate-500 dark:text-zinc-400">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Automatiza respuestas comerciales para Email y seguimiento de proyectos.
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
+            className="p-1.5 text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white rounded-md hover:bg-surface-hover transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4.5 h-4.5" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-3.5 space-y-3">
-          <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-              Título de la Plantilla <span className="text-accent">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={titulo}
-              onChange={e => setTitulo(e.target.value)}
-              placeholder="Ej: Presentación Pitch Desarrollo Web o Link Cal.com"
-              className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">Categoría</label>
-              <select
-                value={categoria}
-                onChange={e => setCategoria(e.target.value as CategoriaPlantilla)}
-                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
-              >
-                {CATEGORIAS.map(c => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">Canal de Uso</label>
-              <select
-                value={canal}
-                onChange={e => setCanal(e.target.value as CanalMensaje | 'general')}
-                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
-              >
-                {CANALES.map(ch => (
-                  <option key={ch.id} value={ch.id}>
-                    {ch.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                Atajo rápido <span className="text-slate-400 dark:text-muted">(opcional)</span>
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                Título de la Plantilla <span className="text-accent">*</span>
               </label>
               <input
                 type="text"
-                value={atajo}
-                onChange={e => setAtajo(e.target.value)}
-                placeholder="/intro o /calcom"
-                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70 font-mono"
+                required
+                value={titulo}
+                onChange={e => setTitulo(e.target.value)}
+                placeholder="Ej: Presentación Pitch Desarrollo Web o Link Cal.com"
+                className={fieldClass}
               />
             </div>
-          </div>
 
-          {/* Asunto (para correos) */}
-          {(canal === 'email' || canal === 'general') && (
-            <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                Asunto del Correo <span className="text-slate-400 dark:text-muted">(admite variables)</span>
-              </label>
-              <input
-                type="text"
-                value={asunto}
-                onChange={e => setAsunto(e.target.value)}
-                placeholder="Ej: Propuesta Técnica y Presupuesto: {{proyecto}} - SYNTX"
-                className="w-full px-2.5 py-1.5 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70"
-              />
-            </div>
-          )}
-
-          {/* Variable quick insertion chips */}
-          <div className="py-0.5">
-            <div className="flex items-center gap-1.5 text-2xs font-medium text-slate-600 dark:text-zinc-400 mb-1.5">
-              <Sparkles className="w-3 h-3 text-accent" />
-              <span>Variables dinámicas disponibles (clic para insertar):</span>
-            </div>
-            <div className="flex flex-wrap gap-1">
-              {VARIABLES_DISPONIBLES.map(v => (
-                <button
-                  key={v.tag}
-                  type="button"
-                  onClick={() => handleInsertVariable(v.tag)}
-                  className="px-2 py-0.5 bg-inset hover:bg-accent/10 hover:text-accent hover:border-accent/40 border border-line rounded text-2xs font-mono text-slate-700 dark:text-zinc-300 transition-colors flex items-center gap-1 cursor-pointer"
-                  title={v.desc}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">Categoría</label>
+                <select
+                  value={categoria}
+                  onChange={e => setCategoria(e.target.value as CategoriaPlantilla)}
+                  className={fieldClass}
                 >
-                  <span>{v.tag}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+                  {CATEGORIAS.map(c => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          {/* Contenido */}
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300">
-                Cuerpo del Mensaje <span className="text-accent">*</span>
-              </label>
-              <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
-                {contenido.length} caracteres
-              </span>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">Canal de Uso</label>
+                <select
+                  value={canal}
+                  onChange={e => setCanal(e.target.value as CanalMensaje | 'general')}
+                  className={fieldClass}
+                >
+                  {CANALES.map(ch => (
+                    <option key={ch.id} value={ch.id}>
+                      {ch.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                  Atajo rápido <span className="text-slate-400 dark:text-muted">(opcional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={atajo}
+                  onChange={e => setAtajo(e.target.value)}
+                  placeholder="/intro o /calcom"
+                  className={`${fieldClass} font-mono`}
+                />
+              </div>
             </div>
-            <textarea
-              required
-              rows={7}
-              value={contenido}
-              onChange={e => setContenido(e.target.value)}
-              placeholder="Hola {{nombre}}, te escribo desde SYNTX para compartirte..."
-              className="w-full px-2.5 py-2 rounded-md bg-inset border border-line text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-faint focus:outline-hidden focus:border-accent/70 resize-y font-sans leading-relaxed"
-            />
+
+            {/* Asunto (para correos) */}
+            {(canal === 'email' || canal === 'general') && (
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                  Asunto del Correo <span className="text-slate-400 dark:text-muted">(admite variables)</span>
+                </label>
+                <input
+                  type="text"
+                  value={asunto}
+                  onChange={e => setAsunto(e.target.value)}
+                  placeholder="Ej: Propuesta Técnica y Presupuesto: {{proyecto}} - SYNTX"
+                  className={fieldClass}
+                />
+              </div>
+            )}
+
+            {/* Variable quick insertion chips */}
+            <div className="pt-2 border-t border-line">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 mb-2">
+                <Sparkles className="w-3.5 h-3.5 text-accent" />
+                <span>Variables dinámicas disponibles (clic para insertar):</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {VARIABLES_DISPONIBLES.map(v => (
+                  <button
+                    key={v.tag}
+                    type="button"
+                    onClick={() => handleInsertVariable(v.tag)}
+                    className="px-2.5 py-1 bg-inset hover:bg-accent/10 hover:text-accent hover:border-accent/40 border border-line rounded text-xs font-mono text-slate-700 dark:text-zinc-300 transition-colors flex items-center gap-1 cursor-pointer"
+                    title={v.desc}
+                  >
+                    <span>{v.tag}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Contenido */}
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300">
+                  Cuerpo del Mensaje <span className="text-accent">*</span>
+                </label>
+                <span className="text-2xs text-slate-400 dark:text-muted tabular-nums">
+                  {contenido.length} caracteres
+                </span>
+              </div>
+              <textarea
+                required
+                rows={8}
+                value={contenido}
+                onChange={e => setContenido(e.target.value)}
+                placeholder="Hola {{nombre}}, te escribo desde SYNTX para compartirte..."
+                className={`${fieldClass} resize-y font-sans leading-relaxed`}
+              />
+            </div>
           </div>
 
           {/* Footer actions */}
-          <div className="pt-2.5 border-t border-line flex items-center justify-end gap-2">
+          <div className="px-6 py-3.5 border-t border-line bg-inset/40 flex items-center justify-end gap-2.5 shrink-0">
             {onPreview && (
               <button
                 type="button"
                 onClick={() => onPreview({ titulo, asunto, cuerpo: contenido })}
                 disabled={!contenido.trim()}
                 title="Ver cómo queda este borrador en el mail"
-                className="mr-auto px-2.5 py-1.5 rounded-md bg-accent/10 hover:bg-accent text-accent hover:text-white border border-accent/25 hover:border-transparent disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="mr-auto px-3.5 py-2 rounded-md bg-accent/10 hover:bg-accent text-accent hover:text-white border border-accent/25 hover:border-transparent disabled:opacity-40 disabled:cursor-not-allowed text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
               >
-                <Eye className="w-3.5 h-3.5" />
+                <Eye className="w-4 h-4" />
                 <span>Vista previa del mail</span>
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 rounded-md bg-inset hover:bg-surface-hover border border-line text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-md bg-inset hover:bg-surface-hover border border-line text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white text-sm font-medium transition-colors cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSaving || !titulo.trim() || !contenido.trim()}
-              className="px-3.5 py-1.5 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 text-white text-sm font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               {isSaving ? 'Guardando...' : initialData ? 'Actualizar Plantilla' : 'Crear Plantilla'}
             </button>

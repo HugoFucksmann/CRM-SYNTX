@@ -1,6 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { safeGetStorage, safeGetStorageJson, safeSetStorage, safeSetStorageJson } from '../lib/utils';
 
+interface QuickCreateContextOptions {
+  contactId?: string;
+  dealId?: string;
+  empresaId?: string;
+}
+
 interface CRMContextValue {
   theme: 'dark' | 'light';
   toggleTheme: () => void;
@@ -9,11 +15,17 @@ interface CRMContextValue {
   setSidebarCollapsed: (collapsed: boolean | ((prev: boolean) => boolean)) => void;
   toggleSidebar: () => void;
   quickCreateType: 'empresa' | 'contacto' | 'proyecto' | 'negocio' | 'tarea' | 'nota' | 'actividad' | 'reunion' | 'llamada' | 'documento' | null;
-  openQuickCreate: (type: 'empresa' | 'contacto' | 'proyecto' | 'negocio' | 'tarea' | 'nota' | 'actividad' | 'reunion' | 'llamada' | 'documento') => void;
+  openQuickCreate: (
+    type: 'empresa' | 'contacto' | 'proyecto' | 'negocio' | 'tarea' | 'nota' | 'actividad' | 'reunion' | 'llamada' | 'documento',
+    context?: QuickCreateContextOptions
+  ) => void;
   closeQuickCreate: () => void;
   selectedContactForModal?: string;
   selectedDealForModal?: string;
+  selectedEmpresaForModal?: string;
   setSelectedContacto?: (id: string | undefined) => void;
+  setSelectedDeal?: (id: string | undefined) => void;
+  setSelectedEmpresa?: (id: string | undefined) => void;
 }
 
 const CRMContext = createContext<CRMContextValue | null>(null);
@@ -54,6 +66,7 @@ export function CRMProvider({ children }: { children: React.ReactNode }) {
   const [quickCreateType, setQuickCreateType] = useState<CRMContextValue['quickCreateType']>(null);
   const [selectedContactForModal, setSelectedContactForModal] = useState<string | undefined>(undefined);
   const [selectedDealForModal, setSelectedDealForModal] = useState<string | undefined>(undefined);
+  const [selectedEmpresaForModal, setSelectedEmpresaForModal] = useState<string | undefined>(undefined);
 
   const setSidebarCollapsed = (value: boolean | ((prev: boolean) => boolean)) => {
     setSidebarCollapsedState(prev => {
@@ -67,7 +80,12 @@ export function CRMProvider({ children }: { children: React.ReactNode }) {
     setSidebarCollapsed(prev => !prev);
   };
 
-  const openQuickCreate: CRMContextValue['openQuickCreate'] = (type) => {
+  const openQuickCreate: CRMContextValue['openQuickCreate'] = (type, context) => {
+    if (context !== undefined) {
+      setSelectedContactForModal(context.contactId);
+      setSelectedDealForModal(context.dealId);
+      setSelectedEmpresaForModal(context.empresaId);
+    }
     setQuickCreateType(type);
   };
 
@@ -75,10 +93,19 @@ export function CRMProvider({ children }: { children: React.ReactNode }) {
     setSelectedContactForModal(id);
   };
 
+  const setSelectedDeal = (id: string | undefined) => {
+    setSelectedDealForModal(id);
+  };
+
+  const setSelectedEmpresa = (id: string | undefined) => {
+    setSelectedEmpresaForModal(id);
+  };
+
   const closeQuickCreate = () => {
     setQuickCreateType(null);
     setSelectedContactForModal(undefined);
     setSelectedDealForModal(undefined);
+    setSelectedEmpresaForModal(undefined);
   };
 
   return (
@@ -95,7 +122,10 @@ export function CRMProvider({ children }: { children: React.ReactNode }) {
         closeQuickCreate,
         selectedContactForModal,
         selectedDealForModal,
+        selectedEmpresaForModal,
         setSelectedContacto,
+        setSelectedDeal,
+        setSelectedEmpresa,
       }}
     >
       {children}

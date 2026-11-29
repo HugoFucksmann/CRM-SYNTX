@@ -298,6 +298,7 @@ export function useContactoDetalle(id?: string) {
         recibir_emails_etapas: data.recibir_emails_etapas ?? true,
       } as Contacto;
     },
+    staleTime: 1000 * 30,
     enabled: Boolean(id),
   });
 }

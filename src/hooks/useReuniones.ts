@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Reunion } from '../types/crm';
 import { getReunionesStorage, saveReunionStorage, deleteReunionStorage } from '../services/reunionesService';
@@ -30,94 +31,100 @@ export function useReuniones(filters?: {
         titulo: cleanMeetingTitle(r.titulo),
       }));
     },
+    staleTime: 1000 * 30,
     enabled: isEnabled,
   });
 
-  const manualReuniones = manualQuery.data || [];
+  const allMergedReuniones: Reunion[] = useMemo(() => {
+    const manualReuniones = manualQuery.data || [];
+    const contactosById = new Map(allContactos.map(c => [c.id, c]));
+    const negociosById = new Map(allNegocios.map(n => [n.id, n]));
+    const proyectosById = new Map(allProyectos.map(p => [p.id, p]));
 
-  // Set of Negocio IDs and Contact+Date keys already covered by real reuniones
-  const coveredNegocioIds = new Set<string>();
-  const coveredContactDateKeys = new Set<string>();
+    // Set of Negocio IDs and Contact+Date keys already covered by real reuniones
+    const coveredNegocioIds = new Set<string>();
+    const coveredContactDateKeys = new Set<string>();
 
-  // Enriquecer con contacto, negocio y proyecto por separado
-  const enrichedReuniones: Reunion[] = manualReuniones.map(r => {
-    const contacto = r.contacto || (r.contacto_id ? allContactos.find(c => c.id === r.contacto_id) : null) || null;
-    const negocio = r.negocio || (r.negocio_id ? allNegocios.find(n => n.id === r.negocio_id) : null) || null;
-    const proyecto = r.proyecto || (r.proyecto_id ? allProyectos.find(p => p.id === r.proyecto_id) : null) || null;
+    // Enriquecer con contacto, negocio y proyecto por separado
+    const enrichedReuniones: Reunion[] = manualReuniones.map(r => {
+      const contacto = r.contacto || (r.contacto_id ? contactosById.get(r.contacto_id) : null) || null;
+      const negocio = r.negocio || (r.negocio_id ? negociosById.get(r.negocio_id) : null) || null;
+      const proyecto = r.proyecto || (r.proyecto_id ? proyectosById.get(r.proyecto_id) : null) || null;
 
-    if (r.negocio_id) coveredNegocioIds.add(r.negocio_id);
-    if (r.contacto_id && r.fecha_inicio) {
-      const isoMin = toSafeISOMinute(r.fecha_inicio);
-      if (isoMin) {
-        coveredContactDateKeys.add(`${r.contacto_id}_${isoMin}`);
+      if (r.negocio_id) coveredNegocioIds.add(r.negocio_id);
+      if (r.contacto_id && r.fecha_inicio) {
+        const isoMin = toSafeISOMinute(r.fecha_inicio);
+        if (isoMin) {
+          coveredContactDateKeys.add(`${r.contacto_id}_${isoMin}`);
+        }
       }
-    }
 
-    const isCalcom = r.tipo === 'calcom' || r.organizador === 'Cal.com' || r.fuente === 'Cal.com';
+      const isCalcom = r.tipo === 'calcom' || r.organizador === 'Cal.com' || r.fuente === 'Cal.com';
 
-    return {
-      ...r,
-      tipo: isCalcom ? 'calcom' : (r.tipo || 'manual'),
-      negocio_id: r.negocio_id ?? null,
-      proyecto_id: r.proyecto_id ?? null,
-      contacto,
-      negocio,
-      proyecto,
-    };
-  });
-
-  // Only include active deals in agenda if they have an explicit meeting link or are in the specific 'reunion_agendada' stage
-  const dealMeetings: Reunion[] = negocios
-    .filter(n => (n.link_reunion || n.etapa === 'reunion_agendada' || n.titulo_reunion) && !coveredNegocioIds.has(n.id))
-    .filter(n => {
-      if (n.contacto_id && n.fecha_inicio) {
-        const isoMin = toSafeISOMinute(n.fecha_inicio);
-        if (isoMin && coveredContactDateKeys.has(`${n.contacto_id}_${isoMin}`)) return false;
-      }
-      return true;
-    })
-    .map(n => {
-      const contact = n.contacto || n.cliente || (n.contacto_id ? allContactos.find(c => c.id === n.contacto_id) : null) || null;
-      const meetingTitle = n.titulo_reunion || (n.nombre_proyecto ? cleanMeetingTitle(n.nombre_proyecto) : 'Reunión Comercial');
       return {
-        id: `calcom_deal_${n.id}`,
-        created_at: n.created_at,
-        contacto_id: n.contacto_id || n.cliente_id || null,
-        negocio_id: n.id,
-        proyecto_id: null,
-        titulo: cleanMeetingTitle(meetingTitle),
-        fecha_inicio: n.fecha_inicio || n.created_at,
-        fecha_fin: n.fecha_fin || null,
-        link: n.link_reunion || null,
-        notas: n.notas || null,
-        tipo: 'calcom',
-        contacto: contact,
-        negocio: n,
-        proyecto: null,
+        ...r,
+        tipo: isCalcom ? 'calcom' : (r.tipo || 'manual'),
+        negocio_id: r.negocio_id ?? null,
+        proyecto_id: r.proyecto_id ?? null,
+        contacto,
+        negocio,
+        proyecto,
       };
     });
 
-  // Deduplicate and sort meetings by date ascending
-  const seenKeys = new Set<string>();
-  const uniqueReuniones: Reunion[] = [];
+    // Only include active deals in agenda if they have an explicit meeting link or are in the specific 'reunion_agendada' stage
+    const dealMeetings: Reunion[] = negocios
+      .filter(n => (n.link_reunion || n.etapa === 'reunion_agendada' || n.titulo_reunion) && !coveredNegocioIds.has(n.id))
+      .filter(n => {
+        if (n.contacto_id && n.fecha_inicio) {
+          const isoMin = toSafeISOMinute(n.fecha_inicio);
+          if (isoMin && coveredContactDateKeys.has(`${n.contacto_id}_${isoMin}`)) return false;
+        }
+        return true;
+      })
+      .map(n => {
+        const contact = n.contacto || n.cliente || (n.contacto_id ? contactosById.get(n.contacto_id) : null) || null;
+        const meetingTitle = n.titulo_reunion || (n.nombre_proyecto ? cleanMeetingTitle(n.nombre_proyecto) : 'Reunión Comercial');
+        return {
+          id: `calcom_deal_${n.id}`,
+          created_at: n.created_at,
+          contacto_id: n.contacto_id || n.cliente_id || null,
+          negocio_id: n.id,
+          proyecto_id: null,
+          titulo: cleanMeetingTitle(meetingTitle),
+          fecha_inicio: n.fecha_inicio || n.created_at,
+          fecha_fin: n.fecha_fin || null,
+          link: n.link_reunion || null,
+          notas: n.notas || null,
+          tipo: 'calcom',
+          contacto: contact,
+          negocio: n,
+          proyecto: null,
+        };
+      });
 
-  for (const r of [...enrichedReuniones, ...dealMeetings]) {
-    const key = r.id;
-    const isoMin = r.contacto_id ? toSafeISOMinute(r.fecha_inicio) : '';
-    const altKey = r.contacto_id && isoMin ? `${r.contacto_id}_${isoMin}` : null;
+    // Deduplicate and sort meetings by date ascending
+    const seenKeys = new Set<string>();
+    const uniqueReuniones: Reunion[] = [];
 
-    if (!seenKeys.has(key) && (!altKey || !seenKeys.has(altKey))) {
-      seenKeys.add(key);
-      if (altKey) seenKeys.add(altKey);
-      uniqueReuniones.push(r);
+    for (const r of [...enrichedReuniones, ...dealMeetings]) {
+      const key = r.id;
+      const isoMin = r.contacto_id ? toSafeISOMinute(r.fecha_inicio) : '';
+      const altKey = r.contacto_id && isoMin ? `${r.contacto_id}_${isoMin}` : null;
+
+      if (!seenKeys.has(key) && (!altKey || !seenKeys.has(altKey))) {
+        seenKeys.add(key);
+        if (altKey) seenKeys.add(altKey);
+        uniqueReuniones.push(r);
+      }
     }
-  }
 
-  const allMergedReuniones: Reunion[] = uniqueReuniones.sort((a, b) => {
-    const ta = new Date(a.fecha_inicio).getTime();
-    const tb = new Date(b.fecha_inicio).getTime();
-    return (isNaN(ta) ? 0 : ta) - (isNaN(tb) ? 0 : tb);
-  });
+    return uniqueReuniones.sort((a, b) => {
+      const ta = new Date(a.fecha_inicio).getTime();
+      const tb = new Date(b.fecha_inicio).getTime();
+      return (isNaN(ta) ? 0 : ta) - (isNaN(tb) ? 0 : tb);
+    });
+  }, [manualQuery.data, allContactos, allNegocios, allProyectos, negocios]);
 
   const targetProjId = filters?.proyectoId || filters?.negocioId;
   const scopedEntityIds = Array.from(

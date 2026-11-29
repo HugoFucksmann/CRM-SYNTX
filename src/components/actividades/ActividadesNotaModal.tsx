@@ -48,178 +48,183 @@ export function ActividadesNotaModal({
 }: ActividadesNotaModalProps) {
   if (!isOpen) return null;
 
+  const fieldClass =
+    'w-full px-3.5 py-2.5 rounded-md bg-inset dark:bg-page border border-line-strong text-slate-900 dark:text-white text-sm focus:outline-hidden focus:border-accent/70';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-      <div className="w-full max-w-lg bg-surface border border-line rounded-lg shadow-xl overflow-hidden p-3.5">
-        <form onSubmit={onSubmit} className="space-y-2.5">
-          <div className="flex items-center justify-between border-b border-line pb-2.5">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              {editingNota ? 'Editar Nota / Minuta' : 'Registrar Nota o Minuta de Llamada'}
-            </h3>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1 rounded-md text-faint hover:text-slate-700 dark:hover:text-white hover:bg-raised cursor-pointer transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/60 backdrop-blur-xs">
+      <div className="w-full max-w-2xl bg-surface border border-line rounded-lg shadow-xl overflow-hidden flex flex-col max-h-[92vh]">
+        <div className="px-6 py-4 flex items-center justify-between border-b border-line bg-inset/50 shrink-0">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+            {editingNota ? 'Editar Nota / Minuta' : 'Registrar Nota o Minuta de Llamada'}
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-md text-faint hover:text-slate-700 dark:hover:text-white hover:bg-raised cursor-pointer transition-colors"
+          >
+            <X className="w-4.5 h-4.5" />
+          </button>
+        </div>
 
-          <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-              Tipo de registro
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => onChangeTipo('nota')}
-                className={`py-1.5 px-2 rounded-md border text-xs font-medium flex items-center justify-center gap-1 cursor-pointer transition-colors ${
-                  formTipo === 'nota'
-                    ? 'bg-accent/10 border-accent/60 text-accent'
-                    : 'border-line text-muted hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <FileText className="w-3 h-3" />
-                <span>Nota</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeTipo('llamada')}
-                className={`py-1.5 px-2 rounded-md border text-xs font-medium flex items-center justify-center gap-1 cursor-pointer transition-colors ${
-                  formTipo === 'llamada'
-                    ? 'bg-purple-500/10 border-purple-500/50 text-purple-600 dark:text-purple-400'
-                    : 'border-line text-muted hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Phone className="w-3 h-3" />
-                <span>Llamada</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeTipo('seguimiento')}
-                className={`py-1.5 px-2 rounded-md border text-xs font-medium flex items-center justify-center gap-1 cursor-pointer transition-colors ${
-                  formTipo === 'seguimiento'
-                    ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-600 dark:text-emerald-400'
-                    : 'border-line text-muted hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <CheckCircle2 className="w-3 h-3" />
-                <span>Seguimiento</span>
-              </button>
-            </div>
-          </div>
-
-          {formTipo === 'llamada' && (
+        <form onSubmit={onSubmit} className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                Dirección de la llamada
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                Tipo de registro
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2.5">
                 <button
                   type="button"
-                  onClick={() => onChangeDireccion('saliente')}
-                  className={`py-1.5 px-2 rounded-md border text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                    formDireccion === 'saliente'
-                      ? 'bg-purple-500/10 border-purple-500/50 text-purple-600 dark:text-purple-300'
-                      : 'border-line text-muted'
+                  onClick={() => onChangeTipo('nota')}
+                  className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    formTipo === 'nota'
+                      ? 'bg-accent/10 border-accent/60 text-accent'
+                      : 'border-line text-muted hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  <PhoneOutgoing className="w-3 h-3" />
-                  <span>Saliente</span>
+                  <FileText className="w-4 h-4" />
+                  <span>Nota</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => onChangeDireccion('entrante')}
-                  className={`py-1.5 px-2 rounded-md border text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                    formDireccion === 'entrante'
-                      ? 'bg-purple-500/10 border-purple-500/50 text-purple-600 dark:text-purple-300'
-                      : 'border-line text-muted'
+                  onClick={() => onChangeTipo('llamada')}
+                  className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    formTipo === 'llamada'
+                      ? 'bg-purple-500/10 border-purple-500/50 text-purple-600 dark:text-purple-400'
+                      : 'border-line text-muted hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  <PhoneIncoming className="w-3 h-3" />
-                  <span>Entrante</span>
+                  <Phone className="w-4 h-4" />
+                  <span>Llamada</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeTipo('seguimiento')}
+                  className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    formTipo === 'seguimiento'
+                      ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-600 dark:text-emerald-400'
+                      : 'border-line text-muted hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Seguimiento</span>
                 </button>
               </div>
             </div>
-          )}
 
-          <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-              Título / Asunto *
-            </label>
-            <input
-              type="text"
-              required
-              value={formTitulo}
-              onChange={e => onChangeTitulo(e.target.value)}
-              placeholder="Ej. Resumen de llamada telefónica o minuta técnica"
-              className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
-            />
-          </div>
+            {formTipo === 'llamada' && (
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                  Dirección de la llamada
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onChangeDireccion('saliente')}
+                    className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                      formDireccion === 'saliente'
+                        ? 'bg-purple-500/10 border-purple-500/50 text-purple-600 dark:text-purple-300'
+                        : 'border-line text-muted'
+                    }`}
+                  >
+                    <PhoneOutgoing className="w-4 h-4" />
+                    <span>Saliente</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChangeDireccion('entrante')}
+                    className={`py-2 px-3 rounded-md border text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                      formDireccion === 'entrante'
+                        ? 'bg-purple-500/10 border-purple-500/50 text-purple-600 dark:text-purple-300'
+                        : 'border-line text-muted'
+                    }`}
+                  >
+                    <PhoneIncoming className="w-4 h-4" />
+                    <span>Entrante</span>
+                  </button>
+                </div>
+              </div>
+            )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                Cliente / Contacto
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                Título / Asunto *
               </label>
-              <select
-                value={formContactoId}
-                onChange={e => onChangeContactoId(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
-              >
-                <option value="">-- General (Sin contacto) --</option>
-                {activeContactos.map(c => (
-                  <option key={c.id} value={c.id}>
-                    {c.nombre}
-                  </option>
-                ))}
-              </select>
+              <input
+                type="text"
+                required
+                value={formTitulo}
+                onChange={e => onChangeTitulo(e.target.value)}
+                placeholder="Ej. Resumen de llamada telefónica o minuta técnica"
+                className={fieldClass}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                  Cliente / Contacto
+                </label>
+                <select
+                  value={formContactoId}
+                  onChange={e => onChangeContactoId(e.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="">-- General (Sin contacto) --</option>
+                  {activeContactos.map(c => (
+                    <option key={c.id} value={c.id}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                  Proyecto
+                </label>
+                <select
+                  value={formNegocioId}
+                  onChange={e => onChangeNegocioId(e.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="">-- Sin proyecto --</option>
+                  {allProyectosYNegocios.map(p => (
+                    <option key={p.id} value={p.id}>
+                      {p.nombre_proyecto} {p.pipeline === 'desarrollo' ? '(Dev)' : '(Ventas)'}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                Proyecto
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                Contenido / Acuerdos
               </label>
-              <select
-                value={formNegocioId}
-                onChange={e => onChangeNegocioId(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
-              >
-                <option value="">-- Sin proyecto --</option>
-                {allProyectosYNegocios.map(p => (
-                  <option key={p.id} value={p.id}>
-                    {p.nombre_proyecto} {p.pipeline === 'desarrollo' ? '(Dev)' : '(Ventas)'}
-                  </option>
-                ))}
-              </select>
+              <textarea
+                rows={5}
+                value={formDescripcion}
+                onChange={e => onChangeDescripcion(e.target.value)}
+                placeholder="Detalles, apuntes o conclusiones clave..."
+                className={`${fieldClass} leading-relaxed resize-y`}
+              />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-              Contenido / Acuerdos
-            </label>
-            <textarea
-              rows={4}
-              value={formDescripcion}
-              onChange={e => onChangeDescripcion(e.target.value)}
-              placeholder="Detalles, apuntes o conclusiones clave..."
-              className="w-full px-2.5 py-1.5 rounded-md bg-inset dark:bg-page border border-line text-slate-900 dark:text-white text-xs focus:outline-hidden focus:border-accent/70"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2 border-t border-line">
+          <div className="flex justify-end gap-2.5 px-6 py-3.5 border-t border-line bg-inset/40 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 text-xs font-medium text-muted hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset rounded-md cursor-pointer transition-colors"
+              className="px-4 py-2 text-sm font-medium text-muted hover:text-slate-900 dark:hover:text-white bg-raised dark:bg-inset rounded-md cursor-pointer transition-colors"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-3 py-1.5 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-md cursor-pointer disabled:opacity-50 transition-colors"
+              className="px-4 py-2 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-md cursor-pointer disabled:opacity-50 transition-colors"
             >
               {isSaving ? 'Guardando...' : 'Guardar'}
             </button>

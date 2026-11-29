@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, Link } from 'react-router-dom';
 import type { Proyecto } from '../../../types/crm';
 
 const {
@@ -9,12 +9,14 @@ const {
   mockIniciarDesarrollo,
   mockVentasChangeEtapa,
   mockDevChangeEtapa,
+  mockOpenQuickCreate,
   mockDetalleState,
 } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
   mockIniciarDesarrollo: vi.fn(),
   mockVentasChangeEtapa: vi.fn(),
   mockDevChangeEtapa: vi.fn(),
+  mockOpenQuickCreate: vi.fn(),
   mockDetalleState: { current: null as Proyecto | null },
 }));
 
@@ -78,7 +80,7 @@ vi.mock('../../../hooks/usePerfiles', () => ({
   usePerfiles: () => ({ perfiles: [], isLoading: false, isError: false }),
 }));
 vi.mock('../../../context/CRMContext', () => ({
-  useCRM: () => ({ openQuickCreate: vi.fn() }),
+  useCRM: () => ({ openQuickCreate: mockOpenQuickCreate }),
 }));
 vi.mock('../../../context/AuthContext', () => ({
   useAuth: () => ({
@@ -178,5 +180,49 @@ describe('NegocioDetalle pipeline switch & navigation safety', () => {
 
     expect(mockDevChangeEtapa).not.toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith('/negocios/deal-origin-1');
+  });
+
+  it('pasa dealId y contactId al abrir creación rápida contextual y reinicia la pestaña activa al cambiar de :id', () => {
+    mockDetalleState.current = {
+      id: 'deal-50',
+      contacto_id: 'contact-77',
+      nombre: 'CRM Corporativo',
+      nombre_proyecto: 'CRM Corporativo',
+      pipeline: 'ventas',
+      etapa: 'nuevo_lead',
+      created_at: '2026-11-01T00:00:00Z',
+    };
+
+    render(
+      <MemoryRouter initialEntries={['/negocios/deal-50']}>
+        <Link to="/negocios/deal-51">Ir a deal-51</Link>
+        <Routes>
+          <Route path="/negocios/:id" element={<NegocioDetalle />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Tareas \(0\)/i }));
+    expect(screen.getByText('Checklist de requerimientos y tareas')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nueva tarea' }));
+    expect(mockOpenQuickCreate).toHaveBeenCalledWith('tarea', {
+      dealId: 'deal-50',
+      contactId: 'contact-77',
+    });
+
+    mockDetalleState.current = {
+      id: 'deal-51',
+      contacto_id: 'contact-88',
+      nombre: 'App Mobile',
+      nombre_proyecto: 'App Mobile',
+      pipeline: 'ventas',
+      etapa: 'nuevo_lead',
+      created_at: '2026-11-02T00:00:00Z',
+    };
+
+    fireEvent.click(screen.getByRole('link', { name: 'Ir a deal-51' }));
+
+    expect(screen.queryByText('Checklist de requerimientos y tareas')).toBeNull();
   });
 });

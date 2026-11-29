@@ -117,7 +117,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
 
         {activeHubTab === 'tareas' && (
           <div className="flex items-center gap-1 text-2xs">
-            {(['pendientes', 'todas', 'completadas'] as const).map(f => (
+            {(['todas', 'pendientes', 'completadas'] as const).map(f => (
               <button
                 key={f}
                 onClick={() => setTaskFilter(f)}
@@ -269,8 +269,25 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
       {activeHubTab === 'tareas' && (
         <div>
           {filteredTareas.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400 dark:text-muted">
-              No hay tareas en este estado.
+            <div className="py-8 text-center text-xs text-slate-400 dark:text-muted space-y-1.5">
+              <p>
+                {tareasCount === 0
+                  ? 'No hay tareas registradas con este contacto.'
+                  : taskFilter === 'pendientes'
+                  ? 'No hay tareas pendientes.'
+                  : taskFilter === 'completadas'
+                  ? 'No hay tareas completadas.'
+                  : 'No hay tareas en este estado.'}
+              </p>
+              {tareasCount > 0 && taskFilter !== 'todas' && (
+                <button
+                  type="button"
+                  onClick={() => setTaskFilter('todas')}
+                  className="text-2xs font-medium text-accent hover:underline cursor-pointer"
+                >
+                  Ver todas ({tareasCount})
+                </button>
+              )}
             </div>
           ) : (
             <div className="divide-y divide-line border border-line rounded-md bg-inset/40 dark:bg-page/40">
@@ -303,13 +320,30 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = ({
                       </button>
                       <span
                         className={`font-medium text-xs truncate ${
-                          t.estado === 'completada'
+                          t.estado === 'completada' || t.estado === 'cancelada'
                             ? 'line-through text-slate-400 dark:text-muted'
                             : 'text-slate-900 dark:text-white'
                         }`}
                       >
                         {t.titulo}
                       </span>
+                      {t.estado !== 'pendiente' && (
+                        <span
+                          className={`text-2xs font-medium shrink-0 ${
+                            t.estado === 'completada'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : t.estado === 'en_progreso'
+                              ? 'text-sky-600 dark:text-sky-400'
+                              : 'text-slate-400 dark:text-muted'
+                          }`}
+                        >
+                          {t.estado === 'en_progreso'
+                            ? 'En progreso'
+                            : t.estado === 'completada'
+                            ? 'Completada'
+                            : 'Cancelada'}
+                        </span>
+                      )}
                     </div>
 
                     <span
