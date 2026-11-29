@@ -329,7 +329,7 @@ export function ChartsView() {
       sources[src] = (sources[src] || 0) + 1;
     });
 
-    const palette = ['#f97316', '#e3a672', '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#06b6d4'];
+    const palette = ['#d97736', '#e3a672', '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#06b6d4'];
     return Object.entries(sources)
       .map(([name, value], idx) => ({
         name,
@@ -351,7 +351,7 @@ export function ChartsView() {
         inbound: mail.filter(m => m.direccion === 'inbound').length,
         outbound: mail.filter(m => m.direccion === 'outbound').length,
         total: mail.length,
-        color: '#f97316',
+        color: '#d97736',
       },
       {
         channel: 'Llamadas',
@@ -860,7 +860,7 @@ export function ChartsView() {
                       )}
                     />
                     <Bar dataKey="inbound" name="Entrante (In)" fill="#3b82f6" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="outbound" name="Saliente (Out)" fill="#f97316" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="outbound" name="Saliente (Out)" fill="#d97736" radius={[2, 2, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

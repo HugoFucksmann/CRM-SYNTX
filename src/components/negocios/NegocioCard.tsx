@@ -41,8 +41,6 @@ export function NegocioCard({ negocio, isDragging, compact = false }: NegocioCar
       } ${
         isDragging
           ? 'border-accent ring-1 ring-accent/30 shadow-lg bg-inset dark:bg-inset'
-          : sla.isExceeded
-          ? 'border-rose-400/50 dark:border-rose-800/60 hover:border-rose-400'
           : 'border-line hover:border-line-strong hover:bg-inset/50 dark:hover:bg-surface-hover'
       }`}
     >

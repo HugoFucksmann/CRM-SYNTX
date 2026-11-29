@@ -77,9 +77,9 @@ describe('Paleta de colores centralizada', () => {
   });
 
   it('expone la escala de naranja principal (accent) y secundario durazno (success / emerald)', () => {
-    expect(css).toContain('--color-accent-500: #f97316;');
-    expect(css).toContain('--color-accent-400: #fb923c;');
-    expect(css).toContain('--color-accent-300: #fdba74;');
+    expect(css).toContain('--color-accent-500: #d97736;');
+    expect(css).toContain('--color-accent-400: #e5935a;');
+    expect(css).toContain('--color-accent-300: #eeb182;');
     expect(css).toContain('--color-success-500: #e3a672;');
     expect(css).toContain('--color-success-400: #efbe92;');
     expect(css).toContain('--color-success-300: #f6d2b0;');

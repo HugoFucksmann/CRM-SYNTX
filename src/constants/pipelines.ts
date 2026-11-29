@@ -50,7 +50,7 @@ export const ETAPAS_VENTAS_CONFIG: Record<EtapaVentas, StageConfig> = {
   propuesta_presupuesto: {
     id: 'propuesta_presupuesto',
     label: 'Propuesta / Presupuesto',
-    color: '#f97316',
+    color: '#d97736',
     badgeBg: '',
     badgeText: 'text-accent-700 dark:text-accent-300 font-semibold',
     borderColor: 'border-accent-300 dark:border-accent-500/30',
@@ -110,7 +110,7 @@ export const ETAPAS_DESARROLLO_CONFIG: Record<EtapaDesarrollo, StageConfig> = {
   inicio_proyecto: {
     id: 'inicio_proyecto',
     label: 'Inicio de Proyecto',
-    color: '#f97316',
+    color: '#d97736',
     badgeBg: '',
     badgeText: 'text-accent-700 dark:text-accent-300 font-semibold',
     borderColor: 'border-accent-300 dark:border-accent-500/30',

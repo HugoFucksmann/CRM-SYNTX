@@ -41,9 +41,9 @@
   --c-line-strong: #474d5b;
   --c-muted: #8b8f9c;
   --c-faint: #6f7380;
-  /* Naranja principal (accent) */
-  --c-accent: #f97316;
-  --c-accent-hover: #ea580c;
+  /* Naranja principal calmado (accent) */
+  --c-accent: #d97736;
+  --c-accent-hover: #c26324;
   /* Naranja secundario / durazno desaturado (success) */
   --c-success: #e3a672;
 }
@@ -60,9 +60,9 @@ html.light {
   --c-line-strong: #bcc4d0;
   --c-muted: #64748b;
   --c-faint: #94a3b8;
-  /* Naranja principal (accent) y secundario (success) en modo claro */
-  --c-accent: #f97316;
-  --c-accent-hover: #ea580c;
+  /* Naranja principal calmado (accent) y secundario (success) en modo claro */
+  --c-accent: #c56628;
+  --c-accent-hover: #b0561d;
   --c-success: #c98650;
 }
 
@@ -84,18 +84,18 @@ html.light {
 @theme {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-  /* Naranja principal: accent (base #f97316, 400 #fb923c, 300 #fdba74) */
-  --color-accent-50: #fff7ed;
-  --color-accent-100: #ffedd5;
-  --color-accent-200: #fed7aa;
-  --color-accent-300: #fdba74;
-  --color-accent-400: #fb923c;
-  --color-accent-500: #f97316;
-  --color-accent-600: #ea580c;
-  --color-accent-700: #c2410c;
-  --color-accent-800: #9a3412;
-  --color-accent-900: #7c2d12;
-  --color-accent-950: #431407;
+  /* Naranja principal calmado: accent (base #d97736, 400 #e5935a, 300 #eeb182) */
+  --color-accent-50: #fdf7f2;
+  --color-accent-100: #fbece0;
+  --color-accent-200: #f6d5bc;
+  --color-accent-300: #eeb182;
+  --color-accent-400: #e5935a;
+  --color-accent-500: #d97736;
+  --color-accent-600: #c26324;
+  --color-accent-700: #9f4f1d;
+  --color-accent-800: #7f401c;
+  --color-accent-900: #67361a;
+  --color-accent-950: #381a0b;
 
   /* Naranja secundario / durazno desaturado: success y su alias emerald */
   --color-success-50: #fdf8f3;
@@ -169,8 +169,8 @@ html.light {
 }
 
 :root {
-  --syntx-orange: #f97316;
-  --syntx-orange-glow: rgba(249, 115, 22, 0.14);
+  --syntx-orange: #d97736;
+  --syntx-orange-glow: rgba(217, 119, 54, 0.14);
 }
 
 body {
@@ -245,7 +245,7 @@ html.light .custom-scrollbar::-webkit-scrollbar-thumb:hover {
    POLISH: foco accesible, selección y transiciones suaves
    ------------------------------------------------------------- */
 :focus-visible {
-  outline: 2px solid rgba(249, 115, 22, 0.55);
+  outline: 2px solid rgba(217, 119, 54, 0.48);
   outline-offset: 2px;
   border-radius: 6px;
 }
