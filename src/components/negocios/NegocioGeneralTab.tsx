@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   User,
@@ -56,6 +56,14 @@ export const NegocioGeneralTab: React.FC<NegocioGeneralTabProps> = React.memo(({
   const [quickActivityDireccion, setQuickActivityDireccion] = useState<'entrante' | 'saliente'>('saliente');
   const [quickActivityText, setQuickActivityText] = useState('');
   const [isSavingActivity, setIsSavingActivity] = useState(false);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const handleSubmitQuickActivity = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,9 +76,15 @@ export const NegocioGeneralTab: React.FC<NegocioGeneralTabProps> = React.memo(({
         direccion: quickActivityDireccion,
         texto: trimmed,
       });
-      setQuickActivityText('');
+      if (isMountedRef.current) {
+        setQuickActivityText('');
+      }
+    } catch {
+      // Error toast handled by saveNota mutation; keep text intact for retry
     } finally {
-      setIsSavingActivity(false);
+      if (isMountedRef.current) {
+        setIsSavingActivity(false);
+      }
     }
   };
   return (

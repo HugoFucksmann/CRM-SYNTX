@@ -218,6 +218,14 @@ export function InboxView() {
     [allProyectosYNegocios, selectedProyectoId]
   );
 
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (!isProjectDropdownOpen) return;
     function handleClickOutside(event: MouseEvent) {
@@ -331,8 +339,10 @@ export function InboxView() {
           ...activeProjectLinkIds,
           estado: 'pendiente',
         });
+        if (!isMountedRef.current) return;
         setTaskModalOpen(false);
       } catch {
+        if (!isMountedRef.current) return;
         toastError('Error al crear tarea desde mensaje');
       }
     },
@@ -351,8 +361,10 @@ export function InboxView() {
           contacto_id: selectedContactoId,
           ...activeProjectLinkIds,
         });
+        if (!isMountedRef.current) return;
         setNoteModalOpen(false);
       } catch {
+        if (!isMountedRef.current) return;
         toastError('Error al guardar nota desde mensaje');
       }
     },
@@ -379,7 +391,7 @@ export function InboxView() {
             nombreProyecto,
           });
         } catch {
-          if (contactKey) {
+          if (contactKey && isMountedRef.current) {
             setManualProjectByContact((prev) => {
               const next = { ...prev };
               if (previousHasOverride) {

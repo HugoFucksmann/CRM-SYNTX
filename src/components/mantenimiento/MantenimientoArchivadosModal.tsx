@@ -207,7 +207,9 @@ function MantenimientoArchivadosContent({
     if (selectedProyectosIds.length === 0) return;
     try {
       await toggleMultiplesArchivadoProyectos({ ids: selectedProyectosIds, archivado: false });
-      setSelectedProyectosIds([]);
+      if (isMountedRef.current) {
+        setSelectedProyectosIds([]);
+      }
     } catch {
       // Toast handled by mutation onError
     }
@@ -217,7 +219,9 @@ function MantenimientoArchivadosContent({
     async (id: string) => {
       try {
         await toggleMultiplesArchivadoProyectos({ ids: [id], archivado: false });
-        setSelectedProyectosIds(prev => prev.filter(item => item !== id));
+        if (isMountedRef.current) {
+          setSelectedProyectosIds(prev => prev.filter(item => item !== id));
+        }
       } catch {
         // Toast handled by mutation onError
       }
@@ -269,7 +273,9 @@ function MantenimientoArchivadosContent({
     if (selectedTareasIds.length === 0) return;
     try {
       await toggleMultiplesArchivadoTareas({ ids: selectedTareasIds, archivado: false });
-      setSelectedTareasIds([]);
+      if (isMountedRef.current) {
+        setSelectedTareasIds([]);
+      }
     } catch {
       // Toast handled by mutation onError
     }
@@ -279,7 +285,9 @@ function MantenimientoArchivadosContent({
     async (id: string) => {
       try {
         await toggleTareaArchivado({ id, archivado: false });
-        setSelectedTareasIds(prev => prev.filter(item => item !== id));
+        if (isMountedRef.current) {
+          setSelectedTareasIds(prev => prev.filter(item => item !== id));
+        }
       } catch {
         // Toast handled by mutation onError
       }

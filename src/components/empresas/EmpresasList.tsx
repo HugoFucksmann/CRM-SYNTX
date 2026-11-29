@@ -633,16 +633,30 @@ export function EmpresasList() {
     });
   }, [allEmpresas, canDeleteRecord]);
 
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const handleConfirmDelete = useCallback(async () => {
-    if (!deleteConfirmation.empresaId) return;
-    const target = allEmpresas.find(e => e.id === deleteConfirmation.empresaId);
+    const empresaId = deleteConfirmation.empresaId;
+    if (!empresaId) return;
+    const target = allEmpresas.find(e => e.id === empresaId);
     if (!canDeleteRecord(target?.created_by)) return;
-    await deleteEmpresa(deleteConfirmation.empresaId);
-    setDeleteConfirmation({ isOpen: false, empresaId: null, empresaNombre: '' });
-    if (selectedEmpresaForDetail?.id === deleteConfirmation.empresaId) {
-      setIsDetailModalOpen(false);
+    try {
+      await deleteEmpresa(empresaId);
+      if (!isMountedRef.current) return;
+      setDeleteConfirmation({ isOpen: false, empresaId: null, empresaNombre: '' });
+      if (selectedEmpresaForDetail?.id === empresaId) {
+        setIsDetailModalOpen(false);
+      }
+    } catch {
+      // Error toast handled in useEmpresas; keep confirmation modal open
     }
-  }, [allEmpresas, canDeleteRecord, deleteConfirmation.empresaId, deleteEmpresa, selectedEmpresaForDetail?.id]);
+  }, [allEmpresas, canDeleteRecord, deleteConfirmation.empresaId, deleteEmpresa, selectedEmpresaForDetail]);
 
   // Exportar a CSV
   const handleExportCSV = useCallback(() => {

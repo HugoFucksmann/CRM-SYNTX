@@ -25,9 +25,12 @@ export const LoginPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const recoveryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       if (recoveryTimerRef.current) {
         clearTimeout(recoveryTimerRef.current);
       }
@@ -73,6 +76,7 @@ export const LoginPage = () => {
         if (updateError) {
           throw updateError;
         }
+        if (!isMountedRef.current) return;
         setSuccessMsg('Contraseña actualizada correctamente. Redirigiendo...');
         setNewPassword('');
         setConfirmPassword('');
@@ -94,6 +98,7 @@ export const LoginPage = () => {
         if (resetError) {
           throw resetError;
         }
+        if (!isMountedRef.current) return;
         setSuccessMsg('Si tu correo está registrado, recibirás un enlace para restablecer tu contraseña.');
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -106,6 +111,7 @@ export const LoginPage = () => {
         }
       }
     } catch (err: unknown) {
+      if (!isMountedRef.current) return;
       const rawMsg = err instanceof Error ? err.message : '';
       const lowerMsg = rawMsg.toLowerCase();
       let friendlyMsg = rawMsg;
@@ -127,7 +133,9 @@ export const LoginPage = () => {
               : 'Error al iniciar sesión. Verifica tu correo y contraseña.')
       );
     } finally {
-      setLoading(false);
+      if (isMountedRef.current) {
+        setLoading(false);
+      }
     }
   };
 

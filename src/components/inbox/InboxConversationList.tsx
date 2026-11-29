@@ -19,6 +19,113 @@ import type { UnifiedProyectoNegocio } from '../../hooks/useUnifiedProyectos';
 
 type InboxEntity = UnifiedProyectoNegocio | Negocio | Proyecto;
 
+interface InboxConversationRowProps {
+  conversacion: ConversacionInbox;
+  proyecto?: InboxEntity;
+  isSelected: boolean;
+  onSelectConversation: (contactoId: string | null, proyectoId?: string | null) => void;
+}
+
+const InboxConversationRow = React.memo(function InboxConversationRow({
+  conversacion: c,
+  proyecto: proj,
+  isSelected,
+  onSelectConversation,
+}: InboxConversationRowProps) {
+  const isPending = c.pendienteRespuesta;
+  const title = c.contacto?.nombre || 'Mensajes sin contacto';
+
+  return (
+    <div
+      onClick={() => onSelectConversation(c.contactoId, c.proyectoId)}
+      className={`px-3 py-2.5 cursor-pointer transition-colors relative ${
+        isSelected
+          ? 'bg-inset border-l-2 border-accent'
+          : 'hover:bg-inset/60 dark:hover:bg-surface-hover'
+      }`}
+    >
+      <div className="min-w-0">
+        <div className="flex items-center justify-between gap-1 mb-0.5">
+          <span
+            className={`font-semibold text-xs truncate ${
+              isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-zinc-200'
+            }`}
+          >
+            {title}
+          </span>
+          <span className="text-3xs text-muted shrink-0 tabular-nums">
+            {formatTimeAgo(c.ultimoMensaje.created_at)}
+          </span>
+        </div>
+
+        {proj && (
+          <div className="flex items-center gap-1 text-2xs text-muted mb-0.5 truncate">
+            <Code2 className="w-3 h-3 shrink-0 text-accent" />
+            <span className="truncate">{proj.nombre_proyecto}</span>
+          </div>
+        )}
+
+        <p className="text-2xs text-slate-600 dark:text-zinc-400 truncate mb-1.5 leading-tight font-normal">
+          {c.ultimoMensaje.metadata?.asunto ? `[${c.ultimoMensaje.metadata.asunto}] ` : ''}
+          {c.ultimoMensaje.contenido}
+        </p>
+
+        <div className="flex items-center justify-between gap-1.5">
+          <ChannelBadge canal={c.ultimoMensaje.canal} direccion={c.ultimoMensaje.direccion} size="sm" />
+
+          {c.ultimoMensaje.canal === 'email' &&
+          c.ultimoMensaje.direccion === 'outbound' &&
+          c.ultimoMensaje.metadata?.envio_real === false ? (
+            <ColorBadge
+              tone="rose"
+              size="xs"
+              icon={<AlertTriangle className="w-2.5 h-2.5" />}
+              title={c.ultimoMensaje.metadata?.error_entrega || 'Fallo de entrega de email'}
+            >
+              No enviado
+            </ColorBadge>
+          ) : isPending ? (
+            <ColorBadge
+              tone="amber"
+              size="xs"
+              icon={<Clock className="w-2.5 h-2.5" />}
+            >
+              Pendiente
+            </ColorBadge>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+});
+
+interface InboxMatchingContactRowProps {
+  contact: Contacto;
+  onSelectContact: (contact: Contacto) => void;
+}
+
+const InboxMatchingContactRow = React.memo(function InboxMatchingContactRow({
+  contact,
+  onSelectContact,
+}: InboxMatchingContactRowProps) {
+  return (
+    <div
+      onClick={() => onSelectContact(contact)}
+      className="p-2 rounded-md bg-surface dark:bg-page hover:bg-raised dark:hover:bg-surface-hover border border-line hover:border-line-strong transition-colors cursor-pointer flex items-center justify-between gap-2"
+    >
+      <div className="min-w-0">
+        <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">{contact.nombre}</div>
+        <div className="text-2xs text-muted truncate">
+          {contact.email || contact.empresa || 'Sin email'}
+        </div>
+      </div>
+      <ColorBadge tone="accent" className="shrink-0">
+        + Iniciar
+      </ColorBadge>
+    </div>
+  );
+});
+
 interface InboxConversationListProps {
   conversaciones: ConversacionInbox[];
   filteredConversations: ConversacionInbox[];
@@ -162,77 +269,15 @@ export const InboxConversationList = React.memo(function InboxConversationList({
           </div>
         ) : (
           <>
-            {filteredConversations.map(c => {
-              const isSelected = c.contactoId === selectedContactoId;
-              const isPending = c.pendienteRespuesta;
-              const title = c.contacto?.nombre || 'Mensajes sin contacto';
-              const proj =
-                c.proyecto || (c.contactoId ? proyectoByContactoId.get(c.contactoId) : undefined);
-
-              return (
-                <div
-                  key={c.contactoId || '__no_contact__'}
-                  onClick={() => onSelectConversation(c.contactoId, c.proyectoId)}
-                  className={`px-3 py-2.5 cursor-pointer transition-colors relative ${
-                    isSelected
-                      ? 'bg-inset border-l-2 border-accent'
-                      : 'hover:bg-inset/60 dark:hover:bg-surface-hover'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center justify-between gap-1 mb-0.5">
-                      <span
-                        className={`font-semibold text-xs truncate ${
-                          isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-zinc-200'
-                        }`}
-                      >
-                        {title}
-                      </span>
-                      <span className="text-3xs text-muted shrink-0 tabular-nums">
-                        {formatTimeAgo(c.ultimoMensaje.created_at)}
-                      </span>
-                    </div>
-
-                    {proj && (
-                      <div className="flex items-center gap-1 text-2xs text-muted mb-0.5 truncate">
-                        <Code2 className="w-3 h-3 shrink-0 text-accent" />
-                        <span className="truncate">{proj.nombre_proyecto}</span>
-                      </div>
-                    )}
-
-                    <p className="text-2xs text-slate-600 dark:text-zinc-400 truncate mb-1.5 leading-tight font-normal">
-                      {c.ultimoMensaje.metadata?.asunto ? `[${c.ultimoMensaje.metadata.asunto}] ` : ''}
-                      {c.ultimoMensaje.contenido}
-                    </p>
-
-                    <div className="flex items-center justify-between gap-1.5">
-                      <ChannelBadge canal={c.ultimoMensaje.canal} direccion={c.ultimoMensaje.direccion} size="sm" />
-
-                      {c.ultimoMensaje.canal === 'email' &&
-                      c.ultimoMensaje.direccion === 'outbound' &&
-                      c.ultimoMensaje.metadata?.envio_real === false ? (
-                        <ColorBadge
-                          tone="rose"
-                          size="xs"
-                          icon={<AlertTriangle className="w-2.5 h-2.5" />}
-                          title={c.ultimoMensaje.metadata?.error_entrega || 'Fallo de entrega de email'}
-                        >
-                          No enviado
-                        </ColorBadge>
-                      ) : isPending ? (
-                        <ColorBadge
-                          tone="amber"
-                          size="xs"
-                          icon={<Clock className="w-2.5 h-2.5" />}
-                        >
-                          Pendiente
-                        </ColorBadge>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            {filteredConversations.map(c => (
+              <InboxConversationRow
+                key={c.contactoId || '__no_contact__'}
+                conversacion={c}
+                proyecto={c.proyecto || (c.contactoId ? proyectoByContactoId.get(c.contactoId) : undefined)}
+                isSelected={c.contactoId === selectedContactoId}
+                onSelectConversation={onSelectConversation}
+              />
+            ))}
 
             {otherMatchingContacts.length > 0 && (
               <div className="bg-inset dark:bg-page p-2 border-t border-line">
@@ -242,21 +287,11 @@ export const InboxConversationList = React.memo(function InboxConversationList({
                 </div>
                 <div className="space-y-1">
                   {otherMatchingContacts.map(contact => (
-                    <div
+                    <InboxMatchingContactRow
                       key={contact.id}
-                      onClick={() => onSelectContact(contact)}
-                      className="p-2 rounded-md bg-surface dark:bg-page hover:bg-raised dark:hover:bg-surface-hover border border-line hover:border-line-strong transition-colors cursor-pointer flex items-center justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">{contact.nombre}</div>
-                        <div className="text-2xs text-muted truncate">
-                          {contact.email || contact.empresa || 'Sin email'}
-                        </div>
-                      </div>
-                      <ColorBadge tone="accent" className="shrink-0">
-                        + Iniciar
-                      </ColorBadge>
-                    </div>
+                      contact={contact}
+                      onSelectContact={onSelectContact}
+                    />
                   ))}
                 </div>
               </div>

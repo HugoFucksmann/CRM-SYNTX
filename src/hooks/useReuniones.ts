@@ -106,18 +106,22 @@ export function useReuniones(filters?: {
     // Deduplicate and sort meetings by date ascending
     const seenKeys = new Set<string>();
     const uniqueReuniones: Reunion[] = [];
+    const appendUnique = (items: Reunion[]) => {
+      for (const r of items) {
+        const key = r.id;
+        const isoMin = r.contacto_id ? toSafeISOMinute(r.fecha_inicio) : '';
+        const altKey = r.contacto_id && isoMin ? `${r.contacto_id}_${isoMin}` : null;
 
-    for (const r of [...enrichedReuniones, ...dealMeetings]) {
-      const key = r.id;
-      const isoMin = r.contacto_id ? toSafeISOMinute(r.fecha_inicio) : '';
-      const altKey = r.contacto_id && isoMin ? `${r.contacto_id}_${isoMin}` : null;
-
-      if (!seenKeys.has(key) && (!altKey || !seenKeys.has(altKey))) {
-        seenKeys.add(key);
-        if (altKey) seenKeys.add(altKey);
-        uniqueReuniones.push(r);
+        if (!seenKeys.has(key) && (!altKey || !seenKeys.has(altKey))) {
+          seenKeys.add(key);
+          if (altKey) seenKeys.add(altKey);
+          uniqueReuniones.push(r);
+        }
       }
-    }
+    };
+
+    appendUnique(enrichedReuniones);
+    appendUnique(dealMeetings);
 
     return uniqueReuniones
       .map(r => {
@@ -130,14 +134,17 @@ export function useReuniones(filters?: {
 
   const targetProjId = filters?.proyectoId || filters?.negocioId;
   const entityIdsKey = filters?.entityIds?.filter(Boolean).join('|') || '';
-  const scopedEntityIds = useMemo(
-    () =>
-      Array.from(
-        new Set([...(entityIdsKey ? entityIdsKey.split('|') : []), ...(targetProjId ? [targetProjId] : [])])
-      ),
-    [entityIdsKey, targetProjId]
-  );
-  const hasScopedEntities = scopedEntityIds.length > 0;
+  const scopedEntityIdSet = useMemo(() => {
+    const set = new Set<string>();
+    if (entityIdsKey) {
+      for (const id of entityIdsKey.split('|')) {
+        if (id) set.add(id);
+      }
+    }
+    if (targetProjId) set.add(targetProjId);
+    return set;
+  }, [entityIdsKey, targetProjId]);
+  const hasScopedEntities = scopedEntityIdSet.size > 0;
   const filterContactoId = filters?.contactoId;
 
   const filteredReuniones = useMemo(() => {
@@ -145,13 +152,13 @@ export function useReuniones(filters?: {
     return allMergedReuniones.filter(r => {
       if (filterContactoId && r.contacto_id !== filterContactoId) return false;
       if (hasScopedEntities) {
-        const matchesProj = Boolean(r.proyecto_id && scopedEntityIds.includes(r.proyecto_id));
-        const matchesNeg = Boolean(r.negocio_id && scopedEntityIds.includes(r.negocio_id));
+        const matchesProj = Boolean(r.proyecto_id && scopedEntityIdSet.has(r.proyecto_id));
+        const matchesNeg = Boolean(r.negocio_id && scopedEntityIdSet.has(r.negocio_id));
         if (!matchesProj && !matchesNeg) return false;
       }
       return true;
     });
-  }, [allMergedReuniones, filterContactoId, hasScopedEntities, scopedEntityIds]);
+  }, [allMergedReuniones, filterContactoId, hasScopedEntities, scopedEntityIdSet]);
 
   const saveMutation = useMutation({
     mutationFn: async (reunion: Partial<Reunion>) => {

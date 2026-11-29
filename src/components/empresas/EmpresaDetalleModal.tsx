@@ -80,7 +80,7 @@ function getDealStageTone(etapa?: string | null): BadgeTone {
   }
 }
 
-export function EmpresaDetalleModal(props: EmpresaDetalleModalProps) {
+export const EmpresaDetalleModal = React.memo(function EmpresaDetalleModal(props: EmpresaDetalleModalProps) {
   if (!props.isOpen || !props.empresa) return null;
   return (
     <EmpresaDetalleModalContent
@@ -97,9 +97,9 @@ export function EmpresaDetalleModal(props: EmpresaDetalleModalProps) {
       onOpenQuickCreateContact={props.onOpenQuickCreateContact}
     />
   );
-}
+});
 
-function EmpresaDetalleModalContent({
+const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalContent({
   onClose,
   empresa,
   onEdit,
@@ -802,4 +802,4 @@ function EmpresaDetalleModalContent({
       />
     </div>
   );
-}
+});

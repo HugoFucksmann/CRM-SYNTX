@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -19,7 +19,7 @@ import { useHistorial } from '../../hooks/useHistorial';
 import { usePerfiles } from '../../hooks/usePerfiles';
 import { useCRMActions } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
-import { EtapaNegocio, Documento, Negocio, StageGateConfirmPayload } from '../../types/crm';
+import { EtapaNegocio, Documento, Negocio, StageGateConfirmPayload, HistorialEtapa } from '../../types/crm';
 import { ETAPAS_VENTAS_ORDEN, ETAPAS_DESARROLLO_ORDEN, getStageSLAStatus, getStageReferenceDate } from '../../constants/pipelines';
 import { formatCurrency, formatCurrencyTotals, isTaskOpen, sanitizeUUID } from '../../lib/utils';
 import { isDocumentoAprobado, calculateTaskCompletionRate } from '../../lib/documentMetrics';
@@ -37,6 +37,8 @@ import {
   buildNegocioEditState,
   buildNegocioUpdatePayload,
 } from './negocioEditHelpers';
+
+const EMPTY_HISTORIAL: HistorialEtapa[] = [];
 
 export function NegocioDetalle() {
   const { id } = useParams<{ id: string }>();
@@ -106,7 +108,15 @@ function NegocioDetalleContent({ id }: { id?: string }) {
   const { tareas, toggleComplete } = useTareas({ entityIds: linkedEntityIds });
   const { notas, saveNota: saveActividad } = useNotas({ entityIds: linkedEntityIds });
   const { reuniones } = useReuniones({ entityIds: linkedEntityIds });
-  const { data: historial = [] } = useHistorial(linkedEntityIds);
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const { data: historial = EMPTY_HISTORIAL } = useHistorial(linkedEntityIds);
   const { perfiles, isLoading: isLoadingPerfiles, isError: isErrorPerfiles } = usePerfiles();
 
   const startEditing = useCallback(() => {
@@ -131,6 +141,7 @@ function NegocioDetalleContent({ id }: { id?: string }) {
     const stageChanged = editState.etapa !== negocio.etapa;
     try {
       await updateNegocio(buildNegocioUpdatePayload(negocio, editState, perfiles, isVentas, user));
+      if (!isMountedRef.current) return;
       setIsEditing(false);
       if (stageChanged) {
         handleRequestStageChange(editState.etapa);
@@ -147,6 +158,7 @@ function NegocioDetalleContent({ id }: { id?: string }) {
         negocioId: negocio.id,
         notas: 'Transición formal a Desarrollo iniciada desde el detalle del proyecto.',
       });
+      if (!isMountedRef.current) return;
       setShowStartDevModal(false);
       setActiveTab('general');
       if (createdProyecto?.id && createdProyecto.id !== negocio.id) {
@@ -165,6 +177,7 @@ function NegocioDetalleContent({ id }: { id?: string }) {
           negocioId: negocio.id,
           notas: 'Cambio de pipeline a Desarrollo desde detalle del proyecto.',
         });
+        if (!isMountedRef.current) return;
         setShowSwitchPipelineModal(false);
         if (createdProyecto?.id && createdProyecto.id !== negocio.id) {
           navigate(`/negocios/${createdProyecto.id}`);
@@ -248,10 +261,12 @@ function NegocioDetalleContent({ id }: { id?: string }) {
 
   const handleDelete = useCallback(async () => {
     if (!negocio) return;
+    const targetPath = negocio.pipeline === 'desarrollo' ? '/pipeline-desarrollo' : '/pipeline-ventas';
     try {
       await deleteNegocio(negocio.id);
+      if (!isMountedRef.current) return;
       setShowDeleteModal(false);
-      navigate(negocio.pipeline === 'desarrollo' ? '/pipeline-desarrollo' : '/pipeline-ventas');
+      navigate(targetPath);
     } catch {
       // Toast handled by delete mutation
     }
@@ -374,11 +389,14 @@ function NegocioDetalleContent({ id }: { id?: string }) {
     setIsDeletingDoc(true);
     try {
       await deleteDocumento(docToDelete.id);
+      if (!isMountedRef.current) return;
       setDocToDelete(null);
     } catch {
       // Toast handled by deleteDocumento mutation
     } finally {
-      setIsDeletingDoc(false);
+      if (isMountedRef.current) {
+        setIsDeletingDoc(false);
+      }
     }
   }, [docToDelete, deleteDocumento]);
 

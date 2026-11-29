@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useReuniones } from '../../hooks/useReuniones';
 import { useCRMActions } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
@@ -568,6 +568,14 @@ export function AgendaView() {
   const [selectedMeeting, setSelectedMeeting] = useState<Reunion | null>(null);
   const [editingMeeting, setEditingMeeting] = useState<Reunion | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const handleOpenEdit = useCallback((r: Reunion) => {
     if (!canWrite) return;
@@ -579,6 +587,7 @@ export function AgendaView() {
     if (!canWrite) return;
     try {
       await saveReunion(payload);
+      if (!isMountedRef.current) return;
       setEditingMeeting(null);
     } catch {
       // Error toast handled in useReuniones; keep modal open
@@ -587,9 +596,11 @@ export function AgendaView() {
 
   const handleConfirmDelete = useCallback(async () => {
     if (!deleteTarget || !canDeleteRecord(deleteTarget.created_by)) return;
+    const deletedId = deleteTarget.id;
     try {
-      await deleteReunion(deleteTarget.id);
-      setSelectedMeeting(prev => (prev?.id === deleteTarget.id ? null : prev));
+      await deleteReunion(deletedId);
+      if (!isMountedRef.current) return;
+      setSelectedMeeting(prev => (prev?.id === deletedId ? null : prev));
       setDeleteTarget(null);
     } catch {
       // Error toast handled in useReuniones; keep confirmation modal open

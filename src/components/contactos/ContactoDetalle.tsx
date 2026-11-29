@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -66,6 +66,14 @@ function ContactoDetalleContent({ id }: { id?: string }) {
   const [timelineFilter, setTimelineFilter] = useState<'todos' | 'mensajes' | 'actividades' | 'reuniones'>('todos');
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const canDeleteContact = canDeleteRecord(contacto?.created_by);
 
@@ -88,17 +96,27 @@ function ContactoDetalleContent({ id }: { id?: string }) {
     if (!canWrite || !contacto) return;
     const current = contacto.recibir_emails_etapas !== false;
     const nextVal = !current;
-    await updateContacto({
-      id: contacto.id,
-      recibir_emails_etapas: nextVal,
-    });
-    success(`Emails automáticos de etapa para "${contacto.nombre}" ${nextVal ? 'activados' : 'desactivados'}`);
+    try {
+      await updateContacto({
+        id: contacto.id,
+        recibir_emails_etapas: nextVal,
+      });
+      if (!isMountedRef.current) return;
+      success(`Emails automáticos de etapa para "${contacto.nombre}" ${nextVal ? 'activados' : 'desactivados'}`);
+    } catch {
+      // Error toast handled in useContactos
+    }
   }, [canWrite, contacto, updateContacto, success]);
 
   const handleDelete = useCallback(async () => {
     if (!contacto || !canDeleteRecord(contacto.created_by)) return;
-    await deleteContacto(contacto.id);
-    navigate('/contactos');
+    try {
+      await deleteContacto(contacto.id);
+      if (!isMountedRef.current) return;
+      navigate('/contactos');
+    } catch {
+      // Error toast handled in useContactos; keep confirmation modal open
+    }
   }, [contacto, canDeleteRecord, deleteContacto, navigate]);
 
   const handleGoToInbox = useCallback(() => {
@@ -129,12 +147,16 @@ function ContactoDetalleContent({ id }: { id?: string }) {
       setDownloadingDocId(doc.id);
       try {
         const { fileName } = await downloadDocumentoPDF(doc);
+        if (!isMountedRef.current) return;
         success(`PDF "${fileName}" descargado exitosamente`);
       } catch (err) {
         console.error('Error downloading doc PDF:', err);
+        if (!isMountedRef.current) return;
         toastError('No se pudo generar el PDF');
       } finally {
-        setDownloadingDocId(null);
+        if (isMountedRef.current) {
+          setDownloadingDocId(null);
+        }
       }
     },
     [success, toastError]

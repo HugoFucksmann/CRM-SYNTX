@@ -82,6 +82,7 @@ export function useInboxComposer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const pendingTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   const resizeRafRef = useRef<number | null>(null);
+  const isMountedRef = useRef(true);
 
   const scheduleTimeout = useCallback((cb: () => void, ms: number) => {
     const timer = setTimeout(() => {
@@ -92,8 +93,10 @@ export function useInboxComposer({
   }, []);
 
   useEffect(() => {
+    isMountedRef.current = true;
     const timers = pendingTimersRef.current;
     return () => {
+      isMountedRef.current = false;
       timers.forEach((timer) => clearTimeout(timer));
       timers.clear();
       if (resizeRafRef.current !== null && typeof cancelAnimationFrame === 'function') {
@@ -220,6 +223,7 @@ export function useInboxComposer({
           asunto: asunto.trim() || 'Mensaje de seguimiento',
           contenido: contenido.trim(),
         });
+        if (!isMountedRef.current) return;
         setAsunto('');
         setContenido('');
         setDrafts((prev) => {

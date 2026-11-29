@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Mail,
@@ -72,6 +72,14 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = React.memo(({
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editState, setEditState] = useState<ContactoEditFormState>(INITIAL_CONTACT_EDIT);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const setEditField = <K extends keyof ContactoEditFormState>(key: K, value: ContactoEditFormState[K]) => {
     setEditState(prev => ({ ...prev, [key]: value }));
@@ -91,8 +99,14 @@ export const ContactoSidebar: React.FC<ContactoSidebarProps> = React.memo(({
 
   const handleConfirmSave = async () => {
     if (!canWrite || !editState.nombre || !editState.email) return;
-    await onSaveEdit(editState);
-    setIsEditing(false);
+    try {
+      await onSaveEdit(editState);
+      if (isMountedRef.current) {
+        setIsEditing(false);
+      }
+    } catch {
+      // Error toast handled by updateContacto mutation; keep edit form open
+    }
   };
 
   return (

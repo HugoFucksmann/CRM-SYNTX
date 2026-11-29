@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { Negocio, Proyecto, EtapaNegocio, Contacto, StageGateConfirmPayload } from '../../types/crm';
 import { getEtapaConfig } from '../../constants/pipelines';
 import { getStageEmailDetails } from '../../lib/automations';
@@ -67,7 +67,7 @@ function computeStageEmailPreview(
   };
 }
 
-export function StageGateModal(props: StageGateModalProps) {
+export const StageGateModal = React.memo(function StageGateModal(props: StageGateModalProps) {
   if (!props.isOpen) return null;
   const key = `${props.negocio.id}:${props.targetEtapa}:${props.sourceEtapa}`;
   return (
@@ -82,9 +82,9 @@ export function StageGateModal(props: StageGateModalProps) {
       isSubmitting={props.isSubmitting}
     />
   );
-}
+});
 
-function StageGateModalContent({
+const StageGateModalContent = React.memo(function StageGateModalContent({
   onClose,
   negocio,
   targetEtapa,
@@ -93,6 +93,14 @@ function StageGateModalContent({
   onConfirm,
   isSubmitting = false,
 }: Omit<StageGateModalProps, 'isOpen'>) {
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const targetConfig = getEtapaConfig(targetEtapa);
   const sourceConfig = getEtapaConfig(sourceEtapa);
 
@@ -261,13 +269,18 @@ function StageGateModalContent({
         } : undefined,
       });
 
-      onClose();
+      if (isMountedRef.current) {
+        onClose();
+      }
     } catch (err: unknown) {
+      if (!isMountedRef.current) return;
       const message =
         err instanceof Error ? err.message : 'Error al confirmar la transición de etapa. Intenta nuevamente.';
       setFormErrors([message]);
     } finally {
-      setLocalSubmitting(false);
+      if (isMountedRef.current) {
+        setLocalSubmitting(false);
+      }
     }
   };
 
@@ -705,4 +718,4 @@ function StageGateModalContent({
       </div>
     </div>
   );
-}
+});

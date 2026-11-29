@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { Empresa } from '../../types/crm';
 import { useEmpresas } from '../../hooks/useEmpresas';
 import {
@@ -49,17 +49,25 @@ const INPUT_WITH_ICON_CLASS =
   'w-full pl-10 pr-3.5 py-2.5 text-sm bg-inset border border-line-strong rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-muted focus:outline-none focus:border-accent/70';
 const LABEL_CLASS = 'block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5';
 
-export function EmpresaModal({ isOpen, onClose, empresa }: EmpresaModalProps) {
+export const EmpresaModal = React.memo(function EmpresaModal({ isOpen, onClose, empresa }: EmpresaModalProps) {
   if (!isOpen) return null;
   const formKey = `${empresa?.id ?? 'new'}:${empresa?.updated_at ?? ''}`;
   return <EmpresaModalContent key={formKey} onClose={onClose} empresa={empresa} />;
-}
+});
 
-function EmpresaModalContent({
+const EmpresaModalContent = React.memo(function EmpresaModalContent({
   onClose,
   empresa,
 }: Omit<EmpresaModalProps, 'isOpen'>) {
   const { createEmpresa, updateEmpresa, isCreating, isUpdating } = useEmpresas('', { enabled: false });
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const [formData, setFormData] = useState(() => ({
     nombre: empresa?.nombre || '',
@@ -110,7 +118,9 @@ function EmpresaModalContent({
       } else {
         await createEmpresa(payload);
       }
-      onClose();
+      if (isMountedRef.current) {
+        onClose();
+      }
     } catch {
       // Error toast handled in useEmpresas; keep modal open
     }
@@ -399,4 +409,4 @@ function EmpresaModalContent({
       </div>
     </div>
   );
-}
+});

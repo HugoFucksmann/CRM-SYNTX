@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useDeferredValue } from 'react';
+import React, { useState, useMemo, useCallback, useDeferredValue, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Negocio, PipelineTipo, EtapaNegocio, StageGateConfirmPayload } from '../../types/crm';
 import { useNegocios } from '../../hooks/useNegocios';
@@ -63,6 +63,14 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
     negocio: Negocio;
     targetEtapa: EtapaNegocio;
   } | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const { allContactos: contactos } = useContactos('', { enabled: Boolean(pendingTransition) });
 
@@ -115,14 +123,16 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
 
   const handleSort = useCallback(
     (field: 'nombre_proyecto' | 'created_at' | 'etapa') => {
-      if (sortField === field) {
-        setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'));
-      } else {
-        setSortField(field);
+      setSortField(prevField => {
+        if (prevField === field) {
+          setSortOrder(prevOrder => (prevOrder === 'asc' ? 'desc' : 'asc'));
+          return prevField;
+        }
         setSortOrder('asc');
-      }
+        return field;
+      });
     },
-    [sortField]
+    []
   );
 
   const handleStageSelectChange = useCallback(
@@ -192,7 +202,9 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
         customEmailOptions: payload.customEmailOptions,
       });
 
-      setPendingTransition(null);
+      if (isMountedRef.current) {
+        setPendingTransition(null);
+      }
     },
     [pendingTransition, updateNegocio, changeEtapa]
   );
