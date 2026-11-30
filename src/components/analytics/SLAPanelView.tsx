@@ -598,12 +598,9 @@ export function SLAPanelView() {
 
   const {
     visibleItems: visibleDeals,
-    totalCount: visibleDealsTotal,
-    hasMore: hasMoreDeals,
-    showMore: showMoreDeals,
+    loadMoreProps: dealsBar,
   } = useProgressiveList(filteredDeals, {
-    initialLimit: 50,
-    step: 50,
+    pageSize: 50,
     resetKey: `${pipelineFilter}:${ownerFilter}:${riskFilter}:${sortOrder}`,
   });
 
@@ -849,12 +846,9 @@ export function SLAPanelView() {
               </table>
             </div>
             <LoadMoreBar
+              {...dealsBar}
               compact
               onlyWhenHasMore
-              loadedCount={visibleDeals.length}
-              totalCount={visibleDealsTotal}
-              hasMore={hasMoreDeals}
-              onLoadMore={showMoreDeals}
               itemLabel="oportunidades"
             />
           </div>

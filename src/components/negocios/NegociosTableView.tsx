@@ -125,12 +125,9 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
 
   const {
     visibleItems: visibleSorted,
-    totalCount: visibleSortedTotal,
-    hasMore: hasMoreRows,
-    showMore: showMoreRows,
+    loadMoreProps: rowsBar,
   } = useProgressiveList(sorted, {
-    initialLimit: 50,
-    step: 50,
+    pageSize: 50,
     resetKey: `${pipeline}:${archivadoFilter}:${stageFilter}:${ownerFilter}:${sortField}:${sortOrder}:${deferredSearchTerm}`,
   });
 
@@ -340,11 +337,8 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
           </div>
           <div className="bg-inset dark:bg-page border-t border-line">
             <LoadMoreBar
+              {...rowsBar}
               compact
-              loadedCount={visibleSorted.length}
-              totalCount={visibleSortedTotal}
-              hasMore={hasMoreRows}
-              onLoadMore={showMoreRows}
               itemLabel={isVentas ? 'oportunidades' : 'proyectos'}
             />
           </div>

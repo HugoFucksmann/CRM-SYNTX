@@ -47,8 +47,7 @@ const KanbanStageColumn = React.memo(function KanbanStageColumn({
     remainingCount,
     showMore,
   } = useProgressiveList(stageNegocios, {
-    initialLimit: 25,
-    step: 25,
+    pageSize: 25,
     resetKey: stageId,
   });
 

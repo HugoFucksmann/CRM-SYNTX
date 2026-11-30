@@ -57,31 +57,25 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = React.memo(({
 }) => {
   const {
     visibleItems: visibleTimeline,
-    hasMore: hasMoreTimeline,
-    showMore: showMoreTimeline,
+    loadMoreProps: timelineBar,
   } = useProgressiveList(filteredTimeline, {
-    initialLimit: 30,
-    step: 30,
+    pageSize: 30,
     resetKey: `timeline:${timelineFilter}`,
   });
 
   const {
     visibleItems: visibleTareas,
-    hasMore: hasMoreTareas,
-    showMore: showMoreTareas,
+    loadMoreProps: tareasBar,
   } = useProgressiveList(filteredTareas, {
-    initialLimit: 30,
-    step: 30,
+    pageSize: 30,
     resetKey: `tareas:${taskFilter}`,
   });
 
   const {
     visibleItems: visibleReuniones,
-    hasMore: hasMoreReuniones,
-    showMore: showMoreReuniones,
+    loadMoreProps: reunionesBar,
   } = useProgressiveList(reuniones, {
-    initialLimit: 30,
-    step: 30,
+    pageSize: 30,
     resetKey: `reuniones:${activeHubTab}`,
   });
 
@@ -295,12 +289,9 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = React.memo(({
                 );
               })}
               <LoadMoreBar
+                {...timelineBar}
                 compact
                 onlyWhenHasMore
-                loadedCount={visibleTimeline.length}
-                totalCount={filteredTimeline.length}
-                hasMore={hasMoreTimeline}
-                onLoadMore={showMoreTimeline}
                 itemLabel="interacciones"
               />
             </div>
@@ -412,12 +403,9 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = React.memo(({
                 </div>
               ))}
               <LoadMoreBar
+                {...tareasBar}
                 compact
                 onlyWhenHasMore
-                loadedCount={visibleTareas.length}
-                totalCount={filteredTareas.length}
-                hasMore={hasMoreTareas}
-                onLoadMore={showMoreTareas}
                 itemLabel="tareas"
               />
             </div>
@@ -462,12 +450,9 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = React.memo(({
                 </div>
               ))}
               <LoadMoreBar
+                {...reunionesBar}
                 compact
                 onlyWhenHasMore
-                loadedCount={visibleReuniones.length}
-                totalCount={reuniones.length}
-                hasMore={hasMoreReuniones}
-                onLoadMore={showMoreReuniones}
                 itemLabel="reuniones"
               />
             </div>

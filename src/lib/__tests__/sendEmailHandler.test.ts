@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
+  buildCorsHeaders,
   escapeHtml,
   handleSendEmailRequest,
   isValidEmail,
@@ -247,5 +248,21 @@ describe('send-email handler (D-01.1, D-01.2, V2-M6, CAL-01.a)', () => {
     expect(crashRes.status).toBe(500);
     const crashJson = await crashRes.json();
     expect(JSON.stringify(crashJson)).not.toContain('postgres://secret');
+  });
+});
+
+describe('buildCorsHeaders', () => {
+  it('stays open (*) when ALLOWED_ORIGINS is not configured', () => {
+    expect(buildCorsHeaders('https://a.com')['Access-Control-Allow-Origin']).toBe('*');
+    expect(buildCorsHeaders(null, '')['Access-Control-Allow-Origin']).toBe('*');
+  });
+
+  it('reflects only allowed origins when configured', () => {
+    const allowed = 'https://crm.example.com, https://admin.example.com';
+    const ok = buildCorsHeaders('https://admin.example.com', allowed);
+    expect(ok['Access-Control-Allow-Origin']).toBe('https://admin.example.com');
+    expect(ok.Vary).toBe('Origin');
+    const denied = buildCorsHeaders('https://evil.com', allowed);
+    expect(denied['Access-Control-Allow-Origin']).toBeUndefined();
   });
 });

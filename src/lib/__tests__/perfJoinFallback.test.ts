@@ -27,6 +27,7 @@ function makeSelectSequence(responses: Array<{ data: unknown; error: unknown }>)
       eq: () => chain,
       or: () => chain,
       limit: () => chain,
+      range: () => chain,
       maybeSingle: async () => responses[idx++] ?? { data: null, error: null },
       then: (resolve: (val: { data: unknown; error: unknown }) => void) =>
         resolve(responses[idx++] ?? { data: [], error: null }),

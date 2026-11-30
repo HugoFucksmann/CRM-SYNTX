@@ -110,13 +110,9 @@ export const InboxModals = React.memo(function InboxModals({
 
   const {
     visibleItems: visibleContactsForPicker,
-    visibleCount: visiblePickerCount,
-    totalCount: totalPickerCount,
-    hasMore: hasMorePickerContacts,
-    showMore: showMorePickerContacts,
+    loadMoreProps: pickerContactsBar,
   } = useProgressiveList(filteredContactsForPicker, {
-    initialLimit: 40,
-    step: 40,
+    pageSize: 40,
     resetKey: `${isContactPickerOpen}:${contactSearchQuery}`,
   });
 
@@ -253,12 +249,9 @@ export const InboxModals = React.memo(function InboxModals({
                     );
                   })}
                   <LoadMoreBar
+                    {...pickerContactsBar}
                     compact
                     onlyWhenHasMore
-                    loadedCount={visiblePickerCount}
-                    totalCount={totalPickerCount}
-                    hasMore={hasMorePickerContacts}
-                    onLoadMore={showMorePickerContacts}
                     itemLabel="contactos"
                   />
                 </>

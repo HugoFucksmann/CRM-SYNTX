@@ -44,6 +44,32 @@ export function resolvePaginationRange(params?: PaginationParams): { from: numbe
   return { from, to, pageSize };
 }
 
+const FETCH_ALL_PAGE_SIZE = 1000;
+const FETCH_ALL_MAX_PAGES = 50;
+
+/**
+ * PostgREST corta silenciosamente las respuestas en `max-rows` (1000 por defecto).
+ * Esta utilidad pagina con `.range()` hasta traer todas las filas, para consultas
+ * que necesitan la colección completa (listas de selección, calendarios, etc.).
+ */
+export async function fetchAllRows<T>(
+  fetchPage: (
+    from: number,
+    to: number
+  ) => PromiseLike<{ data: T[] | null; error: unknown }>
+): Promise<{ data: T[] | null; error: unknown }> {
+  const rows: T[] = [];
+  for (let page = 0; page < FETCH_ALL_MAX_PAGES; page++) {
+    const from = page * FETCH_ALL_PAGE_SIZE;
+    const { data, error } = await fetchPage(from, from + FETCH_ALL_PAGE_SIZE - 1);
+    if (error) return { data: null, error };
+    const chunk = data || [];
+    rows.push(...chunk);
+    if (chunk.length < FETCH_ALL_PAGE_SIZE) break;
+  }
+  return { data: rows, error: null };
+}
+
 const suppressedLocalChangeCounts = new Map<string, number>();
 
 export async function withSuppressedLocalChange<T>(

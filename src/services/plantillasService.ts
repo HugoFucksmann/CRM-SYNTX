@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabaseClient';
 import { Plantilla } from '../types/crm';
 import { generateUUID } from '../lib/utils';
-import { assertSupabaseReady, dispatchLocalChange, toSupabaseError } from './serviceHelpers';
+import { assertSupabaseReady, dispatchLocalChange, fetchAllRows, toSupabaseError } from './serviceHelpers';
 
 export async function getPlantillasStorage(): Promise<Plantilla[]> {
   const formatPlantillas = (items: Record<string, unknown>[]): Plantilla[] =>
@@ -22,14 +22,18 @@ export async function getPlantillasStorage(): Promise<Plantilla[]> {
     }));
 
   assertSupabaseReady();
-  const { data, error } = await supabase
-    .from('crm_plantillas')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const { data, error } = await fetchAllRows<Record<string, unknown>>((from, to) =>
+    supabase
+      .from('crm_plantillas')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(from, to)
+  );
   if (error) {
     throw toSupabaseError(error, 'Error al cargar plantillas desde Supabase');
   }
-  return formatPlantillas((data || []) as Record<string, unknown>[]);
+  return formatPlantillas(data || []);
 }
 
 export async function savePlantillaStorage(plantilla: Partial<Plantilla>): Promise<Plantilla> {

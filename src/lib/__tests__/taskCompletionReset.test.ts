@@ -114,7 +114,9 @@ describe('V2-A10 Task reopening clears completed_at / fecha_completado', () => {
       if (table !== 'tareas') throw new Error(`Unexpected table ${table}`);
       return {
         select: () => ({
-          order: async () => ({ data: [completedTask], error: null }),
+          order: () => ({
+            order: () => ({ range: async () => ({ data: [completedTask], error: null }) }),
+          }),
         }),
         upsert: (payload: Record<string, unknown>) => {
           captured.upsertPayload = payload;

@@ -609,12 +609,9 @@ export function EmpresasList() {
 
   const {
     visibleItems: visibleEmpresas,
-    totalCount: visibleEmpresasTotal,
-    hasMore: hasMoreEmpresas,
-    showMore: showMoreEmpresas,
+    loadMoreProps: empresasBar,
   } = useProgressiveList(filteredEmpresas, {
-    initialLimit: 48,
-    step: 48,
+    pageSize: 48,
     resetKey: `${deferredSearchTerm}:${selectedSector}:${selectedStatus}:${sortOrder}:${viewMode}`,
   });
 
@@ -1030,10 +1027,7 @@ export function EmpresasList() {
             ))}
           </div>
           <LoadMoreBar
-            loadedCount={visibleEmpresas.length}
-            totalCount={visibleEmpresasTotal}
-            hasMore={hasMoreEmpresas}
-            onLoadMore={showMoreEmpresas}
+            {...empresasBar}
             itemLabel="empresas"
           />
         </div>
@@ -1070,11 +1064,8 @@ export function EmpresasList() {
           </div>
           <div className="bg-inset dark:bg-page border-t border-line">
             <LoadMoreBar
+              {...empresasBar}
               compact
-              loadedCount={visibleEmpresas.length}
-              totalCount={visibleEmpresasTotal}
-              hasMore={hasMoreEmpresas}
-              onLoadMore={showMoreEmpresas}
               itemLabel="empresas"
             />
           </div>

@@ -242,13 +242,9 @@ export function PlantillasView() {
 
   const {
     visibleItems: visiblePlantillas,
-    visibleCount: visiblePlantillasCount,
-    totalCount: totalPlantillasCount,
-    hasMore: hasMorePlantillas,
-    showMore: showMorePlantillas,
+    loadMoreProps: plantillasBar,
   } = useProgressiveList(plantillas, {
-    initialLimit: 30,
-    step: 30,
+    pageSize: 30,
     resetKey: `${selectedCategoria}:${selectedCanal}:${debouncedSearchTerm}`,
   });
 
@@ -659,12 +655,9 @@ export function PlantillasView() {
                     />
                   ))}
                   <LoadMoreBar
+                    {...plantillasBar}
                     compact
                     onlyWhenHasMore
-                    loadedCount={visiblePlantillasCount}
-                    totalCount={totalPlantillasCount}
-                    hasMore={hasMorePlantillas}
-                    onLoadMore={showMorePlantillas}
                     itemLabel="plantillas"
                   />
                 </>

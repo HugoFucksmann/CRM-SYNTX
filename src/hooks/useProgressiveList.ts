@@ -3,6 +3,8 @@ import { useCallback, useMemo, useState } from 'react';
 export const DEFAULT_LIST_WINDOW_SIZE = 50;
 
 export interface UseProgressiveListOptions {
+  /** Atajo: tamaño de ventana inicial y de cada paso a la vez (por defecto 50). */
+  pageSize?: number;
   /** Cantidad inicial de registros visibles en el DOM (por defecto 50). */
   initialLimit?: number;
   /** Cantidad agregada cada vez que se solicita cargar más (por defecto igual a initialLimit). */
@@ -11,6 +13,14 @@ export interface UseProgressiveListOptions {
   resetKey?: string | number | boolean | null;
   /** Si es true, muestra los últimos N elementos (útil para hilos cronológicos de mensajes). */
   fromEnd?: boolean;
+}
+
+/** Props listos para `<LoadMoreBar {...list.loadMoreProps} />`. */
+export interface ProgressiveLoadMoreProps {
+  loadedCount: number;
+  totalCount: number;
+  hasMore: boolean;
+  onLoadMore: () => void;
 }
 
 export interface UseProgressiveListResult<T> {
@@ -22,6 +32,7 @@ export interface UseProgressiveListResult<T> {
   showMore: () => void;
   showAll: () => void;
   reset: () => void;
+  loadMoreProps: ProgressiveLoadMoreProps;
 }
 
 /**
@@ -33,8 +44,9 @@ export function useProgressiveList<T>(
   items: T[],
   options?: UseProgressiveListOptions
 ): UseProgressiveListResult<T> {
-  const safeInitial = Math.max(1, Math.floor(options?.initialLimit ?? DEFAULT_LIST_WINDOW_SIZE));
-  const safeStep = Math.max(1, Math.floor(options?.step ?? safeInitial));
+  const baseSize = options?.pageSize ?? DEFAULT_LIST_WINDOW_SIZE;
+  const safeInitial = Math.max(1, Math.floor(options?.initialLimit ?? baseSize));
+  const safeStep = Math.max(1, Math.floor(options?.step ?? options?.pageSize ?? safeInitial));
   const resetKey = options?.resetKey ?? '__default__';
   const fromEnd = Boolean(options?.fromEnd);
 
@@ -87,6 +99,11 @@ export function useProgressiveList<T>(
     });
   }, [resetKey, safeInitial]);
 
+  const loadMoreProps = useMemo<ProgressiveLoadMoreProps>(
+    () => ({ loadedCount: visibleCount, totalCount, hasMore, onLoadMore: showMore }),
+    [visibleCount, totalCount, hasMore, showMore]
+  );
+
   return useMemo(
     () => ({
       visibleItems,
@@ -97,7 +114,8 @@ export function useProgressiveList<T>(
       showMore,
       showAll,
       reset,
+      loadMoreProps,
     }),
-    [visibleItems, visibleCount, totalCount, hasMore, remainingCount, showMore, showAll, reset]
+    [visibleItems, visibleCount, totalCount, hasMore, remainingCount, showMore, showAll, reset, loadMoreProps]
   );
 }

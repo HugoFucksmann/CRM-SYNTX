@@ -354,12 +354,9 @@ export function NotasView() {
 
   const {
     visibleItems: visibleNotas,
-    totalCount: visibleNotasTotal,
-    hasMore: hasMoreNotas,
-    showMore: showMoreNotas,
+    loadMoreProps: notasBar,
   } = useProgressiveList(filteredNotas, {
-    initialLimit: 48,
-    step: 48,
+    pageSize: 48,
     resetKey: `${tipoFilter}:${debouncedSearchTerm}`,
   });
 
@@ -567,10 +564,7 @@ export function NotasView() {
             })}
           </div>
           <LoadMoreBar
-            loadedCount={visibleNotas.length}
-            totalCount={visibleNotasTotal}
-            hasMore={hasMoreNotas}
-            onLoadMore={showMoreNotas}
+            {...notasBar}
             itemLabel="notas"
           />
         </div>

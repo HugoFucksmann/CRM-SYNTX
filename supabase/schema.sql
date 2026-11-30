@@ -519,6 +519,11 @@ CREATE INDEX IF NOT EXISTS idx_mensajes_negocio_id ON public.mensajes (negocio_i
 CREATE INDEX IF NOT EXISTS idx_mensajes_proyecto_id ON public.mensajes (proyecto_id);
 CREATE INDEX IF NOT EXISTS idx_mensajes_created_at ON public.mensajes (created_at DESC);
 
+-- Deduplicación de correos entrantes de Resend (Edge Function receive-email)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_mensajes_resend_email_id
+  ON public.mensajes ((metadata->>'resend_email_id'))
+  WHERE metadata->>'resend_email_id' IS NOT NULL;
+
 CREATE INDEX IF NOT EXISTS idx_tareas_contacto_id ON public.tareas (contacto_id);
 CREATE INDEX IF NOT EXISTS idx_tareas_negocio_id ON public.tareas (negocio_id);
 CREATE INDEX IF NOT EXISTS idx_tareas_proyecto_id ON public.tareas (proyecto_id);

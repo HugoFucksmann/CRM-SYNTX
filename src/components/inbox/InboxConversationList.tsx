@@ -188,8 +188,7 @@ export const InboxConversationList = React.memo(function InboxConversationList({
     remainingCount: remainingConversationsCount,
     showMore: showMoreConversations,
   } = useProgressiveList(filteredConversations, {
-    initialLimit: 50,
-    step: 50,
+    pageSize: 50,
     resetKey: `${channelFilter}:${searchTerm}`,
   });
 
@@ -199,8 +198,7 @@ export const InboxConversationList = React.memo(function InboxConversationList({
     remainingCount: remainingMatchingContactsCount,
     showMore: showMoreMatchingContacts,
   } = useProgressiveList(otherMatchingContacts, {
-    initialLimit: 20,
-    step: 20,
+    pageSize: 20,
     resetKey: searchTerm,
   });
 

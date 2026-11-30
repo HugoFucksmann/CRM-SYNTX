@@ -645,23 +645,18 @@ export function AgendaView() {
 
   const {
     visibleItems: visibleProximas,
-    totalCount: visibleProximasTotal,
-    hasMore: hasMoreProximas,
-    showMore: showMoreProximas,
+    loadMoreProps: proximasBar,
   } = useProgressiveList(filteredProximas, {
-    initialLimit: 24,
-    step: 24,
+    pageSize: 24,
     resetKey: `${filterType}:${viewMode}:proximas`,
   });
 
   const {
     visibleItems: visiblePasadas,
-    totalCount: visiblePasadasTotal,
     hasMore: hasMorePasadas,
-    showMore: showMorePasadas,
+    loadMoreProps: pasadasBar,
   } = useProgressiveList(filteredPasadas, {
-    initialLimit: 30,
-    step: 30,
+    pageSize: 30,
     resetKey: `${filterType}:${viewMode}:pasadas`,
   });
 
@@ -829,12 +824,9 @@ export function AgendaView() {
                   ))}
                 </div>
                 <LoadMoreBar
+                  {...proximasBar}
                   compact
                   onlyWhenHasMore
-                  loadedCount={visibleProximas.length}
-                  totalCount={visibleProximasTotal}
-                  hasMore={hasMoreProximas}
-                  onLoadMore={showMoreProximas}
                   itemLabel="reuniones próximas"
                 />
               </div>
@@ -869,12 +861,9 @@ export function AgendaView() {
                 {hasMorePasadas && (
                   <div className="bg-inset dark:bg-page">
                     <LoadMoreBar
+                      {...pasadasBar}
                       compact
                       onlyWhenHasMore
-                      loadedCount={visiblePasadas.length}
-                      totalCount={visiblePasadasTotal}
-                      hasMore={hasMorePasadas}
-                      onLoadMore={showMorePasadas}
                       itemLabel="reuniones pasadas"
                     />
                   </div>

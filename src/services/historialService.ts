@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabaseClient';
 import { HistorialEtapa } from '../types/crm';
 import { isMissingJoinRelationError } from '../lib/utils';
-import { assertSupabaseReady, buildEntityOrClause, resolveUniqueUUIDs, toSupabaseError } from './serviceHelpers';
+import { assertSupabaseReady, buildEntityOrClause, fetchAllRows, resolveUniqueUUIDs, toSupabaseError } from './serviceHelpers';
 
 export async function getHistorialStorage(targetId?: string | string[]): Promise<HistorialEtapa[]> {
   assertSupabaseReady();
@@ -20,32 +20,26 @@ export async function getHistorialStorage(targetId?: string | string[]): Promise
   }
   const entityOrClause = buildEntityOrClause(entityScopeIds);
 
-  let query = supabase
-    .from('crm_historial_etapas')
-    .select('*, negocio:negocios(*), proyecto:proyectos(*)')
-    .order('fecha_inicio', { ascending: false });
+  const fetchAll = (columns: string) =>
+    fetchAllRows<HistorialEtapa>(async (from, to) => {
+      let query = supabase
+        .from('crm_historial_etapas')
+        .select(columns)
+        .order('fecha_inicio', { ascending: false })
+        .order('id', { ascending: false });
+      if (entityOrClause) query = query.or(entityOrClause);
+      return (await query.range(from, to)) as { data: HistorialEtapa[] | null; error: unknown };
+    });
 
-  if (entityOrClause) {
-    query = query.or(entityOrClause);
-  }
-  const { data, error } = await query;
-  if (!error) {
-    return (data || []) as HistorialEtapa[];
-  }
+  const { data, error } = await fetchAll('*, negocio:negocios(*), proyecto:proyectos(*)');
+  if (!error) return data || [];
   if (!isMissingJoinRelationError(error)) {
     throw toSupabaseError(error, 'Error al cargar historial de etapas desde Supabase');
   }
 
-  let simpleQuery = supabase
-    .from('crm_historial_etapas')
-    .select('*')
-    .order('fecha_inicio', { ascending: false });
-  if (entityOrClause) {
-    simpleQuery = simpleQuery.or(entityOrClause);
-  }
-  const { data: simpleData, error: simpleError } = await simpleQuery;
+  const { data: simpleData, error: simpleError } = await fetchAll('*');
   if (simpleError) {
     throw toSupabaseError(simpleError, 'Error al cargar historial de etapas desde Supabase');
   }
-  return (simpleData || []) as HistorialEtapa[];
+  return simpleData || [];
 }

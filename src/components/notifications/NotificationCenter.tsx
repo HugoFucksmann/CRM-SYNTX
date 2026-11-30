@@ -158,13 +158,9 @@ export const NotificationCenter = React.memo(function NotificationCenter() {
 
   const {
     visibleItems: visibleAlertas,
-    visibleCount: visibleAlertasCount,
-    totalCount: totalAlertasCount,
-    hasMore: hasMoreAlertas,
-    showMore: showMoreAlertas,
+    loadMoreProps: alertasBar,
   } = useProgressiveList(filteredAlertas, {
-    initialLimit: 30,
-    step: 30,
+    pageSize: 30,
     resetKey: `${filter}:${isOpen}`,
   });
 
@@ -295,12 +291,9 @@ export const NotificationCenter = React.memo(function NotificationCenter() {
                   />
                 ))}
                 <LoadMoreBar
+                  {...alertasBar}
                   compact
                   onlyWhenHasMore
-                  loadedCount={visibleAlertasCount}
-                  totalCount={totalAlertasCount}
-                  hasMore={hasMoreAlertas}
-                  onLoadMore={showMoreAlertas}
                   itemLabel="notificaciones"
                 />
               </>

@@ -99,12 +99,12 @@ export function CRMProvider({ children }: { children: React.ReactNode }) {
   const [selectedDealForModal, setSelectedDealForModal] = useState<string | undefined>(undefined);
   const [selectedEmpresaForModal, setSelectedEmpresaForModal] = useState<string | undefined>(undefined);
 
+  useEffect(() => {
+    safeSetStorageJson('crm_sidebar_collapsed', sidebarCollapsed);
+  }, [sidebarCollapsed]);
+
   const setSidebarCollapsed = useCallback((value: boolean | ((prev: boolean) => boolean)) => {
-    setSidebarCollapsedState(prev => {
-      const next = typeof value === 'function' ? value(prev) : value;
-      safeSetStorageJson('crm_sidebar_collapsed', next);
-      return next;
-    });
+    setSidebarCollapsedState(value);
   }, []);
 
   const toggleSidebar = useCallback(() => {

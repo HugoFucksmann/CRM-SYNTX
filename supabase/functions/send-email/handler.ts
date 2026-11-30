@@ -1,9 +1,32 @@
 export const corsHeaders = {
-  // D-01.3: CORS se restringirá a lo último antes del deploy final
+  // D-01.3: por defecto abierto. Para restringir, definir el secret ALLOWED_ORIGINS
+  // (lista separada por comas, ej. "https://crm.midominio.com"). Ver buildCorsHeaders.
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
+
+/**
+ * Devuelve los headers CORS. Sin `allowedOrigins` mantiene el comportamiento abierto (`*`).
+ * Con una lista, solo refleja el Origin de la petición si está permitido (y agrega `Vary`).
+ */
+export function buildCorsHeaders(
+  requestOrigin: string | null,
+  allowedOrigins?: string
+): Record<string, string> {
+  const list = (allowedOrigins ?? '')
+    .split(',')
+    .map(o => o.trim())
+    .filter(Boolean);
+  if (list.length === 0 || list.includes('*')) return corsHeaders;
+  const headers: Record<string, string> = { ...corsHeaders, Vary: 'Origin' };
+  if (requestOrigin && list.includes(requestOrigin)) {
+    headers['Access-Control-Allow-Origin'] = requestOrigin;
+  } else {
+    delete headers['Access-Control-Allow-Origin'];
+  }
+  return headers;
+}
 
 export const ALLOWED_EMAIL_ROLES = ['admin', 'agent'] as const;
 
@@ -54,11 +77,15 @@ export interface SendEmailDeps {
   fetchFn?: typeof fetch;
 }
 
-export function jsonResponse(body: Record<string, unknown>, status = 200): Response {
+export function jsonResponse(
+  body: Record<string, unknown>,
+  status = 200,
+  cors: Record<string, string> = corsHeaders
+): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
-      ...corsHeaders,
+      ...cors,
       'Content-Type': 'application/json',
     },
   });
@@ -81,12 +108,16 @@ export async function handleSendEmailRequest(
   req: Request,
   deps: SendEmailDeps
 ): Promise<Response> {
+  const cors = buildCorsHeaders(req.headers.get('Origin'), deps.getEnv('ALLOWED_ORIGINS'));
+  const json = (payload: Record<string, unknown>, status = 200) =>
+    jsonResponse(payload, status, cors);
+
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response('ok', { headers: cors });
   }
 
   if (req.method !== 'POST') {
-    return jsonResponse({ success: false, error: 'Método no permitido. Use POST.' }, 405);
+    return json({ success: false, error: 'Método no permitido. Use POST.' }, 405);
   }
 
   try {
@@ -96,7 +127,7 @@ export async function handleSendEmailRequest(
     const resendFromEmail = deps.getEnv('RESEND_FROM_EMAIL');
 
     if (!supabaseUrl || !supabaseAnonKey) {
-      return jsonResponse(
+      return json(
         { success: false, error: 'Configuración de autenticación incompleta en el servidor.' },
         500
       );
@@ -104,7 +135,7 @@ export async function handleSendEmailRequest(
 
     const authHeader = req.headers.get('Authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ') || authHeader.slice(7).trim().length === 0) {
-      return jsonResponse(
+      return json(
         { success: false, error: 'No autorizado: falta el token Bearer de sesión.' },
         401
       );
@@ -118,7 +149,7 @@ export async function handleSendEmailRequest(
     } = await supabaseClient.auth.getUser();
 
     if (userError || !user) {
-      return jsonResponse(
+      return json(
         { success: false, error: 'Sesión inválida o expirada. Inicia sesión nuevamente.' },
         401
       );
@@ -132,7 +163,7 @@ export async function handleSendEmailRequest(
       .maybeSingle();
 
     if (perfilError) {
-      return jsonResponse(
+      return json(
         { success: false, error: 'No se pudieron verificar los permisos del usuario.' },
         500
       );
@@ -140,14 +171,14 @@ export async function handleSendEmailRequest(
 
     const userRole = typeof perfilData?.rol === 'string' ? perfilData.rol.trim().toLowerCase() : '';
     if (!ALLOWED_EMAIL_ROLES.includes(userRole as (typeof ALLOWED_EMAIL_ROLES)[number])) {
-      return jsonResponse(
+      return json(
         { success: false, error: 'No tenés permisos para enviar correos.' },
         403
       );
     }
 
     if (!resendApiKey || !resendFromEmail) {
-      return jsonResponse(
+      return json(
         {
           success: false,
           error: 'Servicio de correo no configurado en Supabase Edge Function Secrets.',
@@ -160,14 +191,14 @@ export async function handleSendEmailRequest(
     try {
       payload = (await req.json()) as SendEmailPayload;
     } catch {
-      return jsonResponse(
+      return json(
         { success: false, error: 'El cuerpo JSON de la petición es inválido.' },
         400
       );
     }
 
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-      return jsonResponse(
+      return json(
         { success: false, error: 'El cuerpo JSON de la petición es inválido.' },
         400
       );
@@ -179,7 +210,7 @@ export async function handleSendEmailRequest(
     const textContent = (payload.contenido || payload.text || '').trim();
 
     if (!recipientEmail || !isValidEmail(recipientEmail)) {
-      return jsonResponse(
+      return json(
         {
           success: false,
           error:
@@ -190,14 +221,14 @@ export async function handleSendEmailRequest(
     }
 
     if (!subject) {
-      return jsonResponse(
+      return json(
         { success: false, error: 'El asunto del correo (asunto/subject) es obligatorio.' },
         400
       );
     }
 
     if (!textContent) {
-      return jsonResponse(
+      return json(
         { success: false, error: 'El contenido del correo (contenido/text) es obligatorio.' },
         400
       );
@@ -256,7 +287,7 @@ export async function handleSendEmailRequest(
 
     if (!resendResponse.ok) {
       const isClientReject = resendResponse.status >= 400 && resendResponse.status < 500;
-      return jsonResponse(
+      return json(
         {
           success: false,
           error: isClientReject
@@ -269,7 +300,7 @@ export async function handleSendEmailRequest(
 
     const resendId = typeof resendData?.id === 'string' ? resendData.id : null;
 
-    return jsonResponse({
+    return json({
       success: true,
       id: resendId,
       metadata: {
@@ -280,7 +311,7 @@ export async function handleSendEmailRequest(
       },
     });
   } catch {
-    return jsonResponse(
+    return json(
       { success: false, error: 'Error interno inesperado al enviar correo.' },
       500
     );

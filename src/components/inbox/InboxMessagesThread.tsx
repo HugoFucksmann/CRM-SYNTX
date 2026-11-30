@@ -75,13 +75,9 @@ export const InboxMessagesThread = React.memo(function InboxMessagesThread({
 
   const {
     visibleItems: visibleMessages,
-    visibleCount,
-    totalCount,
-    hasMore,
-    showMore,
+    loadMoreProps: listBar,
   } = useProgressiveList(renderedMessages, {
-    initialLimit: 50,
-    step: 50,
+    pageSize: 50,
     resetKey: activeContact?.id ?? '__none__',
     fromEnd: true,
   });
@@ -137,12 +133,9 @@ export const InboxMessagesThread = React.memo(function InboxMessagesThread({
       ) : (
         <>
           <LoadMoreBar
+            {...listBar}
             compact
             onlyWhenHasMore
-            loadedCount={visibleCount}
-            totalCount={totalCount}
-            hasMore={hasMore}
-            onLoadMore={showMore}
             buttonLabel="Ver anteriores"
             itemLabel="mensajes"
           />

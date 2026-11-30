@@ -5,6 +5,7 @@ import {
   assertSupabaseReady,
   buildEntityOrClause,
   dispatchLocalChange,
+  fetchAllRows,
   resolveUniqueUUIDs,
   toSupabaseError,
 } from './serviceHelpers';
@@ -29,24 +30,26 @@ export async function getReunionesStorage(filter?: {
   const safeProyectoId = filter?.proyectoId ? sanitizeUUID(filter.proyectoId) : null;
   if (filter?.proyectoId && !safeProyectoId) return [];
 
-  let query = supabase
-    .from('reuniones')
-    .select('*')
-    .order('fecha_inicio', { ascending: true });
+  const { data, error } = await fetchAllRows<Reunion>((from, to) => {
+    let query = supabase
+      .from('reuniones')
+      .select('*')
+      .order('fecha_inicio', { ascending: true })
+      .order('id', { ascending: true });
 
-  if (safeContactoId) query = query.eq('contacto_id', safeContactoId);
-  if (entityOrClause) {
-    query = query.or(entityOrClause);
-  } else {
-    if (safeNegocioId) query = query.eq('negocio_id', safeNegocioId);
-    if (safeProyectoId) query = query.eq('proyecto_id', safeProyectoId);
-  }
-
-  const { data, error } = await query;
+    if (safeContactoId) query = query.eq('contacto_id', safeContactoId);
+    if (entityOrClause) {
+      query = query.or(entityOrClause);
+    } else {
+      if (safeNegocioId) query = query.eq('negocio_id', safeNegocioId);
+      if (safeProyectoId) query = query.eq('proyecto_id', safeProyectoId);
+    }
+    return query.range(from, to);
+  });
   if (error) {
     throw toSupabaseError(error, 'Error al cargar reuniones desde Supabase');
   }
-  return (data || []) as Reunion[];
+  return data || [];
 }
 
 export async function saveReunionStorage(reunion: Partial<Reunion>): Promise<Reunion> {

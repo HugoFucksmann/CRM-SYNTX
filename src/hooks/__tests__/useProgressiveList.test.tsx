@@ -109,4 +109,23 @@ describe('useProgressiveList', () => {
     expect(result.current.visibleItems[0]).toBe(26);
     expect(result.current.remainingCount).toBe(25);
   });
+
+  it('pageSize sets window and step, and loadMoreProps is ready for LoadMoreBar', () => {
+    const items = makeItems(25);
+    const { result } = renderHook(() => useProgressiveList(items, { pageSize: 10 }));
+
+    expect(result.current.visibleCount).toBe(10);
+    expect(result.current.loadMoreProps).toMatchObject({
+      loadedCount: 10,
+      totalCount: 25,
+      hasMore: true,
+    });
+
+    act(() => {
+      result.current.loadMoreProps.onLoadMore();
+    });
+
+    expect(result.current.visibleCount).toBe(20);
+    expect(result.current.loadMoreProps.loadedCount).toBe(20);
+  });
 });

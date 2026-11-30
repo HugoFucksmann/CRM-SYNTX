@@ -179,38 +179,30 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
 
   const {
     visibleItems: visibleContacts,
-    hasMore: hasMoreContacts,
-    showMore: showMoreContacts,
+    loadMoreProps: contactsBar,
   } = useProgressiveList(relatedContacts, {
-    initialLimit: 24,
-    step: 24,
+    pageSize: 24,
     resetKey: `${empresa.id}:${activeTab}:contactos`,
   });
   const {
     visibleItems: visibleDeals,
-    hasMore: hasMoreDeals,
-    showMore: showMoreDeals,
+    loadMoreProps: dealsBar,
   } = useProgressiveList(relatedDeals, {
-    initialLimit: 24,
-    step: 24,
+    pageSize: 24,
     resetKey: `${empresa.id}:${activeTab}:deals`,
   });
   const {
     visibleItems: visibleProjects,
-    hasMore: hasMoreProjects,
-    showMore: showMoreProjects,
+    loadMoreProps: projectsBar,
   } = useProgressiveList(relatedProjects, {
-    initialLimit: 24,
-    step: 24,
+    pageSize: 24,
     resetKey: `${empresa.id}:${activeTab}:projects`,
   });
   const {
     visibleItems: visibleDocs,
-    hasMore: hasMoreDocs,
-    showMore: showMoreDocs,
+    loadMoreProps: docsBar,
   } = useProgressiveList(relatedDocs, {
-    initialLimit: 24,
-    step: 24,
+    pageSize: 24,
     resetKey: `${empresa.id}:${activeTab}:docs`,
   });
 
@@ -643,12 +635,9 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
                     ))}
                   </div>
                   <LoadMoreBar
+                    {...contactsBar}
                     compact
                     onlyWhenHasMore
-                    loadedCount={visibleContacts.length}
-                    totalCount={relatedContacts.length}
-                    hasMore={hasMoreContacts}
-                    onLoadMore={showMoreContacts}
                     itemLabel="contactos"
                   />
                 </div>
@@ -718,12 +707,9 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
                     </Link>
                   ))}
                   <LoadMoreBar
+                    {...dealsBar}
                     compact
                     onlyWhenHasMore
-                    loadedCount={visibleDeals.length}
-                    totalCount={relatedDeals.length}
-                    hasMore={hasMoreDeals}
-                    onLoadMore={showMoreDeals}
                     itemLabel="oportunidades"
                   />
                 </div>
@@ -783,12 +769,9 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
                     </Link>
                   ))}
                   <LoadMoreBar
+                    {...projectsBar}
                     compact
                     onlyWhenHasMore
-                    loadedCount={visibleProjects.length}
-                    totalCount={relatedProjects.length}
-                    hasMore={hasMoreProjects}
-                    onLoadMore={showMoreProjects}
                     itemLabel="proyectos"
                   />
                 </div>
@@ -856,12 +839,9 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
                     );
                   })}
                   <LoadMoreBar
+                    {...docsBar}
                     compact
                     onlyWhenHasMore
-                    loadedCount={visibleDocs.length}
-                    totalCount={relatedDocs.length}
-                    hasMore={hasMoreDocs}
-                    onLoadMore={showMoreDocs}
                     itemLabel="documentos"
                   />
                 </div>

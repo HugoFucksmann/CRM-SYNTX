@@ -12,12 +12,13 @@ describe('SQL migrations and schema.sql structural invariants (Fase 3)', () => {
     .filter(name => name.endsWith('.sql'))
     .sort();
 
-  it('includes all four Fase 3 idempotent migrations with rollback blocks', () => {
+  it('includes all idempotent migrations with rollback blocks', () => {
     expect(migrationFiles).toEqual([
       '202611240001_sec07b_historial_rls_and_perfiles_email.sql',
       '202611240002_inc03b_archived_at_and_purge.sql',
       '202611240003_arq01_inc01_v2a6b_cascades_and_rpcs.sql',
       '202611240004_perf02_indexes_and_unique_email.sql',
+      '202611300001_mensajes_resend_dedupe.sql',
     ]);
 
     for (const file of migrationFiles) {

@@ -10,6 +10,7 @@ import {
   assertSupabaseReady,
   buildEntityOrClause,
   dispatchLocalChange,
+  fetchAllRows,
   PaginatedResult,
   PaginationParams,
   resolvePaginationRange,
@@ -82,46 +83,35 @@ function applyTareasFilters<TQuery extends FilterableTareasQuery<TQuery>>(
 export async function getTareasStorage(filter?: TareasQueryFilter): Promise<Tarea[]> {
   assertSupabaseReady();
 
+  const fetchAll = (columns: string) =>
+    fetchAllRows<Tarea>(async (from, to) => {
+      const base = supabase
+        .from('tareas')
+        .select(columns)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false });
+      const applied = applyTareasFilters(base, filter);
+      if (applied.emptyResult) return { data: [], error: null };
+      return (await applied.query.range(from, to)) as { data: Tarea[] | null; error: unknown };
+    });
+
   if (filter?.includeRelations === false) {
-    const simpleBase = supabase
-      .from('tareas')
-      .select('*')
-      .order('created_at', { ascending: false });
-    const simpleApplied = applyTareasFilters(simpleBase, filter);
-    if (simpleApplied.emptyResult) return [];
-    const { data: simpleData, error: simpleError } = await simpleApplied.query;
-    if (simpleError) {
-      throw toSupabaseError(simpleError, 'Error al cargar tareas desde Supabase');
-    }
-    return (simpleData || []) as Tarea[];
+    const { data, error } = await fetchAll('*');
+    if (error) throw toSupabaseError(error, 'Error al cargar tareas desde Supabase');
+    return data || [];
   }
 
-  const baseQuery = supabase
-    .from('tareas')
-    .select('*, contacto:contactos(*), negocio:negocios(*), proyecto:proyectos(*)')
-    .order('created_at', { ascending: false });
-
-  const applied = applyTareasFilters(baseQuery, filter);
-  if (applied.emptyResult) return [];
-
-  const { data, error } = await applied.query;
-  if (!error) {
-    return (data || []) as Tarea[];
-  }
+  const { data, error } = await fetchAll(
+    '*, contacto:contactos(*), negocio:negocios(*), proyecto:proyectos(*)'
+  );
+  if (!error) return data || [];
   if (!isMissingJoinRelationError(error)) {
     throw toSupabaseError(error, 'Error al cargar tareas desde Supabase');
   }
 
-  const simpleBase = supabase
-    .from('tareas')
-    .select('*')
-    .order('created_at', { ascending: false });
-  const simpleApplied = applyTareasFilters(simpleBase, filter);
-  const { data: simpleData, error: simpleError } = await simpleApplied.query;
-  if (simpleError) {
-    throw toSupabaseError(simpleError, 'Error al cargar tareas desde Supabase');
-  }
-  return (simpleData || []) as Tarea[];
+  const { data: simpleData, error: simpleError } = await fetchAll('*');
+  if (simpleError) throw toSupabaseError(simpleError, 'Error al cargar tareas desde Supabase');
+  return simpleData || [];
 }
 
 export async function getTareasOpenCountStorage(): Promise<number> {

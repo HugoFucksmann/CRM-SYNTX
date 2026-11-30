@@ -18,13 +18,13 @@
 
 ## Descripción
 
-SYNTX CRM es una aplicación web interna que unifica el ciclo completo de un proyecto de software: desde la primera consulta de un cliente hasta la entrega. Combina un pipeline de ventas y otro de desarrollo, mensajería por email, agenda, tareas, cotizaciones en PDF y analíticas, con control de acceso por roles y actualización en tiempo real.
+SYNTX CRM es una aplicación web interna que unifica el ciclo completo de un proyecto de software: desde la primera consulta de un cliente hasta la entrega. Combina un pipeline de ventas y otro de desarrollo, mensajería por email (envío y recepción), agenda, tareas, cotizaciones en PDF y analíticas, con control de acceso por roles y actualización en tiempo real.
 
 ## Funcionalidades
 
 - **Pipelines:** tableros kanban de ventas y de desarrollo, con validaciones al cambiar de etapa e historial de tiempos por etapa.
 - **Clientes:** empresas y contactos con ficha completa, actividad y documentos asociados.
-- **Inbox:** conversaciones por contacto, redacción de emails con plantillas y variables, vista previa del mail y reintento de envíos fallidos.
+- **Inbox:** conversaciones por contacto con los emails que enviás y los que te responden, redacción con plantillas y variables, vista previa y reintento de envíos fallidos.
 - **Agenda y tareas:** reuniones (manuales o de Cal.com), tareas por prioridad y vencimiento, notas y registro de llamadas.
 - **Plantillas y automatizaciones:** respuestas reutilizables y emails o tareas automáticos al cambiar de etapa.
 - **Cotizaciones:** presupuestos con cálculo automático de totales, exportación a PDF y adjuntos en almacenamiento privado.
@@ -39,26 +39,29 @@ SYNTX CRM es una aplicación web interna que unifica el ciclo completo de un pro
 | **Datos y estado** | TanStack Query 5, Supabase JS 2 |
 | **Visualización y documentos** | Recharts, @hello-pangea/dnd (kanban), jsPDF, JSZip |
 | **Backend** | Supabase: PostgreSQL con Row Level Security, Auth, Realtime, Storage y Edge Functions (Deno) |
-| **Emails** | Resend |
+| **Emails** | Resend (envío y recepción) |
 | **Calidad** | Vitest, Testing Library, ESLint, Prettier, GitHub Actions |
 | **Build** | Vite 6 |
 
 ## Arquitectura
 
 ```text
-┌──────────────┐    consultas / mutaciones    ┌─────────────────────────┐
-│  React SPA   │ ───────────────────────────▶ │  Supabase               │
-│  (Vite)      │ ◀─────── realtime ────────── │  Postgres + RLS + Auth  │
-└──────┬───────┘                              │  Storage (documentos)   │
-       │ invoca                               └─────────────────────────┘
-       ▼
-┌──────────────────────┐   API    ┌──────────┐
-│  Edge Function       │ ───────▶ │  Resend  │
-│  send-email          │          └──────────┘
-└──────────────────────┘
+                       consultas / mutaciones
+┌──────────────┐ ────────────────────────────▶ ┌─────────────────────────┐
+│  React SPA   │                               │  Supabase               │
+│  (Vite)      │ ◀──────── realtime ────────── │  Postgres + RLS + Auth  │
+└──────┬───────┘                               │  Storage (documentos)   │
+       │ invoca                                └────────────▲────────────┘
+       ▼                                                    │ inserta en
+┌──────────────────┐    API     ┌──────────┐  webhook  ┌────┴─────────────┐
+│  send-email      │ ─────────▶ │  Resend  │ ────────▶ │  receive-email   │
+│  (Edge Function) │  (envío)   │          │ (entrada) │  (Edge Function) │
+└──────────────────┘            └──────────┘           └──────────────────┘
 ```
 
-La seguridad vive en la base de datos: cada tabla tiene políticas RLS por rol y triggers de auditoría. El frontend nunca arma el HTML de los emails; lo hace la Edge Function, que valida la sesión y el rol antes de enviar.
+- **Seguridad en la base de datos:** cada tabla tiene políticas RLS por rol y triggers de auditoría.
+- **Envío:** el frontend no arma el HTML de los emails. Lo hace `send-email`, que valida la sesión y el rol antes de enviar.
+- **Recepción:** Resend avisa con un webhook a `receive-email`, que verifica la firma, descarga el correo y lo guarda como mensaje entrante. Ese insert llega al Inbox por Realtime.
 
 ## Primeros pasos
 
@@ -66,8 +69,8 @@ La seguridad vive en la base de datos: cada tabla tiene políticas RLS por rol y
 
 - Node.js 20 o superior
 - Un proyecto de [Supabase](https://supabase.com)
-- [Supabase CLI](https://supabase.com/docs/guides/cli) para desplegar la Edge Function
-- Una cuenta de [Resend](https://resend.com) con dominio verificado, solo si vas a enviar emails (ver [Envío de emails](#envío-de-emails))
+- [Supabase CLI](https://supabase.com/docs/guides/cli), solo si vas a desplegar las Edge Functions
+- Una cuenta de [Resend](https://resend.com) con dominio verificado, solo si vas a usar emails (ver [Emails](#emails))
 
 ### Instalación
 
@@ -90,6 +93,8 @@ Completá `.env` con los datos de tu proyecto:
 | `VITE_DEFAULT_MEETING_LINK` | No | Sala de videollamada por defecto. |
 | `VITE_DEFAULT_DRIVE_LINK` | No | Carpeta compartida por defecto. |
 
+> Las claves de Resend **no** van en `.env`: viven solo en los secretos de Supabase (ver [Emails](#emails)).
+
 ### Base de datos
 
 1. Abrí el **SQL Editor** de Supabase y ejecutá [`supabase/schema.sql`](supabase/schema.sql). Es idempotente: se puede repetir sin perder datos.
@@ -104,49 +109,78 @@ Para explorar la app con datos de ejemplo, el repositorio incluye [`supabase/see
 npm run dev      # http://localhost:3000
 ```
 
-> El resto de la aplicación funciona con lo anterior. Para **enviar emails** hace falta además configurar Resend y la Edge Function: ver la siguiente sección.
+El resto de la aplicación funciona con lo anterior. Para **enviar y recibir emails** hace falta además configurar Resend y las Edge Functions.
 
-## Envío de emails
+## Emails
 
-El CRM no envía correos desde el navegador: lo hace la Edge Function [`send-email`](supabase/functions/send-email), que usa **Resend** como proveedor. Sin esta configuración la app sigue funcionando, pero cada email queda registrado como "No enviado" en el Inbox.
+El navegador nunca habla con Resend. El envío y la recepción pasan por dos Edge Functions, y la app sigue funcionando sin ellas: los envíos quedan como "No enviado" en el Inbox y no entran respuestas.
 
-### Qué se necesita
+| Función | Dirección | Disparador |
+| --- | --- | --- |
+| [`send-email`](supabase/functions/send-email) | Saliente | El usuario envía desde el Inbox, o una automatización al cambiar de etapa. |
+| [`receive-email`](supabase/functions/receive-email) | Entrante | Webhook `email.received` de Resend. |
 
-| Requisito | Para qué |
-| --- | --- |
-| Cuenta de [Resend](https://resend.com) | Proveedor que entrega los correos. |
-| **Dominio verificado** en Resend (registros DNS SPF y DKIM) | Enviar desde una dirección propia a cualquier destinatario. Sin dominio verificado, Resend solo permite enviar a la dirección de tu propia cuenta. |
-| **API key** de Resend | Autoriza a la función a enviar. |
-| [Supabase CLI](https://supabase.com/docs/guides/cli) con sesión iniciada y el proyecto enlazado | Cargar los secretos y desplegar la función. |
-| Edge Function `send-email` desplegada | Valida la sesión, arma el HTML y llama a Resend. |
-| Usuario con rol `admin` o `agent` | Los usuarios `viewer` no pueden enviar. |
+### Configuración inicial (común)
 
-### Configuración
+1. **Resend:** creá una cuenta y verificá tu dominio (registros DNS SPF y DKIM). Sin dominio verificado, Resend solo deja enviar a la dirección de tu propia cuenta.
+2. **Resend:** generá una **API key**.
+3. **Supabase CLI:** iniciá sesión y enlazá el proyecto.
 
 ```bash
 supabase login
 supabase link --project-ref <PROJECT_REF>
-
-# Credenciales de Resend y remitente (debe pertenecer al dominio verificado)
-supabase secrets set \
-  RESEND_API_KEY=<tu-api-key> \
-  RESEND_FROM_EMAIL="SYNTX CRM <crm@tu-dominio.com>"
-
-supabase functions deploy send-email
-supabase secrets list      # verificar que ambos secretos estén cargados
 ```
 
-`SUPABASE_URL` y `SUPABASE_ANON_KEY` los inyecta Supabase automáticamente; no hay que configurarlos.
+### Secretos
 
-Las claves de Resend viven solo en los secretos de Supabase: nunca van en `.env` ni en el código del frontend.
+Se cargan con `supabase secrets set` y nunca van en `.env` ni en el frontend. `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` los inyecta Supabase automáticamente.
 
-### Cómo funciona
+| Secreto | Usado por | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| `RESEND_API_KEY` | ambas | Sí | API key de Resend. |
+| `RESEND_FROM_EMAIL` | `send-email` | Sí | Remitente, por ejemplo `"SYNTX CRM <crm@tu-dominio.com>"`. Debe pertenecer al dominio verificado. |
+| `RESEND_WEBHOOK_SECRET` | `receive-email` | Sí | Secreto de firma (`whsec_...`) que muestra el webhook en Resend. |
+| `ALLOWED_ORIGINS` | `send-email` | No | Orígenes CORS permitidos, separados por comas. Sin definir, la función responde `*`. Conviene restringirlo antes del deploy final. |
 
-1. El usuario envía un mensaje desde el Inbox, o una automatización lo dispara al cambiar de etapa.
-2. La Edge Function valida la sesión y el rol, escapa el contenido y arma el HTML con la marca de SYNTX.
+### Envío
+
+```bash
+supabase secrets set RESEND_API_KEY=<tu-api-key> RESEND_FROM_EMAIL="SYNTX CRM <crm@tu-dominio.com>"
+supabase functions deploy send-email
+```
+
+1. El usuario (rol `admin` o `agent`; `viewer` no puede enviar) envía un mensaje desde el Inbox.
+2. La función valida la sesión y el rol, escapa el contenido y arma el HTML con la marca de SYNTX.
 3. Resend entrega el correo. El resultado queda en la conversación: enviado, o "No enviado" con opción de reintentar.
 
 > Si cambiás el diseño HTML de la función ([`handler.ts`](supabase/functions/send-email/handler.ts)), actualizá también la vista previa en [`src/lib/emailPreview.ts`](src/lib/emailPreview.ts) para que siga siendo fiel.
+
+### Recepción
+
+1. **Aplicá la migración** del índice anti-duplicados: `supabase db push`, o ejecutá [`202611300001_mensajes_resend_dedupe.sql`](supabase/migrations/202611300001_mensajes_resend_dedupe.sql) en el SQL Editor.
+2. **Desplegá la función sin verificación de JWT.** Resend no envía un token de Supabase; la seguridad es la firma del webhook.
+
+   ```bash
+   supabase functions deploy receive-email --no-verify-jwt
+   ```
+
+3. **Creá el webhook en Resend** (*Webhooks → Add webhook*) con la URL `https://<PROJECT_REF>.supabase.co/functions/v1/receive-email` y el evento `email.received`.
+4. **Cargá el secreto de firma** que Resend muestra en el detalle del webhook:
+
+   ```bash
+   supabase secrets set RESEND_WEBHOOK_SECRET=<whsec_...>
+   ```
+
+5. **Elegí dónde recibir:** en *Emails → Receiving* usá la dirección `<id>.resend.app` que Resend asigna, o agregá el registro MX de Resend en tu dominio.
+
+Cómo funciona:
+
+1. Un cliente escribe a tu dirección. Resend llama al webhook con los metadatos del correo.
+2. `receive-email` verifica la firma, descarga el cuerpo con la API de Resend y busca al contacto por el email del remitente.
+3. Guarda el mensaje como entrante en `mensajes`. Si el remitente no es un contacto, se guarda igual, sin contacto, para no perder correos.
+4. Los reintentos de Resend no duplican mensajes.
+
+Para verificar la instalación, comprobá que los secretos estén cargados con `supabase secrets list` y mirá los registros de la función en el panel de Supabase.
 
 ## Scripts
 
@@ -175,10 +209,8 @@ src/
 supabase/
 ├── schema.sql    Esquema completo de la base de datos
 ├── migrations/   Migraciones incrementales
-├── functions/    Edge Function send-email
+├── functions/    Edge Functions: send-email y receive-email
 └── tests/        Tests SQL de RLS, triggers y RPCs
-
-docs/             Documentación de diseño
 ```
 
 ## Roles y permisos
@@ -191,14 +223,9 @@ docs/             Documentación de diseño
 
 ## Calidad
 
-- **Tests de aplicación:** Vitest y Testing Library cubren hooks, servicios, componentes y utilidades.
-- **Tests de base de datos:** [`supabase/tests`](supabase/tests) verifica RLS por rol, triggers y RPCs; se ejecuta con `psql` en un entorno local o de staging.
+- **Tests de aplicación:** Vitest y Testing Library cubren hooks, servicios, componentes, utilidades y los handlers de las Edge Functions.
+- **Tests de base de datos:** [`supabase/tests`](supabase/tests/README.md) verifica RLS por rol, triggers y RPCs; se ejecuta con `psql` en un entorno local o de staging.
 - **Integración continua:** GitHub Actions ejecuta lint, tests y build en cada push y pull request a `main` o `master`.
-
-## Documentación
-
-- [Guía de diseño](docs/DISENO.md): tema, paleta y tipografía.
-- [Tests de base de datos](supabase/tests/README.md): cómo ejecutar los tests SQL.
 
 ## Licencia
 

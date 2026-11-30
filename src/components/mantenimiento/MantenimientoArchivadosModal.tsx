@@ -177,23 +177,19 @@ function MantenimientoArchivadosContent({
 
   const {
     visibleItems: visibleProyectosArchivados,
-    totalCount: visibleProyectosTotal,
     hasMore: hasMoreProyectosArchivados,
-    showMore: showMoreProyectosArchivados,
+    loadMoreProps: proyectosArchivadosBar,
   } = useProgressiveList(filteredProyectosArchivados, {
-    initialLimit: 40,
-    step: 40,
+    pageSize: 40,
     resetKey: `${activeTab}:${pipelineFilter}:${deferredSearchTerm}:proyectos`,
   });
 
   const {
     visibleItems: visibleTareasArchivadas,
-    totalCount: visibleTareasTotal,
     hasMore: hasMoreTareasArchivadas,
-    showMore: showMoreTareasArchivadas,
+    loadMoreProps: tareasArchivadasBar,
   } = useProgressiveList(filteredTareasArchivadas, {
-    initialLimit: 40,
-    step: 40,
+    pageSize: 40,
     resetKey: `${activeTab}:${deferredSearchTerm}:tareas`,
   });
 
@@ -585,12 +581,9 @@ function MantenimientoArchivadosContent({
                   {hasMoreProyectosArchivados && (
                     <div className="bg-inset border-t border-line">
                       <LoadMoreBar
+                        {...proyectosArchivadosBar}
                         compact
                         onlyWhenHasMore
-                        loadedCount={visibleProyectosArchivados.length}
-                        totalCount={visibleProyectosTotal}
-                        hasMore={hasMoreProyectosArchivados}
-                        onLoadMore={showMoreProyectosArchivados}
                         itemLabel="proyectos archivados"
                       />
                     </div>
@@ -688,12 +681,9 @@ function MantenimientoArchivadosContent({
                   {hasMoreTareasArchivadas && (
                     <div className="bg-inset border-t border-line">
                       <LoadMoreBar
+                        {...tareasArchivadasBar}
                         compact
                         onlyWhenHasMore
-                        loadedCount={visibleTareasArchivadas.length}
-                        totalCount={visibleTareasTotal}
-                        hasMore={hasMoreTareasArchivadas}
-                        onLoadMore={showMoreTareasArchivadas}
                         itemLabel="tareas archivadas"
                       />
                     </div>

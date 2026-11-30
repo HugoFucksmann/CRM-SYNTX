@@ -49,13 +49,9 @@ export const NegocioDocumentosTab: React.FC<NegocioDocumentosTabProps> = React.m
 }) => {
   const {
     visibleItems: visibleDocumentos,
-    visibleCount: visibleDocsCount,
-    totalCount: totalDocsCount,
-    hasMore: hasMoreDocs,
-    showMore: showMoreDocs,
+    loadMoreProps: docsBar,
   } = useProgressiveList(documentos, {
-    initialLimit: 24,
-    step: 24,
+    pageSize: 24,
     resetKey: negocio.id,
   });
 
@@ -219,12 +215,9 @@ export const NegocioDocumentosTab: React.FC<NegocioDocumentosTabProps> = React.m
     )}
 
     <LoadMoreBar
+      {...docsBar}
       compact
       onlyWhenHasMore
-      loadedCount={visibleDocsCount}
-      totalCount={totalDocsCount}
-      hasMore={hasMoreDocs}
-      onLoadMore={showMoreDocs}
       itemLabel="documentos"
     />
   </div>
@@ -246,13 +239,9 @@ export const NegocioTareasTab: React.FC<NegocioTareasTabProps> = React.memo(({
 }) => {
   const {
     visibleItems: visibleTareas,
-    visibleCount: visibleTareasCount,
-    totalCount: totalTareasCount,
-    hasMore: hasMoreTareas,
-    showMore: showMoreTareas,
+    loadMoreProps: tareasBar,
   } = useProgressiveList(tareas, {
-    initialLimit: 30,
-    step: 30,
+    pageSize: 30,
   });
 
   return (
@@ -340,12 +329,9 @@ export const NegocioTareasTab: React.FC<NegocioTareasTabProps> = React.memo(({
     )}
 
     <LoadMoreBar
+      {...tareasBar}
       compact
       onlyWhenHasMore
-      loadedCount={visibleTareasCount}
-      totalCount={totalTareasCount}
-      hasMore={hasMoreTareas}
-      onLoadMore={showMoreTareas}
       itemLabel="tareas"
     />
   </div>
@@ -365,13 +351,9 @@ export const NegocioReunionesTab: React.FC<NegocioReunionesTabProps> = React.mem
 }) => {
   const {
     visibleItems: visibleReuniones,
-    visibleCount: visibleReunionesCount,
-    totalCount: totalReunionesCount,
-    hasMore: hasMoreReuniones,
-    showMore: showMoreReuniones,
+    loadMoreProps: reunionesBar,
   } = useProgressiveList(reuniones, {
-    initialLimit: 24,
-    step: 24,
+    pageSize: 24,
   });
 
   return (
@@ -436,12 +418,9 @@ export const NegocioReunionesTab: React.FC<NegocioReunionesTabProps> = React.mem
     )}
 
     <LoadMoreBar
+      {...reunionesBar}
       compact
       onlyWhenHasMore
-      loadedCount={visibleReunionesCount}
-      totalCount={totalReunionesCount}
-      hasMore={hasMoreReuniones}
-      onLoadMore={showMoreReuniones}
       itemLabel="reuniones"
     />
   </div>
@@ -455,13 +434,9 @@ interface NegocioHistorialTabProps {
 export const NegocioHistorialTab: React.FC<NegocioHistorialTabProps> = React.memo(({ historial }) => {
   const {
     visibleItems: visibleHistorial,
-    visibleCount: visibleHistorialCount,
-    totalCount: totalHistorialCount,
-    hasMore: hasMoreHistorial,
-    showMore: showMoreHistorial,
+    loadMoreProps: historialBar,
   } = useProgressiveList(historial, {
-    initialLimit: 30,
-    step: 30,
+    pageSize: 30,
   });
 
   return (
@@ -515,12 +490,9 @@ export const NegocioHistorialTab: React.FC<NegocioHistorialTabProps> = React.mem
     )}
 
     <LoadMoreBar
+      {...historialBar}
       compact
       onlyWhenHasMore
-      loadedCount={visibleHistorialCount}
-      totalCount={totalHistorialCount}
-      hasMore={hasMoreHistorial}
-      onLoadMore={showMoreHistorial}
       itemLabel="cambios"
     />
   </div>

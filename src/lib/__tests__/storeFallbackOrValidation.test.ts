@@ -31,6 +31,7 @@ interface ChainStub {
   eq: () => ChainStub;
   in: () => ChainStub;
   limit: () => ChainStub;
+  range: () => ChainStub;
   or: (clause: string) => ChainStub;
   update: () => ChainStub;
   delete: () => ChainStub;
@@ -50,6 +51,7 @@ function makeChain(result: ChainResult = { data: [], error: null }): ChainStub {
     eq: () => chain,
     in: () => chain,
     limit: () => chain,
+    range: () => chain,
     or: (clause: string) => {
       mockOr(clause);
       return chain;
