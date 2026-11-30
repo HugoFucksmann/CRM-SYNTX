@@ -67,7 +67,8 @@ SYNTX CRM es una aplicación web interna que unifica el ciclo completo de un pro
 
 ### Requisitos
 
-- Node.js 20 o superior
+- [Bun](https://bun.sh) como gestor de paquetes y para ejecutar los scripts
+- Node.js 20 o superior (lo usan Vite y Vitest)
 - Un proyecto de [Supabase](https://supabase.com)
 - [Supabase CLI](https://supabase.com/docs/guides/cli), solo si vas a desplegar las Edge Functions
 - Una cuenta de [Resend](https://resend.com) con dominio verificado, solo si vas a usar emails (ver [Emails](#emails))
@@ -78,7 +79,7 @@ SYNTX CRM es una aplicación web interna que unifica el ciclo completo de un pro
 git clone https://github.com/HugoFucksmann/CRM-SYNTX.git
 cd CRM-SYNTX
 
-bun install            # o: npm install
+bun install
 
 cp .env.example .env   # en Windows: copy .env.example .env
 ```
@@ -106,7 +107,7 @@ Para explorar la app con datos de ejemplo, el repositorio incluye [`supabase/see
 ### Ejecución
 
 ```bash
-npm run dev      # http://localhost:3000
+bun run dev      # http://localhost:3000
 ```
 
 El resto de la aplicación funciona con lo anterior. Para **enviar y recibir emails** hace falta además configurar Resend y las Edge Functions.
@@ -186,12 +187,12 @@ Para verificar la instalación, comprobá que los secretos estén cargados con `
 
 | Comando | Descripción |
 | --- | --- |
-| `npm run dev` | Servidor de desarrollo. |
-| `npm run build` | Build de producción en `dist/`. |
-| `npm run preview` | Sirve el build localmente. |
-| `npm run lint` | Chequeo de tipos y ESLint. |
-| `npm run test` | Suite de tests con Vitest. |
-| `npm run format:check` | Verifica el formato con Prettier. |
+| `bun run dev` | Servidor de desarrollo. |
+| `bun run build` | Build de producción en `dist/`. |
+| `bun run preview` | Sirve el build localmente. |
+| `bun run lint` | Chequeo de tipos y ESLint. |
+| `bun run test` | Suite de tests con Vitest. |
+| `bun run format:check` | Verifica el formato con Prettier. |
 
 ## Estructura
 
