@@ -44,7 +44,27 @@ export function resolvePaginationRange(params?: PaginationParams): { from: numbe
   return { from, to, pageSize };
 }
 
+const suppressedLocalChangeCounts = new Map<string, number>();
+
+export async function withSuppressedLocalChange<T>(
+  table: string,
+  fn: () => Promise<T>
+): Promise<T> {
+  suppressedLocalChangeCounts.set(table, (suppressedLocalChangeCounts.get(table) || 0) + 1);
+  try {
+    return await fn();
+  } finally {
+    const nextCount = (suppressedLocalChangeCounts.get(table) || 1) - 1;
+    if (nextCount <= 0) {
+      suppressedLocalChangeCounts.delete(table);
+    } else {
+      suppressedLocalChangeCounts.set(table, nextCount);
+    }
+  }
+}
+
 export function dispatchLocalChange(table: string): void {
+  if ((suppressedLocalChangeCounts.get(table) || 0) > 0) return;
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('crm_store_change', { detail: { table } }));
   }

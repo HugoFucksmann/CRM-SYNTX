@@ -9,6 +9,8 @@ interface LoadMoreBarProps {
   onLoadMore?: () => void | Promise<unknown>;
   itemLabel?: string;
   compact?: boolean;
+  onlyWhenHasMore?: boolean;
+  buttonLabel?: string;
 }
 
 export function LoadMoreBar({
@@ -19,10 +21,13 @@ export function LoadMoreBar({
   onLoadMore,
   itemLabel = 'registros',
   compact = false,
+  onlyWhenHasMore = false,
+  buttonLabel = 'Cargar más',
 }: LoadMoreBarProps) {
   const effectiveTotal = typeof totalCount === 'number' ? Math.max(totalCount, loadedCount) : loadedCount;
 
   if (loadedCount === 0 && !hasMore) return null;
+  if (onlyWhenHasMore && !hasMore) return null;
 
   return (
     <div
@@ -52,7 +57,7 @@ export function LoadMoreBar({
           ) : (
             <>
               <ChevronDown className="w-3.5 h-3.5" />
-              <span>Cargar más</span>
+              <span>{buttonLabel}</span>
             </>
           )}
         </button>

@@ -4,7 +4,8 @@ import { supabase } from '../lib/supabaseClient';
 import { useToast } from '../context/ToastContext';
 import { soundEffects } from '../lib/audioNotification';
 import { cleanMeetingTitle } from '../lib/utils';
-import { patchPaginatedCacheRecord, removeFromPaginatedCacheRecord } from '../lib/paginationCache';
+import { patchPaginatedCacheRecord, removeFromPaginatedCacheRecord, isInfinitePaginatedCache } from '../lib/paginationCache';
+import { clearPlantillasAutomaticasMemory } from './usePlantillasAutomaticas';
 
 export type RealtimeStatusType = 'SUBSCRIBED' | 'CONNECTING' | 'DISCONNECTED' | 'CHANNEL_ERROR';
 
@@ -134,6 +135,68 @@ function patchIfCached(
   return true;
 }
 
+const RELATION_FK_KEYS = ['contacto_id', 'empresa_id', 'negocio_id', 'proyecto_id', 'responsable_id'] as const;
+
+function hasForeignKeyChanged(
+  existing: Record<string, unknown> | undefined,
+  nextRow: RealtimeRecord
+): boolean {
+  if (!existing) return false;
+  for (const fk of RELATION_FK_KEYS) {
+    if (fk in nextRow && fk in existing) {
+      const prevVal = existing[fk] ?? null;
+      const nextVal = nextRow[fk] ?? null;
+      if (prevVal !== nextVal) return true;
+    }
+  }
+  return false;
+}
+
+function findRecordInCache(data: unknown, id: string): Record<string, unknown> | undefined {
+  if (Array.isArray(data)) {
+    return data.find(
+      item => item && typeof item === 'object' && (item as { id?: string }).id === id
+    ) as Record<string, unknown> | undefined;
+  }
+  if (isInfinitePaginatedCache<RealtimeRecord>(data)) {
+    for (const page of data.pages) {
+      const found = page.items.find(item => item.id === id);
+      if (found) return found;
+    }
+  }
+  return undefined;
+}
+
+function doesPatchedRowStillMatchFilter(
+  key: readonly unknown[],
+  mergedRow: Record<string, unknown>
+): boolean {
+  if (key[1] !== 'paginated' || !key[2] || typeof key[2] !== 'object') return true;
+  const filterObj = key[2] as Record<string, unknown>;
+  if (typeof filterObj.estado === 'string' && filterObj.estado !== 'todas' && filterObj.estado !== 'todos') {
+    if ('estado' in mergedRow && mergedRow.estado !== filterObj.estado) return false;
+  }
+  if (typeof filterObj.prioridad === 'string' && filterObj.prioridad !== 'todas') {
+    if ('prioridad' in mergedRow && mergedRow.prioridad !== filterObj.prioridad) return false;
+  }
+  if (typeof filterObj.archivado === 'boolean') {
+    if ('archivado' in mergedRow && Boolean(mergedRow.archivado) !== filterObj.archivado) return false;
+  }
+  if (typeof filterObj.tipo === 'string' && filterObj.tipo !== 'todos') {
+    if ('tipo' in mergedRow && mergedRow.tipo !== filterObj.tipo) return false;
+  }
+  if (typeof filterObj.contactoId === 'string' && filterObj.contactoId) {
+    if ('contacto_id' in mergedRow && mergedRow.contacto_id !== filterObj.contactoId) return false;
+  }
+  return true;
+}
+
+function invalidateIfCachedPrefix(qc: QueryClient, queryKey: readonly unknown[]): void {
+  if (qc.getQueriesData({ queryKey }).length > 0) {
+    qc.invalidateQueries({ queryKey });
+  }
+}
+
 function patchPrefixQueriesIfCached(
   qc: QueryClient,
   prefixKey: readonly unknown[],
@@ -142,9 +205,20 @@ function patchPrefixQueriesIfCached(
   const queries = qc.getQueriesData<unknown>({ queryKey: prefixKey });
   let updatedAny = false;
   for (const [key, data] of queries) {
+    const existing = findRecordInCache(data, record.id);
+    if (existing && hasForeignKeyChanged(existing, record)) {
+      qc.invalidateQueries({ queryKey: key });
+      updatedAny = true;
+      continue;
+    }
     const res = patchPaginatedCacheRecord<RealtimeRecord>(data, record);
     if (res.matched) {
-      qc.setQueryData(key, old => patchPaginatedCacheRecord<RealtimeRecord>(old, record).next);
+      const merged = existing ? { ...existing, ...record } : record;
+      if (!doesPatchedRowStillMatchFilter(key, merged)) {
+        qc.invalidateQueries({ queryKey: key });
+      } else {
+        qc.setQueryData(key, old => patchPaginatedCacheRecord<RealtimeRecord>(old, record).next);
+      }
       updatedAny = true;
     }
   }
@@ -267,6 +341,7 @@ export function useRealtime(enabled: boolean = true) {
         }
         activeSubscribers.clear();
         sharedCallbacks = null;
+        soundEffects.close();
         updateGlobalState({
           status: 'DISCONNECTED',
           lastEventTime: null,
@@ -304,6 +379,7 @@ export function useRealtime(enabled: boolean = true) {
         }
         subscriberCount = 0;
         sharedCallbacks = null;
+        soundEffects.close();
         updateGlobalState({ status: 'DISCONNECTED' });
       }
     };
@@ -336,6 +412,7 @@ export function useRealtime(enabled: boolean = true) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'mensajes' },
       payload => {
+        if (activeChannel !== channel) return;
         updateGlobalState({
           lastEventTime: new Date().toISOString(),
           lastEventTable: 'mensajes',
@@ -353,9 +430,12 @@ export function useRealtime(enabled: boolean = true) {
           const updated = patchPrefixQueriesIfCached(qc, ['mensajes'], normalizeMensajePayload(newRow));
           if (!updated) {
             qc.invalidateQueries({ queryKey: ['mensajes'] });
+          } else {
+            invalidateIfCachedPrefix(qc, ['mensajes', 'pending-reply-count']);
           }
         } else if (payload.eventType === 'DELETE' && oldRow?.id) {
           removeFromPrefixQueries(qc, ['mensajes'], oldRow.id);
+          invalidateIfCachedPrefix(qc, ['mensajes', 'pending-reply-count']);
         } else {
           qc.invalidateQueries({ queryKey: ['mensajes'] });
         }
@@ -383,6 +463,7 @@ export function useRealtime(enabled: boolean = true) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'negocios' },
       payload => {
+        if (activeChannel !== channel) return;
         updateGlobalState({
           lastEventTime: new Date().toISOString(),
           lastEventTable: 'negocios',
@@ -397,21 +478,30 @@ export function useRealtime(enabled: boolean = true) {
         const oldRow = payload.old as RealtimeRecord | undefined;
         const cachedList = qc.getQueryData<RealtimeRecord[]>(['negocios']);
         const cachedDetail = newRow?.id ? qc.getQueryData<RealtimeRecord | null>(['negocio', newRow.id]) : null;
+        const cachedListItem = cachedList?.find(n => n.id === newRow?.id);
         const prevEtapa =
           (typeof oldRow?.etapa === 'string' ? oldRow.etapa : undefined) ??
           cachedDetail?.etapa ??
-          cachedList?.find(n => n.id === newRow?.id)?.etapa;
+          cachedListItem?.etapa;
 
         if (payload.eventType === 'UPDATE' && newRow?.id) {
           const normalized = normalizeNegocioPayload(newRow);
-          const updatedList = patchIfCached(qc, ['negocios'], normalized, false);
-          if (!updatedList) {
+          if (hasForeignKeyChanged(cachedListItem, normalized)) {
             qc.invalidateQueries({ queryKey: ['negocios'] });
+          } else {
+            const updatedList = patchIfCached(qc, ['negocios'], normalized, false);
+            if (!updatedList) {
+              qc.invalidateQueries({ queryKey: ['negocios'] });
+            }
           }
           const detailKey = ['negocio', newRow.id] as const;
           const existingDetail = qc.getQueryData<RealtimeRecord | null>(detailKey);
           if (existingDetail) {
-            qc.setQueryData<RealtimeRecord>(detailKey, { ...existingDetail, ...normalized });
+            if (hasForeignKeyChanged(existingDetail, normalized)) {
+              qc.invalidateQueries({ queryKey: detailKey });
+            } else {
+              qc.setQueryData<RealtimeRecord>(detailKey, { ...existingDetail, ...normalized });
+            }
           }
           qc.invalidateQueries({ queryKey: ['proyectos'] });
           qc.invalidateQueries({ queryKey: ['proyecto'] });
@@ -448,6 +538,7 @@ export function useRealtime(enabled: boolean = true) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'proyectos' },
       payload => {
+        if (activeChannel !== channel) return;
         updateGlobalState({
           lastEventTime: new Date().toISOString(),
           lastEventTable: 'proyectos',
@@ -463,14 +554,23 @@ export function useRealtime(enabled: boolean = true) {
 
         if (payload.eventType === 'UPDATE' && newRow?.id) {
           const normalized = normalizeProyectoPayload(newRow);
-          const updatedList = patchIfCached(qc, ['proyectos'], normalized, false);
-          if (!updatedList) {
+          const cachedListItem = qc.getQueryData<RealtimeRecord[]>(['proyectos'])?.find(p => p.id === newRow.id);
+          if (hasForeignKeyChanged(cachedListItem, normalized)) {
             qc.invalidateQueries({ queryKey: ['proyectos'] });
+          } else {
+            const updatedList = patchIfCached(qc, ['proyectos'], normalized, false);
+            if (!updatedList) {
+              qc.invalidateQueries({ queryKey: ['proyectos'] });
+            }
           }
           const detailKey = ['proyecto', newRow.id] as const;
           const existingDetail = qc.getQueryData<RealtimeRecord | null>(detailKey);
           if (existingDetail) {
-            qc.setQueryData<RealtimeRecord>(detailKey, { ...existingDetail, ...normalized });
+            if (hasForeignKeyChanged(existingDetail, normalized)) {
+              qc.invalidateQueries({ queryKey: detailKey });
+            } else {
+              qc.setQueryData<RealtimeRecord>(detailKey, { ...existingDetail, ...normalized });
+            }
           }
         } else if (payload.eventType === 'DELETE' && oldRow?.id) {
           qc.setQueryData<RealtimeRecord[]>(['proyectos'], old => removeById(old, oldRow.id));
@@ -491,6 +591,7 @@ export function useRealtime(enabled: boolean = true) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'contactos' },
       payload => {
+        if (activeChannel !== channel) return;
         updateGlobalState({
           lastEventTime: new Date().toISOString(),
           lastEventTable: 'contactos',
@@ -512,7 +613,11 @@ export function useRealtime(enabled: boolean = true) {
           const detailKey = ['contacto', newRow.id] as const;
           const existingDetail = qc.getQueryData<RealtimeRecord | null>(detailKey);
           if (existingDetail) {
-            qc.setQueryData<RealtimeRecord>(detailKey, { ...existingDetail, ...newRow });
+            if (hasForeignKeyChanged(existingDetail, newRow)) {
+              qc.invalidateQueries({ queryKey: detailKey });
+            } else {
+              qc.setQueryData<RealtimeRecord>(detailKey, { ...existingDetail, ...newRow });
+            }
           }
           qc.invalidateQueries({ queryKey: ['mensajes'] });
         } else if (payload.eventType === 'DELETE' && oldRow?.id) {
@@ -535,6 +640,7 @@ export function useRealtime(enabled: boolean = true) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'empresas' },
       payload => {
+        if (activeChannel !== channel) return;
         updateGlobalState({
           lastEventTime: new Date().toISOString(),
           lastEventTable: 'empresas',
@@ -575,6 +681,7 @@ export function useRealtime(enabled: boolean = true) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'crm_documentos' },
       payload => {
+        if (activeChannel !== channel) return;
         updateGlobalState({
           lastEventTime: new Date().toISOString(),
           lastEventTable: 'crm_documentos',
@@ -591,9 +698,12 @@ export function useRealtime(enabled: boolean = true) {
           const updated = patchPrefixQueriesIfCached(qc, ['documentos'], newRow);
           if (!updated) {
             qc.invalidateQueries({ queryKey: ['documentos'] });
+          } else {
+            invalidateIfCachedPrefix(qc, ['documentos', 'summary']);
           }
         } else if (payload.eventType === 'DELETE' && oldRow?.id) {
           removeFromPrefixQueries(qc, ['documentos'], oldRow.id);
+          invalidateIfCachedPrefix(qc, ['documentos', 'summary']);
         } else {
           qc.invalidateQueries({ queryKey: ['documentos'] });
         }
@@ -605,6 +715,7 @@ export function useRealtime(enabled: boolean = true) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'actividades' },
       payload => {
+        if (activeChannel !== channel) return;
         updateGlobalState({
           lastEventTime: new Date().toISOString(),
           lastEventTable: 'actividades',
@@ -637,6 +748,7 @@ export function useRealtime(enabled: boolean = true) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'tareas' },
       payload => {
+        if (activeChannel !== channel) return;
         updateGlobalState({
           lastEventTime: new Date().toISOString(),
           lastEventTable: 'tareas',
@@ -653,9 +765,14 @@ export function useRealtime(enabled: boolean = true) {
           const updated = patchPrefixQueriesIfCached(qc, ['tareas'], newRow);
           if (!updated) {
             qc.invalidateQueries({ queryKey: ['tareas'] });
+          } else {
+            invalidateIfCachedPrefix(qc, ['tareas', 'open-count']);
+            invalidateIfCachedPrefix(qc, ['tareas', 'summary']);
           }
         } else if (payload.eventType === 'DELETE' && oldRow?.id) {
           removeFromPrefixQueries(qc, ['tareas'], oldRow.id);
+          invalidateIfCachedPrefix(qc, ['tareas', 'open-count']);
+          invalidateIfCachedPrefix(qc, ['tareas', 'summary']);
         } else {
           qc.invalidateQueries({ queryKey: ['tareas'] });
         }
@@ -667,6 +784,7 @@ export function useRealtime(enabled: boolean = true) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'reuniones' },
       payload => {
+        if (activeChannel !== channel) return;
         updateGlobalState({
           lastEventTime: new Date().toISOString(),
           lastEventTable: 'reuniones',
@@ -707,6 +825,7 @@ export function useRealtime(enabled: boolean = true) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'crm_plantillas' },
       payload => {
+        if (activeChannel !== channel) return;
         const cb = getActiveCallbacks();
         if (!cb) return;
         const qc = cb.queryClient;
@@ -734,6 +853,8 @@ export function useRealtime(enabled: boolean = true) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'crm_plantillas_automaticas' },
       () => {
+        if (activeChannel !== channel) return;
+        clearPlantillasAutomaticasMemory();
         const cb = getActiveCallbacks();
         if (!cb) return;
         cb.queryClient.invalidateQueries({ queryKey: ['plantillas_automaticas'] });
@@ -745,6 +866,7 @@ export function useRealtime(enabled: boolean = true) {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'crm_historial_etapas' },
       () => {
+        if (activeChannel !== channel) return;
         const cb = getActiveCallbacks();
         if (!cb) return;
         cb.queryClient.invalidateQueries({ queryKey: ['historial'] });
@@ -753,6 +875,7 @@ export function useRealtime(enabled: boolean = true) {
 
     activeChannel = channel;
     channel.subscribe(status => {
+      if (activeChannel !== channel) return;
       if (status === 'SUBSCRIBED') {
         updateGlobalState({ status: 'SUBSCRIBED' });
       } else if (status === 'TIMED_OUT' || status === 'CHANNEL_ERROR') {

@@ -6,6 +6,7 @@ import {
   clearStoredDirectoryHandle,
   type LocalDirectoryHandle,
 } from '../localFileSystem';
+import { dispatchLocalChange, withSuppressedLocalChange } from '../../services/serviceHelpers';
 
 describe('Resource cleanup & memory leak guards', () => {
   afterEach(() => {
@@ -166,5 +167,33 @@ describe('Resource cleanup & memory leak guards', () => {
     const failedGet = await getStoredDirectoryHandle();
     expect(failedGet).toBeNull();
     expect(closeSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('withSuppressedLocalChange suppresses crm_store_change inside callback and restores dispatching on error', async () => {
+    const events: string[] = [];
+    const handler = (e: Event) => {
+      events.push((e as CustomEvent<{ table?: string }>).detail?.table || '');
+    };
+    window.addEventListener('crm_store_change', handler);
+
+    try {
+      await withSuppressedLocalChange('tareas', async () => {
+        dispatchLocalChange('tareas');
+        dispatchLocalChange('negocios');
+      });
+      expect(events).toEqual(['negocios']);
+
+      await expect(
+        withSuppressedLocalChange('tareas', async () => {
+          dispatchLocalChange('tareas');
+          throw new Error('mutation failed');
+        })
+      ).rejects.toThrow('mutation failed');
+
+      dispatchLocalChange('tareas');
+      expect(events).toEqual(['negocios', 'tareas']);
+    } finally {
+      window.removeEventListener('crm_store_change', handler);
+    }
   });
 });

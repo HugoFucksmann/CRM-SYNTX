@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SLAPanelView } from '../analytics/SLAPanelView';
 import { MantenimientoArchivadosModal } from '../mantenimiento/MantenimientoArchivadosModal';
@@ -150,23 +150,66 @@ const ChartsMetricsPanel = React.memo(function ChartsMetricsPanel() {
     [contactos]
   );
 
+  const {
+    isError: isProyectosError,
+    error: proyectosError,
+    refetch: refetchProyectos,
+  } = proyectosHook;
+  const {
+    isError: isNegociosError,
+    error: negociosError,
+    refetch: refetchNegocios,
+  } = negociosHook;
+  const {
+    isError: isContactosError,
+    error: contactosError,
+    refetch: refetchContactos,
+  } = contactosHook;
+  const {
+    isError: isMensajesError,
+    error: mensajesError,
+    refetch: refetchMensajes,
+  } = mensajesHook;
+  const {
+    isError: isTareasError,
+    error: tareasError,
+    refetch: refetchTareas,
+  } = tareasHook;
+  const {
+    isError: isDocumentosError,
+    error: documentosError,
+    refetch: refetchDocumentos,
+  } = documentosHook;
+
   const failedChartsHooks = useMemo(
     () =>
       [
-        proyectosHook,
-        negociosHook,
-        contactosHook,
-        mensajesHook,
-        tareasHook,
-        documentosHook,
+        { isError: isProyectosError, error: proyectosError, refetch: refetchProyectos },
+        { isError: isNegociosError, error: negociosError, refetch: refetchNegocios },
+        { isError: isContactosError, error: contactosError, refetch: refetchContactos },
+        { isError: isMensajesError, error: mensajesError, refetch: refetchMensajes },
+        { isError: isTareasError, error: tareasError, refetch: refetchTareas },
+        { isError: isDocumentosError, error: documentosError, refetch: refetchDocumentos },
       ].filter(h => h.isError),
     [
-      proyectosHook,
-      negociosHook,
-      contactosHook,
-      mensajesHook,
-      tareasHook,
-      documentosHook,
+      isProyectosError,
+      proyectosError,
+      refetchProyectos,
+      isNegociosError,
+      negociosError,
+      refetchNegocios,
+      isContactosError,
+      contactosError,
+      refetchContactos,
+      isMensajesError,
+      mensajesError,
+      refetchMensajes,
+      isTareasError,
+      tareasError,
+      refetchTareas,
+      isDocumentosError,
+      documentosError,
+      refetchDocumentos,
     ]
   );
   const hasChartsError = failedChartsHooks.length > 0;
@@ -177,7 +220,13 @@ const ChartsMetricsPanel = React.memo(function ChartsMetricsPanel() {
 
   // Filters State
   const [periodo, setPeriodo] = useState<PeriodFilter>('30d');
-  const [nowMs] = useState(() => Date.now());
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      setNowMs(Date.now());
+    }, 60_000);
+    return () => clearInterval(intervalId);
+  }, []);
   const [pipelineFilter, setPipelineFilter] = useState<PipelineFilter>('todos');
   const [selectedContactoId, setSelectedContactoId] = useState<string>('todos');
 
@@ -288,7 +337,6 @@ const ChartsMetricsPanel = React.memo(function ChartsMetricsPanel() {
   }, [ventasOutcomesFiltered]);
 
   // 3. Task Health (canceladas excluidas de pendientes y del denominador)
-  const [nowTime] = useState(() => Date.now());
   const { activeTasks, tareasCompletadas, tareasVencidas, taskRate } = useMemo(() => {
     const active = filterActiveTasks(filteredTareas);
     let completed = 0;
@@ -298,7 +346,7 @@ const ChartsMetricsPanel = React.memo(function ChartsMetricsPanel() {
         completed += 1;
       } else if (isTaskOpen(t) && t.fecha_vencimiento) {
         const dueMs = Date.parse(t.fecha_vencimiento);
-        if (!isNaN(dueMs) && dueMs < nowTime) {
+        if (!isNaN(dueMs) && dueMs < nowMs) {
           overdue += 1;
         }
       }
@@ -309,7 +357,7 @@ const ChartsMetricsPanel = React.memo(function ChartsMetricsPanel() {
       tareasVencidas: overdue,
       taskRate: calculateTaskCompletionRate(filteredTareas),
     };
-  }, [filteredTareas, nowTime]);
+  }, [filteredTareas, nowMs]);
 
   const { inboundMensajesCount, outboundMensajesCount } = useMemo(() => {
     let inbound = 0;
@@ -964,17 +1012,27 @@ export function ChartsView() {
 
   // Top Tab State: 'metricas' | 'sla'
   const tabParam = searchParams.get('tab');
-  const [prevTabParam, setPrevTabParam] = useState<string | null>(tabParam);
-  const [activeTab, setActiveTab] = useState<'metricas' | 'sla'>(
-    tabParam === 'sla' ? 'sla' : 'metricas'
-  );
+  const [tabSelection, setTabSelection] = useState<{
+    param: string | null;
+    tab: 'metricas' | 'sla';
+  }>({
+    param: tabParam,
+    tab: tabParam === 'sla' ? 'sla' : 'metricas',
+  });
 
-  if (prevTabParam !== tabParam) {
-    setPrevTabParam(tabParam);
-    if (tabParam === 'sla' || tabParam === 'metricas') {
-      setActiveTab(tabParam);
-    }
-  }
+  const activeTab: 'metricas' | 'sla' =
+    tabSelection.param === tabParam
+      ? tabSelection.tab
+      : tabParam === 'sla'
+      ? 'sla'
+      : 'metricas';
+
+  const setActiveTab = useCallback(
+    (nextTab: 'metricas' | 'sla') => {
+      setTabSelection({ param: tabParam, tab: nextTab });
+    },
+    [tabParam]
+  );
 
   const handleOpenMantenimiento = useCallback(() => setIsMantenimientoOpen(true), []);
   const handleCloseMantenimiento = useCallback(() => setIsMantenimientoOpen(false), []);

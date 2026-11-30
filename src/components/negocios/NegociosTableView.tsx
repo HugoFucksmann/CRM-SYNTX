@@ -9,6 +9,8 @@ import { useAuth } from '../../context/AuthContext';
 import { StageGateModal } from './StageGateModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import { formatDate, normalizeString, getInitials } from '../../lib/utils';
 import { ETAPAS_VENTAS_ORDEN, ETAPAS_DESARROLLO_ORDEN, getEtapaConfig, getStageSLAStatus, getStageReferenceDate } from '../../constants/pipelines';
 import { Search, ArrowUpDown, ChevronRight, Video, AlertTriangle, Clock, ShieldAlert } from 'lucide-react';
@@ -120,6 +122,17 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
         : String(bVal).localeCompare(String(aVal));
     });
   }, [filtered, sortField, sortOrder]);
+
+  const {
+    visibleItems: visibleSorted,
+    totalCount: visibleSortedTotal,
+    hasMore: hasMoreRows,
+    showMore: showMoreRows,
+  } = useProgressiveList(sorted, {
+    initialLimit: 50,
+    step: 50,
+    resetKey: `${pipeline}:${archivadoFilter}:${stageFilter}:${ownerFilter}:${sortField}:${sortOrder}:${deferredSearchTerm}`,
+  });
 
   const handleSort = useCallback(
     (field: 'nombre_proyecto' | 'created_at' | 'etapa') => {
@@ -313,7 +326,7 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {sorted.map(n => (
+                {visibleSorted.map(n => (
                   <NegocioTableRow
                     key={n.id}
                     negocio={n}
@@ -324,6 +337,16 @@ export function NegociosTableView({ pipeline }: NegociosTableViewProps) {
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="bg-inset dark:bg-page border-t border-line">
+            <LoadMoreBar
+              compact
+              loadedCount={visibleSorted.length}
+              totalCount={visibleSortedTotal}
+              hasMore={hasMoreRows}
+              onLoadMore={showMoreRows}
+              itemLabel={isVentas ? 'oportunidades' : 'proyectos'}
+            />
           </div>
         </div>
       )}

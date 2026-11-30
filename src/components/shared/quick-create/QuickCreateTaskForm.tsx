@@ -19,7 +19,7 @@ export function QuickCreateTaskForm({
   defaultDealId,
 }: QuickCreateTaskFormProps) {
   const { user } = useAuth();
-  const { saveTarea, isSaving } = useTareas();
+  const { saveTarea, isSaving } = useTareas({ enabled: false });
   const { contactos } = useContactos();
   const { allProyectosYNegocios } = useUnifiedProyectos();
   const { perfiles, isLoading: isLoadingPerfiles, isError: isErrorPerfiles } = usePerfiles();

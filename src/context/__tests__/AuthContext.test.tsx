@@ -43,6 +43,7 @@ import {
 } from '../authStorage';
 import { AuthProvider, useAuth } from '../AuthContext';
 import { ProtectedRoute } from '../../components/auth/ProtectedRoute';
+import { soundEffects } from '../../lib/audioNotification';
 
 function TestConsumer() {
   const {
@@ -107,6 +108,8 @@ describe('AuthContext (V2-A1, D-02.1, D-02.3)', () => {
     localStorage.setItem('crm_theme', 'light');
     localStorage.setItem('crm_sidebar_collapsed', 'true');
 
+    const closeSoundSpy = vi.spyOn(soundEffects, 'close');
+
     render(
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
@@ -126,6 +129,7 @@ describe('AuthContext (V2-A1, D-02.1, D-02.3)', () => {
     });
 
     expect(mockSignOut).toHaveBeenCalledTimes(1);
+    expect(closeSoundSpy).toHaveBeenCalled();
     expect(queryClient.getQueryData(['contactos'])).toBeUndefined();
     expect(queryClient.getQueryData(['negocios'])).toBeUndefined();
     expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
@@ -135,6 +139,7 @@ describe('AuthContext (V2-A1, D-02.1, D-02.3)', () => {
     }
     expect(localStorage.getItem('crm_theme')).toBe('light');
     expect(localStorage.getItem('crm_sidebar_collapsed')).toBe('true');
+    closeSoundSpy.mockRestore();
   });
 
   it('clears React Query cache and CRM localStorage keys when SIGNED_OUT auth event fires', async () => {

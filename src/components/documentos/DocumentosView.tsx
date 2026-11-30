@@ -16,6 +16,7 @@ import { useCardHover } from '../../hooks/useCardHover';
 import { downloadDocumentoPDF } from '../../lib/pdfGenerator';
 import { getSignedStorageUrl } from '../../lib/supabaseStorage';
 import { exportAllDocumentsAsZip } from '../../lib/localFileSystem';
+import { getDocumentosStorage } from '../../services/documentosService';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatDate, formatCurrency, getInitials, getEmpresaAvatarColor, openExternalUrl } from '../../lib/utils';
@@ -367,7 +368,7 @@ export function DocumentosView() {
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebouncedValue(searchTerm, 250);
 
-  const { allDocumentos: summaryDocumentos } = useDocumentos();
+  const { allDocumentos: summaryDocumentos } = useDocumentos({ summaryOnly: true });
   const {
     documentos,
     allDocumentos,
@@ -595,13 +596,20 @@ export function DocumentosView() {
   );
 
   const handleExportZip = useCallback(async () => {
-    const exportList = summaryDocumentos.length > 0 ? summaryDocumentos : allDocumentos;
-    if (exportList.length === 0) {
+    if (summaryDocumentos.length === 0 && allDocumentos.length === 0) {
       info('No hay documentos para exportar');
       return;
     }
     setIsExportingZip(true);
     try {
+      const fullDocs = await getDocumentosStorage().catch(() => allDocumentos);
+      const exportList = fullDocs.length > 0 ? fullDocs : allDocumentos;
+      if (exportList.length === 0) {
+        if (isMountedRef.current) {
+          info('No hay documentos para exportar');
+        }
+        return;
+      }
       await exportAllDocumentsAsZip({
         documentos: exportList,
       });
@@ -618,7 +626,7 @@ export function DocumentosView() {
         setIsExportingZip(false);
       }
     }
-  }, [summaryDocumentos, allDocumentos, info, success, toastError]);
+  }, [summaryDocumentos.length, allDocumentos, info, success, toastError]);
 
   const handleDelete = useCallback((id: string, titulo: string) => {
     setDeleteTarget({ id, titulo });

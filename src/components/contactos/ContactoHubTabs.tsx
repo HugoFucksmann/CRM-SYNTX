@@ -12,6 +12,8 @@ import { Mensaje, Nota, Reunion, Tarea } from '../../types/crm';
 import { formatDate, formatDateTime } from '../../lib/utils';
 import { ChannelBadge } from '../shared/ChannelBadge';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 
 export type ContactoTimelineItem =
   | { id: string; date: string; type: 'mensaje'; data: Mensaje }
@@ -52,7 +54,38 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = React.memo(({
   onToggleTask,
   onNewTask,
   onNewReunion,
-}) => (
+}) => {
+  const {
+    visibleItems: visibleTimeline,
+    hasMore: hasMoreTimeline,
+    showMore: showMoreTimeline,
+  } = useProgressiveList(filteredTimeline, {
+    initialLimit: 30,
+    step: 30,
+    resetKey: `timeline:${timelineFilter}`,
+  });
+
+  const {
+    visibleItems: visibleTareas,
+    hasMore: hasMoreTareas,
+    showMore: showMoreTareas,
+  } = useProgressiveList(filteredTareas, {
+    initialLimit: 30,
+    step: 30,
+    resetKey: `tareas:${taskFilter}`,
+  });
+
+  const {
+    visibleItems: visibleReuniones,
+    hasMore: hasMoreReuniones,
+    showMore: showMoreReuniones,
+  } = useProgressiveList(reuniones, {
+    initialLimit: 30,
+    step: 30,
+    resetKey: `reuniones:${activeHubTab}`,
+  });
+
+  return (
   <div className="lg:col-span-7 space-y-3">
     <div className="bg-surface border border-line rounded-lg p-3 space-y-2.5">
       <div className="flex items-center justify-between pb-2 border-b border-line gap-2 flex-wrap">
@@ -163,7 +196,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = React.memo(({
             </div>
           ) : (
             <div className="divide-y divide-line border border-line rounded-md bg-inset/40 dark:bg-page/40">
-              {filteredTimeline.map(item => {
+              {visibleTimeline.map(item => {
                 if (item.type === 'mensaje') {
                   const m = item.data;
                   return (
@@ -261,6 +294,15 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = React.memo(({
                   </div>
                 );
               })}
+              <LoadMoreBar
+                compact
+                onlyWhenHasMore
+                loadedCount={visibleTimeline.length}
+                totalCount={filteredTimeline.length}
+                hasMore={hasMoreTimeline}
+                onLoadMore={showMoreTimeline}
+                itemLabel="interacciones"
+              />
             </div>
           )}
         </div>
@@ -291,7 +333,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = React.memo(({
             </div>
           ) : (
             <div className="divide-y divide-line border border-line rounded-md bg-inset/40 dark:bg-page/40">
-              {filteredTareas.map(t => (
+              {visibleTareas.map(t => (
                 <div
                   key={t.id}
                   className="p-2.5 hover:bg-surface-hover/50 transition-colors"
@@ -369,6 +411,15 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = React.memo(({
                   )}
                 </div>
               ))}
+              <LoadMoreBar
+                compact
+                onlyWhenHasMore
+                loadedCount={visibleTareas.length}
+                totalCount={filteredTareas.length}
+                hasMore={hasMoreTareas}
+                onLoadMore={showMoreTareas}
+                itemLabel="tareas"
+              />
             </div>
           )}
         </div>
@@ -382,7 +433,7 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = React.memo(({
             </div>
           ) : (
             <div className="divide-y divide-line border border-line rounded-md bg-inset/40 dark:bg-page/40">
-              {reuniones.map(r => (
+              {visibleReuniones.map(r => (
                 <div
                   key={r.id}
                   className="p-2.5 hover:bg-surface-hover/50 transition-colors"
@@ -410,10 +461,20 @@ export const ContactoHubTabs: React.FC<ContactoHubTabsProps> = React.memo(({
                   </div>
                 </div>
               ))}
+              <LoadMoreBar
+                compact
+                onlyWhenHasMore
+                loadedCount={visibleReuniones.length}
+                totalCount={reuniones.length}
+                hasMore={hasMoreReuniones}
+                onLoadMore={showMoreReuniones}
+                itemLabel="reuniones"
+              />
             </div>
           )}
         </div>
       )}
     </div>
   </div>
-));
+  );
+});

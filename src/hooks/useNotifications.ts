@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useTareas } from './useTareas';
 import { useReuniones } from './useReuniones';
 import { useNegocios } from './useNegocios';
@@ -28,10 +28,32 @@ const STAGNANT_DEAL_STAGES = new Set(['propuesta_presupuesto', 'en_negociacion',
 const PENDING_DOC_TYPES = new Set(['presupuesto', 'propuesta']);
 
 export function useNotifications() {
-  const { tareas, toggleComplete } = useTareas();
-  const { reuniones } = useReuniones();
+  const { tareas, toggleComplete } = useTareas({ includeRelations: false, archivado: false });
+  const { reuniones } = useReuniones({ includeRelations: false });
   const { negocios } = useNegocios();
   const { documentos } = useDocumentos({ includeRelations: false });
+
+  const [clockAndLogsVersion, setClockAndLogsVersion] = useState(() => Date.now());
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      setClockAndLogsVersion(Date.now());
+    }, 60_000);
+    const handleStoreChange = (e: Event) => {
+      const table = (e as CustomEvent<{ table?: string }>).detail?.table;
+      if (!table || table === 'tareas' || table === 'negocios' || table === 'proyectos' || table === 'automations') {
+        setClockAndLogsVersion(Date.now());
+      }
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('crm_store_change', handleStoreChange);
+    }
+    return () => {
+      clearInterval(intervalId);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('crm_store_change', handleStoreChange);
+      }
+    };
+  }, []);
 
   const [readIds, setReadIds] = useState<string[]>(() => {
     const parsed = safeGetStorageJson<unknown>(READ_NOTIFICATIONS_KEY, []);
@@ -44,7 +66,7 @@ export function useNotifications() {
 
   const rawAlertas: Omit<AlertaNotificacion, 'leida'>[] = useMemo(() => {
     const alerts: Omit<AlertaNotificacion, 'leida'>[] = [];
-    const now = new Date();
+    const now = new Date(clockAndLogsVersion);
     const nowIsoFallback = now.toISOString();
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
@@ -158,7 +180,7 @@ export function useNotifications() {
     });
 
     return alerts;
-  }, [tareas, reuniones, negocios, documentos]);
+  }, [tareas, reuniones, negocios, documentos, clockAndLogsVersion]);
 
   const activeAlertIds = useMemo(() => new Set(rawAlertas.map(a => a.id)), [rawAlertas]);
 

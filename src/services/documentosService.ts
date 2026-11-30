@@ -200,6 +200,19 @@ export async function getDocumentosStorage(filter?: DocumentosQueryFilter): Prom
   return mapDocumentoRows((simpleData || []) as Record<string, unknown>[]);
 }
 
+export async function getDocumentosSummaryStorage(): Promise<Documento[]> {
+  assertSupabaseReady();
+  const { data, error } = await supabase
+    .from('crm_documentos')
+    .select('id, tipo, estado, moneda, subtotal, total, descuento_porcentaje, fecha_emision, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    throw toSupabaseError(error, 'Error al cargar resumen de documentos desde Supabase');
+  }
+  return mapDocumentoRows((data || []) as Record<string, unknown>[]);
+}
+
 export async function getDocumentosPaginated(
   filter?: DocumentosQueryFilter,
   pagination?: PaginationParams

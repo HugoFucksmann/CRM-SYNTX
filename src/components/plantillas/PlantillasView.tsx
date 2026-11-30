@@ -10,10 +10,12 @@ import { PlantillaModal } from './PlantillaModal';
 import { PlantillasAutomaticasTab } from './PlantillasAutomaticasTab';
 import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
 import { ColorBadge, ToneIconTile, type BadgeTone } from '../shared/ColorBadge';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCardHover } from '../../hooks/useCardHover';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import { DEFAULT_CRM_LINKS } from '../../constants/links';
 import {
   Wand2,
@@ -236,6 +238,18 @@ export function PlantillasView() {
     categoria: selectedCategoria,
     canal: selectedCanal,
     searchTerm: debouncedSearchTerm,
+  });
+
+  const {
+    visibleItems: visiblePlantillas,
+    visibleCount: visiblePlantillasCount,
+    totalCount: totalPlantillasCount,
+    hasMore: hasMorePlantillas,
+    showMore: showMorePlantillas,
+  } = useProgressiveList(plantillas, {
+    initialLimit: 30,
+    step: 30,
+    resetKey: `${selectedCategoria}:${selectedCanal}:${debouncedSearchTerm}`,
   });
 
   const {
@@ -627,22 +641,33 @@ export function PlantillasView() {
                   </button>
                 </div>
               ) : (
-                plantillas.map(p => (
-                  <PlantillaCard
-                    key={p.id}
-                    plantilla={p}
-                    cardHover={cardHover}
-                    isSelected={activePlantilla?.id === p.id}
-                    isCopied={copiedId === p.id}
-                    canWrite={canWrite}
-                    canDelete={canDeleteRecord(p.created_by)}
-                    onSelect={setSelectedPlantillaForPreview}
-                    onPreview={handlePreviewPlantilla}
-                    onCopy={handleCopy}
-                    onEdit={handleOpenEdit}
-                    onDelete={handleDelete}
+                <>
+                  {visiblePlantillas.map(p => (
+                    <PlantillaCard
+                      key={p.id}
+                      plantilla={p}
+                      cardHover={cardHover}
+                      isSelected={activePlantilla?.id === p.id}
+                      isCopied={copiedId === p.id}
+                      canWrite={canWrite}
+                      canDelete={canDeleteRecord(p.created_by)}
+                      onSelect={setSelectedPlantillaForPreview}
+                      onPreview={handlePreviewPlantilla}
+                      onCopy={handleCopy}
+                      onEdit={handleOpenEdit}
+                      onDelete={handleDelete}
+                    />
+                  ))}
+                  <LoadMoreBar
+                    compact
+                    onlyWhenHasMore
+                    loadedCount={visiblePlantillasCount}
+                    totalCount={totalPlantillasCount}
+                    hasMore={hasMorePlantillas}
+                    onLoadMore={showMorePlantillas}
+                    itemLabel="plantillas"
                   />
-                ))
+                </>
               )}
             </div>
 

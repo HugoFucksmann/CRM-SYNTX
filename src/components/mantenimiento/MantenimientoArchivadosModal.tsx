@@ -8,6 +8,8 @@ import { Proyecto, Tarea } from '../../types/crm';
 import { formatDate, formatCurrency } from '../../lib/utils';
 import { StageBadge } from '../shared/StageBadge';
 import { ConfirmationModal } from '../shared/ConfirmationModal';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import {
   Archive,
   Trash2,
@@ -172,6 +174,28 @@ function MantenimientoArchivadosContent({
       return !isNaN(refMs) && refMs <= cutoffMs;
     });
   }, [tareasArchivadas, cutoffMs]);
+
+  const {
+    visibleItems: visibleProyectosArchivados,
+    totalCount: visibleProyectosTotal,
+    hasMore: hasMoreProyectosArchivados,
+    showMore: showMoreProyectosArchivados,
+  } = useProgressiveList(filteredProyectosArchivados, {
+    initialLimit: 40,
+    step: 40,
+    resetKey: `${activeTab}:${pipelineFilter}:${deferredSearchTerm}:proyectos`,
+  });
+
+  const {
+    visibleItems: visibleTareasArchivadas,
+    totalCount: visibleTareasTotal,
+    hasMore: hasMoreTareasArchivadas,
+    showMore: showMoreTareasArchivadas,
+  } = useProgressiveList(filteredTareasArchivadas, {
+    initialLimit: 40,
+    step: 40,
+    resetKey: `${activeTab}:${deferredSearchTerm}:tareas`,
+  });
 
   // Selection handlers
   const handleToggleSelectProyecto = useCallback((id: string) => {
@@ -546,7 +570,7 @@ function MantenimientoArchivadosContent({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
-                      {filteredProyectosArchivados.map(p => (
+                      {visibleProyectosArchivados.map(p => (
                         <ArchivedProyectoRow
                           key={p.id}
                           proyecto={p}
@@ -558,6 +582,19 @@ function MantenimientoArchivadosContent({
                       ))}
                     </tbody>
                   </table>
+                  {hasMoreProyectosArchivados && (
+                    <div className="bg-inset border-t border-line">
+                      <LoadMoreBar
+                        compact
+                        onlyWhenHasMore
+                        loadedCount={visibleProyectosArchivados.length}
+                        totalCount={visibleProyectosTotal}
+                        hasMore={hasMoreProyectosArchivados}
+                        onLoadMore={showMoreProyectosArchivados}
+                        itemLabel="proyectos archivados"
+                      />
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -636,7 +673,7 @@ function MantenimientoArchivadosContent({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
-                      {filteredTareasArchivadas.map(t => (
+                      {visibleTareasArchivadas.map(t => (
                         <ArchivedTareaRow
                           key={t.id}
                           tarea={t}
@@ -648,6 +685,19 @@ function MantenimientoArchivadosContent({
                       ))}
                     </tbody>
                   </table>
+                  {hasMoreTareasArchivadas && (
+                    <div className="bg-inset border-t border-line">
+                      <LoadMoreBar
+                        compact
+                        onlyWhenHasMore
+                        loadedCount={visibleTareasArchivadas.length}
+                        totalCount={visibleTareasTotal}
+                        hasMore={hasMoreTareasArchivadas}
+                        onLoadMore={showMoreTareasArchivadas}
+                        itemLabel="tareas archivadas"
+                      />
+                    </div>
+                  )}
                 </div>
               )}
             </div>

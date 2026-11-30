@@ -19,6 +19,8 @@ import { normalizeDocumentoEstado } from '../../lib/documentMetrics';
 import { getSignedStorageUrl } from '../../lib/supabaseStorage';
 import { logger } from '../../lib/logger';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 
 interface NegocioDocumentosTabProps {
   negocio: Proyecto;
@@ -44,7 +46,20 @@ export const NegocioDocumentosTab: React.FC<NegocioDocumentosTabProps> = React.m
   onPreviewDoc,
   onDeleteDoc,
   onConvertBudgetToWon,
-}) => (
+}) => {
+  const {
+    visibleItems: visibleDocumentos,
+    visibleCount: visibleDocsCount,
+    totalCount: totalDocsCount,
+    hasMore: hasMoreDocs,
+    showMore: showMoreDocs,
+  } = useProgressiveList(documentos, {
+    initialLimit: 24,
+    step: 24,
+    resetKey: negocio.id,
+  });
+
+  return (
   <div className="space-y-3">
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-lg bg-surface border border-line">
       <div>
@@ -79,7 +94,7 @@ export const NegocioDocumentosTab: React.FC<NegocioDocumentosTabProps> = React.m
       </div>
     ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        {documentos.map(doc => {
+        {visibleDocumentos.map(doc => {
           const docEstado = normalizeDocumentoEstado(doc.estado);
           return (
             <div
@@ -202,8 +217,19 @@ export const NegocioDocumentosTab: React.FC<NegocioDocumentosTabProps> = React.m
         })}
       </div>
     )}
+
+    <LoadMoreBar
+      compact
+      onlyWhenHasMore
+      loadedCount={visibleDocsCount}
+      totalCount={totalDocsCount}
+      hasMore={hasMoreDocs}
+      onLoadMore={showMoreDocs}
+      itemLabel="documentos"
+    />
   </div>
-));
+  );
+});
 
 interface NegocioTareasTabProps {
   tareas: Tarea[];
@@ -217,7 +243,19 @@ export const NegocioTareasTab: React.FC<NegocioTareasTabProps> = React.memo(({
   canWrite,
   onNewTarea,
   onToggleComplete,
-}) => (
+}) => {
+  const {
+    visibleItems: visibleTareas,
+    visibleCount: visibleTareasCount,
+    totalCount: totalTareasCount,
+    hasMore: hasMoreTareas,
+    showMore: showMoreTareas,
+  } = useProgressiveList(tareas, {
+    initialLimit: 30,
+    step: 30,
+  });
+
+  return (
   <div className="space-y-3">
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-lg bg-surface border border-line">
       <div>
@@ -252,7 +290,7 @@ export const NegocioTareasTab: React.FC<NegocioTareasTabProps> = React.memo(({
       </div>
     ) : (
       <div className="bg-surface border border-line rounded-lg divide-y divide-line">
-        {tareas.map(t => (
+        {visibleTareas.map(t => (
           <div
             key={t.id}
             className="flex items-start gap-2.5 px-3 py-2 hover:bg-inset/50 transition-colors text-xs"
@@ -300,8 +338,19 @@ export const NegocioTareasTab: React.FC<NegocioTareasTabProps> = React.memo(({
         ))}
       </div>
     )}
+
+    <LoadMoreBar
+      compact
+      onlyWhenHasMore
+      loadedCount={visibleTareasCount}
+      totalCount={totalTareasCount}
+      hasMore={hasMoreTareas}
+      onLoadMore={showMoreTareas}
+      itemLabel="tareas"
+    />
   </div>
-));
+  );
+});
 
 interface NegocioReunionesTabProps {
   reuniones: Reunion[];
@@ -313,7 +362,19 @@ export const NegocioReunionesTab: React.FC<NegocioReunionesTabProps> = React.mem
   reuniones,
   canWrite,
   onNewReunion,
-}) => (
+}) => {
+  const {
+    visibleItems: visibleReuniones,
+    visibleCount: visibleReunionesCount,
+    totalCount: totalReunionesCount,
+    hasMore: hasMoreReuniones,
+    showMore: showMoreReuniones,
+  } = useProgressiveList(reuniones, {
+    initialLimit: 24,
+    step: 24,
+  });
+
+  return (
   <div className="space-y-3">
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-lg bg-surface border border-line">
       <div>
@@ -348,7 +409,7 @@ export const NegocioReunionesTab: React.FC<NegocioReunionesTabProps> = React.mem
       </div>
     ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        {reuniones.map(r => (
+        {visibleReuniones.map(r => (
           <div key={r.id} className="p-3 rounded-lg bg-surface border border-line space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold text-slate-900 dark:text-white text-xs">{r.titulo}</span>
@@ -373,14 +434,37 @@ export const NegocioReunionesTab: React.FC<NegocioReunionesTabProps> = React.mem
         ))}
       </div>
     )}
+
+    <LoadMoreBar
+      compact
+      onlyWhenHasMore
+      loadedCount={visibleReunionesCount}
+      totalCount={totalReunionesCount}
+      hasMore={hasMoreReuniones}
+      onLoadMore={showMoreReuniones}
+      itemLabel="reuniones"
+    />
   </div>
-));
+  );
+});
 
 interface NegocioHistorialTabProps {
   historial: HistorialEtapa[];
 }
 
-export const NegocioHistorialTab: React.FC<NegocioHistorialTabProps> = React.memo(({ historial }) => (
+export const NegocioHistorialTab: React.FC<NegocioHistorialTabProps> = React.memo(({ historial }) => {
+  const {
+    visibleItems: visibleHistorial,
+    visibleCount: visibleHistorialCount,
+    totalCount: totalHistorialCount,
+    hasMore: hasMoreHistorial,
+    showMore: showMoreHistorial,
+  } = useProgressiveList(historial, {
+    initialLimit: 30,
+    step: 30,
+  });
+
+  return (
   <div className="bg-surface border border-line rounded-lg p-3 space-y-3">
     <div className="flex items-center gap-1.5">
       <History className="w-3.5 h-3.5 text-slate-400 dark:text-muted" />
@@ -398,7 +482,7 @@ export const NegocioHistorialTab: React.FC<NegocioHistorialTabProps> = React.mem
       </div>
     ) : (
       <div className="relative pl-5 space-y-3 before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-px before:bg-line">
-        {historial.map(h => {
+        {visibleHistorial.map(h => {
           const etapaName = h.etapa || '';
           const conf = getEtapaConfig(etapaName);
           return (
@@ -429,5 +513,16 @@ export const NegocioHistorialTab: React.FC<NegocioHistorialTabProps> = React.mem
         })}
       </div>
     )}
+
+    <LoadMoreBar
+      compact
+      onlyWhenHasMore
+      loadedCount={visibleHistorialCount}
+      totalCount={totalHistorialCount}
+      hasMore={hasMoreHistorial}
+      onLoadMore={showMoreHistorial}
+      itemLabel="cambios"
+    />
   </div>
-));
+  );
+});

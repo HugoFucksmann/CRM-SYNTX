@@ -15,6 +15,7 @@ import { StageGateModal } from './StageGateModal';
 import { useNegocios } from '../../hooks/useNegocios';
 import { useProyectos } from '../../hooks/useProyectos';
 import { useContactos } from '../../hooks/useContactos';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import { useCRMActions } from '../../context/CRMContext';
 import { useAuth } from '../../context/AuthContext';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
@@ -40,6 +41,16 @@ const KanbanStageColumn = React.memo(function KanbanStageColumn({
   onQuickCreate,
 }: KanbanStageColumnProps) {
   const config = getEtapaConfig(stageId);
+  const {
+    visibleItems: visibleStageNegocios,
+    hasMore,
+    remainingCount,
+    showMore,
+  } = useProgressiveList(stageNegocios, {
+    initialLimit: 25,
+    step: 25,
+    resetKey: stageId,
+  });
 
   return (
     <div
@@ -78,7 +89,7 @@ const KanbanStageColumn = React.memo(function KanbanStageColumn({
               snapshot.isDraggingOver ? 'bg-accent/5 border-accent/30' : ''
             }`}
           >
-            {stageNegocios.map((negocio, index) => (
+            {visibleStageNegocios.map((negocio, index) => (
               <DraggableComponent key={negocio.id} draggableId={negocio.id} index={index} isDragDisabled={!canWrite}>
                 {(dragProvided: DraggableProvided, dragSnapshot: DraggableStateSnapshot) => (
                   <div
@@ -97,6 +108,18 @@ const KanbanStageColumn = React.memo(function KanbanStageColumn({
               </DraggableComponent>
             ))}
             {provided.placeholder}
+
+            {hasMore && (
+              <button
+                type="button"
+                onClick={showMore}
+                className={`w-full py-1.5 rounded-md bg-surface/80 hover:bg-surface border border-line text-2xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer tabular-nums ${
+                  isDoubleColumn ? 'col-span-2' : ''
+                }`}
+              >
+                Ver más (+{remainingCount})
+              </button>
+            )}
 
             {stageNegocios.length === 0 && !snapshot.isDraggingOver && (
               <div

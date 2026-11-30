@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabaseClient';
 import { Session, User } from '@supabase/supabase-js';
 import { clearPlantillasAutomaticasMemory } from '../hooks/usePlantillasAutomaticas';
 import { clearAutomationLogsMemory } from '../lib/automations';
+import { soundEffects } from '../lib/audioNotification';
 import {
   ACCOUNT_NOT_REGISTERED_MESSAGE,
   PROFILE_VERIFICATION_ERROR_MESSAGE,
@@ -67,6 +68,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     clearCrmClientStorage();
     clearPlantillasAutomaticasMemory();
     clearAutomationLogsMemory();
+    soundEffects.close();
   }, []);
 
   const applySession = useCallback(

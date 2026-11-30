@@ -5,6 +5,8 @@ import { useAuth } from '../../context/AuthContext';
 import { formatDateTime } from '../../lib/utils';
 import { AlertaNotificacion } from '../../types/crm';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import {
   Bell,
   CheckCircle2,
@@ -154,6 +156,18 @@ export const NotificationCenter = React.memo(function NotificationCenter() {
     });
   }, [isOpen, alertas, filter]);
 
+  const {
+    visibleItems: visibleAlertas,
+    visibleCount: visibleAlertasCount,
+    totalCount: totalAlertasCount,
+    hasMore: hasMoreAlertas,
+    showMore: showMoreAlertas,
+  } = useProgressiveList(filteredAlertas, {
+    initialLimit: 30,
+    step: 30,
+    resetKey: `${filter}:${isOpen}`,
+  });
+
   const handleToggleOpen = useCallback(() => {
     setIsOpen(prev => !prev);
   }, []);
@@ -270,15 +284,26 @@ export const NotificationCenter = React.memo(function NotificationCenter() {
                 </p>
               </div>
             ) : (
-              filteredAlertas.map(alerta => (
-                <NotificationAlertRow
-                  key={alerta.id}
-                  alerta={alerta}
-                  canWrite={canWrite}
-                  onClick={handleAlertClick}
-                  onQuickCompleteTask={handleQuickCompleteTask}
+              <>
+                {visibleAlertas.map(alerta => (
+                  <NotificationAlertRow
+                    key={alerta.id}
+                    alerta={alerta}
+                    canWrite={canWrite}
+                    onClick={handleAlertClick}
+                    onQuickCompleteTask={handleQuickCompleteTask}
+                  />
+                ))}
+                <LoadMoreBar
+                  compact
+                  onlyWhenHasMore
+                  loadedCount={visibleAlertasCount}
+                  totalCount={totalAlertasCount}
+                  hasMore={hasMoreAlertas}
+                  onLoadMore={showMoreAlertas}
+                  itemLabel="notificaciones"
                 />
-              ))
+              </>
             )}
           </div>
 

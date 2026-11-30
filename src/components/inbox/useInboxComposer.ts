@@ -4,6 +4,12 @@ import { normalizeString } from '../../lib/utils';
 import { filterSlashTemplates, InboxEntityLink, renderInboxTemplate } from './inboxHelpers';
 
 const MAX_INBOX_DRAFTS = 30;
+const UNASSIGNED_DRAFT_KEY = '__unassigned__';
+
+interface ComposerDraft {
+  asunto?: string;
+  contenido: string;
+}
 
 interface UseInboxComposerOptions {
   templatesPool: Plantilla[];
@@ -23,6 +29,28 @@ interface UseInboxComposerOptions {
   }) => Promise<unknown>;
 }
 
+function pruneDraftEntries(
+  next: Record<string, ComposerDraft>,
+  preserveKey?: string
+): Record<string, ComposerDraft> {
+  const keys = Object.keys(next);
+  for (const k of keys) {
+    if (k === preserveKey) continue;
+    const d = next[k];
+    if (!d.contenido.trim() && !(d.asunto || '').trim()) {
+      delete next[k];
+    }
+  }
+  const remainingKeys = Object.keys(next);
+  while (remainingKeys.length > MAX_INBOX_DRAFTS) {
+    const oldest = remainingKeys.shift();
+    if (oldest && oldest !== preserveKey) {
+      delete next[oldest];
+    }
+  }
+  return next;
+}
+
 export function useInboxComposer({
   templatesPool,
   activeContact,
@@ -34,50 +62,81 @@ export function useInboxComposer({
   onRequireContactPicker,
   sendEmail,
 }: UseInboxComposerOptions) {
-  const [asunto, setAsunto] = useState('');
-  const [contenido, setContenido] = useState('');
+  const activeDraftKey = selectedContactoId ?? UNASSIGNED_DRAFT_KEY;
+  const [draftsByKey, setDraftsByKey] = useState<Record<string, ComposerDraft>>({});
   const [isTemplatePickerOpen, setIsTemplatePickerOpen] = useState(false);
   const [slashQuery, setSlashQuery] = useState<string | null>(null);
   const [slashMenuIndex, setSlashMenuIndex] = useState(0);
   const [cursorPosition, setCursorPosition] = useState<number>(0);
 
-  // Borrador por contacto: lo escrito para una persona no viaja a otra al cambiar de chat.
-  // Lo escrito sin contacto elegido se conserva al elegir uno (redactar primero, destinatario después).
-  const [draftKey, setDraftKey] = useState<string | null>(selectedContactoId);
-  const [drafts, setDrafts] = useState<Record<string, { asunto: string; contenido: string }>>({});
-  if (draftKey !== selectedContactoId) {
-    const restored = selectedContactoId ? drafts[selectedContactoId] : undefined;
-    if (draftKey) {
-      const hasContent = Boolean(asunto.trim() || contenido.trim());
-      setDrafts((prev) => {
-        if (!hasContent) {
-          if (!(draftKey in prev)) return prev;
-          const next = { ...prev };
-          delete next[draftKey];
-          return next;
-        }
-        const next = { ...prev };
-        delete next[draftKey];
-        next[draftKey] = { asunto, contenido };
-        const keys = Object.keys(next);
-        while (keys.length > MAX_INBOX_DRAFTS) {
-          const oldest = keys.shift();
-          if (oldest) delete next[oldest];
-        }
-        return next;
-      });
-    }
-    setDraftKey(selectedContactoId);
+  const prevContactoIdRef = useRef<string | null>(selectedContactoId);
+
+  const currentDraft = draftsByKey[activeDraftKey];
+  const asunto =
+    currentDraft?.asunto !== undefined ? currentDraft.asunto : (replySubject ?? '');
+  const contenido = currentDraft?.contenido ?? '';
+
+  useEffect(() => {
+    const prevContactoId = prevContactoIdRef.current;
+    if (prevContactoId === selectedContactoId) return;
+    prevContactoIdRef.current = selectedContactoId;
+
     setSlashQuery(null);
     setIsTemplatePickerOpen(false);
-    if (restored) {
-      setAsunto(restored.asunto);
-      setContenido(restored.contenido);
-    } else if (draftKey !== null) {
-      setAsunto(replySubject ?? '');
-      setContenido('');
-    }
-  }
+    setDraftsByKey((prev) => {
+      const next = { ...prev };
+      // Si el usuario redactó antes de elegir destinatario, migrar el borrador al primer contacto elegido.
+      if (prevContactoId === null && selectedContactoId) {
+        const unassigned = next[UNASSIGNED_DRAFT_KEY];
+        if (unassigned && (unassigned.contenido.trim() || (unassigned.asunto || '').trim())) {
+          if (!next[selectedContactoId]) {
+            next[selectedContactoId] = unassigned;
+          }
+          delete next[UNASSIGNED_DRAFT_KEY];
+        }
+      }
+      return pruneDraftEntries(next, activeDraftKey);
+    });
+  }, [selectedContactoId, activeDraftKey]);
+
+  const setAsunto = useCallback(
+    (value: React.SetStateAction<string>) => {
+      setDraftsByKey((prev) => {
+        const existing = prev[activeDraftKey];
+        const prevAsunto =
+          existing?.asunto !== undefined ? existing.asunto : (replySubject ?? '');
+        const nextAsunto = typeof value === 'function' ? value(prevAsunto) : value;
+        const next = {
+          ...prev,
+          [activeDraftKey]: {
+            contenido: existing?.contenido ?? '',
+            asunto: nextAsunto,
+          },
+        };
+        return pruneDraftEntries(next, activeDraftKey);
+      });
+    },
+    [activeDraftKey, replySubject]
+  );
+
+  const setContenidoForActiveKey = useCallback(
+    (nextContenido: string, overrideAsunto?: string) => {
+      setDraftsByKey((prev) => {
+        const existing = prev[activeDraftKey];
+        const nextDraft: ComposerDraft = {
+          contenido: nextContenido,
+          ...(overrideAsunto !== undefined
+            ? { asunto: overrideAsunto }
+            : existing?.asunto !== undefined
+              ? { asunto: existing.asunto }
+              : {}),
+        };
+        const next = { ...prev, [activeDraftKey]: nextDraft };
+        return pruneDraftEntries(next, activeDraftKey);
+      });
+    },
+    [activeDraftKey]
+  );
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const pendingTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
@@ -150,8 +209,7 @@ export function useInboxComposer({
           currentText.slice(slashStartIndex + slashMatchLength);
       }
 
-      setContenido(newContent);
-      if (subject) setAsunto(subject);
+      setContenidoForActiveKey(newContent, subject || undefined);
       setSlashQuery(null);
       setIsTemplatePickerOpen(false);
 
@@ -166,14 +224,14 @@ export function useInboxComposer({
         }
       }, 50);
     },
-    [activeContact, fallbackProyecto, contenido, scheduleTimeout, adjustTextareaHeight]
+    [activeContact, fallbackProyecto, contenido, setContenidoForActiveKey, scheduleTimeout, adjustTextareaHeight]
   );
 
   const handleTextareaChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       const value = e.target.value;
       const cursorPos = e.target.selectionStart || 0;
-      setContenido(value);
+      setContenidoForActiveKey(value);
       setCursorPosition(cursorPos);
 
       const textBeforeCursor = value.slice(0, cursorPos);
@@ -205,7 +263,7 @@ export function useInboxComposer({
       }
       setSlashQuery(null);
     },
-    [templatesPool, applyTemplate]
+    [templatesPool, applyTemplate, setContenidoForActiveKey]
   );
 
   const handleSendMessage = useCallback(
@@ -224,14 +282,10 @@ export function useInboxComposer({
           contenido: contenido.trim(),
         });
         if (!isMountedRef.current) return;
-        setAsunto('');
-        setContenido('');
-        setDrafts((prev) => {
-          if (!(selectedContactoId in prev)) return prev;
-          const next = { ...prev };
-          delete next[selectedContactoId];
-          return next;
-        });
+        setDraftsByKey((prev) => ({
+          ...prev,
+          [selectedContactoId]: { asunto: '', contenido: '' },
+        }));
         scheduleTimeout(() => adjustTextareaHeight(), 50);
       } catch {
         // Error toast handled in useMensajes
@@ -318,6 +372,7 @@ export function useInboxComposer({
     }),
     [
       asunto,
+      setAsunto,
       contenido,
       isTemplatePickerOpen,
       slashQuery,

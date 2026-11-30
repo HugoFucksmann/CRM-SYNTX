@@ -1,9 +1,12 @@
 import { useMemo, useCallback } from 'react';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '../lib/supabaseClient';
 import { Tarea, EstadoTarea, PrioridadTarea } from '../types/crm';
 import {
   getTareasStorage,
   getTareasPaginated,
+  getTareasOpenCountStorage,
+  getTareasSummaryStorage,
   saveTareaStorage,
   deleteTareaStorage,
   setTareaArchivadoStorage,
@@ -11,7 +14,7 @@ import {
   updateMultiplesTareasStorage,
   deleteMultiplesTareasStorage,
 } from '../services/tareasService';
-import { DEFAULT_PAGE_SIZE } from '../services/serviceHelpers';
+import { DEFAULT_PAGE_SIZE, withSuppressedLocalChange } from '../services/serviceHelpers';
 import {
   flattenPaginatedPages,
   getPaginatedTotalCount,
@@ -78,11 +81,17 @@ export function useTareas(filters?: {
   enabled?: boolean;
   paginated?: boolean;
   pageSize?: number;
+  includeRelations?: boolean;
+  summaryOnly?: boolean;
+  onlyOpenCount?: boolean;
 }) {
   const queryClient = useQueryClient();
   const { success, error } = useToast();
   const isEnabled = filters?.enabled ?? true;
   const isPaginated = Boolean(filters?.paginated);
+  const onlyOpenCount = Boolean(filters?.onlyOpenCount);
+  const summaryOnly = Boolean(filters?.summaryOnly) && !onlyOpenCount;
+  const includeRelations = filters?.includeRelations ?? true;
   const pageSize = filters?.pageSize ?? DEFAULT_PAGE_SIZE;
 
   const targetProjId = filters?.proyectoId || filters?.negocioId;
@@ -100,8 +109,15 @@ export function useTareas(filters?: {
   const filterEstado = filters?.estado;
   const filterPrioridad = filters?.prioridad;
 
-  const storageFilter = useMemo<{ contactoId?: string; entityId?: string; entityIds?: string[] } | undefined>(() => {
-    if (!filterContactoId && !hasScopedEntities) return undefined;
+  const storageFilter = useMemo<{
+    contactoId?: string;
+    entityId?: string;
+    entityIds?: string[];
+    includeRelations?: boolean;
+  } | undefined>(() => {
+    if (!filterContactoId && !hasScopedEntities) {
+      return includeRelations ? undefined : { includeRelations: false };
+    }
     return {
       contactoId: filterContactoId,
       ...(scopedEntityIds.length === 1
@@ -109,8 +125,9 @@ export function useTareas(filters?: {
         : hasScopedEntities
           ? { entityIds: scopedEntityIds }
           : {}),
+      ...(includeRelations ? {} : { includeRelations: false }),
     };
-  }, [filterContactoId, hasScopedEntities, scopedEntityIds]);
+  }, [filterContactoId, hasScopedEntities, scopedEntityIds, includeRelations]);
 
   const archivadoFilter = filters?.archivado !== undefined ? filters.archivado : false;
 
@@ -122,12 +139,27 @@ export function useTareas(filters?: {
             contactoId: storageFilter.contactoId ?? null,
             entityId: storageFilter.entityId ?? null,
             entityIds: storageFilter.entityIds ?? null,
+            ...(includeRelations ? {} : { includeRelations: false }),
           },
         ]
       : ['tareas'],
     queryFn: () => getTareasStorage(storageFilter),
     staleTime: 1000 * 30,
-    enabled: isEnabled && !isPaginated,
+    enabled: isEnabled && !isPaginated && !onlyOpenCount && !summaryOnly,
+  });
+
+  const summaryQuery = useQuery<Tarea[]>({
+    queryKey: ['tareas', 'summary'],
+    queryFn: () => getTareasSummaryStorage(),
+    staleTime: 1000 * 30,
+    enabled: isEnabled && !isPaginated && !onlyOpenCount && summaryOnly,
+  });
+
+  const openCountQuery = useQuery<number>({
+    queryKey: ['tareas', 'open-count'],
+    queryFn: () => getTareasOpenCountStorage(),
+    staleTime: 1000 * 30,
+    enabled: isEnabled && onlyOpenCount,
   });
 
   const infiniteQuery = useInfiniteQuery({
@@ -159,12 +191,19 @@ export function useTareas(filters?: {
       ),
     getNextPageParam: (lastPage, allPages) => (lastPage.hasMore ? allPages.length + 1 : undefined),
     staleTime: 1000 * 30,
-    enabled: isEnabled && isPaginated,
+    enabled: isEnabled && isPaginated && !onlyOpenCount && !summaryOnly,
   });
 
   const allTareas = useMemo(
-    () => (isPaginated ? flattenPaginatedPages(infiniteQuery.data?.pages) : query.data || EMPTY_TAREAS),
-    [isPaginated, infiniteQuery.data?.pages, query.data]
+    () =>
+      onlyOpenCount
+        ? EMPTY_TAREAS
+        : summaryOnly
+          ? summaryQuery.data || EMPTY_TAREAS
+          : isPaginated
+            ? flattenPaginatedPages(infiniteQuery.data?.pages)
+            : query.data || EMPTY_TAREAS,
+    [onlyOpenCount, summaryOnly, summaryQuery.data, isPaginated, infiniteQuery.data?.pages, query.data]
   );
 
   const filteredTareas = useMemo(() => {
@@ -195,12 +234,20 @@ export function useTareas(filters?: {
     [isPaginated, fetchNextPage]
   );
 
+  const invalidateDerivedTareasQueries = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ['tareas', 'open-count'] });
+    queryClient.invalidateQueries({ queryKey: ['tareas', 'summary'] });
+    queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    queryClient.invalidateQueries({ queryKey: ['charts'] });
+  }, [queryClient]);
+
   const saveMutation = useMutation({
     mutationFn: async (tarea: Partial<Tarea>) => {
-      return await saveTareaStorage(tarea);
+      return await withSuppressedLocalChange('tareas', () => saveTareaStorage(tarea));
     },
     onSuccess: (data) => {
       patchTareasQueriesUpsert(queryClient, data);
+      invalidateDerivedTareasQueries();
       success(`Tarea "${data.titulo}" guardada`);
     },
     onError: (err: Error) => {
@@ -210,7 +257,31 @@ export function useTareas(filters?: {
 
   const toggleCompleteMutation = useMutation({
     mutationFn: async ({ id, completed }: { id: string; completed: boolean }) => {
-      const target = allTareas.find(t => t.id === id);
+      let target = allTareas.find(t => t.id === id);
+      if (!target) {
+        const cachedQueries = queryClient.getQueriesData<unknown>({ queryKey: ['tareas'] });
+        for (const [, cachedData] of cachedQueries) {
+          if (Array.isArray(cachedData)) {
+            target = (cachedData as Tarea[]).find(t => t.id === id);
+          } else if (isInfinitePaginatedCache<Tarea>(cachedData)) {
+            for (const page of cachedData.pages) {
+              target = page.items.find(t => t.id === id);
+              if (target) break;
+            }
+          }
+          if (target) break;
+        }
+      }
+      if (!target) {
+        const { data: fetched } = await supabase
+          .from('tareas')
+          .select('*')
+          .eq('id', id)
+          .maybeSingle();
+        if (fetched) {
+          target = fetched as Tarea;
+        }
+      }
       if (!target) throw new Error('Tarea no encontrada');
       const nowIso = new Date().toISOString();
       const updated: Tarea = {
@@ -219,10 +290,11 @@ export function useTareas(filters?: {
         completed_at: completed ? nowIso : null,
         fecha_completado: completed ? nowIso : null,
       };
-      return await saveTareaStorage(updated);
+      return await withSuppressedLocalChange('tareas', () => saveTareaStorage(updated));
     },
     onSuccess: (data) => {
       patchTareasQueriesUpsert(queryClient, data);
+      invalidateDerivedTareasQueries();
       success(data.estado === 'completada' ? 'Tarea completada 🎉' : 'Tarea reabierta');
     },
     onError: (err: Error) => {
@@ -232,7 +304,7 @@ export function useTareas(filters?: {
 
   const toggleArchivadoMutation = useMutation({
     mutationFn: async ({ id, archivado }: { id: string; archivado: boolean }) => {
-      return await setTareaArchivadoStorage(id, archivado);
+      return await withSuppressedLocalChange('tareas', () => setTareaArchivadoStorage(id, archivado));
     },
     onSuccess: (_, variables) => {
       queryClient.setQueriesData<unknown>({ queryKey: ['tareas'] }, (old: unknown) =>
@@ -240,6 +312,7 @@ export function useTareas(filters?: {
           items.map(t => (t.id === variables.id ? { ...t, archivado: variables.archivado } : t))
         )
       );
+      invalidateDerivedTareasQueries();
       success(variables.archivado ? 'Tarea archivada' : 'Tarea desarchivada');
     },
     onError: (err: Error) => {
@@ -249,7 +322,9 @@ export function useTareas(filters?: {
 
   const toggleMultiplesArchivadoMutation = useMutation({
     mutationFn: async ({ ids, archivado }: { ids: string[]; archivado: boolean }) => {
-      return await setMultiplesTareasArchivadoStorage(ids, archivado);
+      return await withSuppressedLocalChange('tareas', () =>
+        setMultiplesTareasArchivadoStorage(ids, archivado)
+      );
     },
     onSuccess: (_, variables) => {
       const idSet = new Set(variables.ids);
@@ -258,6 +333,7 @@ export function useTareas(filters?: {
           items.map(t => (idSet.has(t.id) ? { ...t, archivado: variables.archivado } : t))
         )
       );
+      invalidateDerivedTareasQueries();
       success(variables.archivado ? `${variables.ids.length} tareas archivadas` : `${variables.ids.length} tareas restauradas`);
     },
     onError: (err: Error) => {
@@ -267,12 +343,13 @@ export function useTareas(filters?: {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await deleteTareaStorage(id);
+      return await withSuppressedLocalChange('tareas', () => deleteTareaStorage(id));
     },
     onSuccess: (_, deletedId) => {
       queryClient.setQueriesData<unknown>({ queryKey: ['tareas'] }, (old: unknown) =>
         removeFromPaginatedCacheRecord<Tarea>(old, deletedId).next
       );
+      invalidateDerivedTareasQueries();
       success('Tarea eliminada');
     },
     onError: (err: Error) => {
@@ -289,7 +366,9 @@ export function useTareas(filters?: {
       updates: Partial<Pick<Tarea, 'estado' | 'fecha_vencimiento' | 'completed_at'>>;
       successMessage?: string;
     }) => {
-      return await updateMultiplesTareasStorage(ids, updates);
+      return await withSuppressedLocalChange('tareas', () =>
+        updateMultiplesTareasStorage(ids, updates)
+      );
     },
     onSuccess: (_, variables) => {
       const idSet = new Set(variables.ids);
@@ -315,6 +394,7 @@ export function useTareas(filters?: {
           )
         )
       );
+      invalidateDerivedTareasQueries();
       success(variables.successMessage || `${variables.ids.length} tareas actualizadas`);
     },
     onError: (err: Error) => {
@@ -324,13 +404,14 @@ export function useTareas(filters?: {
 
   const deleteMultipleMutation = useMutation({
     mutationFn: async (ids: string[]) => {
-      return await deleteMultiplesTareasStorage(ids);
+      return await withSuppressedLocalChange('tareas', () => deleteMultiplesTareasStorage(ids));
     },
     onSuccess: (_, ids) => {
       const idSet = new Set(ids);
       queryClient.setQueriesData<unknown>({ queryKey: ['tareas'] }, (old: unknown) =>
         mapPaginatedCacheItems<Tarea>(old, items => items.filter(t => !idSet.has(t.id)))
       );
+      invalidateDerivedTareasQueries();
       success(`${ids.length} tareas eliminadas permanentemente`);
     },
     onError: (err: Error) => {
@@ -338,18 +419,49 @@ export function useTareas(filters?: {
     },
   });
 
+  const activeIsLoading = onlyOpenCount
+    ? openCountQuery.isLoading
+    : summaryOnly
+      ? summaryQuery.isLoading
+      : isPaginated
+        ? infiniteQuery.isLoading
+        : query.isLoading;
+  const activeIsError = onlyOpenCount
+    ? openCountQuery.isError
+    : summaryOnly
+      ? summaryQuery.isError
+      : isPaginated
+        ? infiniteQuery.isError
+        : query.isError;
+  const activeError = onlyOpenCount
+    ? openCountQuery.error
+    : summaryOnly
+      ? summaryQuery.error
+      : isPaginated
+        ? infiniteQuery.error
+        : query.error;
+  const activeRefetch = onlyOpenCount
+    ? openCountQuery.refetch
+    : summaryOnly
+      ? summaryQuery.refetch
+      : isPaginated
+        ? infiniteQuery.refetch
+        : query.refetch;
+  const resolvedOpenCount = onlyOpenCount ? openCountQuery.data : undefined;
+
   return useMemo(
     () => ({
       tareas: filteredTareas,
       allTareas,
       totalCount,
+      openCount: resolvedOpenCount,
       hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
       isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
       loadMore,
-      isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
-      isError: isPaginated ? infiniteQuery.isError : query.isError,
-      error: isPaginated ? infiniteQuery.error : query.error,
-      refetch: isPaginated ? infiniteQuery.refetch : query.refetch,
+      isLoading: activeIsLoading,
+      isError: activeIsError,
+      error: activeError,
+      refetch: activeRefetch,
       saveTarea: saveMutation.mutateAsync,
       isSaving: saveMutation.isPending,
       toggleComplete: toggleCompleteMutation.mutateAsync,
@@ -368,18 +480,15 @@ export function useTareas(filters?: {
       filteredTareas,
       allTareas,
       totalCount,
+      resolvedOpenCount,
       isPaginated,
       infiniteQuery.hasNextPage,
       infiniteQuery.isFetchingNextPage,
       loadMore,
-      infiniteQuery.isLoading,
-      query.isLoading,
-      infiniteQuery.isError,
-      query.isError,
-      infiniteQuery.error,
-      query.error,
-      infiniteQuery.refetch,
-      query.refetch,
+      activeIsLoading,
+      activeIsError,
+      activeError,
+      activeRefetch,
       saveMutation.mutateAsync,
       saveMutation.isPending,
       toggleCompleteMutation.mutateAsync,

@@ -15,7 +15,10 @@ import {
 import { formatCurrency, formatCurrencyTotals, escapeCsvCell } from '../../lib/utils';
 import { StageBadge } from '../shared/StageBadge';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { renderMetricValueSegments, useIsMetricMultiLine } from '../shared/metricValueUtils';
 import { useCardHover } from '../../hooks/useCardHover';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import {
   Clock,
   CheckCircle2,
@@ -320,9 +323,31 @@ export function SLAPanelView() {
     };
   }, []);
 
+  const {
+    isError: isProyectosError,
+    error: proyectosError,
+    refetch: refetchProyectos,
+  } = proyectosHook;
+  const {
+    isError: isNegociosError,
+    error: negociosError,
+    refetch: refetchNegocios,
+  } = negociosHook;
+
   const failedSLAHooks = useMemo(
-    () => [proyectosHook, negociosHook].filter(h => h.isError),
-    [proyectosHook, negociosHook]
+    () =>
+      [
+        { isError: isProyectosError, error: proyectosError, refetch: refetchProyectos },
+        { isError: isNegociosError, error: negociosError, refetch: refetchNegocios },
+      ].filter(h => h.isError),
+    [
+      isProyectosError,
+      proyectosError,
+      refetchProyectos,
+      isNegociosError,
+      negociosError,
+      refetchNegocios,
+    ]
   );
   const hasSLAError = failedSLAHooks.length > 0;
   const firstSLAError = failedSLAHooks[0]?.error;
@@ -564,6 +589,24 @@ export function SLAPanelView() {
     }
   }, [filteredDeals]);
 
+  const {
+    isMultiLine: isRiskMultiLine,
+    containerRef: riskContainerRef,
+    valueRef: riskValueRef,
+  } = useIsMetricMultiLine(valorEnRiesgoText);
+  const formattedValorEnRiesgo = renderMetricValueSegments(valorEnRiesgoText);
+
+  const {
+    visibleItems: visibleDeals,
+    totalCount: visibleDealsTotal,
+    hasMore: hasMoreDeals,
+    showMore: showMoreDeals,
+  } = useProgressiveList(filteredDeals, {
+    initialLimit: 50,
+    step: 50,
+    resetKey: `${pipelineFilter}:${ownerFilter}:${riskFilter}:${sortOrder}`,
+  });
+
   const handleNewTask = useCallback(() => {
     if (canWrite) openQuickCreate('tarea');
   }, [canWrite, openQuickCreate]);
@@ -667,21 +710,26 @@ export function SLAPanelView() {
         </div>
 
         {/* Metric 3: Pipeline Value at Risk */}
-        <div className={`${cardHover} bg-surface p-3 rounded-lg border border-line hover:border-line-strong flex items-center justify-between`}>
-          <div>
+        <div className={`${cardHover} bg-surface p-3 rounded-lg border border-line hover:border-line-strong flex items-center justify-between gap-2`}>
+          <div className="min-w-0 flex-1">
             <span className="text-2xs font-medium text-muted">
               Valor en Riesgo
             </span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-lg font-semibold text-slate-900 dark:text-white break-words tabular-nums">
-                {valorEnRiesgoText}
+            <div ref={riskContainerRef} className="flex items-baseline gap-2 mt-1 min-w-0">
+              <span
+                ref={riskValueRef}
+                className={`${
+                  isRiskMultiLine ? 'text-xs' : 'text-lg'
+                } font-semibold text-slate-900 dark:text-white leading-tight break-words tabular-nums`}
+              >
+                {formattedValorEnRiesgo}
               </span>
             </div>
             <span className="text-2xs text-faint block mt-0.5">
               En oportunidades vencidas
             </span>
           </div>
-          <div className="w-9 h-9 rounded-md bg-amber-500/10 text-amber-500 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-md bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
             <TrendingDown className="w-5 h-5" />
           </div>
         </div>
@@ -779,25 +827,36 @@ export function SLAPanelView() {
             </span>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-inset dark:bg-page text-muted border-b border-line">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Semáforo</th>
-                  <th className="px-3 py-2 font-medium">Proyecto & Cliente</th>
-                  <th className="px-3 py-2 font-medium">Etapa Actual</th>
-                  <th className="px-3 py-2 font-medium">Responsable</th>
-                  <th className="px-3 py-2 font-medium">Días / SLA Límite</th>
-                  <th className="px-3 py-2 font-medium">Valor Estimado</th>
-                  <th className="px-3 py-2 font-medium text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {filteredDeals.map(deal => (
-                  <SLADealRow key={deal.id} deal={deal} />
-                ))}
-              </tbody>
-            </table>
+          <div className="space-y-2">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-inset dark:bg-page text-muted border-b border-line">
+                  <tr>
+                    <th className="px-3 py-2 font-medium">Semáforo</th>
+                    <th className="px-3 py-2 font-medium">Proyecto & Cliente</th>
+                    <th className="px-3 py-2 font-medium">Etapa Actual</th>
+                    <th className="px-3 py-2 font-medium">Responsable</th>
+                    <th className="px-3 py-2 font-medium">Días / SLA Límite</th>
+                    <th className="px-3 py-2 font-medium">Valor Estimado</th>
+                    <th className="px-3 py-2 font-medium text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {visibleDeals.map(deal => (
+                    <SLADealRow key={deal.id} deal={deal} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <LoadMoreBar
+              compact
+              onlyWhenHasMore
+              loadedCount={visibleDeals.length}
+              totalCount={visibleDealsTotal}
+              hasMore={hasMoreDeals}
+              onLoadMore={showMoreDeals}
+              itemLabel="oportunidades"
+            />
           </div>
         )}
       </div>

@@ -44,12 +44,19 @@ vi.mock('../../../context/CRMContext', () => ({
   }),
 }));
 
+let mockMensajesState: { conversaciones: unknown[]; pendingReplyCount?: number } = {
+  conversaciones: [],
+};
+let mockTareasState: { tareas: Tarea[]; openCount?: number } = {
+  tareas: mockTareas,
+};
+
 vi.mock('../../../hooks/useMensajes', () => ({
-  useMensajes: () => ({ conversaciones: [] }),
+  useMensajes: () => mockMensajesState,
 }));
 
 vi.mock('../../../hooks/useTareas', () => ({
-  useTareas: () => ({ tareas: mockTareas }),
+  useTareas: () => mockTareasState,
 }));
 
 vi.mock('../RealtimeIndicator', () => ({
@@ -61,6 +68,8 @@ import { Sidebar } from '../Sidebar';
 describe('Sidebar badge consistency (INC-04)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockMensajesState = { conversaciones: [] };
+    mockTareasState = { tareas: mockTareas };
   });
 
   it('counts pendiente and en_progreso tasks while excluding completada and cancelada', () => {
@@ -72,5 +81,21 @@ describe('Sidebar badge consistency (INC-04)', () => {
 
     const tareasLink = screen.getByRole('link', { name: /Tareas/i });
     expect(tareasLink.textContent).toContain('2');
+  });
+
+  it('prefers lightweight pendingReplyCount and openCount metrics when provided by hooks', () => {
+    mockMensajesState = { conversaciones: [], pendingReplyCount: 4 };
+    mockTareasState = { tareas: [], openCount: 7 };
+
+    render(
+      <MemoryRouter>
+        <Sidebar />
+      </MemoryRouter>
+    );
+
+    const inboxLink = screen.getByRole('link', { name: /Inbox/i });
+    const tareasLink = screen.getByRole('link', { name: /Tareas/i });
+    expect(inboxLink.textContent).toContain('4');
+    expect(tareasLink.textContent).toContain('7');
   });
 });

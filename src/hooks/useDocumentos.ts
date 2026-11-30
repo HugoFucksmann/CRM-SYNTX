@@ -3,6 +3,7 @@ import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tansta
 import { Documento, TipoDocumento } from '../types/crm';
 import {
   getDocumentosStorage,
+  getDocumentosSummaryStorage,
   getDocumentosPaginated,
   saveDocumentoStorage,
   updateDocumentoEstadoStorage,
@@ -30,12 +31,14 @@ export function useDocumentos(filters?: {
   searchTerm?: string;
   enabled?: boolean;
   includeRelations?: boolean;
+  summaryOnly?: boolean;
   paginated?: boolean;
   pageSize?: number;
 }) {
   const isEnabled = filters?.enabled ?? true;
-  const includeRelations = filters?.includeRelations ?? true;
-  const isPaginated = Boolean(filters?.paginated);
+  const summaryOnly = Boolean(filters?.summaryOnly);
+  const includeRelations = summaryOnly ? false : (filters?.includeRelations ?? true);
+  const isPaginated = Boolean(filters?.paginated) && !summaryOnly;
   const pageSize = filters?.pageSize ?? DEFAULT_PAGE_SIZE;
   const queryClient = useQueryClient();
   const { success, error } = useToast();
@@ -79,7 +82,14 @@ export function useDocumentos(filters?: {
     ],
     queryFn: () => getDocumentosStorage(scopedFilter),
     staleTime: 1000 * 30,
-    enabled: isEnabled && !isPaginated,
+    enabled: isEnabled && !isPaginated && !summaryOnly,
+  });
+
+  const summaryQuery = useQuery({
+    queryKey: ['documentos', 'summary'],
+    queryFn: () => getDocumentosSummaryStorage(),
+    staleTime: 1000 * 30,
+    enabled: isEnabled && !isPaginated && summaryOnly,
   });
 
   const infiniteQuery = useInfiniteQuery({
@@ -113,8 +123,13 @@ export function useDocumentos(filters?: {
   });
 
   const rawDocumentos = useMemo(
-    () => (isPaginated ? flattenPaginatedPages(infiniteQuery.data?.pages) : query.data || EMPTY_DOCUMENTOS),
-    [isPaginated, infiniteQuery.data?.pages, query.data]
+    () =>
+      summaryOnly
+        ? summaryQuery.data || EMPTY_DOCUMENTOS
+        : isPaginated
+          ? flattenPaginatedPages(infiniteQuery.data?.pages)
+          : query.data || EMPTY_DOCUMENTOS,
+    [summaryOnly, summaryQuery.data, isPaginated, infiniteQuery.data?.pages, query.data]
   );
 
   // Enriquecer con datos de contacto y proyecto/negocio usando Maps O(1)
@@ -274,10 +289,10 @@ export function useDocumentos(filters?: {
       hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
       isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
       loadMore,
-      isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
-      isError: isPaginated ? infiniteQuery.isError : query.isError,
-      error: isPaginated ? infiniteQuery.error : query.error,
-      refetch: isPaginated ? infiniteQuery.refetch : query.refetch,
+      isLoading: summaryOnly ? summaryQuery.isLoading : isPaginated ? infiniteQuery.isLoading : query.isLoading,
+      isError: summaryOnly ? summaryQuery.isError : isPaginated ? infiniteQuery.isError : query.isError,
+      error: summaryOnly ? summaryQuery.error : isPaginated ? infiniteQuery.error : query.error,
+      refetch: summaryOnly ? summaryQuery.refetch : isPaginated ? infiniteQuery.refetch : query.refetch,
       saveDocumento: saveMutation.mutateAsync,
       deleteDocumento: deleteMutation.mutateAsync,
       updateEstado: updateEstadoMutation.mutateAsync,
@@ -288,16 +303,21 @@ export function useDocumentos(filters?: {
       filteredDocumentos,
       allDocumentos,
       totalCount,
+      summaryOnly,
       isPaginated,
       infiniteQuery.hasNextPage,
       infiniteQuery.isFetchingNextPage,
       loadMore,
+      summaryQuery.isLoading,
       infiniteQuery.isLoading,
       query.isLoading,
+      summaryQuery.isError,
       infiniteQuery.isError,
       query.isError,
+      summaryQuery.error,
       infiniteQuery.error,
       query.error,
+      summaryQuery.refetch,
       infiniteQuery.refetch,
       query.refetch,
       saveMutation.mutateAsync,

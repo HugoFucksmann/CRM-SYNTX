@@ -3,7 +3,9 @@ import { Empresa, Contacto, Negocio, Proyecto, Documento } from '../../types/crm
 import { formatCurrency, formatCurrencyTotals, formatDate, getEmpresaAvatarColor } from '../../lib/utils';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
 import { ColorBadge, type BadgeTone } from '../shared/ColorBadge';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
 import { PDFPreviewModal } from '../documentos/PDFPreviewModal';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import { useAuth } from '../../context/AuthContext';
 import {
   X,
@@ -174,6 +176,43 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
       wonFormatted: wonText,
     };
   }, [empresa.id, empresa.nombre, contactos, negocios, proyectos, documentos]);
+
+  const {
+    visibleItems: visibleContacts,
+    hasMore: hasMoreContacts,
+    showMore: showMoreContacts,
+  } = useProgressiveList(relatedContacts, {
+    initialLimit: 24,
+    step: 24,
+    resetKey: `${empresa.id}:${activeTab}:contactos`,
+  });
+  const {
+    visibleItems: visibleDeals,
+    hasMore: hasMoreDeals,
+    showMore: showMoreDeals,
+  } = useProgressiveList(relatedDeals, {
+    initialLimit: 24,
+    step: 24,
+    resetKey: `${empresa.id}:${activeTab}:deals`,
+  });
+  const {
+    visibleItems: visibleProjects,
+    hasMore: hasMoreProjects,
+    showMore: showMoreProjects,
+  } = useProgressiveList(relatedProjects, {
+    initialLimit: 24,
+    step: 24,
+    resetKey: `${empresa.id}:${activeTab}:projects`,
+  });
+  const {
+    visibleItems: visibleDocs,
+    hasMore: hasMoreDocs,
+    showMore: showMoreDocs,
+  } = useProgressiveList(relatedDocs, {
+    initialLimit: 24,
+    step: 24,
+    resetKey: `${empresa.id}:${activeTab}:docs`,
+  });
 
   const websiteValue = empresa.sitio_web || empresa.dominio || '';
   const locationValue = [empresa.direccion, empresa.ciudad, empresa.pais].filter(Boolean).join(', ');
@@ -562,45 +601,56 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {relatedContacts.map(c => (
-                    <Link
-                      key={c.id}
-                      to={`/contactos/${c.id}`}
-                      onClick={onClose}
-                      className="p-3 rounded-lg bg-inset border border-line hover:border-accent/50 hover:bg-surface-hover flex items-start justify-between gap-2.5 transition-colors cursor-pointer group"
-                    >
-                      <div className="flex items-start gap-2.5 min-w-0">
-                        <div className={`w-8 h-8 rounded-md border flex items-center justify-center font-semibold text-xs shrink-0 uppercase ${getEmpresaAvatarColor(c.nombre)}`}>
-                          {c.nombre.substring(0, 2)}
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="text-xs font-semibold text-slate-900 dark:text-white group-hover:text-accent transition-colors truncate">
-                            {c.nombre}
-                          </h4>
-                          {c.cargo && (
-                            <p className="text-2xs text-slate-500 dark:text-muted font-medium truncate">{c.cargo}</p>
-                          )}
-                          <div className="mt-1.5 space-y-0.5 text-2xs text-slate-500 dark:text-muted">
-                            {c.email && (
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <Mail className="w-3 h-3 text-slate-400 dark:text-faint shrink-0" />
-                                <span className="truncate">{c.email}</span>
-                              </div>
+                <div className="space-y-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {visibleContacts.map(c => (
+                      <Link
+                        key={c.id}
+                        to={`/contactos/${c.id}`}
+                        onClick={onClose}
+                        className="p-3 rounded-lg bg-inset border border-line hover:border-accent/50 hover:bg-surface-hover flex items-start justify-between gap-2.5 transition-colors cursor-pointer group"
+                      >
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <div className={`w-8 h-8 rounded-md border flex items-center justify-center font-semibold text-xs shrink-0 uppercase ${getEmpresaAvatarColor(c.nombre)}`}>
+                            {c.nombre.substring(0, 2)}
+                          </div>
+                          <div className="min-w-0">
+                            <h4 className="text-xs font-semibold text-slate-900 dark:text-white group-hover:text-accent transition-colors truncate">
+                              {c.nombre}
+                            </h4>
+                            {c.cargo && (
+                              <p className="text-2xs text-slate-500 dark:text-muted font-medium truncate">{c.cargo}</p>
                             )}
-                            {c.telefono && (
-                              <div className="flex items-center gap-1.5 tabular-nums">
-                                <Phone className="w-3 h-3 text-slate-400 dark:text-faint shrink-0" />
-                                <span>{c.telefono}</span>
-                              </div>
-                            )}
+                            <div className="mt-1.5 space-y-0.5 text-2xs text-slate-500 dark:text-muted">
+                              {c.email && (
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <Mail className="w-3 h-3 text-slate-400 dark:text-faint shrink-0" />
+                                  <span className="truncate">{c.email}</span>
+                                </div>
+                              )}
+                              {c.telefono && (
+                                <div className="flex items-center gap-1.5 tabular-nums">
+                                  <Phone className="w-3 h-3 text-slate-400 dark:text-faint shrink-0" />
+                                  <span>{c.telefono}</span>
+                                </div>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <ChevronRight className="w-4 h-4 text-faint group-hover:text-accent transition-colors shrink-0 mt-0.5" />
-                    </Link>
-                  ))}
+                        <ChevronRight className="w-4 h-4 text-faint group-hover:text-accent transition-colors shrink-0 mt-0.5" />
+                      </Link>
+                    ))}
+                  </div>
+                  <LoadMoreBar
+                    compact
+                    onlyWhenHasMore
+                    loadedCount={visibleContacts.length}
+                    totalCount={relatedContacts.length}
+                    hasMore={hasMoreContacts}
+                    onLoadMore={showMoreContacts}
+                    itemLabel="contactos"
+                  />
                 </div>
               )}
             </div>
@@ -638,7 +688,7 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
                 </div>
               ) : (
                 <div className="divide-y divide-line border border-line rounded-lg bg-inset/40 dark:bg-page/40 overflow-hidden">
-                  {relatedDeals.map(deal => (
+                  {visibleDeals.map(deal => (
                     <Link
                       key={deal.id}
                       to={`/negocios/${deal.id}`}
@@ -667,6 +717,15 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
                       </div>
                     </Link>
                   ))}
+                  <LoadMoreBar
+                    compact
+                    onlyWhenHasMore
+                    loadedCount={visibleDeals.length}
+                    totalCount={relatedDeals.length}
+                    hasMore={hasMoreDeals}
+                    onLoadMore={showMoreDeals}
+                    itemLabel="oportunidades"
+                  />
                 </div>
               )}
             </div>
@@ -691,7 +750,7 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
                 </div>
               ) : (
                 <div className="divide-y divide-line border border-line rounded-lg bg-inset/40 dark:bg-page/40 overflow-hidden">
-                  {relatedProjects.map(proj => (
+                  {visibleProjects.map(proj => (
                     <Link
                       key={proj.id}
                       to={`/proyectos/${proj.id}`}
@@ -723,6 +782,15 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
                       </div>
                     </Link>
                   ))}
+                  <LoadMoreBar
+                    compact
+                    onlyWhenHasMore
+                    loadedCount={visibleProjects.length}
+                    totalCount={relatedProjects.length}
+                    hasMore={hasMoreProjects}
+                    onLoadMore={showMoreProjects}
+                    itemLabel="proyectos"
+                  />
                 </div>
               )}
             </div>
@@ -747,7 +815,7 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
                 </div>
               ) : (
                 <div className="divide-y divide-line border border-line rounded-lg bg-inset/40 dark:bg-page/40 overflow-hidden">
-                  {relatedDocs.map(doc => {
+                  {visibleDocs.map(doc => {
                     const docBadge = getDocBadgeVisual(doc.tipo);
                     return (
                       <button
@@ -787,6 +855,15 @@ const EmpresaDetalleModalContent = React.memo(function EmpresaDetalleModalConten
                       </button>
                     );
                   })}
+                  <LoadMoreBar
+                    compact
+                    onlyWhenHasMore
+                    loadedCount={visibleDocs.length}
+                    totalCount={relatedDocs.length}
+                    hasMore={hasMoreDocs}
+                    onLoadMore={showMoreDocs}
+                    itemLabel="documentos"
+                  />
                 </div>
               )}
             </div>

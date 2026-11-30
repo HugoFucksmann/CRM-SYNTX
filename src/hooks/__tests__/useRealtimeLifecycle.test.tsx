@@ -27,6 +27,13 @@ vi.mock('../../context/ToastContext', () => ({
   }),
 }));
 
+const mockClearPlantillasAutomaticasMemory = vi.fn();
+
+vi.mock('../usePlantillasAutomaticas', () => ({
+  clearPlantillasAutomaticasMemory: (...args: unknown[]) =>
+    mockClearPlantillasAutomaticasMemory(...args),
+}));
+
 import { useRealtime, useRealtimeStatus } from '../useRealtime';
 
 function createChannelMock() {
@@ -275,6 +282,84 @@ describe('useRealtime lifecycle (V2-A11)', () => {
       '"CRM Core" avanzó a "ganado"',
       '⚡ Cambio de Etapa'
     );
+
+    unmount();
+  });
+
+  it('ignores stale channel events after teardown, clears plantillas memory, and invalidates paginated filter or FK changes', () => {
+    const channels: Array<ReturnType<typeof createChannelMock>> = [];
+    mockChannel.mockImplementation(() => {
+      const ch = createChannelMock();
+      channels.push(ch);
+      return ch;
+    });
+
+    const client = new QueryClient();
+    const paginatedKey = [
+      'tareas',
+      'paginated',
+      { estado: 'pendiente', archivado: false },
+    ] as const;
+    client.setQueryData(paginatedKey, {
+      pages: [
+        {
+          items: [{ id: 't-1', titulo: 'Llamar', estado: 'pendiente', contacto_id: 'c-1', archivado: false }],
+          totalCount: 1,
+          hasMore: false,
+        },
+      ],
+      pageParams: [1],
+    });
+
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+
+    const { rerender, unmount } = renderHook(
+      ({ enabled }: { enabled: boolean }) => useRealtime(enabled),
+      { initialProps: { enabled: true }, wrapper: createWrapper(client) }
+    );
+
+    const firstChannel = channels[0];
+    rerender({ enabled: false });
+    rerender({ enabled: true });
+    const secondChannel = channels[1];
+
+    // Events emitted on replaced channel #1 must be ignored
+    act(() => {
+      firstChannel.handlers.tareas({
+        eventType: 'INSERT',
+        new: { id: 't-stale', titulo: 'Stale' },
+      });
+    });
+    expect(invalidateSpy).not.toHaveBeenCalled();
+
+    // Plantillas automáticas event clears module-level cache and invalidates query
+    act(() => {
+      secondChannel.handlers.crm_plantillas_automaticas({ eventType: 'UPDATE', new: { id: 'auto-1' } });
+    });
+    expect(mockClearPlantillasAutomaticasMemory).toHaveBeenCalledTimes(1);
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['plantillas_automaticas'] });
+
+    invalidateSpy.mockClear();
+
+    // Paginated tareas UPDATE moving record out of estado='pendiente' invalidates that paginated query
+    act(() => {
+      secondChannel.handlers.tareas({
+        eventType: 'UPDATE',
+        new: { id: 't-1', estado: 'completada' },
+      });
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: paginatedKey });
+
+    invalidateSpy.mockClear();
+
+    // Foreign key change on cached record invalidates instead of leaving stale relation join
+    act(() => {
+      secondChannel.handlers.tareas({
+        eventType: 'UPDATE',
+        new: { id: 't-1', contacto_id: 'c-2', estado: 'pendiente' },
+      });
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: paginatedKey });
 
     unmount();
   });

@@ -185,7 +185,7 @@ function PDFPreviewModalContent({
 
         {/* PDF Document Preview Canvas / Sheet */}
         <div className="flex-1 overflow-y-auto p-3.5 bg-raised dark:bg-page flex justify-center">
-          <div className="w-full max-w-2xl bg-surface text-zinc-900 rounded-lg shadow-lg p-4 border border-zinc-200 font-sans space-y-4">
+          <div className="w-full max-w-2xl bg-zinc-50 text-zinc-900 rounded-lg shadow-lg p-4 border border-zinc-200 font-sans space-y-4">
             {/* Header */}
             <div className="flex justify-between items-start border-b border-zinc-200 pb-5">
               <div>
@@ -276,7 +276,7 @@ function PDFPreviewModalContent({
                   </thead>
                   <tbody className="divide-y divide-zinc-200 text-zinc-800">
                     {documento.items.map((it: DocumentoItem, idx: number) => (
-                      <tr key={it.id || idx} className={idx % 2 === 0 ? 'bg-surface' : 'bg-zinc-50/70'}>
+                      <tr key={it.id || idx} className={idx % 2 === 0 ? 'bg-zinc-50' : 'bg-zinc-100/80'}>
                         <td className="py-2 px-3 text-zinc-400 tabular-nums">{idx + 1}</td>
                         <td className="py-2 px-3 font-medium">{it.descripcion}</td>
                         <td className="py-2 px-3 text-right tabular-nums">{it.cantidad}</td>

@@ -11,6 +11,8 @@ import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { KpiGrid, KpiCard } from '../shared/KpiCard';
 import { ColorBadge, type BadgeTone } from '../shared/ColorBadge';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import { useCardHover } from '../../hooks/useCardHover';
 import {
   FileText,
@@ -350,6 +352,17 @@ export function NotasView() {
     });
   }, [userNotesOnly, tipoFilter, debouncedSearchTerm, contactosMap, negociosMap]);
 
+  const {
+    visibleItems: visibleNotas,
+    totalCount: visibleNotasTotal,
+    hasMore: hasMoreNotas,
+    showMore: showMoreNotas,
+  } = useProgressiveList(filteredNotas, {
+    initialLimit: 48,
+    step: 48,
+    resetKey: `${tipoFilter}:${debouncedSearchTerm}`,
+  });
+
   const handleTogglePin = useCallback(
     async (nota: Nota) => {
       if (!canWrite) return;
@@ -531,26 +544,35 @@ export function NotasView() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {filteredNotas.map(nota => {
-            const contact = nota.contacto || (nota.contacto_id ? contactosMap.get(nota.contacto_id) : null);
-            const deal = nota.negocio || (nota.negocio_id ? negociosMap.get(nota.negocio_id) : null);
+        <div className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {visibleNotas.map(nota => {
+              const contact = nota.contacto || (nota.contacto_id ? contactosMap.get(nota.contacto_id) : null);
+              const deal = nota.negocio || (nota.negocio_id ? negociosMap.get(nota.negocio_id) : null);
 
-            return (
-              <NotaCard
-                key={nota.id}
-                nota={nota}
-                contact={contact}
-                deal={deal}
-                canWrite={canWrite}
-                canDelete={canDeleteRecord(nota.created_by)}
-                cardHover={cardHover}
-                onTogglePin={handleTogglePin}
-                onEdit={handleOpenEdit}
-                onDelete={setDeleteTargetId}
-              />
-            );
-          })}
+              return (
+                <NotaCard
+                  key={nota.id}
+                  nota={nota}
+                  contact={contact}
+                  deal={deal}
+                  canWrite={canWrite}
+                  canDelete={canDeleteRecord(nota.created_by)}
+                  cardHover={cardHover}
+                  onTogglePin={handleTogglePin}
+                  onEdit={handleOpenEdit}
+                  onDelete={setDeleteTargetId}
+                />
+              );
+            })}
+          </div>
+          <LoadMoreBar
+            loadedCount={visibleNotas.length}
+            totalCount={visibleNotasTotal}
+            hasMore={hasMoreNotas}
+            onLoadMore={showMoreNotas}
+            itemLabel="notas"
+          />
         </div>
       )}
 
@@ -563,6 +585,7 @@ export function NotasView() {
           allProyectosYNegocios={allProyectosYNegocios}
           userEmail={user?.email ?? null}
           userId={user?.id}
+          canWrite={canWrite}
           isSaving={isSaving}
           onClose={handleCloseModal}
           onSave={handleSaveNotaModal}
@@ -590,6 +613,7 @@ interface NotasFormModalProps {
   allProyectosYNegocios: ReturnType<typeof useUnifiedProyectos>['allProyectosYNegocios'];
   userEmail: string | null;
   userId?: string;
+  canWrite: boolean;
   isSaving: boolean;
   onClose: () => void;
   onSave: (payload: Parameters<ReturnType<typeof useNotas>['saveNota']>[0]) => Promise<void>;
@@ -601,6 +625,7 @@ const NotasFormModal = React.memo(function NotasFormModal({
   allProyectosYNegocios,
   userEmail,
   userId,
+  canWrite,
   isSaving,
   onClose,
   onSave,
@@ -627,7 +652,7 @@ const NotasFormModal = React.memo(function NotasFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formTitulo.trim()) return;
+    if (!canWrite || !formTitulo.trim()) return;
 
     const linkIds = resolveEntityLinkIds(
       formNegocioId,
@@ -831,8 +856,9 @@ const NotasFormModal = React.memo(function NotasFormModal({
             </button>
             <button
               type="submit"
-              disabled={isSaving}
-              className="px-4 py-2 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-md cursor-pointer disabled:opacity-50 transition-colors"
+              disabled={!canWrite || isSaving}
+              title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
+              className="px-4 py-2 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {isSaving ? 'Guardando...' : 'Guardar Nota'}
             </button>

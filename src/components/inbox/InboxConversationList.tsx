@@ -15,6 +15,7 @@ import { ChannelBadge } from '../shared/ChannelBadge';
 import { ColorBadge } from '../shared/ColorBadge';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import type { UnifiedProyectoNegocio } from '../../hooks/useUnifiedProyectos';
 
 type InboxEntity = UnifiedProyectoNegocio | Negocio | Proyecto;
@@ -181,6 +182,28 @@ export const InboxConversationList = React.memo(function InboxConversationList({
     return map;
   }, [allProyectosYNegocios]);
 
+  const {
+    visibleItems: visibleConversations,
+    hasMore: hasMoreConversations,
+    remainingCount: remainingConversationsCount,
+    showMore: showMoreConversations,
+  } = useProgressiveList(filteredConversations, {
+    initialLimit: 50,
+    step: 50,
+    resetKey: `${channelFilter}:${searchTerm}`,
+  });
+
+  const {
+    visibleItems: visibleMatchingContacts,
+    hasMore: hasMoreMatchingContacts,
+    remainingCount: remainingMatchingContactsCount,
+    showMore: showMoreMatchingContacts,
+  } = useProgressiveList(otherMatchingContacts, {
+    initialLimit: 20,
+    step: 20,
+    resetKey: searchTerm,
+  });
+
   return (
     <div className="w-full md:w-80 lg:w-88 border-r border-line flex flex-col bg-surface dark:bg-page shrink-0 h-full min-h-0">
       {/* Header & Search */}
@@ -269,7 +292,7 @@ export const InboxConversationList = React.memo(function InboxConversationList({
           </div>
         ) : (
           <>
-            {filteredConversations.map(c => (
+            {visibleConversations.map(c => (
               <InboxConversationRow
                 key={c.contactoId || '__no_contact__'}
                 conversacion={c}
@@ -279,6 +302,18 @@ export const InboxConversationList = React.memo(function InboxConversationList({
               />
             ))}
 
+            {hasMoreConversations && (
+              <div className="p-2">
+                <button
+                  type="button"
+                  onClick={showMoreConversations}
+                  className="w-full py-1.5 rounded-md bg-inset hover:bg-surface-hover border border-line text-2xs font-medium text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer tabular-nums"
+                >
+                  Ver más conversaciones (+{remainingConversationsCount})
+                </button>
+              </div>
+            )}
+
             {otherMatchingContacts.length > 0 && (
               <div className="bg-inset dark:bg-page p-2 border-t border-line">
                 <div className="text-2xs text-muted px-1 pb-1 flex items-center gap-1 tabular-nums">
@@ -286,13 +321,22 @@ export const InboxConversationList = React.memo(function InboxConversationList({
                   <span>Contactos sin chat ({otherMatchingContacts.length})</span>
                 </div>
                 <div className="space-y-1">
-                  {otherMatchingContacts.map(contact => (
+                  {visibleMatchingContacts.map(contact => (
                     <InboxMatchingContactRow
                       key={contact.id}
                       contact={contact}
                       onSelectContact={onSelectContact}
                     />
                   ))}
+                  {hasMoreMatchingContacts && (
+                    <button
+                      type="button"
+                      onClick={showMoreMatchingContacts}
+                      className="w-full py-1.5 rounded-md bg-surface hover:bg-surface-hover border border-line text-2xs font-medium text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer tabular-nums"
+                    >
+                      Ver más contactos (+{remainingMatchingContactsCount})
+                    </button>
+                  )}
                 </div>
               </div>
             )}

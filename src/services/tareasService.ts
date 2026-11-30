@@ -27,6 +27,7 @@ export interface TareasQueryFilter {
   prioridad?: PrioridadTarea | 'todas';
   archivado?: boolean | 'todas';
   searchTerm?: string;
+  includeRelations?: boolean;
 }
 
 interface FilterableTareasQuery<Self> {
@@ -81,6 +82,20 @@ function applyTareasFilters<TQuery extends FilterableTareasQuery<TQuery>>(
 export async function getTareasStorage(filter?: TareasQueryFilter): Promise<Tarea[]> {
   assertSupabaseReady();
 
+  if (filter?.includeRelations === false) {
+    const simpleBase = supabase
+      .from('tareas')
+      .select('*')
+      .order('created_at', { ascending: false });
+    const simpleApplied = applyTareasFilters(simpleBase, filter);
+    if (simpleApplied.emptyResult) return [];
+    const { data: simpleData, error: simpleError } = await simpleApplied.query;
+    if (simpleError) {
+      throw toSupabaseError(simpleError, 'Error al cargar tareas desde Supabase');
+    }
+    return (simpleData || []) as Tarea[];
+  }
+
   const baseQuery = supabase
     .from('tareas')
     .select('*, contacto:contactos(*), negocio:negocios(*), proyecto:proyectos(*)')
@@ -107,6 +122,34 @@ export async function getTareasStorage(filter?: TareasQueryFilter): Promise<Tare
     throw toSupabaseError(simpleError, 'Error al cargar tareas desde Supabase');
   }
   return (simpleData || []) as Tarea[];
+}
+
+export async function getTareasOpenCountStorage(): Promise<number> {
+  assertSupabaseReady();
+  const { count, error } = await supabase
+    .from('tareas')
+    .select('id', { count: 'exact', head: true })
+    .eq('archivado', false)
+    .in('estado', ['pendiente', 'en_progreso']);
+
+  if (error) {
+    throw toSupabaseError(error, 'Error al contar tareas pendientes desde Supabase');
+  }
+  return typeof count === 'number' ? count : 0;
+}
+
+export async function getTareasSummaryStorage(): Promise<Tarea[]> {
+  assertSupabaseReady();
+  const { data, error } = await supabase
+    .from('tareas')
+    .select('id, estado, prioridad, archivado, tipo_tarea, fecha_vencimiento, created_at')
+    .eq('archivado', false)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    throw toSupabaseError(error, 'Error al cargar resumen de tareas desde Supabase');
+  }
+  return (data || []) as Tarea[];
 }
 
 export async function getTareasPaginated(

@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { Contacto, Negocio, PrioridadTarea, Proyecto, TipoNota } from '../../types/crm';
 import { ColorBadge } from '../shared/ColorBadge';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import type { UnifiedProyectoNegocio } from '../../hooks/useUnifiedProyectos';
 
 type InboxEntity = UnifiedProyectoNegocio | Negocio | Proyecto;
@@ -106,6 +108,18 @@ export const InboxModals = React.memo(function InboxModals({
     return counts;
   }, [isContactPickerOpen, allProyectosYNegocios]);
 
+  const {
+    visibleItems: visibleContactsForPicker,
+    visibleCount: visiblePickerCount,
+    totalCount: totalPickerCount,
+    hasMore: hasMorePickerContacts,
+    showMore: showMorePickerContacts,
+  } = useProgressiveList(filteredContactsForPicker, {
+    initialLimit: 40,
+    step: 40,
+    resetKey: `${isContactPickerOpen}:${contactSearchQuery}`,
+  });
+
   return (
     <>
       {isContactPickerOpen && (
@@ -170,73 +184,84 @@ export const InboxModals = React.memo(function InboxModals({
                   </button>
                 </div>
               ) : (
-                filteredContactsForPicker.map(c => {
-                  const hasEmail = Boolean(c.email);
-                  const isCurrentlySelected = c.id === selectedContactoId;
-                  const cProyectosCount = proyectoCountByContacto.get(c.id) ?? 0;
+                <>
+                  {visibleContactsForPicker.map(c => {
+                    const hasEmail = Boolean(c.email);
+                    const isCurrentlySelected = c.id === selectedContactoId;
+                    const cProyectosCount = proyectoCountByContacto.get(c.id) ?? 0;
 
-                  return (
-                    <div
-                      key={c.id}
-                      className={`p-2 rounded-md border transition-colors flex items-center justify-between gap-2.5 ${
-                        isCurrentlySelected
-                          ? 'bg-inset border-accent/60'
-                          : 'bg-surface dark:bg-page border-line hover:border-line-strong hover:bg-inset dark:hover:bg-surface-hover'
-                      }`}
-                    >
+                    return (
                       <div
-                        onClick={() => onSelectContact(c)}
-                        className="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer"
+                        key={c.id}
+                        className={`p-2 rounded-md border transition-colors flex items-center justify-between gap-2.5 ${
+                          isCurrentlySelected
+                            ? 'bg-inset border-accent/60'
+                            : 'bg-surface dark:bg-page border-line hover:border-line-strong hover:bg-inset dark:hover:bg-surface-hover'
+                        }`}
                       >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-semibold text-xs text-slate-900 dark:text-white truncate">{c.nombre}</span>
-                            {c.empresa && (
-                              <ColorBadge tone="sky" className="truncate">
-                                {c.empresa}
-                              </ColorBadge>
-                            )}
-                            {cProyectosCount > 0 && (
-                              <ColorBadge
-                                tone="accent"
-                                icon={<Code2 className="w-2.5 h-2.5" />}
-                                className="tabular-nums"
-                              >
-                                {cProyectosCount} {cProyectosCount === 1 ? 'proyecto' : 'proyectos'}
-                              </ColorBadge>
-                            )}
-                          </div>
-                          <div className="text-2xs text-muted flex items-center gap-2 truncate mt-0.5">
-                            {c.email && <span className="truncate">{c.email}</span>}
+                        <div
+                          onClick={() => onSelectContact(c)}
+                          className="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="font-semibold text-xs text-slate-900 dark:text-white truncate">{c.nombre}</span>
+                              {c.empresa && (
+                                <ColorBadge tone="sky" className="truncate">
+                                  {c.empresa}
+                                </ColorBadge>
+                              )}
+                              {cProyectosCount > 0 && (
+                                <ColorBadge
+                                  tone="accent"
+                                  icon={<Code2 className="w-2.5 h-2.5" />}
+                                  className="tabular-nums"
+                                >
+                                  {cProyectosCount} {cProyectosCount === 1 ? 'proyecto' : 'proyectos'}
+                                </ColorBadge>
+                              )}
+                            </div>
+                            <div className="text-2xs text-muted flex items-center gap-2 truncate mt-0.5">
+                              {c.email && <span className="truncate">{c.email}</span>}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {hasEmail && (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {hasEmail && (
+                            <button
+                              type="button"
+                              onClick={() => onSelectContact(c)}
+                              className="px-2 py-1 rounded-md bg-raised hover:bg-accent text-slate-700 dark:text-zinc-200 hover:text-white border border-line text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer"
+                              title="Redactar correo a este contacto"
+                            >
+                              <Mail className="w-3 h-3" />
+                              <span className="hidden sm:inline">Email</span>
+                            </button>
+                          )}
+
                           <button
                             type="button"
                             onClick={() => onSelectContact(c)}
-                            className="px-2 py-1 rounded-md bg-raised hover:bg-accent text-slate-700 dark:text-zinc-200 hover:text-white border border-line text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer"
-                            title="Redactar correo a este contacto"
+                            className="p-1.5 rounded-md bg-raised dark:bg-inset text-muted hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover transition-colors cursor-pointer"
+                            title="Seleccionar contacto"
                           >
-                            <Mail className="w-3 h-3" />
-                            <span className="hidden sm:inline">Email</span>
+                            <ChevronRight className="w-3.5 h-3.5" />
                           </button>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => onSelectContact(c)}
-                          className="p-1.5 rounded-md bg-raised dark:bg-inset text-muted hover:text-slate-900 dark:hover:text-white hover:bg-surface-hover transition-colors cursor-pointer"
-                          title="Seleccionar contacto"
-                        >
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })
+                    );
+                  })}
+                  <LoadMoreBar
+                    compact
+                    onlyWhenHasMore
+                    loadedCount={visiblePickerCount}
+                    totalCount={totalPickerCount}
+                    hasMore={hasMorePickerContacts}
+                    onLoadMore={showMorePickerContacts}
+                    itemLabel="contactos"
+                  />
+                </>
               )}
             </div>
 

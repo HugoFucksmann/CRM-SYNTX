@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useMemo } from 'react';
 import { Mail } from 'lucide-react';
 import { Contacto, Mensaje } from '../../types/crm';
 import { InboxMessageBubble } from './InboxMessageBubble';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import type { InboxEntityLink } from './inboxHelpers';
 
 interface InboxMessagesThreadProps {
@@ -71,6 +73,19 @@ export const InboxMessagesThread = React.memo(function InboxMessagesThread({
     });
   }, [activeMessages]);
 
+  const {
+    visibleItems: visibleMessages,
+    visibleCount,
+    totalCount,
+    hasMore,
+    showMore,
+  } = useProgressiveList(renderedMessages, {
+    initialLimit: 50,
+    step: 50,
+    resetKey: activeContact?.id ?? '__none__',
+    fromEnd: true,
+  });
+
   // Siempre mostrar lo más reciente al abrir un chat o cuando llega/envía un mensaje.
   useEffect(() => {
     const el = scrollRef.current;
@@ -120,30 +135,42 @@ export const InboxMessagesThread = React.memo(function InboxMessagesThread({
           </div>
         </div>
       ) : (
-        renderedMessages.map(({ mensaje: m, showDay, label }) => (
-          <React.Fragment key={m.id}>
-            {showDay && (
-              <div className="flex items-center gap-3 py-1" role="separator">
-                <div className="flex-1 h-px bg-line" />
-                <span className="text-2xs font-medium capitalize text-muted">
-                  {label}
-                </span>
-                <div className="flex-1 h-px bg-line" />
-              </div>
-            )}
-            <InboxMessageBubble
-              mensaje={m}
-              allProyectosYNegocios={allProyectosYNegocios}
-              proyectosByRefId={proyectosByRefId}
-              canWrite={canWrite}
-              isRetryingEmail={isRetryingEmail}
-              onRetryEmail={onRetryEmail}
-              onCreateTask={onCreateTask}
-              onCreateNote={onCreateNote}
-              onCopy={onCopy}
-            />
-          </React.Fragment>
-        ))
+        <>
+          <LoadMoreBar
+            compact
+            onlyWhenHasMore
+            loadedCount={visibleCount}
+            totalCount={totalCount}
+            hasMore={hasMore}
+            onLoadMore={showMore}
+            buttonLabel="Ver anteriores"
+            itemLabel="mensajes"
+          />
+          {visibleMessages.map(({ mensaje: m, showDay, label }) => (
+            <React.Fragment key={m.id}>
+              {showDay && (
+                <div className="flex items-center gap-3 py-1" role="separator">
+                  <div className="flex-1 h-px bg-line" />
+                  <span className="text-2xs font-medium capitalize text-muted">
+                    {label}
+                  </span>
+                  <div className="flex-1 h-px bg-line" />
+                </div>
+              )}
+              <InboxMessageBubble
+                mensaje={m}
+                allProyectosYNegocios={allProyectosYNegocios}
+                proyectosByRefId={proyectosByRefId}
+                canWrite={canWrite}
+                isRetryingEmail={isRetryingEmail}
+                onRetryEmail={onRetryEmail}
+                onCreateTask={onCreateTask}
+                onCreateNote={onCreateNote}
+                onCopy={onCopy}
+              />
+            </React.Fragment>
+          ))}
+        </>
       )}
     </div>
   );

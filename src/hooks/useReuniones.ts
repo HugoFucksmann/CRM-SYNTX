@@ -14,13 +14,15 @@ export function useReuniones(filters?: {
   proyectoId?: string;
   entityIds?: string[];
   enabled?: boolean;
+  includeRelations?: boolean;
 }) {
   const isEnabled = filters?.enabled ?? true;
+  const includeRelations = filters?.includeRelations ?? true;
   const queryClient = useQueryClient();
   const { success, error } = useToast();
-  const { allContactos } = useContactos('', { enabled: isEnabled });
+  const { allContactos } = useContactos('', { enabled: isEnabled && includeRelations });
   const { negocios, allNegocios } = useNegocios({ enabled: isEnabled });
-  const { allProyectos } = useProyectos({ enabled: isEnabled });
+  const { allProyectos } = useProyectos({ enabled: isEnabled && includeRelations });
 
   const manualQuery = useQuery({
     queryKey: ['reuniones'],

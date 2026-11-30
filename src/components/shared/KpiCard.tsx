@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useCardHover } from '../../hooks/useCardHover';
+import { renderMetricValueSegments, useIsMetricMultiLine } from './metricValueUtils';
 
 interface KpiGridProps {
   children: React.ReactNode;
@@ -90,6 +91,8 @@ export function KpiCard({
   const isInteractive = Boolean(to || onClick);
   const toneStyle = TONE_STYLES[tone];
   const cardHover = useCardHover();
+  const { isMultiLine, containerRef, valueRef } = useIsMetricMultiLine(value);
+  const formattedValue = renderMetricValueSegments(value);
 
   const surfaceClasses = active
     ? 'bg-raised border-line-strong'
@@ -111,9 +114,14 @@ export function KpiCard({
       </div>
 
       <div className="mt-1 flex items-baseline justify-between gap-2">
-        <div className="flex items-baseline gap-1.5 min-w-0 flex-wrap">
-          <span className="text-lg font-semibold text-slate-900 dark:text-white tabular-nums tracking-tight leading-tight break-words">
-            {value}
+        <div ref={containerRef} className="flex items-baseline gap-1.5 min-w-0 flex-1 flex-wrap">
+          <span
+            ref={valueRef}
+            className={`${
+              isMultiLine ? 'text-xs' : 'text-lg'
+            } font-semibold text-slate-900 dark:text-white tabular-nums tracking-tight leading-tight break-words`}
+          >
+            {formattedValue}
           </span>
           {subtext && (
             <span className={`text-2xs font-medium ${toneStyle.subtext} tabular-nums truncate`}>

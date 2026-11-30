@@ -12,6 +12,8 @@ import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
 import { KpiGrid, KpiCard } from '../shared/KpiCard';
 import { ColorBadge } from '../shared/ColorBadge';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import { useAuth } from '../../context/AuthContext';
 import { useCRMActions } from '../../context/CRMContext';
 import { useCardHover } from '../../hooks/useCardHover';
@@ -605,6 +607,17 @@ export function EmpresasList() {
       });
   }, [enrichedEmpresas, deferredSearchTerm, selectedSector, selectedStatus, sortOrder]);
 
+  const {
+    visibleItems: visibleEmpresas,
+    totalCount: visibleEmpresasTotal,
+    hasMore: hasMoreEmpresas,
+    showMore: showMoreEmpresas,
+  } = useProgressiveList(filteredEmpresas, {
+    initialLimit: 48,
+    step: 48,
+    resetKey: `${deferredSearchTerm}:${selectedSector}:${selectedStatus}:${sortOrder}:${viewMode}`,
+  });
+
   // Handlers
   const handleEdit = useCallback((empresa: Empresa) => {
     if (!canWrite) return;
@@ -634,10 +647,17 @@ export function EmpresasList() {
   }, [allEmpresas, canDeleteRecord]);
 
   const isMountedRef = useRef(true);
+  const revokeTimersRef = useRef<Set<{ timerId: ReturnType<typeof setTimeout>; url: string }>>(new Set());
   useEffect(() => {
     isMountedRef.current = true;
+    const timers = revokeTimersRef.current;
     return () => {
       isMountedRef.current = false;
+      timers.forEach(entry => {
+        clearTimeout(entry.timerId);
+        URL.revokeObjectURL(entry.url);
+      });
+      timers.clear();
     };
   }, []);
 
@@ -709,7 +729,14 @@ export function EmpresasList() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    const entry = {
+      url,
+      timerId: setTimeout(() => {
+        URL.revokeObjectURL(url);
+        revokeTimersRef.current.delete(entry);
+      }, 1000),
+    };
+    revokeTimersRef.current.add(entry);
   }, [filteredEmpresas]);
 
   const handleClearFilters = useCallback(() => {
@@ -987,19 +1014,28 @@ export function EmpresasList() {
         </div>
       ) : viewMode === 'grid' ? (
         /* GRID VIEW */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          {filteredEmpresas.map(empresa => (
-            <EmpresaGridCard
-              key={empresa.id}
-              empresa={empresa}
-              cardHover={cardHover}
-              canWrite={canWrite}
-              canDelete={canDeleteRecord(empresa.created_by)}
-              onOpenDetail={handleOpenDetail}
-              onEdit={handleEdit}
-              onDelete={handleDeleteRequest}
-            />
-          ))}
+        <div className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {visibleEmpresas.map(empresa => (
+              <EmpresaGridCard
+                key={empresa.id}
+                empresa={empresa}
+                cardHover={cardHover}
+                canWrite={canWrite}
+                canDelete={canDeleteRecord(empresa.created_by)}
+                onOpenDetail={handleOpenDetail}
+                onEdit={handleEdit}
+                onDelete={handleDeleteRequest}
+              />
+            ))}
+          </div>
+          <LoadMoreBar
+            loadedCount={visibleEmpresas.length}
+            totalCount={visibleEmpresasTotal}
+            hasMore={hasMoreEmpresas}
+            onLoadMore={showMoreEmpresas}
+            itemLabel="empresas"
+          />
         </div>
       ) : (
         /* TABLE VIEW */
@@ -1018,7 +1054,7 @@ export function EmpresasList() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {filteredEmpresas.map(empresa => (
+                {visibleEmpresas.map(empresa => (
                   <EmpresaTableRow
                     key={empresa.id}
                     empresa={empresa}
@@ -1031,6 +1067,16 @@ export function EmpresasList() {
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="bg-inset dark:bg-page border-t border-line">
+            <LoadMoreBar
+              compact
+              loadedCount={visibleEmpresas.length}
+              totalCount={visibleEmpresasTotal}
+              hasMore={hasMoreEmpresas}
+              onLoadMore={showMoreEmpresas}
+              itemLabel="empresas"
+            />
           </div>
         </div>
       )}

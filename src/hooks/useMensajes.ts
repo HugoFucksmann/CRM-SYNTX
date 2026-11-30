@@ -8,7 +8,11 @@ import { fetchContactos } from './useContactos';
 import { fetchProyectos } from './useProyectos';
 import { fetchNegocios } from './useNegocios';
 import { invokeSendEmailEdge } from '../services/emailService';
-import { getMensajesPaginated, registrarLlamadaYActividad } from '../services/mensajesService';
+import {
+  getMensajesPaginated,
+  getMensajesPendingReplyCountStorage,
+  registrarLlamadaYActividad,
+} from '../services/mensajesService';
 import { DEFAULT_PAGE_SIZE, PaginatedResult } from '../services/serviceHelpers';
 import { flattenPaginatedPages, getPaginatedTotalCount } from '../lib/paginationCache';
 import { logger } from '../lib/logger';
@@ -86,15 +90,24 @@ async function enrichMensajesRows(
   });
 }
 
-async function fetchMensajes(queryClient: QueryClient): Promise<Mensaje[]> {
+async function fetchMensajes(
+  queryClient: QueryClient,
+  contactoIdFilter?: string | null
+): Promise<Mensaje[]> {
   if (!isSupabaseConfigured) {
     throw new Error('Supabase no está configurado en este entorno.');
   }
 
-  const { data, error } = await supabase
+  let query = supabase
     .from('mensajes')
     .select('*, contacto:contactos(*)')
     .order('created_at', { ascending: false });
+
+  if (typeof contactoIdFilter === 'string' && contactoIdFilter) {
+    query = query.eq('contacto_id', contactoIdFilter);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     throw new Error(error.message || 'Error al cargar mensajes desde Supabase');
@@ -123,19 +136,34 @@ async function fetchMensajesPage(
 
 export function useMensajes(
   contactoIdFilter?: string | null,
-  options?: { enabled?: boolean; paginated?: boolean; pageSize?: number; searchTerm?: string }
+  options?: {
+    enabled?: boolean;
+    paginated?: boolean;
+    pageSize?: number;
+    searchTerm?: string;
+    onlyPendingCount?: boolean;
+  }
 ) {
   const queryClient = useQueryClient();
   const { success, error, warning } = useToast();
   const isEnabled = options?.enabled ?? true;
-  const isPaginated = Boolean(options?.paginated);
+  const onlyPendingCount = Boolean(options?.onlyPendingCount);
+  const isPaginated = Boolean(options?.paginated) && !onlyPendingCount;
   const pageSize = options?.pageSize ?? DEFAULT_PAGE_SIZE;
+  const hasStringContactFilter = typeof contactoIdFilter === 'string' && contactoIdFilter.length > 0;
 
   const query = useQuery({
-    queryKey: ['mensajes'],
-    queryFn: () => fetchMensajes(queryClient),
+    queryKey: hasStringContactFilter ? ['mensajes', 'contact', contactoIdFilter] : ['mensajes'],
+    queryFn: () => fetchMensajes(queryClient, hasStringContactFilter ? contactoIdFilter : undefined),
     staleTime: 1000 * 15,
-    enabled: isEnabled && !isPaginated,
+    enabled: isEnabled && !isPaginated && !onlyPendingCount,
+  });
+
+  const pendingCountQuery = useQuery<number>({
+    queryKey: ['mensajes', 'pending-reply-count'],
+    queryFn: () => getMensajesPendingReplyCountStorage(),
+    staleTime: 1000 * 15,
+    enabled: isEnabled && onlyPendingCount,
   });
 
   const infiniteQuery = useInfiniteQuery({
@@ -162,8 +190,13 @@ export function useMensajes(
   });
 
   const allMensajes = useMemo(
-    () => (isPaginated ? flattenPaginatedPages(infiniteQuery.data?.pages) : query.data || EMPTY_MENSAJES),
-    [isPaginated, infiniteQuery.data?.pages, query.data]
+    () =>
+      onlyPendingCount
+        ? EMPTY_MENSAJES
+        : isPaginated
+          ? flattenPaginatedPages(infiniteQuery.data?.pages)
+          : query.data || EMPTY_MENSAJES,
+    [onlyPendingCount, isPaginated, infiniteQuery.data?.pages, query.data]
   );
 
   const totalCount = isPaginated
@@ -580,19 +613,42 @@ export function useMensajes(
     },
   });
 
+  const activeIsLoading = onlyPendingCount
+    ? pendingCountQuery.isLoading
+    : isPaginated
+      ? infiniteQuery.isLoading
+      : query.isLoading;
+  const activeIsError = onlyPendingCount
+    ? pendingCountQuery.isError
+    : isPaginated
+      ? infiniteQuery.isError
+      : query.isError;
+  const activeError = onlyPendingCount
+    ? pendingCountQuery.error
+    : isPaginated
+      ? infiniteQuery.error
+      : query.error;
+  const activeRefetch = onlyPendingCount
+    ? pendingCountQuery.refetch
+    : isPaginated
+      ? infiniteQuery.refetch
+      : query.refetch;
+  const resolvedPendingReplyCount = onlyPendingCount ? pendingCountQuery.data : undefined;
+
   return useMemo(
     () => ({
       mensajes: mensajesContacto,
       allMensajes,
       conversaciones: conversacions,
+      pendingReplyCount: resolvedPendingReplyCount,
       totalCount,
       hasMore: isPaginated ? Boolean(infiniteQuery.hasNextPage) : false,
       isLoadingMore: isPaginated ? infiniteQuery.isFetchingNextPage : false,
       loadMore,
-      isLoading: isPaginated ? infiniteQuery.isLoading : query.isLoading,
-      isError: isPaginated ? infiniteQuery.isError : query.isError,
-      error: isPaginated ? infiniteQuery.error : query.error,
-      refetch: isPaginated ? infiniteQuery.refetch : query.refetch,
+      isLoading: activeIsLoading,
+      isError: activeIsError,
+      error: activeError,
+      refetch: activeRefetch,
       sendEmail: sendEmailMutation.mutateAsync,
       isSendingEmail: sendEmailMutation.isPending,
       retryEmail: retryEmailMutation.mutateAsync,
@@ -606,19 +662,16 @@ export function useMensajes(
       mensajesContacto,
       allMensajes,
       conversacions,
+      resolvedPendingReplyCount,
       totalCount,
       isPaginated,
       infiniteQuery.hasNextPage,
       infiniteQuery.isFetchingNextPage,
       loadMore,
-      infiniteQuery.isLoading,
-      query.isLoading,
-      infiniteQuery.isError,
-      query.isError,
-      infiniteQuery.error,
-      query.error,
-      infiniteQuery.refetch,
-      query.refetch,
+      activeIsLoading,
+      activeIsError,
+      activeError,
+      activeRefetch,
       sendEmailMutation.mutateAsync,
       sendEmailMutation.isPending,
       retryEmailMutation.mutateAsync,

@@ -37,6 +37,30 @@ export async function getMensajesStorage(contactoId?: string): Promise<Mensaje[]
   return (data || []) as Mensaje[];
 }
 
+export async function getMensajesPendingReplyCountStorage(): Promise<number> {
+  assertSupabaseReady();
+  const { data, error } = await supabase
+    .from('mensajes')
+    .select('contacto_id, direccion, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    throw toSupabaseError(error, 'Error al contar conversaciones pendientes desde Supabase');
+  }
+
+  const seenContacts = new Set<string>();
+  let pendingCount = 0;
+  for (const row of (data || []) as Array<{ contacto_id?: string | null; direccion?: string | null }>) {
+    const key = row.contacto_id || '__no_contact__';
+    if (seenContacts.has(key)) continue;
+    seenContacts.add(key);
+    if (row.direccion === 'inbound' || row.direccion === 'entrante') {
+      pendingCount += 1;
+    }
+  }
+  return pendingCount;
+}
+
 export async function getMensajesPaginated(
   filter?: MensajesQueryFilter,
   pagination?: PaginationParams

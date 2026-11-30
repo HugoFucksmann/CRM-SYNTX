@@ -6,6 +6,8 @@ import { Reunion } from '../../types/crm';
 import { ConfirmationModal } from '../shared/ConfirmationModal';
 import { QueryErrorBanner } from '../shared/QueryErrorBanner';
 import { SafeExternalLink } from '../shared/SafeExternalLink';
+import { LoadMoreBar } from '../shared/LoadMoreBar';
+import { useProgressiveList } from '../../hooks/useProgressiveList';
 import { useCardHover } from '../../hooks/useCardHover';
 import { formatDateTime, cleanMeetingTitle } from '../../lib/utils';
 import {
@@ -58,6 +60,7 @@ const AgendaCalendarGrid = React.memo(function AgendaCalendarGrid({
   daysInMonth,
   firstDayOfMonth,
   meetingsByDay,
+  nowMs,
   onSelectMeeting,
 }: {
   currentYear: number;
@@ -65,16 +68,17 @@ const AgendaCalendarGrid = React.memo(function AgendaCalendarGrid({
   daysInMonth: number;
   firstDayOfMonth: number;
   meetingsByDay: Map<number, DayMeetingEntry[]>;
+  nowMs: number;
   onSelectMeeting: (r: Reunion) => void;
 }) {
   const { todayYear, todayMonth, todayDate } = useMemo(() => {
-    const now = new Date();
+    const now = new Date(nowMs);
     return {
       todayYear: now.getFullYear(),
       todayMonth: now.getMonth(),
       todayDate: now.getDate(),
     };
-  }, []);
+  }, [nowMs]);
 
   const isCurrentMonth = currentYear === todayYear && currentMonth === todayMonth;
 
@@ -441,11 +445,13 @@ const AgendaSelectedMeetingModal = React.memo(function AgendaSelectedMeetingModa
 
 const AgendaEditMeetingModal = React.memo(function AgendaEditMeetingModal({
   meeting,
+  canWrite,
   isSaving,
   onClose,
   onSave,
 }: {
   meeting: Reunion;
+  canWrite: boolean;
   isSaving: boolean;
   onClose: () => void;
   onSave: (payload: Reunion) => Promise<void>;
@@ -457,7 +463,7 @@ const AgendaEditMeetingModal = React.memo(function AgendaEditMeetingModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!titulo.trim() || !fechaInicio) return;
+    if (!canWrite || !titulo.trim() || !fechaInicio) return;
     await onSave({
       ...meeting,
       titulo: titulo.trim(),
@@ -545,8 +551,9 @@ const AgendaEditMeetingModal = React.memo(function AgendaEditMeetingModal({
             </button>
             <button
               type="submit"
-              disabled={isSaving || !titulo.trim() || !fechaInicio}
-              className="px-4 py-2 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 text-sm text-white font-semibold cursor-pointer transition-colors"
+              disabled={!canWrite || isSaving || !titulo.trim() || !fechaInicio}
+              title={canWrite ? undefined : 'Solo lectura: tu rol no permite modificar datos'}
+              className="px-4 py-2 rounded-md bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-sm text-white font-semibold cursor-pointer transition-colors"
             >
               {isSaving ? 'Guardando...' : 'Guardar Cambios'}
             </button>
@@ -568,12 +575,17 @@ export function AgendaView() {
   const [selectedMeeting, setSelectedMeeting] = useState<Reunion | null>(null);
   const [editingMeeting, setEditingMeeting] = useState<Reunion | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const isMountedRef = useRef(true);
 
   useEffect(() => {
     isMountedRef.current = true;
+    const intervalId = setInterval(() => {
+      setNowMs(Date.now());
+    }, 60_000);
     return () => {
       isMountedRef.current = false;
+      clearInterval(intervalId);
     };
   }, []);
 
@@ -608,8 +620,6 @@ export function AgendaView() {
   }, [deleteTarget, canDeleteRecord, deleteReunion]);
 
   const { filteredProximas, filteredPasadas, filteredAll } = useMemo(() => {
-    const now = new Date();
-    const nowTs = now.getTime();
     const proximasList: Reunion[] = [];
     const pasadasList: Reunion[] = [];
     const byType: Reunion[] = [];
@@ -619,7 +629,7 @@ export function AgendaView() {
       const ts = new Date(r.fecha_inicio).getTime();
       if (isNaN(ts)) continue;
       byType.push(r);
-      if (ts >= nowTs) {
+      if (ts >= nowMs) {
         proximasList.push(r);
       } else {
         pasadasList.push(r);
@@ -631,7 +641,29 @@ export function AgendaView() {
       filteredPasadas: pasadasList,
       filteredAll: byType,
     };
-  }, [allReuniones, filterType]);
+  }, [allReuniones, filterType, nowMs]);
+
+  const {
+    visibleItems: visibleProximas,
+    totalCount: visibleProximasTotal,
+    hasMore: hasMoreProximas,
+    showMore: showMoreProximas,
+  } = useProgressiveList(filteredProximas, {
+    initialLimit: 24,
+    step: 24,
+    resetKey: `${filterType}:${viewMode}:proximas`,
+  });
+
+  const {
+    visibleItems: visiblePasadas,
+    totalCount: visiblePasadasTotal,
+    hasMore: hasMorePasadas,
+    showMore: showMorePasadas,
+  } = useProgressiveList(filteredPasadas, {
+    initialLimit: 30,
+    step: 30,
+    resetKey: `${filterType}:${viewMode}:pasadas`,
+  });
 
   const currentYear = currentDate.getFullYear();
   const currentMonth = currentDate.getMonth();
@@ -762,6 +794,7 @@ export function AgendaView() {
             daysInMonth={daysInMonth}
             firstDayOfMonth={firstDayOfMonth}
             meetingsByDay={meetingsByDay}
+            nowMs={nowMs}
             onSelectMeeting={setSelectedMeeting}
           />
         </div>
@@ -781,18 +814,29 @@ export function AgendaView() {
                 Sin reuniones futuras agendadas
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {filteredProximas.map(r => (
-                  <AgendaUpcomingCard
-                    key={r.id}
-                    reunion={r}
-                    cardHover={cardHover}
-                    canWrite={canWrite}
-                    canDelete={canDeleteRecord(r.created_by)}
-                    onEdit={handleOpenEdit}
-                    onDelete={setDeleteTarget}
-                  />
-                ))}
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {visibleProximas.map(r => (
+                    <AgendaUpcomingCard
+                      key={r.id}
+                      reunion={r}
+                      cardHover={cardHover}
+                      canWrite={canWrite}
+                      canDelete={canDeleteRecord(r.created_by)}
+                      onEdit={handleOpenEdit}
+                      onDelete={setDeleteTarget}
+                    />
+                  ))}
+                </div>
+                <LoadMoreBar
+                  compact
+                  onlyWhenHasMore
+                  loadedCount={visibleProximas.length}
+                  totalCount={visibleProximasTotal}
+                  hasMore={hasMoreProximas}
+                  onLoadMore={showMoreProximas}
+                  itemLabel="reuniones próximas"
+                />
               </div>
             )}
           </div>
@@ -812,7 +856,7 @@ export function AgendaView() {
               </div>
             ) : (
               <div className="bg-surface border border-line rounded-lg divide-y divide-line overflow-hidden">
-                {filteredPasadas.map(r => (
+                {visiblePasadas.map(r => (
                   <AgendaPastRow
                     key={r.id}
                     reunion={r}
@@ -822,6 +866,19 @@ export function AgendaView() {
                     onDelete={setDeleteTarget}
                   />
                 ))}
+                {hasMorePasadas && (
+                  <div className="bg-inset dark:bg-page">
+                    <LoadMoreBar
+                      compact
+                      onlyWhenHasMore
+                      loadedCount={visiblePasadas.length}
+                      totalCount={visiblePasadasTotal}
+                      hasMore={hasMorePasadas}
+                      onLoadMore={showMorePasadas}
+                      itemLabel="reuniones pasadas"
+                    />
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -843,6 +900,7 @@ export function AgendaView() {
         <AgendaEditMeetingModal
           key={editingMeeting.id}
           meeting={editingMeeting}
+          canWrite={canWrite}
           isSaving={isSaving}
           onClose={handleCloseEdit}
           onSave={handleSaveEdit}

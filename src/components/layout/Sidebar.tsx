@@ -78,16 +78,22 @@ export const Sidebar = React.memo(function Sidebar() {
   const { theme, toggleTheme } = useCRMTheme();
   const { openQuickCreate } = useCRMActions();
   const { canWrite } = useAuth();
-  const { conversaciones } = useMensajes();
-  const { tareas } = useTareas();
+  const { conversaciones, pendingReplyCount } = useMensajes(undefined, { onlyPendingCount: true });
+  const { tareas, openCount } = useTareas({ onlyOpenCount: true });
 
   const unreadCount = useMemo(
-    () => conversaciones.reduce((acc, c) => (c.pendienteRespuesta ? acc + 1 : acc), 0),
-    [conversaciones]
+    () =>
+      typeof pendingReplyCount === 'number'
+        ? pendingReplyCount
+        : conversaciones.reduce((acc, c) => (c.pendienteRespuesta ? acc + 1 : acc), 0),
+    [pendingReplyCount, conversaciones]
   );
   const pendingTasksCount = useMemo(
-    () => tareas.reduce((acc, t) => (isTaskOpen(t) ? acc + 1 : acc), 0),
-    [tareas]
+    () =>
+      typeof openCount === 'number'
+        ? openCount
+        : tareas.reduce((acc, t) => (isTaskOpen(t) ? acc + 1 : acc), 0),
+    [openCount, tareas]
   );
 
   const handleQuickCreateContacto = useCallback(() => {

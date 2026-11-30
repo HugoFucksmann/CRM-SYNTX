@@ -17,7 +17,7 @@ export function QuickCreateMeetingForm({
   defaultDealId,
 }: QuickCreateMeetingFormProps) {
   const { user } = useAuth();
-  const { saveReunion, isSaving } = useReuniones();
+  const { saveReunion, isSaving } = useReuniones({ enabled: false });
   const { contactos } = useContactos();
   const { allProyectosYNegocios } = useUnifiedProyectos();
 

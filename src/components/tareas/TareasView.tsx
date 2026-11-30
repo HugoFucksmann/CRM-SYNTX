@@ -67,7 +67,7 @@ export function TareasView() {
     paginated: true,
     pageSize: 50,
   });
-  const { tareas: summaryTareas } = useTareas();
+  const { tareas: summaryTareas } = useTareas({ summaryOnly: true });
   const { allContactos } = useContactos();
   const { allProyectosYNegocios } = useUnifiedProyectos();
   const activeContactos = useMemo(() => allContactos.filter(c => !c.archivado), [allContactos]);

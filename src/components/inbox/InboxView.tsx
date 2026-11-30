@@ -56,7 +56,6 @@ export function InboxView() {
   const { contactos } = useContactos();
   const { plantillas, allPlantillas } = usePlantillas();
   const { allProyectosYNegocios } = useUnifiedProyectos();
-  const { allReuniones } = useReuniones();
   const { openQuickCreate, setSelectedContacto } = useCRMActions();
   const { canWrite } = useAuth();
   const { success: toastSuccess, error: toastError } = useToast();
@@ -65,28 +64,55 @@ export function InboxView() {
 
   const paramContactoId = searchParams.get('contactoId');
   const paramProyectoId = searchParams.get('proyectoId');
+  const urlSelectionKey = `${paramContactoId ?? ''}:${paramProyectoId ?? ''}`;
 
-  const [prevParams, setPrevParams] = useState({ c: paramContactoId, p: paramProyectoId });
-  const [selectedContactoId, setSelectedContactoId] = useState<string | null>(() => {
-    if (paramContactoId) return paramContactoId;
-    return conversaciones.length > 0 ? conversaciones[0].contactoId : null;
-  });
+  const [contactSelection, setContactSelection] = useState<{
+    urlKey: string;
+    contactoId: string | null;
+  }>(() => ({
+    urlKey: urlSelectionKey,
+    contactoId: paramContactoId ?? (conversaciones.length > 0 ? conversaciones[0].contactoId : null),
+  }));
+
+  const selectedContactoId =
+    contactSelection.urlKey === urlSelectionKey ? contactSelection.contactoId : paramContactoId;
+
+  const { allReuniones } = useReuniones({ enabled: Boolean(selectedContactoId) });
+
+  const setSelectedContactoId = useCallback(
+    (nextContactoId: string | null) => {
+      setContactSelection({ urlKey: urlSelectionKey, contactoId: nextContactoId });
+    },
+    [urlSelectionKey]
+  );
+
   const [manualProjectByContact, setManualProjectByContact] = useState<
     Record<string, string | null>
   >(() => (paramProyectoId && paramContactoId ? { [paramContactoId]: paramProyectoId } : {}));
 
-  if (prevParams.c !== paramContactoId || prevParams.p !== paramProyectoId) {
-    setPrevParams({ c: paramContactoId, p: paramProyectoId });
-    if (paramContactoId) {
-      setSelectedContactoId(paramContactoId);
-    }
-    if (paramProyectoId && paramContactoId) {
-      setManualProjectByContact((prev) => ({ ...prev, [paramContactoId]: paramProyectoId }));
-    }
-  }
-
   // En pantallas chicas se muestra o la lista o el hilo (en md+ conviven).
-  const [mobileThreadOpen, setMobileThreadOpen] = useState(Boolean(paramContactoId));
+  const [mobileThreadState, setMobileThreadState] = useState<{
+    urlKey: string;
+    open: boolean;
+  }>(() => ({
+    urlKey: urlSelectionKey,
+    open: Boolean(paramContactoId),
+  }));
+
+  const mobileThreadOpen =
+    mobileThreadState.urlKey === urlSelectionKey ? mobileThreadState.open : Boolean(paramContactoId);
+
+  const setMobileThreadOpen = useCallback(
+    (open: boolean) => {
+      setMobileThreadState({ urlKey: urlSelectionKey, open });
+    },
+    [urlSelectionKey]
+  );
+
+  const needsDedicatedThreadFetch = Boolean(selectedContactoId) && Boolean(hasMore);
+  const { mensajes: threadMensajes } = useMensajes(selectedContactoId, {
+    enabled: needsDedicatedThreadFetch,
+  });
   const [emailPreview, setEmailPreview] = useState<EmailPreviewData | null>(null);
 
   const [isContactPickerOpen, setIsContactPickerOpen] = useState(false);
@@ -241,7 +267,11 @@ export function InboxView() {
   }, [isProjectDropdownOpen]);
 
   const activeMessages = useMemo(() => {
-    const filtered = allMensajes.filter((m) =>
+    const sourceMessages =
+      needsDedicatedThreadFetch && Array.isArray(threadMensajes) && threadMensajes.length > 0
+        ? threadMensajes
+        : allMensajes;
+    const filtered = sourceMessages.filter((m) =>
       selectedContactoId === null ? m.contacto_id === null : m.contacto_id === selectedContactoId
     );
     if (filtered.length <= 1) return filtered;
@@ -249,7 +279,7 @@ export function InboxView() {
       .map((m) => ({ m, ts: new Date(m.created_at).getTime() }))
       .sort((a, b) => a.ts - b.ts)
       .map((entry) => entry.m);
-  }, [allMensajes, selectedContactoId]);
+  }, [needsDedicatedThreadFetch, threadMensajes, allMensajes, selectedContactoId]);
 
   // Asunto sugerido al abrir un chat: "Re: <último asunto de la conversación>".
   const replySubject = useMemo(() => {
@@ -441,7 +471,13 @@ export function InboxView() {
         composerTextareaRef.current?.focus();
       }, 100);
     },
-    [allProyectosYNegocios, scheduleComposerTimeout, composerTextareaRef]
+    [
+      allProyectosYNegocios,
+      scheduleComposerTimeout,
+      composerTextareaRef,
+      setSelectedContactoId,
+      setMobileThreadOpen,
+    ]
   );
 
   const handleRefetchMensajes = useCallback(() => {
@@ -453,13 +489,16 @@ export function InboxView() {
     setIsContactPickerOpen(true);
   }, []);
 
-  const handleSelectConversation = useCallback((cid: string | null, pid?: string | null) => {
-    setSelectedContactoId(cid);
-    setMobileThreadOpen(true);
-    if (cid && pid) {
-      setManualProjectByContact((prev) => ({ ...prev, [cid]: pid }));
-    }
-  }, []);
+  const handleSelectConversation = useCallback(
+    (cid: string | null, pid?: string | null) => {
+      setSelectedContactoId(cid);
+      setMobileThreadOpen(true);
+      if (cid && pid) {
+        setManualProjectByContact((prev) => ({ ...prev, [cid]: pid }));
+      }
+    },
+    [setSelectedContactoId, setMobileThreadOpen]
+  );
 
   const handleToggleProjectDropdown = useCallback(
     () => setIsProjectDropdownOpen((prev) => !prev),
@@ -471,7 +510,7 @@ export function InboxView() {
     []
   );
 
-  const handleBack = useCallback(() => setMobileThreadOpen(false), []);
+  const handleBack = useCallback(() => setMobileThreadOpen(false), [setMobileThreadOpen]);
 
   const handleOpenCreateProjectForClient = useCallback(
     (contactId: string) => {
